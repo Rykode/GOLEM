@@ -164,6 +164,7 @@ class _ChangelogEntryModalState extends State<ChangelogEntryModal> {
       onPressed: onPressed,
       borderRadius: radius,
       semanticLabel: label,
+      tooltip: label,
       builder: (context, states) => GhAnimatedBox(
         padding: EdgeInsets.all(theme.space(1.5)),
         color: states.active ? theme.danger.withValues(alpha: 0.1) : theme.danger.withValues(alpha: 0),

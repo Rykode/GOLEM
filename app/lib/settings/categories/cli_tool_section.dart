@@ -42,7 +42,7 @@ class _CliToolSectionState extends State<CliToolSection> {
         _message = _ts(messageKey);
       });
     } catch (e) {
-      if (mounted) setState(() => _message = '$e');
+      if (mounted) setState(() => _message = settingsErrorText(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -53,7 +53,7 @@ class _CliToolSectionState extends State<CliToolSection> {
     final theme = GhTheme.of(context);
     final installed = _status?.installed ?? false;
     final message = _message;
-    final label = _busy ? _ts('cli_tool_installing') : (installed ? ghTr('version_uninstall_confirm') : _ts('cli_tool_install'));
+    final label = _busy ? _ts(installed ? 'cli_tool_uninstalling' : 'cli_tool_installing') : (installed ? ghTr('version_uninstall_confirm') : _ts('cli_tool_install'));
     return SettingsSubsection(
       id: 'integrations-cli',
       title: _ts('cli_tool_title'),

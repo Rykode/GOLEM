@@ -87,7 +87,7 @@ class _OnyxSettingState extends ConsumerState<OnyxSetting> {
             if (status != null && !ready)
               SettingsButton(
                 onPressed: () =>
-                    OpenerApi.openUrl(status.releasesUrl).catchError((Object e) => ghToasts.pushToast(GhToastType.error, '$e')),
+                    OpenerApi.openUrl(status.releasesUrl).catchError((Object e) => ghToasts.reportError(e)),
                 icon: GhIcons.externalLink,
                 label: _ts(status.path == null ? 'onyx_download' : 'onyx_update'),
                 tone: SettingsButtonTone.accent,

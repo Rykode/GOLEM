@@ -5,6 +5,7 @@ import '../../design/design.dart';
 import '../../logic/settings_copy.dart';
 import '../../state/settings.dart';
 import '../../ui/core/interaction.dart';
+import '../../ui/core/tooltip.dart';
 import '../../ui/overlays/dropdown.dart';
 import '../../ui/overlays/menu.dart';
 import '../../ui/feedback/confirm_removal.dart';
@@ -84,22 +85,25 @@ class SkippedConfirmationsSetting extends ConsumerWidget {
                             style: theme.text(size: GhTextSize.xs, color: theme.ink),
                           ),
                         ),
-                        GhPressable(
-                          onPressed: () => save(
-                            (current) => [
-                              for (final id in current)
-                                if (id != kind.id) id,
-                            ],
-                          ),
-                          semanticLabel: _ts('skipped_confirmations_remove'),
-                          borderRadius: BorderRadius.circular(theme.radiusMd),
-                          builder: (context, states) => GhAnimatedBox(
-                            width: theme.space(6),
-                            height: theme.space(6),
-                            alignment: Alignment.center,
-                            color: states.active ? theme.danger.withValues(alpha: 0.1) : theme.danger.withValues(alpha: 0),
+                        GhTooltip(
+                          message: _ts('skipped_confirmations_remove'),
+                          child: GhPressable(
+                            onPressed: () => save(
+                              (current) => [
+                                for (final id in current)
+                                  if (id != kind.id) id,
+                              ],
+                            ),
+                            semanticLabel: _ts('skipped_confirmations_remove'),
                             borderRadius: BorderRadius.circular(theme.radiusMd),
-                            child: GhIcon(GhIcons.x, size: theme.space(3.5), color: states.active ? theme.danger : theme.muted),
+                            builder: (context, states) => GhAnimatedBox(
+                              width: theme.space(6),
+                              height: theme.space(6),
+                              alignment: Alignment.center,
+                              color: states.active ? theme.danger.withValues(alpha: 0.1) : theme.danger.withValues(alpha: 0),
+                              borderRadius: BorderRadius.circular(theme.radiusMd),
+                              child: GhIcon(GhIcons.x, size: theme.space(3.5), color: states.active ? theme.danger : theme.muted),
+                            ),
                           ),
                         ),
                       ],

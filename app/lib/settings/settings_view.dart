@@ -27,6 +27,7 @@ import '../ui/reusables/state_panel.dart';
 import '../ui/reusables/view_header.dart';
 import '../ui/shell/overlay_scroll_area.dart';
 import '../ui/shell/view_insets.dart';
+import 'settings_parts.dart' show settingsErrorText;
 import 'categories/accessibility_settings.dart';
 import 'categories/advanced_settings.dart';
 import 'categories/appearance_settings.dart';
@@ -292,7 +293,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                     ? GhStatePanel.error(
                                         key: const ValueKey('settings-load-error'),
                                         title: _ts('settings_load_failed'),
-                                        message: '$loadError',
+                                        message: settingsErrorText(loadError),
                                         onRetry: () => ref.invalidate(settingsProvider),
                                       )
                                     : search.noResults

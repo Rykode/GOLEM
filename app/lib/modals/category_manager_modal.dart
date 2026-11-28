@@ -303,12 +303,12 @@ class GhDashedCircleBox extends StatelessWidget {
     final theme = GhTheme.of(context);
     return GhDashedBox(
       color: theme.outline.withValues(alpha: 0.4),
-      radius: BorderRadius.circular(16),
+      radius: BorderRadius.circular(theme.radiusCard),
       child: Container(
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: theme.overlay, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: theme.overlay, borderRadius: BorderRadius.circular(theme.radiusCard)),
         child: child,
       ),
     );
@@ -442,11 +442,11 @@ class _SortableCategoryListState extends State<SortableCategoryList> {
   Future<void> _submitEdit(String id) async {
     final trimmed = _editName.text.trim();
     if (trimmed.isEmpty) {
-      widget.onError('Category name is required.');
+      widget.onError(ghTr('category_name_required'));
       return;
     }
     if (widget.categories.any((c) => c.id != id && normalizeCategoryName(c.name) == normalizeCategoryName(trimmed))) {
-      widget.onError('A category with this name already exists.');
+      widget.onError(ghTr('category_name_taken'));
       return;
     }
     setState(() => _busy = true);
@@ -656,6 +656,7 @@ class _CategoryRowState extends State<_CategoryRow> {
     return GhPressable(
       onPressed: onPressed,
       semanticLabel: label,
+      tooltip: label,
       borderRadius: radius,
       builder: (context, states) => GhAnimatedBox(
         color: states.active ? (hoverBackground ?? theme.base) : (hoverBackground ?? theme.base).withValues(alpha: 0),
@@ -898,6 +899,7 @@ class _CategoryRowState extends State<_CategoryRow> {
             GhPressable(
               onPressed: widget.busy ? null : () => widget.onRemoveFolder(folder),
               semanticLabel: tr.unassign_folder_aria.args({'folder': folder}),
+              tooltip: tr.unassign_folder_aria.args({'folder': folder}),
               borderRadius: BorderRadius.circular(theme.radiusSm),
               builder: (context, states) => GhAnimatedBox(
                 color: states.active ? theme.danger.withValues(alpha: 0.1) : theme.danger.withValues(alpha: 0),

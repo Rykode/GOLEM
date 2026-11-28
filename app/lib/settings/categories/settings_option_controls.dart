@@ -85,7 +85,7 @@ class SettingsOutlineButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final radius = BorderRadius.circular(theme.radiusItem);
+    final radius = BorderRadius.circular(theme.radiusBtn);
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,

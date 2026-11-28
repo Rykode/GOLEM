@@ -27,11 +27,16 @@ class StorageSettings extends ConsumerStatefulWidget {
 
 class _StorageSettingsState extends ConsumerState<StorageSettings> {
   String? _scanMessage;
+  bool _scanning = false;
 
   void _save(AppSettings Function(AppSettings s) change) => saveSettings(ref, change).ignore();
 
   Future<void> _runScan(AppSettings settings) async {
-    setState(() => _scanMessage = _ts('scanning'));
+    if (_scanning) return;
+    setState(() {
+      _scanning = true;
+      _scanMessage = _ts('scanning');
+    });
     try {
       final results = await Future.wait([
         settings.projectScanDirs.isNotEmpty
@@ -46,7 +51,9 @@ class _StorageSettingsState extends ConsumerState<StorageSettings> {
       }
       await ref.read(projectsProvider.notifier).refresh();
     } catch (e) {
-      if (mounted) setState(() => _scanMessage = '$e');
+      if (mounted) setState(() => _scanMessage = settingsErrorText(e));
+    } finally {
+      if (mounted) setState(() => _scanning = false);
     }
   }
 
@@ -257,7 +264,11 @@ class _StorageSettingsState extends ConsumerState<StorageSettings> {
         Row(
           spacing: theme.space(3),
           children: [
-            SettingsOutlineButton(label: ghTr('scan_now'), icon: GhIcons.refresh, onPressed: () => _runScan(settings)),
+            SettingsOutlineButton(
+              label: ghTr('scan_now'),
+              icon: GhIcons.refresh,
+              onPressed: _scanning ? null : () => _runScan(settings),
+            ),
             if (scanMessage != null)
               Flexible(
                 child: Text(

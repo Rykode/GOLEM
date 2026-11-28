@@ -34,7 +34,7 @@ class DisplaySettings extends ConsumerWidget {
       await flushPendingSave();
       await Api.relaunch();
     } catch (e) {
-      ghToasts.pushToast(GhToastType.error, '$e');
+      ghToasts.reportError(e);
     }
   }
 

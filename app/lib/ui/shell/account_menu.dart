@@ -124,7 +124,7 @@ class _GhAccountMenuState extends State<GhAccountMenu> {
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.text(size: GhTextSize.xl, weight: FontWeight.w900, color: theme.ink, letterSpacingEm: -0.025),
+              style: theme.text(size: GhTextSize.xl, weight: GhWeight.bold, color: theme.ink, letterSpacingEm: -0.025),
             ),
           ),
           if (accounts.isNotEmpty) ...[
@@ -157,7 +157,7 @@ class _AccountsBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
     final divider = theme.outline.withValues(alpha: 0.4);
-    final radius = BorderRadius.circular(theme.rem(1));
+    final radius = BorderRadius.circular(theme.radiusItem);
     final textStyle = theme.text(size: GhTextSize.xs);
     final rows = <Widget>[];
     for (final (icon, label, username) in accounts) {

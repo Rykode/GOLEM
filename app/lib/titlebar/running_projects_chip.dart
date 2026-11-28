@@ -356,6 +356,7 @@ class _RunningProjectRowState extends State<_RunningProjectRow> {
               color: tokens.muted.withValues(alpha: 0.5),
               hoverColor: tokens.danger,
               hoverBackground: tokens.danger.withValues(alpha: 0.1),
+              tooltip: '${context.tr.common.stop} ${project.name}',
               semanticLabel: '${context.tr.common.stop} ${project.name}',
               onPressed: widget.onStop,
             ),

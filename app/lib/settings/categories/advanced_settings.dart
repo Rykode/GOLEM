@@ -36,7 +36,7 @@ class AdvancedSettings extends ConsumerWidget {
       await flushPendingSave();
       await Api.relaunch();
     } catch (e) {
-      ghToasts.pushToast(GhToastType.error, '$e');
+      ghToasts.reportError(e);
     }
   }
 
@@ -52,7 +52,7 @@ class AdvancedSettings extends ConsumerWidget {
     try {
       await ref.read(settingsProvider.notifier).resetToDefaults();
     } catch (e) {
-      ghToasts.pushToast(GhToastType.error, '$e');
+      ghToasts.reportError(e);
     }
   }
 
@@ -68,7 +68,7 @@ class AdvancedSettings extends ConsumerWidget {
     try {
       await Api.resetAppData();
     } catch (e) {
-      ghToasts.pushToast(GhToastType.error, '$e');
+      ghToasts.reportError(e);
       return;
     }
     try {
