@@ -262,9 +262,10 @@ class DashPanel extends StatelessWidget {
 }
 
 class DashEmptyCard extends StatelessWidget {
-  const DashEmptyCard({super.key, required this.text});
+  const DashEmptyCard({super.key, required this.text, this.error = false});
 
   final String text;
+  final bool error;
 
   @override
   Widget build(BuildContext context) {
@@ -578,8 +579,9 @@ class _DashKpiCardState extends State<DashKpiCard> {
         ? (widget.subDown ? theme.danger : theme.mint)
         : (hovered ? theme.muted : theme.muted.withValues(alpha: 0.4));
     final iconRotation = hovered ? 0.0 : -6 * math.pi / 180;
+    final motion = GhMotion.of(context);
     return AnimatedContainer(
-      duration: GhDurations.interactive,
+      duration: motion.css(GhDurations.interactive),
       transform: Matrix4.translationValues(0, clickable && hovered ? -2 : 0, 0),
       decoration: BoxDecoration(
         color: theme.surface,
@@ -624,7 +626,7 @@ class _DashKpiCardState extends State<DashKpiCard> {
                     ),
                     AnimatedRotation(
                       turns: iconRotation / (2 * math.pi),
-                      duration: GhDurations.interactive,
+                      duration: motion.css(GhDurations.interactive),
                       child: Container(
                         width: theme.space(9),
                         height: theme.space(9),

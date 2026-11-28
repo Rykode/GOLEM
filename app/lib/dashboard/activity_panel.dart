@@ -29,6 +29,7 @@ class _DashActivityPanelState extends State<DashActivityPanel> {
   ActivityRange _range = ActivityRange.weekly;
   List<(String, int)> _data = const [];
   bool _loading = true;
+  bool _failed = false;
   int _request = 0;
 
   @override
@@ -52,10 +53,16 @@ class _DashActivityPanelState extends State<DashActivityPanel> {
         setState(() {
           _data = [for (final (key, seconds) in list) (key, seconds.toInt())];
           _loading = false;
+          _failed = false;
         });
       },
       onError: (Object _) {
-        if (mounted && request == _request) setState(() => _loading = false);
+        if (!mounted || request != _request) return;
+        setState(() {
+          _data = const [];
+          _loading = false;
+          _failed = true;
+        });
       },
     );
   }
@@ -200,7 +207,7 @@ class _DashActivityPanelState extends State<DashActivityPanel> {
       DashInsightChip(
         icon: GhIcons.star,
         label: td('dashboard_insights_longest_streak'),
-        value: td('dashboard_insights_days', count: insights?.longestStreakDays ?? 0),
+        value: insights == null ? '—' : td('dashboard_insights_days', count: insights.longestStreakDays),
         tone: theme.amber,
       ),
       DashInsightChip(
@@ -223,6 +230,8 @@ class _DashActivityPanelState extends State<DashActivityPanel> {
         children: [
           if (_loading)
             _skeleton(theme)
+          else if (_failed)
+            DashEmptyCard(text: td('app_error_title'), error: true)
           else if (total == 0)
             DashEmptyCard(text: td('dashboard_${_range.id}_empty'))
           else
@@ -301,7 +310,7 @@ class _BarState extends State<_Bar> {
                   widthFactor: 1,
                   heightFactor: widget.fraction,
                   child: Semantics(
-                    label: td('dashboard_weekly_aria', args: {'label': duration}),
+                    label: '${widget.label}, ${td('dashboard_weekly_aria', args: {'label': duration})}',
                     child: DashGrowBar(
                       delay: widget.delay,
                       child: AnimatedOpacity(

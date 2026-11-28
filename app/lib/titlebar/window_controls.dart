@@ -4,6 +4,7 @@ import '../design/design.dart';
 
 import 'package:window_manager/window_manager.dart';
 
+import '../logic/platform.dart';
 import '../ui/core/i18n.dart';
 import '../window/app_window.dart';
 import 'title_bar_theme.dart';
@@ -196,6 +197,10 @@ class WindowControls extends StatelessWidget {
     }
     final idle = tokens.ink.withValues(alpha: 0.55);
     final hoverBackground = tokens.ink.withValues(alpha: 0.1);
+    // Windows caption buttons are 46 wide and fill the bar height, and react to a press with a
+    // background change only: no scale-down, no ripple.
+    final native = isWindows;
+    final width = native ? 46.0 : 44.0;
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -204,7 +209,7 @@ class WindowControls extends StatelessWidget {
           key: const ValueKey('window-minimize'),
           icon: GhIcons.minus,
           iconSize: 14,
-          width: 44,
+          width: width,
           height: null,
           radius: 0,
           color: idle,
@@ -212,13 +217,15 @@ class WindowControls extends StatelessWidget {
           hoverBackground: hoverBackground,
           tooltip: context.tr.common.minimize,
           semanticLabel: context.tr.common.minimize,
+          pressMotion: !native,
+          ripple: !native,
           onPressed: onMinimize,
         ),
         TitleBarIconButton(
           key: const ValueKey('window-maximize'),
           icon: isMaximized ? GhIcons.windowRestore : GhIcons.windowMaximize,
           iconSize: 12,
-          width: 44,
+          width: width,
           height: null,
           radius: 0,
           color: idle,
@@ -226,13 +233,15 @@ class WindowControls extends StatelessWidget {
           hoverBackground: hoverBackground,
           tooltip: maximizeLabel,
           semanticLabel: maximizeLabel,
+          pressMotion: !native,
+          ripple: !native,
           onPressed: onToggleMaximize,
         ),
         TitleBarIconButton(
           key: const ValueKey('window-close'),
           icon: GhIcons.x,
           iconSize: 14,
-          width: 44,
+          width: width,
           height: null,
           radius: 0,
           color: idle,
@@ -240,6 +249,8 @@ class WindowControls extends StatelessWidget {
           hoverBackground: tokens.danger,
           tooltip: context.tr.common.close,
           semanticLabel: context.tr.common.close,
+          pressMotion: !native,
+          ripple: !native,
           onPressed: onClose,
         ),
       ],
