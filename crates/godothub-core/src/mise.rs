@@ -816,12 +816,11 @@ pub fn sync_installed(app: &AppHandle) -> Result<Vec<InstalledGodotVersion>, Str
 }
 
 fn forget_version(app: &AppHandle, tag: &str) {
-    let mut registry = crate::godot_versions::read_registry(app);
-    let before = registry.len();
-    registry.retain(|v| v.tag != tag);
-    if registry.len() != before {
-        let _ = crate::godot_versions::write_registry(app, &registry);
-    }
+    let _ = crate::godot_versions::update_registry(app, |registry| {
+        let before = registry.len();
+        registry.retain(|v| v.tag != tag);
+        ((), registry.len() != before)
+    });
     crate::current_version::clear_if_current(app, tag);
     crate::current_version::remove_aliases_for_tag(app, tag);
 }

@@ -367,21 +367,35 @@ async fn download_archive(
     if !resp.status().is_success() {
         return Err(format!("The download returned HTTP {}", resp.status()));
     }
+    const CHUNK_STALL_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
     let mut file = fs::File::create(&partial).map_err(|e| e.to_string())?;
     let mut stream = resp.bytes_stream();
     let mut written = 0u64;
-    while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|e| e.to_string())?;
-        written += chunk.len() as u64;
-        if written > MAX_ASSET_DOWNLOAD_BYTES {
-            drop(file);
-            let _ = fs::remove_file(&partial);
-            return Err("This asset is too large to preview".into());
+    let downloaded: Result<(), String> = async {
+        // A body that stops sending for this long is treated as failed instead of hanging forever.
+        while let Some(chunk) = tokio::time::timeout(CHUNK_STALL_TIMEOUT, stream.next())
+            .await
+            .map_err(|_| "The download stalled".to_string())?
+        {
+            let chunk = chunk.map_err(|e| e.to_string())?;
+            written += chunk.len() as u64;
+            if written > MAX_ASSET_DOWNLOAD_BYTES {
+                return Err("This asset is too large to preview".into());
+            }
+            file.write_all(&chunk).map_err(|e| e.to_string())?;
         }
-        file.write_all(&chunk).map_err(|e| e.to_string())?;
+        Ok(())
     }
+    .await;
     drop(file);
-    fs::rename(&partial, &dest).map_err(|e| e.to_string())?;
+    if let Err(error) = downloaded {
+        let _ = fs::remove_file(&partial);
+        return Err(error);
+    }
+    if let Err(error) = fs::rename(&partial, &dest) {
+        let _ = fs::remove_file(&partial);
+        return Err(error.to_string());
+    }
     prune_archive_cache(dir, ARCHIVE_CACHE_MAX_FILES, ARCHIVE_CACHE_MAX_BYTES);
     Ok(dest)
 }

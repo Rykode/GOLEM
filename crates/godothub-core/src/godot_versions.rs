@@ -132,6 +132,18 @@ pub fn read_registry(app: &AppHandle) -> Vec<InstalledGodotVersion> {
     read_registry_at(&app.path().app_data_dir().expect("no app data dir"))
 }
 
+/// False when the registry file exists but cannot be parsed. Writers must stop in that case: the
+/// reader returns an empty list for it, and writing that back would erase every other entry.
+fn registry_readable_at(base: &Path) -> bool {
+    let file = base.join("godot-versions.json");
+    match fs::read_to_string(&file) {
+        Ok(text) => serde_json::from_str::<Vec<InstalledGodotVersion>>(&text).is_ok(),
+        Err(e) => e.kind() == std::io::ErrorKind::NotFound,
+    }
+}
+
+const REGISTRY_UNREADABLE: &str = "The installed versions list (godot-versions.json) could not be read, so it was left unchanged";
+
 pub fn read_registry_at(base: &Path) -> Vec<InstalledGodotVersion> {
     let file = base.join("godot-versions.json");
     if !file.exists() {
@@ -147,7 +159,14 @@ pub fn read_registry_at(base: &Path) -> Vec<InstalledGodotVersion> {
         .collect()
 }
 
+/// Two installs can finish together; without this one read-modify-write loses the other's entry.
+static REGISTRY_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 pub fn register_version_at(base: &Path, version: InstalledGodotVersion) -> Result<bool, String> {
+    let _guard = REGISTRY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if !registry_readable_at(base) {
+        return Err(REGISTRY_UNREADABLE.into());
+    }
     let mut list = read_registry_at(base);
     if list
         .iter()
@@ -348,9 +367,31 @@ pub fn write_registry(app: &AppHandle, list: &Vec<InstalledGodotVersion>) -> Res
     persist::write_json(&registry_file(app), list).map_err(|e| e.to_string())
 }
 
+/// Read-modify-write of the version registry under the registry lock. `change` returns its
+/// result and whether it modified the list; the file is only written when it did.
+pub fn update_registry<R>(
+    app: &AppHandle,
+    change: impl FnOnce(&mut Vec<InstalledGodotVersion>) -> (R, bool),
+) -> Result<R, String> {
+    let _guard = REGISTRY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if !registry_readable_at(&app.path().app_data_dir().expect("no app data dir")) {
+        return Err(REGISTRY_UNREADABLE.into());
+    }
+    let mut list = read_registry(app);
+    let (result, changed) = change(&mut list);
+    if changed {
+        write_registry(app, &list)?;
+    }
+    Ok(result)
+}
+
 pub const CUSTOM_BUILD: &str = "custom";
 
 pub fn register_version(app: &AppHandle, version: InstalledGodotVersion) -> Result<bool, String> {
+    let _guard = REGISTRY_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if !registry_readable_at(&app.path().app_data_dir().expect("no app data dir")) {
+        return Err(REGISTRY_UNREADABLE.into());
+    }
     let mut list = read_registry(app);
     if list
         .iter()
@@ -1590,12 +1631,12 @@ fn migrate_mono_tags_in_place(
 }
 
 pub fn migrate_mono_tags(app: &AppHandle) {
-    let mut list = read_registry(app);
     let mut projects = crate::projects::read_projects(app);
-    let (registry_changed, projects_changed) = migrate_mono_tags_in_place(&mut list, &mut projects);
-    if registry_changed {
-        let _ = write_registry(app, &list);
-    }
+    let projects_changed = update_registry(app, |list| {
+        let (registry_changed, projects_changed) = migrate_mono_tags_in_place(list, &mut projects);
+        (projects_changed, registry_changed)
+    })
+    .unwrap_or(false);
     if projects_changed {
         let _ = crate::projects::write_projects(app, &projects);
     }
@@ -1667,17 +1708,15 @@ pub fn rename_godot_version(
     tag: String,
     custom_name: Option<String>,
 ) -> Result<InstalledGodotVersion, String> {
-    let mut list = read_registry(&app);
-    let entry = list
-        .iter_mut()
-        .find(|v| v.tag == tag)
-        .ok_or("Version not found")?;
-    entry.custom_name = custom_name
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty());
-    let updated = entry.clone();
-    write_registry(&app, &list)?;
-    Ok(updated)
+    update_registry(&app, |list| {
+        let Some(entry) = list.iter_mut().find(|v| v.tag == tag) else {
+            return (Err("Version not found".to_string()), false);
+        };
+        entry.custom_name = custom_name
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty());
+        (Ok(entry.clone()), true)
+    })?
 }
 
 pub struct LaunchedEditor {
@@ -1833,13 +1872,10 @@ pub async fn delete_godot_version(app: AppHandle, tag: String) -> Result<(), Str
 }
 
 pub(crate) fn delete_godot_version_blocking(app: AppHandle, tag: String) -> Result<(), String> {
-    let mut list = read_registry(&app);
-    let idx = list
-        .iter()
-        .position(|v| v.tag == tag)
-        .ok_or("Version not found")?;
-    let removed = list.remove(idx);
-    write_registry(&app, &list)?;
+    let removed = update_registry(&app, |list| match list.iter().position(|v| v.tag == tag) {
+        Some(idx) => (Ok(list.remove(idx)), true),
+        None => (Err("Version not found".to_string()), false),
+    })??;
     crate::current_version::clear_if_current(&app, &removed.tag);
     crate::current_version::remove_aliases_for_tag(&app, &removed.tag);
 
@@ -1986,14 +2022,19 @@ pub async fn get_github_rate_limit(app: AppHandle) -> Result<RateLimitInfo, Stri
 }
 
 pub fn prune_missing(app: &AppHandle) -> Vec<InstalledGodotVersion> {
-    let list = read_registry(app);
-    let (kept, removed): (Vec<InstalledGodotVersion>, Vec<InstalledGodotVersion>) = list
-        .into_iter()
-        .partition(|v| Path::new(&v.executable_path).exists());
-    if !removed.is_empty() {
-        let _ = write_registry(app, &kept);
-    }
-    kept
+    // `kept` is taken out of the closure so a failed write (a locked file) still returns the
+    // versions that exist, instead of an empty list.
+    let mut kept_out = Vec::new();
+    let _ = update_registry(app, |list| {
+        let (kept, removed): (Vec<InstalledGodotVersion>, Vec<InstalledGodotVersion>) = std::mem::take(list)
+            .into_iter()
+            .partition(|v| Path::new(&v.executable_path).exists());
+        let changed = !removed.is_empty();
+        *list = kept.clone();
+        kept_out = kept;
+        ((), changed)
+    });
+    kept_out
 }
 
 #[cfg(target_os = "windows")]
@@ -2322,5 +2363,50 @@ mod download_tests {
         let from_file = sha512_file(&path).unwrap();
         let _ = fs::remove_file(&path);
         assert_eq!(from_file, sha512_hex(b"abc"));
+    }
+}
+
+#[cfg(test)]
+mod registry_guard_tests {
+    use super::*;
+
+    fn temp_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("godothub-registry-{name}-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn version(path: &str) -> InstalledGodotVersion {
+        InstalledGodotVersion {
+            tag: path.into(),
+            version: "4.4".into(),
+            executable_path: path.into(),
+            is_mono: false,
+            installed_at: String::new(),
+            custom_name: None,
+            install_root: None,
+            supports_console: false,
+            managed_by: None,
+        }
+    }
+
+    #[test]
+    fn a_registry_that_cannot_be_parsed_is_not_overwritten() {
+        let base = temp_dir("corrupt");
+        fs::write(base.join("godot-versions.json"), "{ not json").unwrap();
+        assert!(register_version_at(&base, version("/a/godot")).is_err());
+        assert_eq!(fs::read_to_string(base.join("godot-versions.json")).unwrap(), "{ not json");
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn a_missing_registry_is_created_and_entries_accumulate() {
+        let base = temp_dir("fresh");
+        assert!(register_version_at(&base, version("/a/godot")).unwrap());
+        assert!(register_version_at(&base, version("/b/godot")).unwrap());
+        assert!(!register_version_at(&base, version("/a/godot")).unwrap());
+        let paths: Vec<String> = read_registry_at(&base).into_iter().map(|v| v.executable_path).collect();
+        assert_eq!(paths.len(), 2);
+        let _ = fs::remove_dir_all(&base);
     }
 }

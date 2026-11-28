@@ -123,14 +123,46 @@ fn create_file(path: &Path, private: bool) -> std::io::Result<File> {
     }
 }
 
+/// Replaces `to` with `from`. On Windows the target can be held open for a moment by
+/// antivirus, the search indexer or another process, which makes the rename fail with
+/// access denied, so a few short retries are made before giving up.
+fn rename_over(from: &Path, to: &Path) -> std::io::Result<()> {
+    let mut attempt = 0;
+    loop {
+        match fs::rename(from, to) {
+            Ok(()) => return Ok(()),
+            // 5 = access denied (target held open), 32 = sharing violation (temp file still being
+            // scanned). The latter has no ErrorKind of its own, so match the raw code.
+            Err(e) if cfg!(windows) && matches!(e.raw_os_error(), Some(5) | Some(32)) && attempt < 5 => {
+                attempt += 1;
+                std::thread::sleep(std::time::Duration::from_millis(20 * attempt));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+/// One writer per target at a time: every writer of a file shares the same temp name, so
+/// two overlapping writes would truncate each other's temp file. This is separate from
+/// `file_lock`, which `update_json` holds across its whole read-modify-write.
+fn write_lock(path: &Path) -> Arc<Mutex<()>> {
+    static REGISTRY: OnceLock<Mutex<HashMap<PathBuf, Arc<Mutex<()>>>>> = OnceLock::new();
+    let registry = REGISTRY.get_or_init(|| Mutex::new(HashMap::new()));
+    let key = lock_key(path);
+    let mut map = registry.lock().unwrap_or_else(|e| e.into_inner());
+    map.entry(key).or_insert_with(|| Arc::new(Mutex::new(()))).clone()
+}
+
 fn write_bytes_with(path: &Path, bytes: &[u8], private: bool) -> AppResult<()> {
+    let lock = write_lock(path);
+    let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
     let tmp = tmp_path(path);
     {
         let mut file = create_file(&tmp, private)?;
         file.write_all(bytes)?;
         file.sync_all()?;
     }
-    if let Err(e) = fs::rename(&tmp, path) {
+    if let Err(e) = rename_over(&tmp, path) {
         let _ = fs::remove_file(&tmp);
         return Err(e.into());
     }
@@ -239,17 +271,21 @@ pub fn load_json<T: DeserializeOwned + Default + Versioned>(path: &Path) -> Load
     }
 }
 
-fn file_lock(path: &Path) -> Arc<Mutex<()>> {
-    static REGISTRY: OnceLock<Mutex<HashMap<PathBuf, Arc<Mutex<()>>>>> = OnceLock::new();
-    let registry = REGISTRY.get_or_init(|| Mutex::new(HashMap::new()));
-    // Key on the canonical parent directory plus the file name so the same file
-    // maps to the same lock even before it exists on disk.
-    let key = match path.parent() {
+/// Key on the canonical parent directory plus the file name so the same file
+/// maps to the same lock even before it exists on disk.
+fn lock_key(path: &Path) -> PathBuf {
+    match path.parent() {
         Some(parent) => fs::canonicalize(parent)
             .unwrap_or_else(|_| parent.to_path_buf())
             .join(path.file_name().unwrap_or_default()),
         None => path.to_path_buf(),
-    };
+    }
+}
+
+fn file_lock(path: &Path) -> Arc<Mutex<()>> {
+    static REGISTRY: OnceLock<Mutex<HashMap<PathBuf, Arc<Mutex<()>>>>> = OnceLock::new();
+    let registry = REGISTRY.get_or_init(|| Mutex::new(HashMap::new()));
+    let key = lock_key(path);
     let mut map = registry.lock().unwrap_or_else(|e| e.into_inner());
     map.entry(key)
         .or_insert_with(|| Arc::new(Mutex::new(())))
