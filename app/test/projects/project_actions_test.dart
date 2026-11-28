@@ -336,7 +336,9 @@ void main() {
       );
       await openModal(tester, (close) => ProjectSizeModal(projectPath: demo.path, onClose: close));
       expect(find.text('art'), findsOneWidget);
-      expect(find.text('2.0 MB'), findsOneWidget);
+      // The folder row and the summary's total (2.0 MB plus a 4 KB file) both read 2.0 MB.
+      expect(find.text('2.0 MB'), findsNWidgets(2));
+      expect(find.text(ghTr('project_size_total')), findsOneWidget);
       expect(find.text('hero.png'), findsNothing);
       expect(tester.getTopLeft(find.text('art')).dy, lessThan(tester.getTopLeft(find.text('readme.md')).dy));
       await tester.tap(find.bySemanticsLabel(ghTr('expand')));
@@ -351,6 +353,78 @@ void main() {
       );
       expect(find.text(ghTr('time_weekly_empty')), findsOneWidget);
       expect(find.text(ghTr('time_today')), findsOneWidget);
+    });
+
+    testWidgets('size modal shows the breakdown by file type when the core reports it', (tester) async {
+      rust
+        ..on(
+          'crateApiProjectsGetProjectFileTree',
+          ({required String path}) async => [ProjectFileEntry(path: 'art/hero.png', isDir: false, size: BigInt.from(3 * 1024 * 1024))],
+        )
+        ..on(
+          'crateApiProjectsGetProjectSize',
+          ({required String path}) async => ProjectSizeInfo(
+            totalSize: BigInt.from(4 * 1024 * 1024),
+            fileCount: BigInt.from(12),
+            categories: [
+              FileSizeCategory(label: 'Images', size: BigInt.from(3 * 1024 * 1024), count: BigInt.from(1)),
+              FileSizeCategory(label: 'Scripts', size: BigInt.from(1024 * 1024), count: BigInt.from(11)),
+            ],
+          ),
+        );
+      await openModal(tester, (close) => ProjectSizeModal(projectPath: demo.path, onClose: close));
+      expect(find.text('4.0 MB'), findsOneWidget);
+      expect(find.text(ghTr('file_count', count: 12)), findsOneWidget);
+      expect(find.text(ghTr('project_size_cat_images')), findsOneWidget);
+      expect(find.text(ghTr('project_size_cat_scripts')), findsOneWidget);
+      expect(find.textContaining('75%'), findsOneWidget);
+    });
+
+    testWidgets('time tracker shows the week, the daily chart and the insights', (tester) async {
+      final now = DateTime.now();
+      final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+      String key(int i) {
+        final d = monday.add(Duration(days: i));
+        return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      }
+
+      final seconds = [1500, 0, 5400, 900, 537, 0, 0];
+      await openModal(
+        tester,
+        (close) => TimeTrackerModal(
+          project: demo,
+          onClose: close,
+          loadActivity: (_) async => [for (var i = 0; i < 7; i++) (key(i), BigInt.from(seconds[i]))],
+        ),
+      );
+      expect(find.text(ghTr('time_this_week')), findsOneWidget);
+      expect(find.text(ghTr('time_today')), findsOneWidget);
+      expect(find.text(ghTr('time_all_time')), findsOneWidget);
+      expect(find.text(ghTr('time_best_day')), findsOneWidget);
+      expect(find.text('1h 30m'), findsWidgets);
+      expect(find.text(ghTr('time_weekly_empty')), findsNothing);
+      expect(find.text(ghTr('time_tracking_now')), findsNothing);
+    });
+
+    testWidgets('time tracker marks a running session as tracking now', (tester) async {
+      final running = Project(
+        id: 'p1',
+        name: 'Demo',
+        path: 'C:/games/demo',
+        godotVersion: '4.3',
+        createdAt: '2026-01-01T00:00:00Z',
+        pinned: false,
+        sortOrder: 0,
+        launchArguments: '',
+        tags: const [],
+        totalTimeSeconds: BigInt.from(7200),
+        timeTodaySeconds: BigInt.zero,
+        timeWeekSeconds: BigInt.zero,
+        missing: false,
+        sessionStartedAtMs: BigInt.from(DateTime.now().millisecondsSinceEpoch - 60000),
+      );
+      await openModal(tester, (close) => TimeTrackerModal(project: running, onClose: close, loadActivity: (_) async => const []));
+      expect(find.text(ghTr('time_tracking_now')), findsOneWidget);
     });
 
     testWidgets('addons lists installed addons and offers updates after a check', (tester) async {
