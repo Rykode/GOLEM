@@ -595,6 +595,15 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                   if (options.showTime) ..._timeButton(context, theme),
                   ...sizeChip,
                   ...categoryChip,
+                  // Last in the row, and its space is reserved while hidden so nothing shifts when it
+                  // appears on hover.
+                  Visibility(
+                    visible: project.pinned || reveal,
+                    maintainSize: true,
+                    maintainAnimation: true,
+                    maintainState: true,
+                    child: _pinButton(context, theme),
+                  ),
                 ],
               ),
             ),
