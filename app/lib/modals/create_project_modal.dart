@@ -276,13 +276,26 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
 
   Widget _section(GhTheme theme, String label, List<Widget> chips, {Widget? after}) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: theme.space(2),
+    spacing: theme.space(2.5),
     children: [
       GhFieldLabel(label),
       Wrap(spacing: theme.space(1.5), runSpacing: theme.space(1.5), children: chips),
       ?after,
     ],
   );
+
+  /// A flat group of related fields. The dialog is a stack of these instead of one long form.
+  Widget _panel(GhTheme theme, List<Widget> children) => Container(
+    padding: EdgeInsets.all(theme.space(4)),
+    decoration: BoxDecoration(
+      color: theme.raised,
+      borderRadius: BorderRadius.circular(theme.radiusCard),
+      border: Border.all(color: theme.line.withValues(alpha: 0.7)),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: theme.space(4), children: children),
+  );
+
+  Widget _rule(GhTheme theme) => Container(height: 1, color: theme.line.withValues(alpha: 0.7));
 
   Widget _switchRow(
     GhTheme theme, {
@@ -357,7 +370,7 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
 
   Widget _iconTile(GhTheme theme, Translations$common$en_US tr) {
     final icon = _iconPreview;
-    final size = theme.space(16);
+    final size = theme.space(14);
     final radius = BorderRadius.circular(theme.radiusBtn);
     return Column(
       spacing: theme.space(1),
@@ -373,7 +386,7 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
               width: size,
               height: size,
               alignment: Alignment.center,
-              color: theme.overlay,
+              color: theme.base,
               borderRadius: radius,
               border: Border.all(color: states.active ? theme.accentDim : theme.outline.withValues(alpha: 0.5)),
               child: ClipRRect(
@@ -386,8 +399,8 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
                         children: [
                           SvgPicture.string(
                             '<svg viewBox="0 0 24 24" fill="none" stroke="${_hex(states.active ? theme.accentBright : theme.muted)}" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="$_iconPresetPath"/></svg>',
-                            width: theme.space(6),
-                            height: theme.space(6),
+                            width: theme.space(4.5),
+                            height: theme.space(4.5),
                           ),
                           Text(
                             tr.choose_icon,
@@ -419,103 +432,94 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
 
   Widget _versionControl(GhTheme theme, Translations$common$en_US tr, bool locked) {
     final auth = _gitAuth;
-    return Container(
-      padding: EdgeInsets.all(theme.space(4)),
-      decoration: BoxDecoration(
-        color: theme.overlay,
-        borderRadius: BorderRadius.circular(theme.radiusItem),
-        border: Border.all(color: theme.outline.withValues(alpha: 0.5)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: theme.space(3.5),
-        children: [
-          _switchRow(
-            theme,
-            label: tr.init_git_label,
-            description: _gitAvailable ? tr.init_git_desc : tr.init_git_unavailable,
-            checked: _initGit,
-            disabled: locked || !_gitAvailable,
-            onChanged: (v) => setState(() {
-              _initGit = v;
-              if (!v) _remoteEnabled = false;
-            }),
-          ),
-          if (_initGit && _gitAvailable) ...[
-            Wrap(
-              spacing: theme.space(5),
-              runSpacing: theme.space(2),
-              children: [
-                GhCheckbox(
-                  checked: _gitignore,
-                  disabled: _busy,
-                  onChanged: (v) => setState(() => _gitignore = v),
-                  child: Text(tr.git_option_gitignore),
-                ),
-                GhCheckbox(
-                  checked: _gitattributes,
-                  disabled: _busy,
-                  onChanged: (v) => setState(() => _gitattributes = v),
-                  child: Text(tr.git_option_gitattributes),
-                ),
-                GhCheckbox(
-                  checked: _readme,
-                  disabled: _busy,
-                  onChanged: (v) => setState(() => _readme = v),
-                  child: Text(tr.git_option_readme),
-                ),
-              ],
-            ),
-            _section(theme, tr.git_option_license, [
-              GhChoiceChip(
-                label: tr.git_option_no_license,
-                active: _license.isEmpty,
-                tone: GhChoiceTone.muted,
-                onPressed: () => setState(() => _license = ''),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: theme.space(3.5),
+      children: [
+        _switchRow(
+          theme,
+          label: tr.init_git_label,
+          description: _gitAvailable ? tr.init_git_desc : tr.init_git_unavailable,
+          checked: _initGit,
+          disabled: locked || !_gitAvailable,
+          onChanged: (v) => setState(() {
+            _initGit = v;
+            if (!v) _remoteEnabled = false;
+          }),
+        ),
+        if (_initGit && _gitAvailable) ...[
+          Wrap(
+            spacing: theme.space(5),
+            runSpacing: theme.space(2),
+            children: [
+              GhCheckbox(
+                checked: _gitignore,
+                disabled: _busy,
+                onChanged: (v) => setState(() => _gitignore = v),
+                child: Text(tr.git_option_gitignore),
               ),
-              for (final lic in _licenses)
-                GhChoiceChip(label: lic, active: _license == lic, onPressed: () => setState(() => _license = lic)),
-            ]),
-            if (_hasRemoteAuth) ...[
-              Container(height: 1, color: theme.line),
-              _switchRow(
-                theme,
-                label: tr.create_remote_label,
-                description: tr.create_remote_desc,
-                checked: _remoteEnabled,
-                disabled: locked,
-                onChanged: (v) => setState(() => _remoteEnabled = v),
+              GhCheckbox(
+                checked: _gitattributes,
+                disabled: _busy,
+                onChanged: (v) => setState(() => _gitattributes = v),
+                child: Text(tr.git_option_gitattributes),
               ),
-              if (_remoteEnabled)
-                Wrap(
-                  spacing: theme.space(1.5),
-                  runSpacing: theme.space(1.5),
-                  children: [
-                    if (auth?.github != null)
-                      GhChoiceChip(
-                        label: 'GitHub',
-                        active: _remoteProvider == 'github',
-                        onPressed: () => setState(() => _remoteProvider = 'github'),
-                      ),
-                    if (auth?.gitlab != null)
-                      GhChoiceChip(
-                        label: 'GitLab',
-                        active: _remoteProvider == 'gitlab',
-                        onPressed: () => setState(() => _remoteProvider = 'gitlab'),
-                      ),
-                    for (final private in const [true, false])
-                      GhChoiceChip(
-                        label: private ? tr.remote_private : tr.remote_public,
-                        active: _remotePrivate == private,
-                        tone: GhChoiceTone.mint,
-                        onPressed: () => setState(() => _remotePrivate = private),
-                      ),
-                  ],
-                ),
+              GhCheckbox(
+                checked: _readme,
+                disabled: _busy,
+                onChanged: (v) => setState(() => _readme = v),
+                child: Text(tr.git_option_readme),
+              ),
             ],
+          ),
+          _section(theme, tr.git_option_license, [
+            GhChoiceChip(
+              label: tr.git_option_no_license,
+              active: _license.isEmpty,
+              tone: GhChoiceTone.muted,
+              onPressed: () => setState(() => _license = ''),
+            ),
+            for (final lic in _licenses) GhChoiceChip(label: lic, active: _license == lic, onPressed: () => setState(() => _license = lic)),
+          ]),
+          if (_hasRemoteAuth) ...[
+            Container(height: 1, color: theme.line),
+            _switchRow(
+              theme,
+              label: tr.create_remote_label,
+              description: tr.create_remote_desc,
+              checked: _remoteEnabled,
+              disabled: locked,
+              onChanged: (v) => setState(() => _remoteEnabled = v),
+            ),
+            if (_remoteEnabled)
+              Wrap(
+                spacing: theme.space(1.5),
+                runSpacing: theme.space(1.5),
+                children: [
+                  if (auth?.github != null)
+                    GhChoiceChip(
+                      label: 'GitHub',
+                      active: _remoteProvider == 'github',
+                      onPressed: () => setState(() => _remoteProvider = 'github'),
+                    ),
+                  if (auth?.gitlab != null)
+                    GhChoiceChip(
+                      label: 'GitLab',
+                      active: _remoteProvider == 'gitlab',
+                      onPressed: () => setState(() => _remoteProvider = 'gitlab'),
+                    ),
+                  for (final private in const [true, false])
+                    GhChoiceChip(
+                      label: private ? tr.remote_private : tr.remote_public,
+                      active: _remotePrivate == private,
+                      tone: GhChoiceTone.mint,
+                      onPressed: () => setState(() => _remotePrivate = private),
+                    ),
+                ],
+              ),
           ],
         ],
-      ),
+      ],
     );
   }
 
@@ -526,117 +530,119 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
     final hasName = _name.text.trim().isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: theme.space(5),
+      spacing: theme.space(4),
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: theme.space(4),
-          children: [
-            Column(
-              children: [
-                ExcludeSemantics(
-                  child: Visibility(
-                    visible: false,
-                    maintainSize: true,
-                    maintainAnimation: true,
-                    maintainState: true,
-                    child: GhFieldLabel(tr.project_name_label, inset: true),
+        _panel(theme, [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: theme.space(4),
+            children: [
+              Column(
+                children: [
+                  ExcludeSemantics(
+                    child: Visibility(
+                      visible: false,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: GhFieldLabel(tr.project_name_label, inset: true),
+                    ),
+                  ),
+                  SizedBox(height: theme.space(1.5)),
+                  _iconTile(theme, tr),
+                ],
+              ),
+              Expanded(
+                child: GhLabelledField(
+                  label: tr.project_name_label,
+                  error: nameError,
+                  hint: hasName ? ghTr('create_project_path_preview', args: {'path': _targetPath}) : tr.folder_name_hint,
+                  child: GhFieldInput(
+                    controller: _name,
+                    focusNode: _nameNode,
+                    autofocus: true,
+                    mono: true,
+                    placeholder: _placeholder,
+                    onSubmitted: (_) => _submit(),
                   ),
                 ),
-                SizedBox(height: theme.space(1.5)),
-                _iconTile(theme, tr),
-              ],
-            ),
-            Expanded(
-              child: GhLabelledField(
-                label: tr.project_name_label,
-                error: nameError,
-                hint: hasName ? ghTr('create_project_path_preview', args: {'path': _targetPath}) : tr.folder_name_hint,
-                child: GhFieldInput(
-                  controller: _name,
-                  focusNode: _nameNode,
-                  autofocus: true,
-                  mono: true,
-                  placeholder: _placeholder,
-                  onSubmitted: (_) => _submit(),
+              ),
+            ],
+          ),
+          GhPathField(
+            key: const ValueKey('create-project-location'),
+            controller: _location,
+            kind: GhPathKind.folder,
+            label: tr.project_location_label,
+            error: locationError,
+            enabled: !locked,
+            onCommitted: (path) => setState(() => _checkedLocation = path),
+          ),
+        ]),
+        _panel(theme, [
+          _section(
+            theme,
+            tr.godot_version_label,
+            [
+              for (final v in versions)
+                GhChoiceChip(
+                  label: (v.customName?.isNotEmpty ?? false) ? v.customName! : v.tag,
+                  active: _version == v.tag,
+                  tone: GhChoiceTone.mint,
+                  dotColor: theme.mint,
+                  onPressed: () => setState(() => _version = v.tag),
+                  trailing: v.isMono
+                      ? Container(
+                          padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
+                          decoration: BoxDecoration(
+                            color: theme.mint.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(theme.radiusMd),
+                            border: Border.all(color: theme.mint.withValues(alpha: 0.25)),
+                          ),
+                          child: Text(
+                            'MONO',
+                            style: theme.text(size: GhTextSize.x4s, weight: GhWeight.bold, color: theme.mintText, letterSpacingEm: 0.05),
+                          ),
+                        )
+                      : null,
                 ),
-              ),
-            ),
-          ],
-        ),
-        GhPathField(
-          key: const ValueKey('create-project-location'),
-          controller: _location,
-          kind: GhPathKind.folder,
-          label: tr.project_location_label,
-          error: locationError,
-          enabled: !locked,
-          onCommitted: (path) => setState(() => _checkedLocation = path),
-        ),
-        _section(
-          theme,
-          tr.godot_version_label,
-          [
-            for (final v in versions)
-              GhChoiceChip(
-                label: (v.customName?.isNotEmpty ?? false) ? v.customName! : v.tag,
-                active: _version == v.tag,
-                tone: GhChoiceTone.mint,
-                dotColor: theme.mint,
-                onPressed: () => setState(() => _version = v.tag),
-                trailing: v.isMono
-                    ? Container(
-                        padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
-                        decoration: BoxDecoration(
-                          color: theme.mint.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(theme.radiusMd),
-                          border: Border.all(color: theme.mint.withValues(alpha: 0.25)),
-                        ),
-                        child: Text(
-                          'MONO',
-                          style: theme.text(size: GhTextSize.x4s, weight: GhWeight.bold, color: theme.mintText, letterSpacingEm: 0.05),
-                        ),
-                      )
-                    : null,
-              ),
-          ],
-          after: versions.isEmpty
-              ? Text(
-                  tr.no_engine_warning,
-                  style: theme.text(size: GhTextSize.xs, color: theme.amberText),
-                )
-              : null,
-        ),
-        if (_templates.isNotEmpty)
-          _section(theme, tr.template_optional, [
-            GhChoiceChip(label: tr.blank_template, active: _templateId == null, onPressed: () => setState(() => _templateId = null)),
-            for (final tpl in _templates)
-              _TemplateChip(
-                template: tpl,
-                active: _templateId == tpl.id,
-                onPressed: () => setState(() => _templateId = tpl.id),
-                onPreview: () => showGhModal<void>(
-                  context,
-                  (modal) => TemplatePreviewModal(template: tpl, onClose: () => Navigator.of(modal).pop()),
-                ).ignore(),
-              ),
-          ]),
-        if (widget.categoriesEnabled)
-          _section(theme, tr.category_optional, [
-            GhChoiceChip(label: tr.no_category_label, active: _category == null, onPressed: () => setState(() => _category = null)),
-            for (final cat in widget.categories)
-              GhChoiceChip(
-                label: cat.name,
-                active: _category == cat.name,
-                dotColor: colorFromHex(cat.color),
-                onPressed: () => setState(() => _category = cat.name),
-              ),
-          ]),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: theme.space(2),
-          children: [GhFieldLabel(ghTr('create_project_version_control')), _versionControl(theme, tr, locked)],
-        ),
+            ],
+            after: versions.isEmpty
+                ? Text(
+                    tr.no_engine_warning,
+                    style: theme.text(size: GhTextSize.xs, color: theme.amberText),
+                  )
+                : null,
+          ),
+          if (_templates.isNotEmpty) _rule(theme),
+          if (_templates.isNotEmpty)
+            _section(theme, tr.template_optional, [
+              GhChoiceChip(label: tr.blank_template, active: _templateId == null, onPressed: () => setState(() => _templateId = null)),
+              for (final tpl in _templates)
+                _TemplateChip(
+                  template: tpl,
+                  active: _templateId == tpl.id,
+                  onPressed: () => setState(() => _templateId = tpl.id),
+                  onPreview: () => showGhModal<void>(
+                    context,
+                    (modal) => TemplatePreviewModal(template: tpl, onClose: () => Navigator.of(modal).pop()),
+                  ).ignore(),
+                ),
+            ]),
+          if (widget.categoriesEnabled) _rule(theme),
+          if (widget.categoriesEnabled)
+            _section(theme, tr.category_optional, [
+              GhChoiceChip(label: tr.no_category_label, active: _category == null, onPressed: () => setState(() => _category = null)),
+              for (final cat in widget.categories)
+                GhChoiceChip(
+                  label: cat.name,
+                  active: _category == cat.name,
+                  dotColor: colorFromHex(cat.color),
+                  onPressed: () => setState(() => _category = cat.name),
+                ),
+            ]),
+        ]),
+        _panel(theme, [GhFieldLabel(ghTr('create_project_version_control')), _versionControl(theme, tr, locked)]),
       ],
     );
   }
@@ -740,7 +746,6 @@ class _TemplateChipState extends State<_TemplateChip> {
                     color: theme.surface,
                     borderRadius: BorderRadius.circular(size),
                     border: Border.all(color: states.active ? theme.accentDim : theme.line),
-                    boxShadow: GhShadows.md(),
                     alignment: Alignment.center,
                     child: GhIcon(GhIcons.bookOpen, size: theme.space(3), color: states.active ? theme.accentBright : theme.muted),
                   ),
