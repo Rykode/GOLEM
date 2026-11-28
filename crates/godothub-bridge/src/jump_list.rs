@@ -2,18 +2,33 @@ use std::sync::{Mutex, OnceLock};
 
 use godothub_core::recent::RecentProject;
 
-pub(crate) fn refresh(projects: Vec<RecentProject>) {
+fn last_applied() -> &'static Mutex<Option<Vec<RecentProject>>> {
     static LAST: OnceLock<Mutex<Option<Vec<RecentProject>>>> = OnceLock::new();
-    let mut last = LAST
-        .get_or_init(|| Mutex::new(None))
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    LAST.get_or_init(|| Mutex::new(None))
+}
+
+pub(crate) fn refresh(projects: Vec<RecentProject>) {
+    let last = last_applied().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     if last.as_ref() == Some(&projects) {
         return;
     }
-    *last = Some(projects.clone());
     drop(last);
-    platform::apply(projects);
+    let seq = NEWEST.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+    platform::apply(projects, seq);
+}
+
+/// The newest refresh asked for. A build for an older list that has not started yet is skipped, so
+/// two quick refreshes cannot finish in the wrong order and leave the older list showing.
+static NEWEST: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+#[cfg_attr(not(windows), allow(dead_code))]
+fn is_newest(seq: u64) -> bool {
+    NEWEST.load(std::sync::atomic::Ordering::SeqCst) == seq
+}
+
+/// Remembers the list once it was actually built, so a failed build is retried on the next refresh.
+fn record_applied(projects: Vec<RecentProject>) {
+    *last_applied().lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(projects);
 }
 
 #[cfg(windows)]
@@ -35,11 +50,18 @@ mod platform {
         SHStrDupW, ShellLink,
     };
 
-    pub(super) fn apply(projects: Vec<RecentProject>) {
+    pub(super) fn apply(projects: Vec<RecentProject>, seq: u64) {
+        // One build at a time: overlapping BeginList/CommitList calls interleave and corrupt each other.
+        static BUILD: std::sync::Mutex<()> = std::sync::Mutex::new(());
         std::thread::spawn(move || unsafe {
+            let _build = BUILD.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            if !super::is_newest(seq) {
+                return;
+            }
             let initialized = CoInitializeEx(None, COINIT_APARTMENTTHREADED).is_ok();
-            if let Err(error) = build(&projects) {
-                eprintln!("Could not update the jump list: {error}");
+            match build(&projects) {
+                Ok(()) => super::record_applied(projects),
+                Err(error) => eprintln!("Could not update the jump list: {error}"),
             }
             if initialized {
                 CoUninitialize();
@@ -104,5 +126,7 @@ mod platform {
 mod platform {
     use super::RecentProject;
 
-    pub(super) fn apply(_projects: Vec<RecentProject>) {}
+    pub(super) fn apply(projects: Vec<RecentProject>, _seq: u64) {
+        super::record_applied(projects);
+    }
 }

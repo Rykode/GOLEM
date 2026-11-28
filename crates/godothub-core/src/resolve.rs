@@ -22,6 +22,31 @@ pub struct Engine {
     pub source: EngineSource,
 }
 
+/// `fs::canonicalize` returns `\\?\C:\...` on Windows. That form is fine for the OS, but it
+/// leaks into messages and Godot arguments and never compares equal to the plain path, so
+/// strip it back to `C:\...` (or `\\server\share\...`) when the result is for display or
+/// for handing to another program.
+pub fn plain_path(path: PathBuf) -> PathBuf {
+    #[cfg(windows)]
+    {
+        let text = path.to_string_lossy();
+        if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+            return PathBuf::from(format!(r"\\{rest}"));
+        }
+        if let Some(rest) = text.strip_prefix(r"\\?\") {
+            let drive = rest.as_bytes();
+            if drive.len() >= 2 && drive[0].is_ascii_alphabetic() && drive[1] == b':' {
+                return PathBuf::from(rest);
+            }
+        }
+    }
+    path
+}
+
+pub fn canonical_plain(path: &Path) -> std::io::Result<PathBuf> {
+    std::fs::canonicalize(path).map(plain_path)
+}
+
 pub fn data_dir() -> Option<PathBuf> {
     crate::Paths::default_dirs().app_data_dir().ok()
 }
@@ -212,5 +237,29 @@ mod tests {
                 || !std::env::temp_dir().join("project.godot").exists()
         );
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+}
+
+#[cfg(test)]
+mod plain_path_tests {
+    use super::plain_path;
+    use std::path::PathBuf;
+
+    #[test]
+    fn leaves_ordinary_paths_alone() {
+        assert_eq!(plain_path(PathBuf::from("/home/me/game")), PathBuf::from("/home/me/game"));
+        assert_eq!(plain_path(PathBuf::from(r"C:\Games\Hub")), PathBuf::from(r"C:\Games\Hub"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn strips_the_verbatim_prefix_where_it_is_safe() {
+        assert_eq!(plain_path(PathBuf::from(r"\\?\C:\Games\Hub")), PathBuf::from(r"C:\Games\Hub"));
+        assert_eq!(plain_path(PathBuf::from(r"\\?\UNC\srv\share\x")), PathBuf::from(r"\\srv\share\x"));
+        // Not a drive path: kept, since stripping it would change what it means.
+        assert_eq!(
+            plain_path(PathBuf::from(r"\\?\Volume{1234}\x")),
+            PathBuf::from(r"\\?\Volume{1234}\x")
+        );
     }
 }

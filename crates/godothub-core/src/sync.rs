@@ -329,18 +329,22 @@ pub async fn gist_sync_push(app: AppHandle) -> Result<GistSyncResult, String> {
     let (id, url) = match read_sync_state(&app) {
         Some(state) => match update_gist(&client, &token, &state.gist_id, &content).await {
             Ok(url) => (state.gist_id.clone(), url),
-            Err(update_err) => {
+            // A new gist only when the old one is gone (HTTP 404). A rate limit, a server error or a
+            // timeout must not orphan the existing backup and start a second one.
+            Err(update_err) if update_err.contains("HTTP 404") => {
                 eprintln!("Gist update failed ({update_err}), creating a new one...");
                 create_gist(&client, &token, &content).await?
             }
+            Err(update_err) => return Err(update_err),
         },
         None => match find_backup_gist(&client, &token).await {
             Ok(Some(found)) => match update_gist(&client, &token, &found.id, &content).await {
                 Ok(url) => (found.id, url),
-                Err(update_err) => {
+                Err(update_err) if update_err.contains("HTTP 404") => {
                     eprintln!("Gist update failed ({update_err}), creating a new one...");
                     create_gist(&client, &token, &content).await?
                 }
+                Err(update_err) => return Err(update_err),
             },
             Ok(None) => create_gist(&client, &token, &content).await?,
             Err(err) => {

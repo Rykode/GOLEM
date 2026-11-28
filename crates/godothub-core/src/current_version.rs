@@ -233,7 +233,7 @@ pub fn read_current_tag_at(base: &Path) -> Option<String> {
 
 #[cfg(any(target_os = "windows", test))]
 pub fn shim_script(target: &Path) -> String {
-    format!("@echo off\r\n\"{}\" %*\r\n", target.display())
+    format!("@echo off\r\nchcp 65001 >nul\r\n\"{}\" %*\r\n", target.display())
 }
 
 fn remove_existing_aliases(dir: &Path) {

@@ -573,10 +573,10 @@ pub fn sync_templates_with_scan_dir_blocking(app: &AppHandle) -> Result<Template
                 delete_template_dir(app, &t.id);
                 removed_names.push(t.name.clone());
             }
-        } else {
-            delete_template_dir(app, &t.id);
-            removed_names.push(t.name.clone());
         }
+        // else: the source folder still exists but is not in this scan (the scan folder was
+        // changed, or the drive or a sync client has not finished). The template is kept; deleting
+        // it here lost descriptions, asset links and update links for a temporary condition.
     }
 
     let remaining = read_all_templates(app);

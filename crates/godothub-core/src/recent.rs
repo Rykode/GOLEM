@@ -17,12 +17,14 @@ pub fn project_from_args(args: &[String]) -> Option<String> {
         .filter(|id| !id.is_empty())
 }
 
-pub fn open_from_args(app: &AppHandle, args: &[String]) -> bool {
+/// Opens the project named in `args`, if any. `Ok(false)` means there was none; a launch that
+/// fails (for example the project's drive is unplugged) comes back as the error.
+pub async fn open_from_args(app: &AppHandle, args: &[String]) -> Result<bool, String> {
     let Some(id) = project_from_args(args) else {
-        return false;
+        return Ok(false);
     };
-    crate::runtime::spawn(crate::projects::open_project(app.clone(), id, true, None));
-    true
+    crate::projects::open_project(app.clone(), id, true, None).await?;
+    Ok(true)
 }
 
 pub fn recent_projects(app: &AppHandle) -> Vec<RecentProject> {
