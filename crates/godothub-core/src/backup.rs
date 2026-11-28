@@ -77,13 +77,19 @@ fn collect_files(dir: &Path, base: &Path, out: &mut BTreeMap<String, String>) {
         Err(_) => return,
     };
     for entry in entries.flatten() {
+        // Links are skipped: following one would embed files from outside the template, or
+        // recurse forever through a junction loop.
+        let Ok(kind) = entry.file_type() else { continue };
+        if kind.is_symlink() {
+            continue;
+        }
         let path = entry.path();
         let rel = path
             .strip_prefix(base)
             .unwrap_or(&path)
             .to_string_lossy()
             .replace('\\', "/");
-        if path.is_dir() {
+        if kind.is_dir() {
             collect_files(&path, base, out);
         } else if let Ok(bytes) = fs::read(&path) {
             out.insert(rel, general_purpose::STANDARD.encode(bytes));
@@ -91,15 +97,18 @@ fn collect_files(dir: &Path, base: &Path, out: &mut BTreeMap<String, String>) {
     }
 }
 
+/// True when `rel` stays inside whatever it is joined to: only plain names, so no `..`,
+/// no root, and no drive prefix (`C:foo` is not absolute on Windows but still escapes).
+fn is_safe_relative(rel: &str) -> bool {
+    !rel.is_empty()
+        && !rel.split(['/', '\\']).any(|c| c.is_empty() || (cfg!(windows) && c.contains(':')))
+        && Path::new(rel).components().all(|c| matches!(c, std::path::Component::Normal(_)))
+}
+
 fn restore_template(dir: &Path, backup: &TemplateBackup) {
     let _ = fs::create_dir_all(dir);
     for (rel, content) in &backup.files {
-        let is_safe = !rel.is_empty()
-            && !Path::new(rel).is_absolute()
-            && !rel
-                .split(['/', '\\'])
-                .any(|c| c == ".." || c == "." || c.is_empty());
-        if !is_safe {
+        if !is_safe_relative(rel) {
             continue;
         }
         let dest = dir.join(rel);
@@ -140,7 +149,14 @@ pub(crate) fn build_workspace_backup_in(dir: &Path, ws: &Workspace) -> Workspace
     WorkspaceBackup {
         exported_at: chrono::Utc::now().to_rfc3339(),
         workspace,
-        settings: crate::settings::read_settings_from(dir),
+        settings: {
+            // The GitHub token is a credential and the editor path is a program to run: neither
+            // belongs in a file that is shared, synced to a gist or restored on another machine.
+            let mut settings = crate::settings::read_settings_from(dir);
+            settings.github_token = None;
+            settings.external_editor_path = None;
+            settings
+        },
         projects: crate::projects::read_projects_from(dir),
         categories: crate::categories::read_categories_from(dir),
         templates,
@@ -164,6 +180,9 @@ pub(crate) fn apply_workspace_backup_in(dir: &Path, backup: WorkspaceBackup) -> 
     let current_settings = crate::settings::read_settings_from(dir);
     let mut settings = backup.settings;
     settings.dismissed_project_paths = current_settings.dismissed_project_paths;
+    // Kept from this machine: a backup (or a gist someone else shared) must not set these.
+    settings.github_token = current_settings.github_token;
+    settings.external_editor_path = current_settings.external_editor_path;
     settings.setup_complete = true;
     crate::settings::write_settings_to(dir, &settings).map_err(|e| e.to_string())?;
 
@@ -185,6 +204,10 @@ pub(crate) fn apply_workspace_backup_in(dir: &Path, backup: WorkspaceBackup) -> 
     let _ = fs::remove_dir_all(&root);
     let _ = fs::create_dir_all(&root);
     for t in &backup.templates {
+        // The id comes from the imported file, so it must be a single plain folder name.
+        if !is_safe_relative(&t.meta.id) || t.meta.id.contains(['/', '\\']) {
+            continue;
+        }
         restore_template(&root.join(&t.meta.id), t);
     }
 
@@ -198,11 +221,21 @@ pub(crate) fn apply_workspace_backup_in(dir: &Path, backup: WorkspaceBackup) -> 
 }
 
 pub async fn export_workspace_backup(app: AppHandle, path: String) -> Result<(), String> {
-    let backup = build_workspace_backup(&app)?;
-    persist::write_json(Path::new(&path), &backup).map_err(|e| e.to_string())
+    crate::runtime::spawn_blocking(move || {
+        let backup = build_workspace_backup(&app)?;
+        persist::write_json(Path::new(&path), &backup).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 pub async fn import_workspace_backup(app: AppHandle, path: String) -> Result<AppSettings, String> {
+    crate::runtime::spawn_blocking(move || import_workspace_backup_blocking(app, path))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn import_workspace_backup_blocking(app: AppHandle, path: String) -> Result<AppSettings, String> {
     let backup: Option<WorkspaceBackup> = persist::read_json_opt(Path::new(&path));
     let Some(backup) = backup else {
         return Err("Couldn't read the workspace backup file".into());
@@ -312,14 +345,41 @@ pub(crate) fn apply_app_backup(app: &AppHandle, backup: AppBackup) -> Result<App
 }
 
 pub async fn export_app_backup(app: AppHandle, path: String) -> Result<(), String> {
-    let backup = build_app_backup(&app)?;
-    persist::write_json(Path::new(&path), &backup).map_err(|e| e.to_string())
+    crate::runtime::spawn_blocking(move || {
+        let backup = build_app_backup(&app)?;
+        persist::write_json(Path::new(&path), &backup).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 pub async fn import_app_backup(app: AppHandle, path: String) -> Result<AppSettings, String> {
-    let backup: Option<AppBackup> = persist::read_json_opt(Path::new(&path));
-    let Some(backup) = backup else {
-        return Err("Couldn't read the app backup file".into());
-    };
-    apply_app_backup(&app, backup)
+    crate::runtime::spawn_blocking(move || {
+        let backup: Option<AppBackup> = persist::read_json_opt(Path::new(&path));
+        let Some(backup) = backup else {
+            return Err("Couldn't read the app backup file".to_string());
+        };
+        apply_app_backup(&app, backup)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_safe_relative;
+
+    #[test]
+    fn accepts_plain_relative_names() {
+        assert!(is_safe_relative("template.json"));
+        assert!(is_safe_relative("scripts/main.gd"));
+        assert!(is_safe_relative(r"a\b.txt"));
+    }
+
+    #[test]
+    fn rejects_paths_that_escape_the_folder() {
+        for bad in ["", "..", "../x", "a/../x", "./x", "a//b", "/etc/x", "C:foo", r"C:\x", r"..\..\Startup", "a/b/"] {
+            assert!(!is_safe_relative(bad), "{bad:?} should be rejected");
+        }
+    }
 }
