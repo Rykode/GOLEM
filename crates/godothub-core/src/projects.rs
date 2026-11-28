@@ -36,29 +36,42 @@ pub(crate) fn tracked_pid(app: &AppHandle, id: &str) -> Option<u32> {
     }
 }
 
+/// What a cheap look at a tracked process shows. `Revalidate` means the PID looks gone but the
+/// process list must confirm it; that lookup spawns PowerShell, so it is done by the caller
+/// after releasing the `ActiveProcesses` lock.
+enum Liveness {
+    Running,
+    Gone,
+    Revalidate { pid: u32, project_path: String },
+}
+
 impl TrackedProcess {
-    fn is_running(&mut self) -> bool {
+    fn liveness(&mut self) -> Liveness {
         match &mut self.handle {
-            TrackedHandle::Child(child) => matches!(child.try_wait(), Ok(None)),
+            TrackedHandle::Child(child) => {
+                if matches!(child.try_wait(), Ok(None)) { Liveness::Running } else { Liveness::Gone }
+            }
             TrackedHandle::Pid { pid, project_path } => match process::process_liveness(*pid) {
-                ProcessLiveness::Alive => true,
+                ProcessLiveness::Alive | ProcessLiveness::Unknown => Liveness::Running,
                 ProcessLiveness::Exited => {
                     if self.pid_revalidated {
-                        return false;
+                        return Liveness::Gone;
                     }
                     self.pid_revalidated = true;
-                    match process::find_running_godot_processes() {
-                        Ok(processes) => processes.iter().any(|running| {
-                            !running.is_export
-                                && running.pid == *pid
-                                && same_path(&running.project_path, project_path)
-                        }),
-                        Err(_) => true,
-                    }
+                    Liveness::Revalidate { pid: *pid, project_path: project_path.clone() }
                 }
-                ProcessLiveness::Unknown => true,
             },
         }
+    }
+}
+
+/// True when the Godot editor for `project_path` is still in the process list under `pid`.
+fn still_listed(pid: u32, project_path: &str) -> bool {
+    match process::find_running_godot_processes() {
+        Ok(processes) => processes
+            .iter()
+            .any(|running| !running.is_export && running.pid == pid && same_path(&running.project_path, project_path)),
+        Err(_) => true,
     }
 }
 
@@ -440,7 +453,13 @@ fn normalize_path(path: &str) -> String {
 }
 
 pub fn same_path(a: &str, b: &str) -> bool {
-    normalize_path(a) == normalize_path(b)
+    // C:/x and C:\x name the same folder on Windows, so compare them with one separator.
+    // normalize_path alone stays the stored key (dismissed projects), so it must not change.
+    let comparable = |path: &str| {
+        let normalized = normalize_path(path);
+        if cfg!(windows) { normalized.replace('\\', "/") } else { normalized }
+    };
+    comparable(a) == comparable(b)
 }
 
 pub fn path_is_within(path: &str, folder: &str) -> bool {
@@ -465,8 +484,7 @@ pub fn path_is_within(path: &str, folder: &str) -> bool {
 }
 
 pub fn contains_path(paths: &[String], path: &str) -> bool {
-    let target = normalize_path(path);
-    paths.iter().any(|p| normalize_path(p) == target)
+    paths.iter().any(|p| same_path(p, path))
 }
 
 fn undismiss(app: &AppHandle, path: &str) {
@@ -1692,17 +1710,34 @@ fn wait_until_exited(app: &AppHandle, id: &str) {
             return;
         };
 
-        let exited = {
+        let (liveness, launched_at) = {
             let mut active = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let Some(tracked) = active.get_mut(id) else {
                 return;
             };
-            if tracked.is_running() {
-                None
-            } else {
-                let elapsed = tracked.launched_at.elapsed().ok();
-                active.remove(id);
-                Some(elapsed)
+            (tracked.liveness(), tracked.launched_at)
+        };
+        // The process-list lookup runs without the lock, so stopping or listing projects is not
+        // held up behind a PowerShell call.
+        let running = match liveness {
+            Liveness::Running => true,
+            Liveness::Gone => false,
+            Liveness::Revalidate { pid, project_path } => still_listed(pid, &project_path),
+        };
+
+        let exited = if running {
+            None
+        } else {
+            let mut active = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            match active.get(id) {
+                // Removed meanwhile (stopped), or replaced by a newer launch that has its own watcher.
+                None => return,
+                Some(tracked) if tracked.launched_at != launched_at => return,
+                Some(tracked) => {
+                    let elapsed = tracked.launched_at.elapsed().ok();
+                    active.remove(id);
+                    Some(elapsed)
+                }
             }
         };
 
@@ -1717,6 +1752,15 @@ fn wait_until_exited(app: &AppHandle, id: &str) {
     }
 }
 
+#[cfg(target_os = "windows")]
+fn hide_console_window(cmd: &mut std::process::Command) {
+    use std::os::windows::process::CommandExt;
+    cmd.creation_flags(crate::terminal::CREATE_NO_WINDOW);
+}
+
+#[cfg(not(target_os = "windows"))]
+fn hide_console_window(_cmd: &mut std::process::Command) {}
+
 fn kill_tracked(tracked: &mut TrackedProcess) -> Result<(), String> {
     match &mut tracked.handle {
         TrackedHandle::Child(child) => {
@@ -1729,8 +1773,12 @@ fn kill_tracked(tracked: &mut TrackedProcess) -> Result<(), String> {
                         .args(["/PID", &child.id().to_string(), "/T", "/F"])
                         .creation_flags(crate::terminal::CREATE_NO_WINDOW)
                         .status()
-                        .map(|_| ())
-                        .map_err(|e| format!("Failed to kill process: {e}"));
+                        .map_err(|e| format!("Failed to kill process: {e}"))
+                        .and_then(|status| match status.code() {
+                            // 128 means the process was already gone, which is what was asked for.
+                            Some(0) | Some(128) => Ok(()),
+                            _ => Err(format!("Failed to kill process: taskkill exited with {status}")),
+                        });
                 }
             }
 
@@ -1931,6 +1979,12 @@ pub fn open_in_editor(app: AppHandle, path: String) -> Result<(), String> {
         if !editor_path.trim().is_empty() {
             let mut cmd = std::process::Command::new(editor_path.trim());
             crate::terminal::sanitize_child_env(&mut cmd);
+            // A .cmd/.bat wrapper (code.cmd) runs through cmd.exe, which would flash a console.
+            // Other editors are left alone: one may be a terminal editor that needs its window.
+            let lower = editor_path.trim().to_lowercase();
+            if lower.ends_with(".cmd") || lower.ends_with(".bat") {
+                hide_console_window(&mut cmd);
+            }
             let result = cmd.arg(&dir).spawn();
             if result.is_ok() {
                 return Ok(());
@@ -1941,6 +1995,7 @@ pub fn open_in_editor(app: AppHandle, path: String) -> Result<(), String> {
     for editor in &["code", "rider", "idea", "code-insiders", "codium", "zed"] {
         let mut cmd = std::process::Command::new(editor);
         crate::terminal::sanitize_child_env(&mut cmd);
+        hide_console_window(&mut cmd);
         if cmd.arg(&dir).spawn().is_ok() {
             return Ok(());
         }
@@ -2399,7 +2454,39 @@ fn classify_extension(ext: &str) -> Option<&'static str> {
     }
 }
 
+/// At most this many folder-size walks run at once: every visible project card asks for its
+/// size, and an unbounded burst of recursive walks saturates the disk and the blocking pool.
+const SIZE_WALK_LIMIT: usize = 3;
+
+/// A fresh cached size, if there is one; checked before queueing for a walk so a cache hit never
+/// waits behind other projects' full walks.
+fn fresh_cached_size(path: &str) -> Option<Result<ProjectSizeInfo, String>> {
+    let dir_mtime = fs::metadata(path).and_then(|m| m.modified()).ok();
+    let cache = size_cache().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let cached = cache.get(path)?;
+    (cached.dir_mtime == dir_mtime && cached.computed_at.elapsed() < SIZE_CACHE_TTL).then(|| cached.data.clone())
+}
+
 pub async fn get_project_size(path: String) -> Result<ProjectSizeInfo, String> {
+    // Stats run on the blocking pool and before queueing: a project on a sleeping NAS or an unplugged
+    // drive can stall a stat for the network timeout, and must neither block an async worker nor hold
+    // one of the few walk permits other projects are waiting for.
+    let precheck = {
+        let path = path.clone();
+        tokio::task::spawn_blocking(move || {
+            if let Some(hit) = fresh_cached_size(&path) {
+                return Some(hit);
+            }
+            (!Path::new(&path).exists()).then(|| Err("Project folder does not exist".to_string()))
+        })
+        .await
+        .map_err(|e| e.to_string())?
+    };
+    if let Some(done) = precheck {
+        return done;
+    }
+    static LIMIT: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(SIZE_WALK_LIMIT);
+    let _permit = LIMIT.acquire().await.map_err(|e| e.to_string())?;
     tokio::task::spawn_blocking(move || -> Result<ProjectSizeInfo, String> {
         let dir = PathBuf::from(&path);
         if !dir.exists() {
@@ -2437,9 +2524,14 @@ pub async fn get_project_size(path: String) -> Result<ProjectSizeInfo, String> {
             };
 
             for entry in entries.flatten() {
+                // The type comes with the directory listing, so no extra stat per entry. A symlink
+                // or junction is neither a dir nor a file here, which also stops a link loop (or a
+                // link out of the project) from being walked and counted.
+                let Ok(kind) = entry.file_type() else { continue };
                 let path = entry.path();
-                if path.is_dir() {
-                    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+                if kind.is_dir() {
+                    let name = entry.file_name();
+                    let name = name.to_str().unwrap_or("");
                     if name == ".git" || name == "node_modules" || name == ".import" {
                         continue;
                     }
@@ -2451,8 +2543,8 @@ pub async fn get_project_size(path: String) -> Result<ProjectSizeInfo, String> {
                         other_size,
                         other_count,
                     );
-                } else if path.is_file() {
-                    if let Ok(meta) = fs::metadata(&path) {
+                } else if kind.is_file() {
+                    if let Ok(meta) = entry.metadata() {
                         let size = meta.len();
                         *total_size += size;
                         *total_count += 1;
