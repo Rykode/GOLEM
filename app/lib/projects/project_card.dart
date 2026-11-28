@@ -25,6 +25,7 @@ import '../ui/controls/dashed_box.dart';
 import '../ui/controls/equal_height_row.dart';
 import '../ui/controls/spin.dart';
 import '../ui/controls/text_input.dart';
+import '../ui/feedback/toast.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
 import '../ui/core/tooltip.dart';
@@ -138,6 +139,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
       widget.callbacks.onTagsSaved?.call(copyProject(_project, tags: tags));
     } catch (e) {
       debugPrint('Failed to save tags: $e');
+      ghToasts.reportError(e);
     } finally {
       if (mounted) setState(() => _savingTags = false);
     }

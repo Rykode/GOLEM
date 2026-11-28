@@ -13,6 +13,7 @@ import '../api/events.dart';
 import '../logic/pending_save.dart';
 import '../src/rust/api/native.dart' as native;
 import '../src/rust/api/window.dart' as rust;
+import '../ui/feedback/toast.dart';
 import 'process_exit.dart';
 import 'tray.dart';
 
@@ -37,7 +38,23 @@ const Size minimumWindowSize = Size(1180, 680);
     math.max(saved.height / scale, minimumWindowSize.height),
   );
   final position = Offset(saved.x / scale, saved.y / scale);
-  final visible = workAreas.any((area) => area.contains(position + const Offset(48, 16)));
+  final containing = workAreas.where((area) => area.contains(position + const Offset(48, 16))).firstOrNull;
+  final visible = containing != null;
+  if (containing != null) {
+    final desktop = workAreas.reduce((a, b) => a.expandToInclude(b));
+    const tolerance = 16.0;
+    if (desktop.inflate(tolerance).contains(position) && desktop.inflate(tolerance).contains((position & size).bottomRight)) {
+      return (size: size, position: position);
+    }
+    // A window saved on a larger display (or before the taskbar moved) must still fit this one,
+    // or its title bar and caption buttons end up off-screen.
+    size = fitToArea(size, containing);
+    final fitted = Offset(
+      position.dx.clamp(containing.left, math.max(containing.left, containing.right - size.width)),
+      position.dy.clamp(containing.top, math.max(containing.top, containing.bottom - size.height)),
+    );
+    return (size: size, position: fitted);
+  }
   if (!visible && workAreas.isNotEmpty) {
     final area = workAreas.first;
     size = Size(
@@ -46,6 +63,15 @@ const Size minimumWindowSize = Size(1180, 680);
     );
   }
   return (size: size, position: visible ? position : null);
+}
+
+/// Caps [size] to [area], but never below the minimum window size.
+Size fitToArea(Size size, Rect? area) {
+  if (area == null) return size;
+  return Size(
+    math.max(math.min(size.width, area.width), minimumWindowSize.width),
+    math.max(math.min(size.height, area.height), minimumWindowSize.height),
+  );
 }
 
 rust.WindowState windowStateFrom({required Rect bounds, required bool maximized, required double scale}) {
@@ -118,13 +144,15 @@ class AppWindow {
     if (restored != null && position != null) {
       window.bounds = (position & restored.size).toNative();
     } else {
-      window.setSize((restored?.size ?? defaultWindowSize).toNative(), false);
+      // The default height can be taller than a 150% DPI work area, which would centre the
+      // title bar above the top of the screen.
+      window.setSize(fitToArea(restored?.size ?? defaultWindowSize, primaryArea).toNative(), false);
       window.center();
     }
     if (restored == null && Platform.isLinux) {
       // Nothing saved: the default size gets held too, or the shadow gutter and the
       // window manager leave it larger than asked, and that size is then saved.
-      app._holdRestoredSize(defaultWindowSize, hideWindow: false);
+      app._holdRestoredSize(fitToArea(defaultWindowSize, primaryArea), hideWindow: false);
     }
     if (restored != null && !(saved?.maximized ?? false)) {
       // Wayland always composites, so the window can be left invisible while it settles.
@@ -282,9 +310,21 @@ class AppWindow {
   }
 
   Future<void> _onSecondInstance(AppEvent event) async {
-    final opened = await rust.openFromArgs(args: event.args ?? const []);
+    final opened = await _open(() => rust.openFromArgs(args: event.args ?? const []));
     if (!opened) {
       showAndFocus();
+    }
+  }
+
+  /// A jump-list or command-line open that fails (an unplugged drive, a missing project) is
+  /// shown to the user, with the window brought forward so the message can be seen.
+  Future<bool> _open(Future<bool> Function() open) async {
+    try {
+      return await open();
+    } catch (error) {
+      showAndFocus();
+      ghToasts.reportError(error);
+      return true;
     }
   }
 
@@ -338,6 +378,6 @@ class AppWindow {
   }
 
   Future<void> openLaunchArgs() async {
-    await rust.openLaunchArgs();
+    await _open(rust.openLaunchArgs);
   }
 }

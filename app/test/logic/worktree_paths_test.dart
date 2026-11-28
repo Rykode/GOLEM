@@ -24,7 +24,7 @@ void main() {
   });
 
   test('defaultWorktreePath', () {
-    expect(defaultWorktreePath(b('C:~Repo~Game~')), 'C:/Repo/Game-worktree');
+    expect(defaultWorktreePath(b('C:~Repo~Game~')), b('C:~Repo~Game-worktree'));
     expect(defaultWorktreePath('/home/me/game'), '/home/me/game-worktree');
     expect(defaultWorktreePath('game'), 'game-worktree');
   });
