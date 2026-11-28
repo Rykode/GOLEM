@@ -263,36 +263,41 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
 
   Future<void> _refreshChanges() async {
     try {
-      final files = await GitApi.changedFiles(_path);
-      if (mounted) setState(() => _files = files);
+      final path = _path;
+      final files = await GitApi.changedFiles(path);
+      if (mounted && path == _path) setState(() => _files = files);
     } catch (_) {}
   }
 
   Future<void> _refreshLog() async {
     try {
-      final commits = await GitApi.logEntries(_path);
-      if (mounted) setState(() => _commits = commits);
+      final path = _path;
+      final commits = await GitApi.logEntries(path);
+      if (mounted && path == _path) setState(() => _commits = commits);
     } catch (_) {}
   }
 
   Future<void> _refreshStashes() async {
     try {
-      final stashes = await GitApi.stashList(_path);
-      if (mounted) setState(() => _stashes = stashes);
+      final path = _path;
+      final stashes = await GitApi.stashList(path);
+      if (mounted && path == _path) setState(() => _stashes = stashes);
     } catch (_) {}
   }
 
   Future<void> _refreshAheadBehind() async {
     try {
-      final value = await GitApi.aheadBehind(_path);
-      if (mounted) setState(() => _aheadBehind = value);
+      final path = _path;
+      final value = await GitApi.aheadBehind(path);
+      if (mounted && path == _path) setState(() => _aheadBehind = value);
     } catch (_) {}
   }
 
   Future<void> _refreshMergeState() async {
     try {
-      final results = await Future.wait<Object>([GitApi.isMerging(_path), GitApi.mergeConflictFiles(_path)]);
-      if (!mounted) return;
+      final path = _path;
+      final results = await Future.wait<Object>([GitApi.isMerging(path), GitApi.mergeConflictFiles(path)]);
+      if (!mounted || path != _path) return;
       setState(() {
         _merging = results[0] as bool;
         _conflicts = results[1] as List<String>;
@@ -301,8 +306,9 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   }
 
   Future<void> _refreshBranches() async {
-    final branches = await GitApi.listBranches(_path);
-    if (!mounted) return;
+    final path = _path;
+    final branches = await GitApi.listBranches(path);
+    if (!mounted || path != _path) return;
     setState(() => _branches = branches);
     _syncProtection();
   }
@@ -612,10 +618,16 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       return;
     }
     setState(() => _committing = true);
+    final path = _path;
+    final hasStaged = _files.any(isStagedChange);
     try {
-      if (!_visibleFiles.any(isStagedChange)) await GitApi.stageFile(_path, '.');
-      await GitApi.commit(_path, msg, false);
-      _message.clear();
+      if (!hasStaged) await GitApi.stageFile(path, '.');
+      await GitApi.commit(path, msg, false);
+      if (path == _path) {
+        _message.clear();
+      } else {
+        _commitDrafts.remove(path);
+      }
       widget.onRefresh();
       _notifyStatus();
       _refreshChanges();
@@ -634,14 +646,21 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     final base = _currentBranchInfo?.name;
     if (msg.isEmpty || base == null || _committing) return;
     setState(() => _committing = true);
+    final path = _path;
+    // Read before any await: after a project switch `_files` belongs to the other repository.
+    final hasStaged = _files.any(isStagedChange);
     try {
-      await GitApi.createBranch(_path, branch);
-      await GitApi.switchBranch(_path, branch);
-      if (!_visibleFiles.any(isStagedChange)) await GitApi.stageFile(_path, '.');
-      await GitApi.commit(_path, msg, false);
-      _message.clear();
-      await GitApi.branchPublish(_path, branch);
-      final url = await GitAuthApi.openPullRequest(_path, branch, base, msg.split('\n').first);
+      await GitApi.createBranch(path, branch);
+      await GitApi.switchBranch(path, branch);
+      if (!hasStaged) await GitApi.stageFile(path, '.');
+      await GitApi.commit(path, msg, false);
+      if (path == _path) {
+        _message.clear();
+      } else {
+        _commitDrafts.remove(path);
+      }
+      await GitApi.branchPublish(path, branch);
+      final url = await GitAuthApi.openPullRequest(path, branch, base, msg.split('\n').first);
       _ok(_g('pr_opened_ok', args: {'branch': branch}));
       OpenerApi.openUrl(url).catchError(_fail);
     } finally {
@@ -1636,7 +1655,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   List<GhMenuItem> _menuItems() {
     void run(Future<void> Function() action) => action();
     return [
-      if (_visibleFiles.any(isStagedChange))
+      if (_files.any(isStagedChange))
         GhMenuItem(
           id: 'unstage-all',
           label: _g('unstage_all_changes'),

@@ -343,22 +343,25 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
 
   Future<void> finish(bool skip, {Future<void> Function()? beforeComplete, Future<void> Function()? afterComplete}) async {
     state = state.copyWith(finishing: true, projectScan: () => null, versionScan: () => null);
-    final settings = ref.read(settingsProvider).value ?? defaultSettings;
-    final draft = state.draft;
-    final result = skip ? copySettings(settings, setupComplete: true, language: draft.language) : copySettings(draft, setupComplete: true);
-    await Future.wait([
-      if (result.projectScanDirs.isNotEmpty) SettingsApi.scanForProjects(result.projectScanDirs, result.scanDepth),
-      if (result.versionScanDirs.isNotEmpty) VersionsApi.scan(result.versionScanDirs, result.scanDepth),
-      if (result.templateScanDir != null && isFeatureEnabled(result, GhFeatureId.templates.id))
-        TemplatesApi.syncWithScanDir().then<void>((_) {}, onError: (Object _) {}),
-    ]);
-    if (!skip) await beforeComplete?.call();
-    await ref.read(settingsProvider.notifier).save(result);
-    if (!skip && afterComplete != null) unawaited(afterComplete());
-    ref.read(themePreviewProvider.notifier).clear();
     try {
-      await SettingsApi.restartWatchers();
-    } catch (_) {}
-    if (ref.mounted) state = state.copyWith(finishing: false);
+      final settings = ref.read(settingsProvider).value ?? defaultSettings;
+      final draft = state.draft;
+      final result = skip ? copySettings(settings, setupComplete: true, language: draft.language) : copySettings(draft, setupComplete: true);
+      await Future.wait([
+        if (result.projectScanDirs.isNotEmpty) SettingsApi.scanForProjects(result.projectScanDirs, result.scanDepth),
+        if (result.versionScanDirs.isNotEmpty) VersionsApi.scan(result.versionScanDirs, result.scanDepth),
+        if (result.templateScanDir != null && isFeatureEnabled(result, GhFeatureId.templates.id))
+          TemplatesApi.syncWithScanDir().then<void>((_) {}, onError: (Object _) {}),
+      ]);
+      if (!skip) await beforeComplete?.call();
+      await ref.read(settingsProvider.notifier).save(result);
+      if (!skip && afterComplete != null) unawaited(afterComplete());
+      ref.read(themePreviewProvider.notifier).clear();
+      try {
+        await SettingsApi.restartWatchers();
+      } catch (_) {}
+    } finally {
+      if (ref.mounted) state = state.copyWith(finishing: false);
+    }
   }
 }

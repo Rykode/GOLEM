@@ -172,6 +172,7 @@ final versionScanProgressProvider = NotifierProvider<ScanProgressNotifier, ScanP
 
 class GodotVersionsNotifier extends Notifier<GodotVersionsState> {
   int _availableRequest = 0;
+  int _installedRequest = 0;
   final Map<String, _DownloadParams> _downloadParams = {};
   DateTime _lastInstalledRefresh = DateTime.now();
   DateTime _lastAvailableCheck = DateTime.now();
@@ -328,11 +329,14 @@ class GodotVersionsNotifier extends Notifier<GodotVersionsState> {
   }
 
   Future<void> refreshInstalled() async {
+    final request = ++_installedRequest;
     final installedRequest = VersionsApi.listInstalled();
     final templates = refreshExportTemplates();
     final next = await installedRequest;
     await templates;
-    _set((s) => listEquals(s.installed, next) ? s : s.copyWith(installed: next));
+    if (request == _installedRequest) {
+      _set((s) => listEquals(s.installed, next) ? s : s.copyWith(installed: next));
+    }
     await Future.wait([refreshCurrent(), refreshAliases()]);
   }
 

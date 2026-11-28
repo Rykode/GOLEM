@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../design/design.dart';
 import '../../src/rust/api/types.dart';
 import '../../state/settings.dart';
+import '../../ui/feedback/toast.dart';
 import '../../ui/core/interaction.dart';
 import '../../ui/core/i18n.dart';
 
@@ -19,7 +20,7 @@ Future<void> saveSettings(WidgetRef ref, AppSettings Function(AppSettings curren
 
 void ignoreAll(Future<void> Function() action) {
   try {
-    unawaited(action().catchError((Object _) {}));
+    unawaited(action().catchError((Object e) => ghToasts.reportError(e)));
   } catch (_) {}
 }
 

@@ -90,10 +90,28 @@ class ProjectTodosNotifier extends Notifier<ProjectTodosState> {
     }
   }
 
+  Future<void> _saveQueue = Future<void>.value();
+  List<ProjectTodo>? _lastKnown;
+
+  /// Applies [change] to the latest todos and saves, one save at a time, so two quick edits
+  /// cannot overwrite each other with a list built from stale state.
+  Future<bool> mutateTodos(List<ProjectTodo> Function(List<ProjectTodo> current) change, {bool rememberFailure = true}) {
+    final result = _saveQueue.then((_) {
+      // The provider is autoDispose: the panel can close while an earlier save is in flight, and
+      // reading `state` then throws. Fall back to the last list this notifier saw or saved.
+      final current = ref.mounted ? state.todos : _lastKnown;
+      if (current == null) return Future<bool>.value(false);
+      return saveTodos(change(current), rememberFailure: rememberFailure);
+    });
+    _saveQueue = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
   Future<bool> saveTodos(List<ProjectTodo> nextTodos, {bool rememberFailure = true}) async {
     _set((s) => rememberFailure ? s.copyWith(saving: true, saveError: () => null) : s.copyWith(saving: true));
     try {
       final saved = await ProjectTodosApi.save(projectId, nextTodos);
+      _lastKnown = saved;
       _failedTodos = null;
       _set((s) => s.copyWith(todos: saved, saveError: () => null));
       notifyTodosChanged();
@@ -119,6 +137,6 @@ class ProjectTodosNotifier extends Notifier<ProjectTodosState> {
   Future<bool> retrySave() async {
     final failed = _failedTodos;
     if (failed == null) return false;
-    return saveTodos(failed);
+    return mutateTodos((_) => failed);
   }
 }

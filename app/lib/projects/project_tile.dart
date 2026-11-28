@@ -84,9 +84,19 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
 
   bool get _reveal => _hovered || _focusWithin;
 
+  bool _primaryDown = false;
+
+  void _onPointerDown(PointerDownEvent event) => _primaryDown = event.buttons == kPrimaryButton;
+
   void _onPointerUp(PointerUpEvent event) {
     if (!mounted) return;
     if (widget.preview) return;
+    final primary = _primaryDown;
+    _primaryDown = false;
+    if (!primary) {
+      _lastUp = null;
+      return;
+    }
     final self = context.findRenderObject();
     final modifiers = SelectModifiers.current();
     final last = _lastUp;
@@ -622,7 +632,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
         canRequestFocus: false,
         skipTraversal: true,
         onFocusChange: (value) => setState(() => _focusWithin = value),
-        child: Listener(onPointerUp: _onPointerUp, child: tile),
+        child: Listener(onPointerDown: _onPointerDown, onPointerUp: _onPointerUp, child: tile),
       ),
     );
   }

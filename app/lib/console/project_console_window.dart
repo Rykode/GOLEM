@@ -31,6 +31,7 @@ import '../ui/shell/smooth_scroll.dart';
 
 const consolePollMs = 180;
 const consolePollIdleMs = 1000;
+const _maxPollFailures = 5;
 const consoleMaxRenderedLines = 2000;
 const consoleMaxStoredLines = 5000;
 const consolePillStorageKey = 'new_ui_console_pill';
@@ -180,6 +181,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
   Timer? _poll;
   (bool, bool, String?) _pollKey = (false, false, null);
   bool _fetching = false;
+  int _pollFailures = 0;
   bool _pinned = true;
   bool _restoredOnce = false;
   int? _dragPointer;
@@ -217,6 +219,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
         AppEvents.of(AppEventKind.projectLaunched).listen((event) {
           final payload = event.projectLaunched;
           if (payload == null || !payload.console) return;
+          _pollFailures = 0;
           _apply(() {
             _states[payload.id] = ConsoleTabState(name: payload.name);
             _activeId = payload.id;
@@ -308,6 +311,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
     final key = (_open, _minimized, _activeId);
     if (key == _pollKey) return;
     _pollKey = key;
+    _pollFailures = 0;
     _poll?.cancel();
     _poll = null;
     final id = _activeId;
@@ -322,6 +326,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
     _fetching = true;
     try {
       final snapshot = await ProjectsApi.getConsole(id, BigInt.from(current?.nextSeq ?? 0));
+      _pollFailures = 0;
       ExportRun? exportRun;
       final tracked = current?.exportRun;
       if (tracked != null) {
@@ -361,7 +366,10 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
         );
       });
     } catch (_) {
-      if (mounted && _activeId == id) _patch(id, (s) => s.copyWith(running: false, done: true));
+      // One failed poll is usually transient; only give up after several in a row.
+      if (++_pollFailures >= _maxPollFailures && mounted && _activeId == id) {
+        _patch(id, (s) => s.copyWith(running: false, done: true));
+      }
     } finally {
       _fetching = false;
     }

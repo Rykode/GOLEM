@@ -191,7 +191,9 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
   Future<void> _morph() async => _lifted?.morph();
 
   void _finish(bool skip) {
-    _notifier.finish(skip, beforeComplete: skip ? null : _celebrate, afterComplete: skip ? null : _morph).ignore();
+    _notifier
+        .finish(skip, beforeComplete: skip ? null : _celebrate, afterComplete: skip ? null : _morph)
+        .catchError((Object e) => ghToasts.reportError(e));
   }
 
   Workspace? _currentWorkspace(WorkspacesView view) {

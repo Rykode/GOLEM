@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -243,8 +244,15 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
     _saveTags(next);
   }
 
+  bool _primaryDown = false;
+
+  void _onPointerDown(PointerDownEvent event) => _primaryDown = event.buttons == kPrimaryButton;
+
   void _onPointerUp(PointerUpEvent event) {
     if (!mounted) return;
+    final primary = _primaryDown;
+    _primaryDown = false;
+    if (!primary) return;
     if (ghHitsControl(event.position, event.viewId, context.findRenderObject())) return;
     final modifiers = SelectModifiers.current();
     if (modifiers.any) {
@@ -674,6 +682,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
         skipTraversal: true,
         onFocusChange: (value) => setState(() => _focusWithin = value),
         child: Listener(
+          onPointerDown: _onPointerDown,
           onPointerUp: _onPointerUp,
           child: Semantics(container: true, child: card),
         ),

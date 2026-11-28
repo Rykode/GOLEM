@@ -60,7 +60,7 @@ class _GithubTokenFieldState extends ConsumerState<GithubTokenField> {
   void _save(String value) {
     final settings = ref.read(settingsProvider).value;
     if (settings == null) return;
-    ref.read(settingsProvider.notifier).save(copySettings(settings, githubToken: () => value.isEmpty ? null : value)).ignore();
+    ref.read(settingsProvider.notifier).save(copySettings(settings, githubToken: () => value.isEmpty ? null : value)).then<void>((_) {}, onError: (Object e) => ghToasts.reportError(e));
   }
 
   Future<void> _test() async {
@@ -209,7 +209,7 @@ class _MiseSettingState extends ConsumerState<MiseSetting> {
   );
 
   void _toggle(AppSettings settings, bool checked) {
-    ref.read(settingsProvider.notifier).save(copySettings(settings, useMise: checked)).ignore();
+    ref.read(settingsProvider.notifier).save(copySettings(settings, useMise: checked)).then<void>((_) {}, onError: (Object e) => ghToasts.reportError(e));
     _refresh();
     if (checked) {
       MiseApi.syncVersions().then((_) => ref.read(godotVersionsProvider.notifier).refreshInstalled()).catchError((Object e) {
