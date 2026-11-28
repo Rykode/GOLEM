@@ -91,12 +91,19 @@ class _GhOpenButtonState extends State<GhOpenButton> {
           borderRadius: mainRadius,
           border: Border.all(color: theme.outline.withValues(alpha: 0.5)),
           boxShadow: shadow,
-          child: Text(
-            widget.label,
-            maxLines: 1,
-            softWrap: false,
-            overflow: compact ? TextOverflow.ellipsis : TextOverflow.visible,
-            style: textStyle.copyWith(color: foreground),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: textStyle.copyWith(color: foreground),
+                ),
+              ),
+            ],
           ),
         );
       },

@@ -420,19 +420,26 @@ class _GhSliderState extends State<GhSlider> {
     );
 
     final label = widget.label;
-    return Row(
-      children: [
-        if (label != null && label.isNotEmpty) ...[
-          Text(
-            label,
-            style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.muted),
-          ),
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          if (label != null && label.isNotEmpty) ...[
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: constraints.hasBoundedWidth ? constraints.maxWidth * 0.4 : double.infinity),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.muted),
+              ),
+            ),
+            SizedBox(width: theme.space(3)),
+          ],
+          Expanded(child: slider),
           SizedBox(width: theme.space(3)),
+          trailing,
         ],
-        Expanded(child: slider),
-        SizedBox(width: theme.space(3)),
-        trailing,
-      ],
+      ),
     );
   }
 }

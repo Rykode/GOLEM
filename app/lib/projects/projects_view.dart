@@ -41,6 +41,7 @@ import '../ui/feedback/toast.dart';
 import '../ui/overlays/context_menu.dart';
 import '../ui/overlays/dropdown.dart';
 import '../ui/overlays/menu.dart';
+import '../ui/overlays/popup_registry.dart';
 import '../ui/overlays/slash_menu.dart';
 import '../ui/controls/search_bar.dart';
 import '../ui/reusables/tool_buttons.dart';
@@ -194,7 +195,11 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
   }
 
   bool _onKey(KeyEvent event) {
-    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape && _selected.isNotEmpty && mounted) {
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape &&
+        _selected.isNotEmpty &&
+        mounted &&
+        // A dropdown or menu is open: this Escape closes it and must not also clear the selection.
+        !GhPopupRegistry.isMenuOpen) {
       _clearSelection();
     }
     return false;
@@ -1047,7 +1052,7 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
                   ),
                   AnimatedRotation(
                     turns: open ? 0.5 : 0,
-                    duration: GhMotion.of(context).css(const Duration(milliseconds: 500)),
+                    duration: GhMotion.of(context).css(GhDurations.iconTransform),
                     curve: GhCurves.spring,
                     child: GhIcon(GhIcons.chevronDown, size: theme.space(2.5)),
                   ),
@@ -1517,7 +1522,7 @@ class _NewPillButtonState extends State<_NewPillButton> {
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
     final motion = GhMotion.of(context);
-    final duration = motion.css(const Duration(milliseconds: 500));
+    final duration = motion.css(GhDurations.iconTransform);
     return GhPressable(
       onPressed: () {
         _spin.currentState?.spin();

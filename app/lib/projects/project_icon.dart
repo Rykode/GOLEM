@@ -110,7 +110,7 @@ class ProjectBackdropIcon extends StatelessWidget {
     final motion = GhMotion.of(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: hovered ? 1 : 0),
-      duration: motion.css(const Duration(milliseconds: 500)),
+      duration: motion.css(GhDurations.iconTransform),
       curve: GhCurves.outExpo,
       child: child,
       builder: (context, t, child) {

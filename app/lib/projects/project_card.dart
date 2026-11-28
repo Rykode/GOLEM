@@ -265,7 +265,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
   }
 
   Widget _hoverIcon(FaIconData icon, double size, Color color) {
-    final duration = GhMotion.of(context).css(const Duration(milliseconds: 500));
+    final duration = GhMotion.of(context).css(GhDurations.iconTransform);
     return AnimatedRotation(
       turns: _hovered ? 6 / 360 : 0,
       duration: duration,
@@ -767,7 +767,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
   }) {
     final tr = context.tr.common;
     final motion = GhMotion.of(context);
-    final slow = motion.css(const Duration(milliseconds: 500));
+    final slow = motion.css(GhDurations.iconTransform);
     final pinned = _project.pinned;
     final started = _project.sessionStartedAtMs?.toInt();
     return Stack(
@@ -811,7 +811,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
               semanticLabel: tr.play_project,
               builder: (context, states) => AnimatedOpacity(
                 opacity: states.highlighted ? 1 : 0,
-                duration: motion.css(const Duration(milliseconds: 300)),
+                duration: motion.css(GhDurations.interactive),
                 child: ColoredBox(
                   color: Colors.black.withValues(alpha: 0.55),
                   child: Center(
@@ -963,7 +963,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                       grayscale: false,
                       child: TweenAnimationBuilder<Color?>(
                         tween: ColorTween(end: _hovered ? theme.accentBright : theme.muted),
-                        duration: GhMotion.of(context).css(const Duration(milliseconds: 500)),
+                        duration: GhMotion.of(context).css(GhDurations.iconTransform),
                         curve: GhCurves.outExpo,
                         builder: (context, color, _) => Text(
                           projectInitials(displayName),
@@ -1389,7 +1389,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
 
   Widget _chevron(GhTheme theme, bool open) => AnimatedRotation(
     turns: open ? 0.5 : 0,
-    duration: GhMotion.of(context).css(const Duration(milliseconds: 500)),
+    duration: GhMotion.of(context).css(GhDurations.iconTransform),
     curve: GhCurves.spring,
     child: GhIcon(GhIcons.chevronDown, size: theme.space(2.5), color: open ? theme.ink : null),
   );

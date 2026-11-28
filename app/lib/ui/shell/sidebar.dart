@@ -875,7 +875,7 @@ class GhSidebarTabButton extends StatelessWidget {
         trailing.add(
           AnimatedOpacity(
             opacity: states.hovered || states.focused ? 1 : 0,
-            duration: motion.css(const Duration(milliseconds: 200)),
+            duration: motion.css(GhDurations.color),
             curve: GhCurves.outExpo,
             child: _Kbd(label: shortcut!),
           ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../design/design.dart';
+import '../motion/motion.dart';
 import '../src/rust/api/types.dart';
 import '../state/drag_sort.dart' show arrayMove;
 import '../ui/controls/dashed_box.dart';
@@ -176,7 +177,7 @@ class _CategoryManagerModalState extends State<CategoryManagerModal> {
                                 borderRadius: BorderRadius.circular(999),
                                 builder: (context, states) => AnimatedScale(
                                   scale: states.active ? 1.1 : 1,
-                                  duration: GhDurations.interactive,
+                                  duration: GhMotion.of(context).css(GhDurations.interactive),
                                   child: Container(
                                     width: theme.space(6),
                                     height: theme.space(6),
@@ -678,7 +679,7 @@ class _CategoryRowState extends State<_CategoryRow> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: AnimatedContainer(
-        duration: GhDurations.interactive,
+        duration: GhMotion.of(context).css(GhDurations.interactive),
         decoration: BoxDecoration(
           color: theme.raised,
           borderRadius: BorderRadius.circular(theme.radiusItem),
@@ -775,7 +776,7 @@ class _CategoryRowState extends State<_CategoryRow> {
                         ),
                         AnimatedOpacity(
                           opacity: _hovered ? 1 : 0,
-                          duration: GhDurations.interactive,
+                          duration: GhMotion.of(context).css(GhDurations.interactive),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             spacing: theme.space(1),

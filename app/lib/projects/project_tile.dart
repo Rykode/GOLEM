@@ -701,7 +701,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
                       grayscale: false,
                       child: TweenAnimationBuilder<Color?>(
                         tween: ColorTween(end: _hovered ? theme.accentBright : theme.muted),
-                        duration: GhMotion.of(context).css(const Duration(milliseconds: 500)),
+                        duration: GhMotion.of(context).css(GhDurations.iconTransform),
                         curve: GhCurves.outExpo,
                         builder: (context, color, _) => Text(
                           projectInitials(displayName, tileStyle: true),

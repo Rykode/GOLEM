@@ -344,10 +344,12 @@ class DiscoveryList extends StatelessWidget {
                               spacing: theme.space(2.5),
                               children: [
                                 ExcludeSemantics(
-                                  child: GhCheckbox(
-                                    checked: isImported || selected.contains(r.key),
-                                    disabled: isImported,
-                                    onChanged: (_) => onToggle(r.key),
+                                  child: ExcludeFocus(
+                                    child: GhCheckbox(
+                                      checked: isImported || selected.contains(r.key),
+                                      disabled: isImported,
+                                      onChanged: (_) => onToggle(r.key),
+                                    ),
                                   ),
                                 ),
                                 Expanded(

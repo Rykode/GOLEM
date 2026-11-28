@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design/design.dart';
+import '../../motion/motion.dart';
 import '../../src/rust/api/types.dart';
 import '../../state/settings.dart';
 import '../../ui/feedback/toast.dart';
@@ -54,7 +55,7 @@ class SettingsDropdownTrigger extends StatelessWidget {
             ),
             AnimatedRotation(
               turns: open ? 0.5 : 0,
-              duration: GhDurations.iconTransform,
+              duration: GhMotion.of(context).css(GhDurations.iconTransform),
               child: GhIcon(GhIcons.chevronDown, size: theme.space(3), color: theme.muted),
             ),
           ],

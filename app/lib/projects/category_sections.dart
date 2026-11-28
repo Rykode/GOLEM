@@ -76,7 +76,7 @@ class CategorySectionHeader extends StatelessWidget {
                 children: [
                   AnimatedRotation(
                     turns: open ? 0 : (rtl ? 0.25 : -0.25),
-                    duration: motion.css(const Duration(milliseconds: 500)),
+                    duration: motion.css(GhDurations.iconTransform),
                     curve: GhCurves.spring,
                     child: GhIcon(GhIcons.chevronDown, size: theme.space(3), color: theme.muted.withValues(alpha: 0.5)),
                   ),
