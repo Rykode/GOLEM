@@ -1,0 +1,67 @@
+{
+  "id": "5e810d4a-65ee-4076-9c12-6aa601fbccdb",
+  "version": "v1.6.5",
+  "date": "2026-12-05",
+  "notes": [
+    {
+      "category": "improve",
+      "text": "Redesigned the Time Tracked, Project Size and New Project dialogs"
+    },
+    {
+      "category": "improve",
+      "text": "Keyboard focus is now visible on buttons, toggles and cards, and icon-only buttons show tooltips"
+    },
+    {
+      "category": "improve",
+      "text": "Windows: caption buttons now match Windows 11"
+    },
+    {
+      "category": "improve",
+      "text": "Faster with many projects: fewer background Git checks, folder sizes scanned a few at a time, and no repeated rescans or time-data reads"
+    },
+    {
+      "category": "improve",
+      "text": "Faster startup, and the Git sidebar stays responsive with long change lists"
+    },
+    {
+      "category": "fix",
+      "text": "Text is easier to read on light themes: dim and status-coloured text, text on light accent buttons, console logs and menu dividers"
+    },
+    {
+      "category": "fix",
+      "text": "Dashboard, projects and settings show an error instead of empty values when loading fails, no longer flash the empty state while loading, and settings buttons ignore double clicks"
+    },
+    {
+      "category": "fix",
+      "text": "Git: committing no longer includes unrelated changes when a filter hides your staged files, and switching projects no longer shows the previous project's changes"
+    },
+    {
+      "category": "fix",
+      "text": "Windows: the window reopens in the right place and size after maximizing, moving monitors or switching to a smaller display"
+    },
+    {
+      "category": "fix",
+      "text": "A failed refresh no longer empties the project list, failed saves (settings, tags) show an error, and right-clicking a card no longer opens its todos"
+    },
+    {
+      "category": "fix",
+      "text": "Onboarding no longer gets stuck on \"Setting up\" after an error, and Escape steps back in onboarding and closes the contributor dialog"
+    },
+    {
+      "category": "fix",
+      "text": "Todo edits no longer overwrite each other, and the console keeps updating after a single read error"
+    },
+    {
+      "category": "fix",
+      "text": "Backups no longer include your GitHub token or editor path, and importing one can no longer write outside its folder"
+    },
+    {
+      "category": "fix",
+      "text": "Fewer lost changes: failed addon updates, Godot version changes, template syncs and gist backups no longer lose or duplicate data, and stalled downloads time out"
+    },
+    {
+      "category": "fix",
+      "text": "Windows: failed project stops and jump-list opens show an error, editors launched through a .cmd no longer flash a console, launch scripts handle non-ASCII folder names, and new worktree paths keep backslashes"
+    }
+  ]
+}
