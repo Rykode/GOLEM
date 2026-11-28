@@ -250,6 +250,19 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
     }
   }
 
+  /// A flat group of related fields; the dialog is two of these (where from, where to).
+  Widget _panel(GhTheme theme, List<Widget> children) => Container(
+    padding: EdgeInsets.all(theme.space(4)),
+    decoration: BoxDecoration(
+      color: theme.raised,
+      borderRadius: BorderRadius.circular(theme.radiusCard),
+      border: Border.all(color: theme.line.withValues(alpha: 0.7)),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: theme.space(4), children: children),
+  );
+
+  Widget _rule(GhTheme theme) => Container(height: 1, color: theme.line.withValues(alpha: 0.7));
+
   GhTextInput _input(
     GhTheme theme,
     TextEditingController controller, {
@@ -282,7 +295,7 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: theme.space(2),
           children: [
-            GhSpinnerIcon(size: 4, color: theme.muted),
+            GhSpinnerIcon(size: 3, color: theme.muted),
             Text(ghTr('clone_repo_loading_repos'), style: muted),
           ],
         ),
@@ -290,25 +303,17 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
     } else if (_reposError != null) {
       content = Padding(
         padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(8)),
-        child: Row(
-          spacing: theme.space(2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: theme.space(1),
           children: [
-            GhIcon(GhIcons.alertTriangle, size: theme.space(4), color: theme.danger),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: theme.space(1),
-                children: [
-                  Text(
-                    ghTr('clone_repo_load_error'),
-                    style: theme.text(size: GhTextSize.sm, color: theme.dangerText),
-                  ),
-                  Text(
-                    _reposError!,
-                    style: theme.text(size: GhTextSize.xs, mono: true, color: theme.dangerText.withValues(alpha: 0.7)),
-                  ),
-                ],
-              ),
+            Text(
+              ghTr('clone_repo_load_error'),
+              style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.dangerText),
+            ),
+            Text(
+              _reposError!,
+              style: theme.text(size: GhTextSize.xs, mono: true, color: theme.dangerText.withValues(alpha: 0.8)),
             ),
           ],
         ),
@@ -316,16 +321,7 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
     } else if (filtered.isEmpty) {
       content = Padding(
         padding: EdgeInsets.symmetric(vertical: theme.space(8)),
-        child: Column(
-          spacing: theme.space(1),
-          children: [
-            Opacity(
-              opacity: 0.4,
-              child: GhIcon(GhIcons.search, size: theme.space(5), color: theme.muted),
-            ),
-            Text(ghTr('clone_repo_no_repos_found'), style: muted),
-          ],
-        ),
+        child: Center(child: Text(ghTr('clone_repo_no_repos_found'), style: muted)),
       );
     } else {
       content = Column(
@@ -380,8 +376,9 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
       constraints: const BoxConstraints(maxHeight: 300),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
+        color: theme.base,
         borderRadius: BorderRadius.circular(theme.radiusItem),
-        border: Border.all(color: theme.outline.withValues(alpha: 0.3)),
+        border: Border.all(color: theme.line.withValues(alpha: 0.9)),
       ),
       child: GhScrollView(child: content),
     );
@@ -389,9 +386,10 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
 
   Widget _repoRow(GhTheme theme, UserRepoInfo repo, {required bool divider}) {
     final selected = _selected?.cloneUrl == repo.cloneUrl;
-    Widget tag(String text, Color background, Color color) => Container(
+    // Flat pills; the text colour is the readable variant of the status colour.
+    Widget tag(String text, Color tint, Color color) => Container(
       padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(theme.rem(0.25))),
+      decoration: BoxDecoration(color: tint.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(theme.radiusSm)),
       child: Text(
         text,
         style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: color),
@@ -404,16 +402,21 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
       builder: (context, states) => GhAnimatedBox(
         color: selected
             ? theme.accent.withValues(alpha: 0.1)
-            : (states.active ? theme.raised.withValues(alpha: 0.5) : theme.raised.withValues(alpha: 0)),
-        border: divider ? Border(top: BorderSide(color: theme.line)) : null,
-        padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(3)),
+            : (states.active ? theme.raised.withValues(alpha: 0.7) : theme.raised.withValues(alpha: 0)),
+        // A solid bar on the leading edge marks the chosen repository.
+        border: Border(
+          top: divider ? BorderSide(color: theme.line.withValues(alpha: 0.7)) : BorderSide.none,
+          left: BorderSide(color: selected ? theme.accent : theme.accent.withValues(alpha: 0), width: 3),
+        ),
+        padding: EdgeInsetsDirectional.fromSTEB(theme.space(3.5), theme.space(3), theme.space(4), theme.space(3)),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           spacing: theme.space(3),
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: theme.space(1),
                 children: [
                   Row(
                     spacing: theme.space(2),
@@ -423,40 +426,35 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
                           repo.fullName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.ink),
+                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.semibold, color: theme.ink),
                         ),
                       ),
                       repo.private
-                          ? tag(ghTr('remote_private'), theme.amber.withValues(alpha: 0.15), theme.amber)
-                          : tag(ghTr('remote_public'), theme.mint.withValues(alpha: 0.15), theme.mint),
-                      if (repo.language case final language?) tag(language, theme.overlay, theme.muted),
+                          ? tag(ghTr('remote_private'), theme.amber, theme.amberText)
+                          : tag(ghTr('remote_public'), theme.mint, theme.mintText),
+                      if (repo.language case final language?) tag(language, theme.muted, theme.mutedText(0.9)),
                     ],
                   ),
                   if (repo.description?.isNotEmpty ?? false)
-                    Padding(
-                      padding: EdgeInsets.only(top: theme.space(0.5)),
-                      child: Text(
-                        repo.description!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.text(size: GhTextSize.xs, color: theme.muted),
-                      ),
+                    Text(
+                      repo.description!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.8)),
                     ),
                 ],
               ),
             ),
-            Padding(
-              padding: EdgeInsets.only(top: theme.space(0.5)),
-              child: selected
-                  ? GhIcon(GhIcons.check, size: theme.space(4), color: theme.accentBright)
-                  : Opacity(
-                      opacity: states.active ? 1 : 0,
-                      child: Text(
-                        ghTr('clone_repo_select'),
-                        style: theme.text(size: GhTextSize.xs, color: theme.accent),
-                      ),
-                    ),
-            ),
+            if (selected)
+              GhIcon(GhIcons.check, size: theme.space(3.5), color: theme.accentBright)
+            else
+              Opacity(
+                opacity: states.active ? 1 : 0,
+                child: Text(
+                  ghTr('clone_repo_select'),
+                  style: theme.text(size: GhTextSize.xs, color: theme.accentBright),
+                ),
+              ),
           ],
         ),
       ),
@@ -521,16 +519,18 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
           spacing: theme.space(2),
           children: [
             for (final p in providers) GhChoiceChip(label: capital(p), active: p == provider, onPressed: () => _switchProvider(p)),
+            // Takes the free space, so Refresh sits at the far end of the row.
             if (username != null)
-              Flexible(
+              Expanded(
                 child: Text(
                   '@$username',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.text(size: GhTextSize.xs, color: theme.muted),
+                  style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.8)),
                 ),
-              ),
-            const Spacer(),
+              )
+            else
+              const Spacer(),
             GhButton(
               key: const ValueKey('clone-refresh'),
               onPressed: _reposLoading
@@ -627,101 +627,84 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
         ),
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(theme.space(6), theme.space(1), theme.space(6), theme.space(6)),
+        padding: EdgeInsets.fromLTRB(theme.space(6), theme.space(2), theme.space(6), theme.space(6)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: theme.space(5),
+          spacing: theme.space(4),
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: theme.space(2),
-              children: [
-                if (hasProvider)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: GhSegmented(
-                        value: _tab.name,
-                        options: [
-                          ghSegment(CloneTab.browse.name, ghTr('clone_repo_browse_repos')),
-                          ghSegment(CloneTab.url.name, ghTr('clone_repo_url_manual')),
-                        ],
-                        onChanged: (value) => _setTab(CloneTab.values.byName(value)),
+            _panel(theme, [
+              if (hasProvider)
+                Row(
+                  spacing: theme.space(3),
+                  children: [
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: GhSegmented(
+                          value: _tab.name,
+                          options: [
+                            ghSegment(CloneTab.browse.name, ghTr('clone_repo_browse_repos')),
+                            ghSegment(CloneTab.url.name, ghTr('clone_repo_url_manual')),
+                          ],
+                          onChanged: (value) => _setTab(CloneTab.values.byName(value)),
+                        ),
                       ),
                     ),
-                  ),
-                if (hasProvider)
-                  Text(
-                    ghTr(browsing ? 'clone_repo_browse_intro' : 'clone_repo_url_intro'),
-                    style: theme.text(size: GhTextSize.sm, color: theme.muted, lineHeight: 1.6),
-                  )
-                else
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(2.5)),
-                    decoration: BoxDecoration(
-                      color: theme.overlay,
-                      borderRadius: BorderRadius.circular(theme.radiusItem),
-                      border: Border.all(color: theme.outline.withValues(alpha: 0.3)),
-                    ),
-                    child: Row(
-                      spacing: theme.space(2),
+                  ],
+                ),
+              Text(
+                hasProvider ? ghTr(browsing ? 'clone_repo_browse_intro' : 'clone_repo_url_intro') : ghTr('clone_repo_no_account'),
+                style: theme.text(size: GhTextSize.sm, color: theme.mutedText(0.85), lineHeight: 1.6),
+              ),
+              if (browsing) _browse(theme) else _urlField(theme),
+            ]),
+            _panel(theme, [
+              GhPathField(
+                key: const ValueKey('clone-location'),
+                controller: _location,
+                kind: GhPathKind.folder,
+                label: ghTr('destination_folder'),
+                enabled: !_busy,
+                error: location.isEmpty ? ghTr('clone_repo_error_location') : _locationPathError,
+                hint: isCloneUrl(url) ? ghTr('clone_repo_dest_preview', args: {'path': cloneDestination(location, url)}) : null,
+              ),
+              if (widget.categoriesEnabled) ...[
+                _rule(theme),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: theme.space(2.5),
+                  children: [
+                    GhFieldLabel(ghTr('category_optional')),
+                    Wrap(
+                      spacing: theme.space(1.5),
+                      runSpacing: theme.space(1.5),
                       children: [
-                        GhIcon(GhIcons.plug, size: theme.space(3.5), color: theme.muted),
-                        Expanded(
-                          child: Text(
-                            ghTr('clone_repo_no_account'),
-                            style: theme.text(size: GhTextSize.xs, color: theme.muted),
-                          ),
+                        GhChoiceChip(
+                          label: ghTr('no_category_label'),
+                          active: _category == null,
+                          onPressed: () => setState(() => _category = null),
                         ),
+                        for (final cat in widget.categories)
+                          GhChoiceChip(
+                            label: cat.name,
+                            active: _category == cat.name,
+                            dotColor: colorFromHex(cat.color),
+                            onPressed: () => setState(() => _category = cat.name),
+                          ),
                       ],
                     ),
-                  ),
+                  ],
+                ),
               ],
-            ),
-            if (browsing) _browse(theme) else _urlField(theme),
-            GhPathField(
-              key: const ValueKey('clone-location'),
-              controller: _location,
-              kind: GhPathKind.folder,
-              label: ghTr('destination_folder'),
-              enabled: !_busy,
-              error: location.isEmpty ? ghTr('clone_repo_error_location') : _locationPathError,
-              hint: isCloneUrl(url) ? ghTr('clone_repo_dest_preview', args: {'path': cloneDestination(location, url)}) : null,
-            ),
-            if (widget.categoriesEnabled)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: theme.space(2),
-                children: [
-                  GhFieldLabel(ghTr('category_optional')),
-                  Wrap(
-                    spacing: theme.space(1.5),
-                    runSpacing: theme.space(1.5),
-                    children: [
-                      GhChoiceChip(
-                        label: ghTr('no_category_label'),
-                        active: _category == null,
-                        onPressed: () => setState(() => _category = null),
-                      ),
-                      for (final cat in widget.categories)
-                        GhChoiceChip(
-                          label: cat.name,
-                          active: _category == cat.name,
-                          dotColor: colorFromHex(cat.color),
-                          onPressed: () => setState(() => _category = cat.name),
-                        ),
-                    ],
-                  ),
-                ],
+              _rule(theme),
+              GhCheckbox(
+                checked: _openAfter,
+                label: ghTr('clone_repo_open_after'),
+                onChanged: _setOpenAfter,
+                child: Text(ghTr('clone_repo_open_after')),
               ),
-            GhCheckbox(
-              checked: _openAfter,
-              label: ghTr('clone_repo_open_after'),
-              onChanged: _setOpenAfter,
-              child: Text(ghTr('clone_repo_open_after')),
-            ),
+            ]),
           ],
         ),
       ),
