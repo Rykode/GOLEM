@@ -295,21 +295,25 @@ class _ProjectCardListState extends State<ProjectCardList> {
       onReorder: widget.onReorderPinned,
     );
 
-    Widget cardList(List<Project> list) => GhSortableContext(
-      items: [for (final p in list) p.id],
-      child: SliverList.separated(
-        itemCount: list.length,
-        findItemIndexCallback: (key) {
-          if (key is ValueKey<String>) {
-            final index = list.indexWhere((p) => p.id == key.value);
-            return index < 0 ? null : index;
-          }
-          return null;
-        },
-        separatorBuilder: (context, index) => const SizedBox(height: _cardGap),
-        itemBuilder: (context, index) => _sortable(main, list[index], dndEnabled, widget.cardBuilder(list[index])),
-      ),
-    );
+    Widget cardList(List<Project> list) {
+      // Keyed reconciliation asks for the index of every key; a map keeps that O(1) instead of a scan each.
+      Map<String, int>? indexById;
+      return GhSortableContext(
+        items: [for (final p in list) p.id],
+        child: SliverList.separated(
+          itemCount: list.length,
+          findItemIndexCallback: (key) {
+            if (key is ValueKey<String>) {
+              indexById ??= {for (var i = 0; i < list.length; i++) list[i].id: i};
+              return indexById![key.value];
+            }
+            return null;
+          },
+          separatorBuilder: (context, index) => const SizedBox(height: _cardGap),
+          itemBuilder: (context, index) => _sortable(main, list[index], dndEnabled, widget.cardBuilder(list[index])),
+        ),
+      );
+    }
 
     Widget section(String key, String title, {Color? color, Category? category}) {
       final list = grouping[key];
@@ -336,7 +340,11 @@ class _ProjectCardListState extends State<ProjectCardList> {
     if (projects.isEmpty) {
       final empty = emptyProjectsView(theme: theme, noMatch: widget.hasActiveFilters ? tr.no_projects_match : null);
       if (widget.hiddenCategories.isEmpty) return empty;
-      slivers.add(SliverToBoxAdapter(child: SizedBox(height: theme.space(96), child: empty)));
+      slivers.add(
+        SliverToBoxAdapter(
+          child: SizedBox(height: theme.space(96), child: empty),
+        ),
+      );
     } else {
       if (showPinned) {
         final pinnedIds = [for (final p in pinned) p.id];
@@ -962,14 +970,14 @@ class KanbanColumn extends StatelessWidget {
   Widget _list(BuildContext context, GhTheme theme, GhDropState state) {
     final pad = theme.space(compact ? 2 : 2.5);
     final appendSlot = state.isOver;
+    Map<String, int>? keyIndex;
     return ListView.builder(
       padding: EdgeInsets.all(pad),
       itemCount: itemCount + (appendSlot ? 1 : 0),
       findChildIndexCallback: (key) {
         if (key is ValueKey<String>) {
-          for (var i = 0; i < itemCount; i++) {
-            if (itemKey(i) == key.value) return i;
-          }
+          keyIndex ??= {for (var i = 0; i < itemCount; i++) itemKey(i): i};
+          return keyIndex![key.value];
         }
         return null;
       },

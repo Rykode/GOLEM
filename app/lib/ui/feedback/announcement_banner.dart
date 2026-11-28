@@ -60,12 +60,21 @@ class GhAnnouncementController extends ChangeNotifier {
     }
     _usage += GhAnnouncement.tickSeconds;
     _session += GhAnnouncement.tickSeconds;
-    try {
-      setItem(GhAnnouncement.usageKey, '$_usage');
-    } catch (_) {}
+    // Written about once a minute, not on every tick: each write rewrites the whole prefs file.
+    _unsavedSeconds += GhAnnouncement.tickSeconds;
+    if (_unsavedSeconds >= 60) _persistUsage();
     if (_usage >= GhAnnouncement.usageThresholdSeconds && _session >= GhAnnouncement.sessionGraceSeconds) {
       _setVisible(true);
     }
+  }
+
+  int _unsavedSeconds = 0;
+
+  void _persistUsage() {
+    _unsavedSeconds = 0;
+    try {
+      setItem(GhAnnouncement.usageKey, '$_usage');
+    } catch (_) {}
   }
 
   void show() => _setVisible(true);
@@ -89,6 +98,7 @@ class GhAnnouncementController extends ChangeNotifier {
   @override
   void dispose() {
     _timer?.cancel();
+    if (!_dismissed && _usage > 0) _persistUsage();
     super.dispose();
   }
 }

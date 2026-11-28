@@ -134,7 +134,17 @@ class _StorageViewState extends ConsumerState<StorageView> {
   @override
   void didUpdateWidget(StorageView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.active && !oldWidget.active) _load();
+    if (widget.active && !oldWidget.active) _loadIfStale();
+  }
+
+  DateTime? _loadedAt;
+
+  /// Switching back to this tab within a short time reuses the last report: building it walks
+  /// every installed version and template folder. Cleanup actions still reload straight away.
+  void _loadIfStale() {
+    final at = _loadedAt;
+    if (_report != null && at != null && DateTime.now().difference(at) < const Duration(seconds: 30)) return;
+    _load();
   }
 
   Future<void> _load() async {
@@ -145,6 +155,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
     try {
       final next = await StorageApi.report();
       if (!mounted) return;
+      _loadedAt = DateTime.now();
       setState(() {
         _report = next;
         _selected = {
@@ -767,6 +778,8 @@ class _StorageViewState extends ConsumerState<StorageView> {
 
   @override
   Widget build(BuildContext context) {
+    // A version change elsewhere makes the cached report stale.
+    ref.listen(godotVersionsProvider.select((state) => state.installed), (_, _) => _loadedAt = null);
     final theme = GhTheme.of(context);
     final settings = ref.watch(settingsProvider).value ?? defaultSettings;
     final report = _report;

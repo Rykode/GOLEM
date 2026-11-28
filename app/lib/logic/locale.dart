@@ -365,12 +365,22 @@ bool _isIgnorable(int rune) =>
 
 final _collation = _CollationTable();
 
+/// Collation elements by string. Sorting compares each name many times (n log n), and building the
+/// elements is a table lookup per character, so they are kept; the lists are never modified.
+final Map<String, List<_Ce>> _collationElementCache = {};
+const int _collationElementCacheLimit = 4096;
+
 List<_Ce> _collationElements(String text) {
+  final cached = _collationElementCache[text];
+  if (cached != null) return cached;
   final out = <_Ce>[];
   for (final rune in text.runes) {
     _collation.append(rune, out);
   }
-  return out;
+  if (_collationElementCache.length >= _collationElementCacheLimit) {
+    _collationElementCache.remove(_collationElementCache.keys.first);
+  }
+  return _collationElementCache[text] = out;
 }
 
 const _collationOrder = <int>[

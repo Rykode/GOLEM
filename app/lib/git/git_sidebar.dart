@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -125,8 +126,9 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   void initState() {
     super.initState();
     _message.text = _commitDrafts[_path] ?? '';
+    _hadMessage = _message.text.trim().isNotEmpty;
     _message.addListener(_saveDraft);
-    _message.addListener(_changed);
+    _message.addListener(_messageChanged);
     _query.addListener(_changed);
     _newBranch.addListener(_changed);
     _changes = AppEvents.of(AppEventKind.gitProjectChanged).listen((_) {
@@ -164,6 +166,22 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     if (mounted) setState(() {});
   }
 
+  bool _hadMessage = false;
+
+  /// The commit message only changes what is drawn when it goes from empty to not (the commit
+  /// button), so typing does not rebuild the whole sidebar, and every file row, per keystroke.
+  void _messageChanged() {
+    final has = _message.text.trim().isNotEmpty;
+    if (has == _hadMessage) return;
+    _hadMessage = has;
+    _changed();
+  }
+
+  /// Rows built per group in the changes list; a few thousand changed files (after regenerating
+  /// imports or dropping in assets) would otherwise mean thousands of row widgets at once.
+  static const int _fileRowPage = 200;
+  int _fileRowLimit = _fileRowPage;
+
   void _saveDraft() {
     final text = _message.text;
     if (text.trim().isEmpty) {
@@ -190,9 +208,11 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       _newBranchMode = false;
       _protectionKey = '';
       _branchProtected = false;
+      _fileRowLimit = _fileRowPage;
     });
     _newBranch.clear();
     _message.text = _commitDrafts[_path] ?? '';
+    _hadMessage = _message.text.trim().isNotEmpty;
     _query.clear();
   }
 
@@ -1594,6 +1614,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     final visible = _visibleFiles;
     final staged = visible.where(isStagedChange).toList();
     final unstaged = visible.where(isUnstagedChange).toList();
+    final hiddenRows = math.max(0, staged.length - _fileRowLimit) + math.max(0, unstaged.length - _fileRowLimit);
     final Widget body;
     if (_changesLoading) {
       body = _hint(theme, ghTr('checking_changes'));
@@ -1607,12 +1628,17 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
         children: [
           if (staged.isNotEmpty) ...[
             _groupHeader(theme, _g('staged_changes'), staged.length),
-            for (final f in staged) _fileRow(theme, f, staged: true),
+            for (final f in staged.take(_fileRowLimit)) _fileRow(theme, f, staged: true),
           ],
           if (unstaged.isNotEmpty) ...[
             _groupHeader(theme, _g('changes_title'), unstaged.length),
-            for (final f in unstaged) _fileRow(theme, f, staged: false),
+            for (final f in unstaged.take(_fileRowLimit)) _fileRow(theme, f, staged: false),
           ],
+          if (hiddenRows > 0)
+            Padding(
+              padding: EdgeInsets.only(top: theme.space(1.5)),
+              child: GhOutlineAction(onPressed: () => setState(() => _fileRowLimit += _fileRowPage), label: ghTr('show_more')),
+            ),
         ],
       );
     }
