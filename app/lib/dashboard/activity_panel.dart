@@ -279,7 +279,7 @@ class _BarState extends State<_Bar> {
         children: [
           Text(
             widget.label,
-            style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.7)),
+            style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.7)),
           ),
           Text(
             duration,
@@ -326,7 +326,7 @@ class _BarState extends State<_Bar> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: theme.text(size: GhTextSize.x4s, color: theme.muted.withValues(alpha: 0.6)),
+                style: theme.text(size: GhTextSize.x4s, color: theme.mutedText(0.6)),
               ),
             ),
           ],

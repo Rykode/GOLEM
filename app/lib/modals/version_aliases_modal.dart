@@ -292,7 +292,7 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
                   else
                     Text(
                       _tv('aliases_no_versions'),
-                      style: theme.text(size: GhTextSize.xs, color: theme.amber),
+                      style: theme.text(size: GhTextSize.xs, color: theme.amberText),
                     ),
                   if (_needsMonoNote(_tag))
                     Text(
@@ -363,12 +363,12 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
                     if (outcome.created.isNotEmpty)
                       Text(
                         _tv('aliases_batch_created', count: outcome.created.length),
-                        style: theme.text(size: GhTextSize.xs, color: theme.mint),
+                        style: theme.text(size: GhTextSize.xs, color: theme.mintText),
                       ),
                     if (outcome.skipped.isNotEmpty) ...[
                       Text(
                         _tv('aliases_batch_skipped', count: outcome.skipped.length),
-                        style: theme.text(size: GhTextSize.xs, color: theme.amber),
+                        style: theme.text(size: GhTextSize.xs, color: theme.amberText),
                       ),
                       for (final skip in outcome.skipped)
                         GhTooltip(
@@ -387,7 +387,7 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
             if (_error != null)
               Text(
                 _error!,
-                style: theme.text(size: GhTextSize.xs, color: theme.danger, lineHeight: 1.625),
+                style: theme.text(size: GhTextSize.xs, color: theme.dangerText, lineHeight: 1.625),
               ),
             if (widget.aliases.isEmpty)
               Padding(
@@ -439,7 +439,7 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
                                           ),
                                           child: Text(
                                             _tv('alias_shim_badge'),
-                                            style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.amber),
+                                            style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.amberText),
                                           ),
                                         ),
                                       ),

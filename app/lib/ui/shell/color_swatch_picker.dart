@@ -292,7 +292,7 @@ class _SwatchPanelState extends State<_SwatchPanel> {
         children: [
           Text(
             widget.presetsLabel,
-            style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.muted.withValues(alpha: 0.6)),
+            style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.mutedText(0.6)),
           ),
           SizedBox(height: theme.space(2)),
           ...rows,

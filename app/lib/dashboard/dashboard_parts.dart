@@ -279,7 +279,7 @@ class DashEmptyCard extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.7), lineHeight: 1.625),
+          style: theme.text(size: GhTextSize.xs, color: error ? theme.dangerText : theme.mutedText(0.7), lineHeight: 1.625),
         ),
       ),
     );
@@ -328,7 +328,7 @@ class DashInsightChip extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.8)),
+                    style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.mutedText(0.8)),
                   ),
                   SizedBox(height: theme.space(0.5)),
                   Text(
@@ -474,7 +474,7 @@ class DashProjectRow extends StatelessWidget {
                     project.path,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.muted.withValues(alpha: 0.7)),
+                    style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.mutedText(0.7)),
                   ),
                 ],
               ),
@@ -482,7 +482,7 @@ class DashProjectRow extends StatelessWidget {
             if (openedAt != null)
               Text(
                 td('dashboard_opened_at', args: {'time': openedAt}),
-                style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.6)),
+                style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.6)),
               ),
             dashChevron(context, theme, states.active ? theme.accentBright : theme.muted.withValues(alpha: 0.3)),
           ],
@@ -517,7 +517,7 @@ class DashQuickActions extends StatelessWidget {
               height: theme.space(11),
               padding: EdgeInsets.symmetric(horizontal: theme.space(5)),
               borderRadius: radius,
-              color: a.primary ? (states.active ? theme.accentBright : theme.accent) : (states.active ? theme.raised : theme.overlay),
+              color: a.primary ? (states.active ? theme.accentHover : theme.accent) : (states.active ? theme.raised : theme.overlay),
               border: Border.all(
                 color: !a.primary && states.active ? theme.accentDim.withValues(alpha: 0.6) : theme.outline.withValues(alpha: 0.5),
               ),
@@ -526,10 +526,10 @@ class DashQuickActions extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: theme.space(2),
                 children: [
-                  GhIcon(a.icon, size: theme.space(4), color: a.primary ? theme.ink : theme.accentBright),
+                  GhIcon(a.icon, size: theme.space(4), color: a.primary ? theme.onAccent : theme.accentBright),
                   Text(
                     a.label,
-                    style: theme.text(size: GhTextSize.sm, weight: GhWeight.semibold, color: theme.ink),
+                    style: theme.text(size: GhTextSize.sm, weight: GhWeight.semibold, color: a.primary ? theme.onAccent : theme.ink),
                   ),
                 ],
               ),
@@ -618,7 +618,7 @@ class _DashKpiCardState extends State<DashKpiCard> {
                           widget.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.8)),
+                          style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.mutedText(0.8)),
                         ),
                       ),
                     ),

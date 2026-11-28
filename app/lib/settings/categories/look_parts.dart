@@ -65,7 +65,7 @@ class LookSolidButton extends StatelessWidget {
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,
-      rippleColor: Colors.white,
+      rippleColor: theme.onAccent,
       builder: (context, states) => GhAnimatedBox(
         height: theme.space(8),
         alignment: Alignment.center,
@@ -74,7 +74,7 @@ class LookSolidButton extends StatelessWidget {
         borderRadius: radius,
         child: Text(
           label,
-          style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: Colors.white),
+          style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.onAccent),
         ),
       ),
     );

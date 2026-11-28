@@ -11,7 +11,8 @@ const double ghMenuViewportPad = 8;
 const double ghMenuGap = 8;
 
 abstract final class GhMenuColors {
-  static const divider = Color(0x0FFFFFFF);
+  /// The rule between menu sections. Taken from the theme so it shows on light surfaces too.
+  static Color divider(GhTheme theme) => theme.line.withValues(alpha: 0.6);
 }
 
 @immutable
@@ -63,6 +64,7 @@ class GhMenuItem {
 Color _accentBackground(GhTheme theme) => theme.accent;
 Color _raisedBackground(GhTheme theme) => theme.raised;
 Color _inkForeground(GhTheme theme) => theme.ink;
+Color _onAccentForeground(GhTheme theme) => theme.onAccent;
 
 @immutable
 class GhMenuActiveStyle {
@@ -71,7 +73,7 @@ class GhMenuActiveStyle {
   final Color Function(GhTheme theme) background;
   final Color Function(GhTheme theme) foreground;
 
-  static const accent = GhMenuActiveStyle(background: _accentBackground, foreground: _inkForeground);
+  static const accent = GhMenuActiveStyle(background: _accentBackground, foreground: _onAccentForeground);
   static const raised = GhMenuActiveStyle(background: _raisedBackground, foreground: _inkForeground);
 }
 
@@ -164,7 +166,7 @@ class GhMenuDivider extends StatelessWidget {
     return Container(
       height: 1,
       margin: EdgeInsets.symmetric(vertical: theme.space(compact ? 0.5 : 1)),
-      color: GhMenuColors.divider,
+      color: GhMenuColors.divider(theme),
     );
   }
 }
@@ -288,7 +290,7 @@ class _GhMenuButtonState extends State<GhMenuButton> {
               size: GhTextSize.x3s,
               weight: GhWeight.semibold,
               lineHeight: 1 / 0.75,
-              color: item.active ? theme.ink : theme.accentBright,
+              color: item.active ? foreground : theme.accentBright,
             ),
           ),
         ),

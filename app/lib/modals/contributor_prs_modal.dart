@@ -160,7 +160,7 @@ class _ContributorPrsModalState extends State<ContributorPrsModal> {
             Text(ghTr('contributor_pr_load_failed'), style: muted),
             Text(
               ghTr('contributor_pr_network_hint'),
-              style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.5)),
+              style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.5)),
             ),
           ],
         ),
@@ -190,7 +190,7 @@ class _ContributorPrsModalState extends State<ContributorPrsModal> {
                       padding: EdgeInsets.only(top: theme.space(0.5)),
                       child: Text(
                         '#${_prs[i].number}',
-                        style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+                        style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.mutedText(0.5)),
                       ),
                     ),
                     Expanded(

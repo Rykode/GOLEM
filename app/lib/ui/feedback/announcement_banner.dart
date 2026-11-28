@@ -241,7 +241,7 @@ class _SupportButton extends StatelessWidget {
             ),
             Text(
               label,
-              style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.danger),
+              style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.dangerText),
             ),
           ],
         ),

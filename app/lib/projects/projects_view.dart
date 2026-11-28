@@ -1185,7 +1185,7 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
                       ? theme.accent
                       : (states.active ? theme.accent.withValues(alpha: 0.6) : theme.muted.withValues(alpha: 0.4)),
                 ),
-                child: GhIcon(GhIcons.check, size: theme.space(3), color: allSelected ? Colors.white : Colors.transparent),
+                child: GhIcon(GhIcons.check, size: theme.space(3), color: allSelected ? theme.onAccent : Colors.transparent),
               ),
             ),
           ),
@@ -1249,7 +1249,7 @@ class _BatchButton extends StatelessWidget {
       builder: (context, states) {
         final hover = states.active;
         final (background, foreground) = switch (style) {
-          _BatchStyle.accent => (hover ? theme.accentBright : theme.accent, theme.ink),
+          _BatchStyle.accent => (hover ? theme.accentHover : theme.accent, theme.onAccent),
           _BatchStyle.danger => (theme.danger.withValues(alpha: hover ? 0.2 : 0.1), theme.danger),
           _BatchStyle.neutral => (hover ? theme.overlay : theme.raised, hover ? theme.ink : theme.muted),
         };
@@ -1469,12 +1469,12 @@ class _AccentButton extends StatelessWidget {
       onPressed: onPressed,
       borderRadius: radius,
       builder: (context, states) => GhAnimatedBox(
-        color: states.active ? theme.accentBright : theme.accent,
+        color: states.active ? theme.accentHover : theme.accent,
         borderRadius: radius,
         padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2)),
         child: Text(
           label,
-          style: theme.text(size: GhTextSize.sm, color: theme.ink),
+          style: theme.text(size: GhTextSize.sm, color: theme.onAccent),
         ),
       ),
     );
@@ -1513,7 +1513,7 @@ class _NewPillButtonState extends State<_NewPillButton> {
           height: theme.space(9),
           constraints: BoxConstraints(minWidth: theme.space(9)),
           padding: EdgeInsetsDirectional.only(start: theme.space(2)),
-          color: hover ? theme.accentBright : theme.accent,
+          color: hover ? theme.accentHover : theme.accent,
           borderRadius: BorderRadius.circular(999),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1524,7 +1524,7 @@ class _NewPillButtonState extends State<_NewPillButton> {
                   turns: hover ? 0.25 : 0,
                   duration: duration,
                   curve: GhCurves.spring,
-                  child: GhIcon(GhIcons.plus, size: theme.space(5), color: theme.ink),
+                  child: GhIcon(GhIcons.plus, size: theme.space(5), color: theme.onAccent),
                 ),
               ),
               ClipRect(

@@ -274,7 +274,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
         if (empty)
           Text(
             ghTr('cleanup_none'),
-            style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.7)),
+            style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.7)),
           )
         else if (total != null)
           Text(
@@ -336,7 +336,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
     padding: EdgeInsets.symmetric(vertical: theme.space(2)),
     child: Text(
       text,
-      style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.7)),
+      style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.7)),
     ),
   );
 
@@ -408,7 +408,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
                       if (group.hint != null)
                         Text(
                           group.hint!,
-                          style: theme.text(size: GhTextSize.x2s, color: theme.amber.withValues(alpha: 0.9), lineHeight: 1.625),
+                          style: theme.text(size: GhTextSize.x2s, color: theme.amberText.withValues(alpha: 0.9), lineHeight: 1.625),
                         ),
                       for (final row in rows)
                         KeyedSubtree(
@@ -442,7 +442,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
                   child: GhAnimatedBox(
                     height: theme.space(9),
                     padding: EdgeInsets.symmetric(horizontal: theme.space(5)),
-                    color: states.active ? Color.lerp(theme.danger, Colors.white, 0.1)! : theme.danger,
+                    color: states.active ? theme.dangerHover : theme.danger,
                     borderRadius: BorderRadius.circular(theme.radiusItem),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -450,12 +450,12 @@ class _StorageViewState extends ConsumerState<StorageView> {
                       children: [
                         _reclaiming
                             ? GhSpinning(
-                                child: GhIcon(GhIcons.spinner, size: theme.space(4), color: Colors.white),
+                                child: GhIcon(GhIcons.spinner, size: theme.space(4), color: theme.onDanger),
                               )
-                            : GhIcon(GhIcons.trash, size: theme.space(4), color: Colors.white),
+                            : GhIcon(GhIcons.trash, size: theme.space(4), color: theme.onDanger),
                         Text(
                           ghTr('cleanup_reclaim_btn', args: {'size': formatBytes(chosenSize)}),
-                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: Colors.white),
+                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.onDanger),
                         ),
                       ],
                     ),
@@ -706,7 +706,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
               GhIcon(GhIcons.circleCheck, size: theme.space(3.5), color: theme.mint),
               Text(
                 ghTr('cleanup_nothing_to_reclaim'),
-                style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.mint),
+                style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.mintText),
               ),
             ],
           );

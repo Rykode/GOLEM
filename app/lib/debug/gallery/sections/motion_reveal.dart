@@ -411,7 +411,7 @@ class _ShellIntroDemoState extends State<_ShellIntroDemo> {
                             ),
                             child: Text(
                               '2 running',
-                              style: theme.text(size: GhTextSize.x2s, color: theme.mint, weight: GhWeight.semibold),
+                              style: theme.text(size: GhTextSize.x2s, color: theme.mintText, weight: GhWeight.semibold),
                             ),
                           ),
                         ),

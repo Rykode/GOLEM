@@ -188,7 +188,7 @@ class _AccentAction extends StatelessWidget {
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       disabledCursor: SystemMouseCursors.forbidden,
       builder: (context, states) => GhAnimatedBox(
         color: theme.accent.withValues(alpha: states.active ? 0.2 : 0.1),
@@ -238,7 +238,7 @@ class _QuietAction extends StatelessWidget {
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       disabledCursor: SystemMouseCursors.forbidden,
       builder: (context, states) {
         final color = states.active ? theme.ink : theme.muted;
@@ -333,7 +333,7 @@ class _ProjectTodoListModalState extends ConsumerState<ProjectTodoListModal> {
                       children: [
                         TextSpan(
                           text: '  •  ',
-                          style: TextStyle(color: theme.muted.withValues(alpha: 0.4)),
+                          style: TextStyle(color: theme.mutedText(0.4)),
                         ),
                         TextSpan(text: tt('completed_count', count: todos.length - pending)),
                       ],
@@ -772,13 +772,13 @@ class _ProjectTodoPanelState extends ConsumerState<ProjectTodoPanel> {
                       Flexible(
                         child: Text(
                           tt('save_changes_failed'),
-                          style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+                          style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
                         ),
                       ),
                       GhPressable(
                         onPressed: saving ? null : () => board.notifier.retrySave(),
                         borderRadius: BorderRadius.circular(theme.radiusBtn),
-                        disabledOpacity: 0.5,
+                        disabledOpacity: 0.4,
                         disabledCursor: SystemMouseCursors.forbidden,
                         builder: (context, states) => GhAnimatedBox(
                           color: theme.danger.withValues(alpha: states.active ? 0.1 : 0),
@@ -787,7 +787,7 @@ class _ProjectTodoPanelState extends ConsumerState<ProjectTodoPanel> {
                           padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(1)),
                           child: Text(
                             ghTr('try_again'),
-                            style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+                            style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
                           ),
                         ),
                       ),

@@ -146,7 +146,7 @@ class GhWorkspaceForm extends StatelessWidget {
                 SizedBox(height: theme.space(0.5)),
                 Text(
                   sectionLabel,
-                  style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.6)),
+                  style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.mutedText(0.6)),
                 ),
               ],
             ),
@@ -178,7 +178,7 @@ class GhWorkspaceForm extends StatelessWidget {
           SizedBox(height: theme.space(2)),
           Text(
             error,
-            style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+            style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
           ),
         ],
       ],

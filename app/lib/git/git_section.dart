@@ -109,7 +109,7 @@ class _GitSectionState extends State<GitSection> {
                     child: Text(
                       '$count',
                       style: theme
-                          .text(size: GhTextSize.x3s, weight: GhWeight.medium, mono: true, color: theme.muted.withValues(alpha: 0.6))
+                          .text(size: GhTextSize.x3s, weight: GhWeight.medium, mono: true, color: theme.mutedText(0.6))
                           .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                     ),
                   ),

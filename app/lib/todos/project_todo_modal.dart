@@ -288,7 +288,7 @@ class _ProjectTodoModalState extends State<ProjectTodoModal> {
                   ),
                   child: Text(
                     tt('save_task_failed'),
-                    style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+                    style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
                   ),
                 ),
               ),

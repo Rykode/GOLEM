@@ -91,7 +91,7 @@ class VaultCheckMark extends StatelessWidget {
             ? theme.accentDim
             : theme.outline.withValues(alpha: 0.6),
       ),
-      child: checked ? GhIcon(GhIcons.check, size: theme.space(3), color: Colors.white) : null,
+      child: checked ? GhIcon(GhIcons.check, size: theme.space(3), color: theme.onAccent) : null,
     );
   }
 }
@@ -159,7 +159,7 @@ Widget _glyph(GhTheme theme, bool isDir) => GhIcon(
 
 Widget _size(GhTheme theme, VaultTreeNode node) => Text(
   formatTreeSize(node.size),
-  style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+  style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.5)),
 );
 
 Set<String> _initialCollapsed(List<VaultTreeEntry> entries) => {
@@ -269,7 +269,7 @@ class _SelectableVaultFileTreeState extends State<SelectableVaultFileTree> {
               onPressed: onToggle,
               toggled: checked,
               semanticLabel: node.name,
-              disabledOpacity: 0.6,
+              disabledOpacity: 0.4,
               disabledCursor: SystemMouseCursors.forbidden,
               borderRadius: BorderRadius.circular(5),
               ripple: false,

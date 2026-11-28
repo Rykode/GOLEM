@@ -902,7 +902,7 @@ class GhDragLiftOverlay extends StatelessWidget {
               ),
               child: Text(
                 '$count',
-                style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: Colors.white),
+                style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: ghOnColor(theme.accentBright)),
               ),
             ),
           ),

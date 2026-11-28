@@ -322,7 +322,7 @@ class GhCardBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final metaStyle = theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.8));
+    final metaStyle = theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.8));
     final desc = description;
     Widget titleText = Text(
       title,

@@ -397,7 +397,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
                       unavailableHint,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.text(size: GhTextSize.x3s, color: theme.amber.withValues(alpha: 0.8), lineHeight: 1.625),
+                      style: theme.text(size: GhTextSize.x3s, color: theme.amberText.withValues(alpha: 0.8), lineHeight: 1.625),
                     ),
                   ),
                 ],
@@ -455,7 +455,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: theme.space(6)),
           child: DefaultTextStyle.merge(
-            style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+            style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: theme.space(3),
@@ -534,7 +534,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
             ),
           if (timeChildren.isNotEmpty)
             DefaultTextStyle.merge(
-              style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+              style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
               child: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: theme.space(2),
@@ -1085,7 +1085,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
       ],
       trigger: (context, open, toggle) => GhPressable(
         onPressed: disabled ? null : toggle,
-        disabledOpacity: 0.6,
+        disabledOpacity: 0.4,
         disabledCursor: SystemMouseCursors.forbidden,
         expanded: open,
         semanticLabel: tr.godot_version_label,

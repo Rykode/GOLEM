@@ -333,9 +333,7 @@ class _ChangelogEntryModalState extends State<ChangelogEntryModal> {
                 if (_issues.isEmpty)
                   Text(
                     ghTr('changelog_known_issues_none'),
-                    style: theme
-                        .text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.6))
-                        .copyWith(fontStyle: FontStyle.italic),
+                    style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.6)).copyWith(fontStyle: FontStyle.italic),
                   )
                 else
                   for (final (i, issue) in _issues.indexed)

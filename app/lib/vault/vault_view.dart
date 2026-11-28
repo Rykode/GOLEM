@@ -212,10 +212,10 @@ class _VaultViewState extends ConsumerState<VaultView> {
     return GhPressable(
       onPressed: _openSave,
       borderRadius: radius,
-      rippleColor: Colors.white,
+      rippleColor: theme.onAccent,
       builder: (context, states) => GhAnimatedBox(
         height: theme.space(10),
-        color: states.active ? theme.accentBright : theme.accent,
+        color: states.active ? theme.accentHover : theme.accent,
         borderRadius: radius,
         padding: EdgeInsets.symmetric(horizontal: theme.space(6)),
         alignment: Alignment.center,
@@ -223,10 +223,10 @@ class _VaultViewState extends ConsumerState<VaultView> {
           mainAxisSize: MainAxisSize.min,
           spacing: theme.space(1.5),
           children: [
-            GhIcon(GhIcons.plus, size: theme.space(4), color: Colors.white),
+            GhIcon(GhIcons.plus, size: theme.space(4), color: theme.onAccent),
             Text(
               ghTr('vault_save_btn'),
-              style: theme.text(weight: GhWeight.semibold, color: Colors.white).copyWith(fontSize: theme.rem(1.0625)),
+              style: theme.text(weight: GhWeight.semibold, color: theme.onAccent).copyWith(fontSize: theme.rem(1.0625)),
             ),
           ],
         ),
@@ -264,7 +264,7 @@ class _VaultViewState extends ConsumerState<VaultView> {
                       size: GhTextSize.x2s,
                       mono: true,
                       color: active
-                          ? Colors.white
+                          ? theme.onAccent
                           : states.active
                           ? theme.ink
                           : theme.muted,
@@ -516,7 +516,7 @@ class _VaultItemCardState extends State<VaultItemCard> {
     final theme = GhTheme.of(context);
     final item = widget.item;
     final radius = BorderRadius.circular(theme.radiusItem);
-    final faint = theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.5));
+    final faint = theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.5));
     final created = DateTime.tryParse(item.createdAt);
     return GhReveal(
       id: 'vault:${item.id}',

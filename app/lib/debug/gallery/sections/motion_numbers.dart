@@ -87,7 +87,7 @@ class _NumberPlaygroundState extends State<_NumberPlayground> {
       ('header count: text-xs muted tabular', theme.text(size: GhTextSize.xs, color: theme.muted).copyWith(fontFeatures: tabular)),
     ];
     final countStyle = theme
-        .text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.muted.withValues(alpha: 0.5))
+        .text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mutedText(0.5))
         .copyWith(fontFeatures: tabular);
     final mode = !motion.prefs.animatedNumbers || motion.prefs.intensity == GhMotionIntensity.none
         ? 'plain text (animated numbers off or intensity none)'

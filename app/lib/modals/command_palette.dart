@@ -767,7 +767,7 @@ class _PaletteRow extends StatelessWidget {
                           item.sublabel!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.5)),
+                          style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.5)),
                         ),
                     ],
                   ),

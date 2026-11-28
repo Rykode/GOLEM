@@ -276,7 +276,7 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
     ),
     child: Text(
       text,
-      style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.mint),
+      style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.mintText),
     ),
   );
 
@@ -389,7 +389,7 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
           if (pats.isEmpty && !_patOpen)
             Text(
               _ts('git_pat_empty'),
-              style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.6)),
+              style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.6)),
             ),
           if (pats.isNotEmpty)
             Column(
@@ -471,7 +471,7 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
       if (_patMessage != null)
         Text(
           _patMessage!,
-          style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+          style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
         ),
       Row(
         spacing: theme.space(2),
@@ -532,7 +532,7 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
                       padding: EdgeInsets.only(top: theme.space(1.5)),
                       child: Text(
                         message,
-                        style: theme.text(size: GhTextSize.xs, color: theme.muted),
+                        style: theme.text(size: GhTextSize.xs, color: _syncFailed ? theme.dangerText : theme.muted),
                       ),
                     ),
                   if (syncUrl != null)
@@ -772,7 +772,7 @@ class _DiscordSettingsState extends ConsumerState<_DiscordSettings> {
             if ((settings.discordAppId ?? '').trim().isEmpty)
               Text(
                 _ts('discord_builtin_hint'),
-                style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.mint),
+                style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.mintText),
               ),
             Text.rich(
               TextSpan(
@@ -864,7 +864,7 @@ class _DiscordSettingsState extends ConsumerState<_DiscordSettings> {
           else
             Text(
               _ts('discord_excluded_empty'),
-              style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+              style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
             ),
         ]),
         _section(theme, [

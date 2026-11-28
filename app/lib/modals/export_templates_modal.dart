@@ -266,7 +266,7 @@ class _ExportTemplatesModalState extends State<ExportTemplatesModal> {
           if (file.installed)
             Text(
               installedLabel,
-              style: theme.text(size: GhTextSize.x3s, color: theme.mint),
+              style: theme.text(size: GhTextSize.x3s, color: theme.mintText),
             ),
           Text(
             formatBytes((file.installed ? file.sizeBytes : file.downloadBytes).toInt()),
@@ -336,7 +336,7 @@ class _ExportTemplatesModalState extends State<ExportTemplatesModal> {
                           if (installedCount > 0)
                             Text(
                               '${fully ? '' : '$installedCount/${group.files.length} '}$installedLabel',
-                              style: theme.text(size: GhTextSize.x3s, color: theme.mint),
+                              style: theme.text(size: GhTextSize.x3s, color: theme.mintText),
                             ),
                           if (!fully)
                             Text(
@@ -425,7 +425,7 @@ class _ExportTemplatesModalState extends State<ExportTemplatesModal> {
                           ),
                           child: Text(
                             '${fully ? '' : '$installedCount/${option.files.length} '}$installedLabel',
-                            style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mint),
+                            style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mintText),
                           ),
                         ),
                       if (selectedCount > 0)
@@ -549,7 +549,7 @@ class _ExportTemplatesModalState extends State<ExportTemplatesModal> {
           children: [
             Text(
               _tv('export_templates_options_failed'),
-              style: theme.text(size: GhTextSize.sm, color: theme.danger),
+              style: theme.text(size: GhTextSize.sm, color: theme.dangerText),
             ),
             Padding(
               padding: EdgeInsets.only(top: theme.space(2), bottom: theme.space(4)),

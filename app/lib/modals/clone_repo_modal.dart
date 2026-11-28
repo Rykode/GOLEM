@@ -301,11 +301,11 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
                 children: [
                   Text(
                     ghTr('clone_repo_load_error'),
-                    style: theme.text(size: GhTextSize.sm, color: theme.danger),
+                    style: theme.text(size: GhTextSize.sm, color: theme.dangerText),
                   ),
                   Text(
                     _reposError!,
-                    style: theme.text(size: GhTextSize.xs, mono: true, color: theme.danger.withValues(alpha: 0.7)),
+                    style: theme.text(size: GhTextSize.xs, mono: true, color: theme.dangerText.withValues(alpha: 0.7)),
                   ),
                 ],
               ),
@@ -617,7 +617,7 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
       onClose: widget.onClose,
       error: _error,
       footer: ghModalActions(
-        trailing: [GhButton(onPressed: _busy ? null : widget.onClose, label: ghTr('cancel'), disabledOpacity: 0.5)],
+        trailing: [GhButton(onPressed: _busy ? null : widget.onClose, label: ghTr('cancel'), disabledOpacity: 0.4)],
         primary: GhBusyButton(
           key: const ValueKey('clone-submit'),
           onPressed: ready ? _submit : null,

@@ -739,7 +739,7 @@ class _Kbd extends StatelessWidget {
         label,
         maxLines: 1,
         softWrap: false,
-        style: theme.text(size: GhTextSize.x4s, mono: true, color: theme.muted.withValues(alpha: 0.7), lineHeight: 1.25 / 0.875),
+        style: theme.text(size: GhTextSize.x4s, mono: true, color: theme.mutedText(0.7), lineHeight: 1.25 / 0.875),
       ),
     );
   }
@@ -766,7 +766,7 @@ class _CountBadge extends StatelessWidget {
         maxLines: 1,
         softWrap: false,
         style: theme
-            .text(size: small ? GhTextSize.x4s : GhTextSize.x3s, weight: GhWeight.semibold, color: Colors.white, lineHeight: 1)
+            .text(size: small ? GhTextSize.x4s : GhTextSize.x3s, weight: GhWeight.semibold, color: theme.onAccent, lineHeight: 1)
             .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
       ),
     );
@@ -788,7 +788,7 @@ class _NewBadge extends StatelessWidget {
         label,
         maxLines: 1,
         softWrap: false,
-        style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: Colors.white, lineHeight: 1),
+        style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.onAccent, lineHeight: 1),
       ),
     );
   }

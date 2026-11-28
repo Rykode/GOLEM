@@ -168,7 +168,7 @@ class _BulkTagModalState extends State<BulkTagModal> {
                           ),
                           Text(
                             '$count/${_projects.length}',
-                            style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+                            style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.5)),
                           ),
                           GhPressable(
                             onPressed: () => _removeTag(tag),

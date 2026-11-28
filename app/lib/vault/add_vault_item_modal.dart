@@ -140,7 +140,7 @@ class _AddVaultItemModalState extends State<AddVaultItemModal> {
             ),
             Text(
               ghTr('vault_selected_count', args: {'count': _selected.length}),
-              style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.6)),
+              style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.6)),
             ),
           ],
         ),

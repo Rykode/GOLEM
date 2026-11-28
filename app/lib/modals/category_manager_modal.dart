@@ -206,22 +206,22 @@ class _CategoryManagerModalState extends State<CategoryManagerModal> {
                 ),
                 GhPressable(
                   onPressed: addEnabled ? _submitNew : null,
-                  disabledOpacity: 0.5,
+                  disabledOpacity: 0.4,
                   disabledCursor: SystemMouseCursors.forbidden,
                   borderRadius: radiusXl,
-                  rippleColor: Colors.white,
+                  rippleColor: theme.onAccent,
                   builder: (context, states) => GhAnimatedBox(
-                    color: states.active ? theme.accentBright : theme.accent,
+                    color: states.active ? theme.accentHover : theme.accent,
                     borderRadius: radiusXl,
                     padding: EdgeInsets.symmetric(horizontal: theme.space(5), vertical: theme.space(3)),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       spacing: theme.space(2),
                       children: [
-                        GhIcon(GhIcons.plus, size: theme.space(4), color: Colors.white),
+                        GhIcon(GhIcons.plus, size: theme.space(4), color: theme.onAccent),
                         Text(
                           tr.add,
-                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: Colors.white),
+                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.onAccent),
                         ),
                       ],
                     ),
@@ -239,7 +239,7 @@ class _CategoryManagerModalState extends State<CategoryManagerModal> {
                 ),
                 child: Text(
                   _error!,
-                  style: theme.text(size: GhTextSize.xs, color: theme.danger),
+                  style: theme.text(size: GhTextSize.xs, color: theme.dangerText),
                 ),
               ),
             if (count == 0)
@@ -259,13 +259,13 @@ class _CategoryManagerModalState extends State<CategoryManagerModal> {
                       children: [
                         Text(
                           tr.no_categories_yet,
-                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.muted.withValues(alpha: 0.7)),
+                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.mutedText(0.7)),
                         ),
                         Padding(
                           padding: EdgeInsets.only(top: theme.space(1)),
                           child: Text(
                             tr.category_empty_hint,
-                            style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.4)),
+                            style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.4)),
                           ),
                         ),
                       ],
@@ -767,7 +767,7 @@ class _CategoryRowState extends State<_CategoryRow> {
                               if (projects.isNotEmpty)
                                 Text(
                                   '${projects.length} ${projects.length == 1 ? 'project' : 'projects'}',
-                                  style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.6)),
+                                  style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.6)),
                                 ),
                             ],
                           ),
@@ -856,7 +856,7 @@ class _CategoryRowState extends State<_CategoryRow> {
                         padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(1)),
                         child: Text(
                           '+${projects.length - 8} more',
-                          style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.5)),
+                          style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.5)),
                         ),
                       ),
                   ],

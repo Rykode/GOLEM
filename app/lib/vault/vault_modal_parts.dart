@@ -44,18 +44,18 @@ class VaultPrimaryButton extends StatelessWidget {
     final radius = BorderRadius.circular(theme.radiusItem);
     return GhPressable(
       onPressed: onPressed,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       disabledCursor: SystemMouseCursors.forbidden,
       borderRadius: radius,
-      rippleColor: Colors.white,
+      rippleColor: danger ? theme.onDanger : theme.onAccent,
       builder: (context, states) => GhAnimatedBox(
         alignment: Alignment.center,
-        color: danger ? theme.danger.withValues(alpha: states.active ? 0.9 : 1) : (states.active ? theme.accentBright : theme.accent),
+        color: danger ? theme.danger.withValues(alpha: states.active ? 0.9 : 1) : (states.active ? theme.accentHover : theme.accent),
         borderRadius: radius,
         padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2.5)),
         child: Text(
           label,
-          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: Colors.white),
+          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: danger ? theme.onDanger : theme.onAccent),
         ),
       ),
     );

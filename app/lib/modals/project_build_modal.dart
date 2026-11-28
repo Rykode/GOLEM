@@ -453,7 +453,7 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
           if (preset.templateError != null)
             Text(
               preset.templateError!,
-              style: theme.text(size: GhTextSize.xs, color: theme.danger),
+              style: theme.text(size: GhTextSize.xs, color: theme.dangerText),
             ),
           if (preset.missingTemplates.isNotEmpty)
             GhAlertBox(
@@ -536,7 +536,7 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
                   padding: EdgeInsets.only(top: theme.space(2)),
                   child: Text(
                     run.error!,
-                    style: theme.text(size: GhTextSize.xs, color: theme.danger),
+                    style: theme.text(size: GhTextSize.xs, color: theme.dangerText),
                   ),
                 ),
               if (run.status == 'cancelled')

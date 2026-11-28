@@ -145,7 +145,7 @@ class _TemplatePreviewModalState extends State<TemplatePreviewModal> {
                           if (dirCount > 0) ghTr('folder_count', count: dirCount),
                           if (totalSize > 0) templateFileSize(totalSize),
                         ].join(' · '),
-                        style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+                        style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.5)),
                       ),
                     ),
                   ],
@@ -229,7 +229,7 @@ class _TemplateFileTreeState extends State<TemplateFileTree> {
             if (!node.isDir && node.size > 0)
               Text(
                 templateFileSize(node.size),
-                style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+                style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.5)),
               ),
           ],
         ),

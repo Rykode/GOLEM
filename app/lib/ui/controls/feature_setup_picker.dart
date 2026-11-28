@@ -78,7 +78,7 @@ class _GhFeatureSetupPickerState extends State<GhFeatureSetupPicker> {
       );
     }
 
-    final sectionLabel = theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.7));
+    final sectionLabel = theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.mutedText(0.7));
     final rowGap = theme.space(1.5);
 
     return Column(
@@ -388,7 +388,7 @@ class _RadioDot extends StatelessWidget {
         color: active ? theme.accent : theme.accent.withValues(alpha: 0),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: active ? theme.accent : theme.outline.withValues(alpha: 0.6)),
-        child: active ? GhIcon(GhIcons.check, size: theme.space(2.5), color: Colors.white) : null,
+        child: active ? GhIcon(GhIcons.check, size: theme.space(2.5), color: theme.onAccent) : null,
       ),
     );
   }

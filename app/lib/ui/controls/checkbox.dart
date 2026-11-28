@@ -125,7 +125,7 @@ class _CheckBoxSquareState extends State<_CheckBoxSquare> {
                   child: Transform.scale(scale: v, child: child),
                 );
               },
-              child: GhAnimatedIcon(icon, color: active ? Colors.white : Colors.white.withValues(alpha: 0), size: theme.space(3)),
+              child: GhAnimatedIcon(icon, color: active ? theme.onAccent : Colors.white.withValues(alpha: 0), size: theme.space(3)),
             ),
           ),
         ),

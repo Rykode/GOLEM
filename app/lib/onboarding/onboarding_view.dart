@@ -865,7 +865,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
                 if (count != null)
                   Text(
                     '$count',
-                    style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.muted.withValues(alpha: 0.6)),
+                    style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mutedText(0.6)),
                   ),
                 const Spacer(),
                 if (count != null)
@@ -1094,7 +1094,7 @@ class _StepButton extends StatelessWidget {
                   borderRadius: BorderRadius.circular(theme.radiusMd),
                 ),
                 child: done
-                    ? GhIcon(GhIcons.check, size: theme.space(3), color: Colors.white)
+                    ? GhIcon(GhIcons.check, size: theme.space(3), color: theme.onAccent)
                     : Text(
                         '${index + 1}',
                         style: theme.text(size: GhTextSize.x3s, weight: GhWeight.bold, color: active ? theme.accentBright : theme.muted),
@@ -1130,7 +1130,7 @@ class _FooterBack extends StatelessWidget {
       key: const ValueKey('onboarding-back'),
       onPressed: onPressed,
       borderRadius: radius,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       builder: (context, states) {
         final color = states.active ? theme.ink : theme.muted;
         return GhAnimatedBox(
@@ -1175,25 +1175,25 @@ class _PrimaryFooterButton extends StatelessWidget {
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,
-      rippleColor: Colors.white,
+      rippleColor: theme.onAccent,
       disabledOpacity: compact ? 0.5 : 0.6,
       builder: (context, states) => GhAnimatedBox(
         padding: EdgeInsets.symmetric(horizontal: theme.space(compact ? 4 : 6), vertical: theme.space(2.5)),
-        color: states.active ? theme.accentBright : theme.accent,
+        color: states.active ? theme.accentHover : theme.accent,
         borderRadius: radius,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: theme.space(1.5),
           children: [
-            if (leading != null) GhIcon(leading!, size: theme.space(3.5), color: Colors.white),
+            if (leading != null) GhIcon(leading!, size: theme.space(3.5), color: theme.onAccent),
             Text(
               label,
-              style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: Colors.white),
+              style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.onAccent),
             ),
             if (trailing != null)
               Transform.flip(
                 flipX: rtl,
-                child: GhIcon(trailing!, size: theme.space(3.5), color: Colors.white),
+                child: GhIcon(trailing!, size: theme.space(3.5), color: theme.onAccent),
               ),
           ],
         ),
@@ -1296,7 +1296,7 @@ class _ThemeModeSegmented extends StatelessWidget {
               borderRadius: radius,
               builder: (context, states) {
                 final active = value == mode;
-                final fg = active ? Colors.white : (states.highlighted ? theme.ink : theme.muted);
+                final fg = active ? theme.onAccent : (states.highlighted ? theme.ink : theme.muted);
                 return GhAnimatedBox(
                   padding: EdgeInsets.symmetric(horizontal: theme.space(3.5), vertical: theme.space(1.5)),
                   color: active ? theme.accent : (states.highlighted ? theme.raised : Colors.transparent),

@@ -219,7 +219,7 @@ class _TagManagerModalState extends State<TagManagerModal> {
                 if (duplicate)
                   Text(
                     _error!,
-                    style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+                    style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
                   ),
               ],
             ),

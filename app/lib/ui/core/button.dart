@@ -49,7 +49,11 @@ class GhButton extends StatelessWidget {
     return GhPressable(
       onPressed: onPressed,
       disabledOpacity: disabledOpacity,
-      rippleColor: variant == GhButtonVariant.primary || variant == GhButtonVariant.danger ? Colors.white : theme.ink,
+      rippleColor: switch (variant) {
+        GhButtonVariant.primary => theme.onAccent,
+        GhButtonVariant.danger => theme.onDanger,
+        _ => theme.ink,
+      },
       autofocus: autofocus,
       focusNode: focusNode,
       borderRadius: radius,
@@ -95,8 +99,8 @@ class GhButton extends StatelessWidget {
   (Color, Color, double, bool) _colors(GhTheme theme, GhStates states) {
     final hover = states.active;
     return switch (variant) {
-      GhButtonVariant.primary => (hover ? theme.accentBright : theme.accent, Colors.white, 1.0, hover),
-      GhButtonVariant.danger => (theme.danger, Colors.white, hover ? 1.1 : 1.0, false),
+      GhButtonVariant.primary => (hover ? theme.accentHover : theme.accent, theme.onAccent, 1.0, hover),
+      GhButtonVariant.danger => (theme.danger, theme.onDanger, hover ? 1.1 : 1.0, false),
       GhButtonVariant.ghost => (hover ? theme.raised : theme.raised.withValues(alpha: 0), hover ? theme.ink : theme.muted, 1.0, hover),
       GhButtonVariant.subtle => (
         hover ? theme.raised : theme.raised.withValues(alpha: 0),

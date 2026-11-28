@@ -594,7 +594,7 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
                         ),
                         child: Text(
                           'MONO',
-                          style: theme.text(size: GhTextSize.x4s, weight: GhWeight.bold, color: theme.mint, letterSpacingEm: 0.05),
+                          style: theme.text(size: GhTextSize.x4s, weight: GhWeight.bold, color: theme.mintText, letterSpacingEm: 0.05),
                         ),
                       )
                     : null,
@@ -603,7 +603,7 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
           after: versions.isEmpty
               ? Text(
                   tr.no_engine_warning,
-                  style: theme.text(size: GhTextSize.xs, color: theme.amber),
+                  style: theme.text(size: GhTextSize.xs, color: theme.amberText),
                 )
               : null,
         ),
@@ -671,7 +671,7 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
               primary: GhButton(onPressed: widget.onCreated, label: tr.create_project_done, variant: GhButtonVariant.primary, paddingX: 5),
             )
           : ghModalActions(
-              trailing: [GhButton(onPressed: _busy ? null : widget.onClose, label: tr.cancel, disabledOpacity: 0.5)],
+              trailing: [GhButton(onPressed: _busy ? null : widget.onClose, label: tr.cancel, disabledOpacity: 0.4)],
               primary: GhBusyButton(
                 key: const ValueKey('create-project-submit'),
                 onPressed: _busy ? null : _submit,

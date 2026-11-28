@@ -88,7 +88,7 @@ class SettingsOutlineButton extends StatelessWidget {
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       builder: (context, states) {
         final hover = states.active;
         final (Color border, Color? fill, Color text) = switch (tone) {

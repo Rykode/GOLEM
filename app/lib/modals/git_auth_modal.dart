@@ -251,7 +251,7 @@ class _GitAuthModalState extends State<GitAuthModal> {
                       ? GhIcon(GhIcons.check, size: theme.space(3), color: theme.mint)
                       : Text(
                           '$index',
-                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: active ? Colors.white : theme.muted),
+                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: active ? theme.onAccent : theme.muted),
                         ),
                 ),
                 if (!last)

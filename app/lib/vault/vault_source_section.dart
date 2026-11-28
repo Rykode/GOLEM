@@ -148,7 +148,7 @@ class _VaultSourceSectionState extends State<VaultSourceSection> {
             children: [
               Text(
                 ghTr('vault_source_n', args: {'index': widget.index + 1}),
-                style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.6)),
+                style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.6)),
               ),
               Expanded(
                 child: VaultProjectPicker(projects: widget.projects, selectedId: widget.projectId, onSelect: widget.onProjectChange),
@@ -185,7 +185,7 @@ class _VaultSourceSectionState extends State<VaultSourceSection> {
                     ),
                     Text(
                       ghTr('vault_selected_count', args: {'count': widget.selected.length}),
-                      style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.6)),
+                      style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.6)),
                     ),
                   ],
                 ),

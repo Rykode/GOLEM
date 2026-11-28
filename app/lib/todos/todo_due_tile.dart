@@ -113,7 +113,7 @@ class TodoDueTile extends ConsumerWidget {
                                 open.projectName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+                                style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
                               ),
                             ],
                           ),
@@ -138,7 +138,7 @@ class TodoDueTile extends ConsumerWidget {
         if (hidden > 0)
           Text(
             tt('due_notification_more', args: {'count': hidden}),
-            style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.7)),
+            style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.7)),
           ),
       ],
     );

@@ -162,7 +162,7 @@ class PinnedHeader extends StatelessWidget {
             ),
             DefaultTextStyle.merge(
               style: theme
-                  .text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.muted.withValues(alpha: 0.5))
+                  .text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mutedText(0.5))
                   .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1028,7 +1028,7 @@ class KanbanColumn extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.5)),
+                    style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.5)),
                   ),
               ],
             ),

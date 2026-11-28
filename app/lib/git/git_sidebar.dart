@@ -734,7 +734,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(2)),
     child: Text(
       text,
-      style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.5)),
+      style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.5)),
     ),
   );
 
@@ -808,7 +808,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                 padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(3)),
                 child: Text(
                   _g('auth_connect_hint'),
-                  style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.6), lineHeight: 1.625),
+                  style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.6), lineHeight: 1.625),
                 ),
               ),
             ]
@@ -844,7 +844,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                               ),
                               Text(
                                 '@${pat.username}',
-                                style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.6)),
+                                style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.6)),
                               ),
                             ],
                           ),
@@ -940,7 +940,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                     : GhIcon(GhIcons.trash, size: theme.space(3.5), color: theme.danger),
                 Text(
                   _g('abort_merge'),
-                  style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.danger),
+                  style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.dangerText),
                 ),
               ],
             ),
@@ -1377,20 +1377,20 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
         onPressed: message.isEmpty || _committing ? null : _commit,
         disabledOpacity: 0.4,
         disabledCursor: SystemMouseCursors.forbidden,
-        rippleColor: Colors.white,
+        rippleColor: theme.onAccent,
         borderRadius: BorderRadius.circular(theme.radiusItem),
         builder: (context, states) => GhAnimatedBox(
-          color: states.active ? theme.accentBright : theme.accent,
+          color: states.active ? theme.accentHover : theme.accent,
           borderRadius: BorderRadius.circular(theme.radiusItem),
           padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2)),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: theme.space(1.5),
             children: [
-              GhIcon(_branchProtected ? GhIcons.lock : GhIcons.check, size: theme.space(3.5), color: Colors.white),
+              GhIcon(_branchProtected ? GhIcons.lock : GhIcons.check, size: theme.space(3.5), color: theme.onAccent),
               Text(
                 _committing ? _g('committing') : _g('commit'),
-                style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: Colors.white),
+                style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.onAccent),
               ),
             ],
           ),
@@ -1474,7 +1474,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                             message: ref,
                             child: Text(
                               ref,
-                              style: theme.text(size: GhTextSize.x4s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+                              style: theme.text(size: GhTextSize.x4s, mono: true, color: theme.mutedText(0.5)),
                             ),
                           ),
                         ],
@@ -1558,7 +1558,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   }
 
   Widget _groupHeader(GhTheme theme, String label, int count) {
-    final style = theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.7));
+    final style = theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.mutedText(0.7));
     return Padding(
       padding: EdgeInsets.fromLTRB(theme.space(2.5), theme.space(1.5), theme.space(2.5), theme.space(0.5)),
       child: Row(
@@ -1720,7 +1720,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                 padding: EdgeInsets.symmetric(horizontal: theme.space(2), vertical: theme.space(1.5)),
                 child: Text(
                   '…',
-                  style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.5)),
+                  style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.5)),
                 ),
               )
             else if (_remotes.isEmpty)
@@ -1736,7 +1736,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                     child: GhPressable(
                       onPressed: _syncing ? null : _sync,
                       semanticLabel: _g('sync'),
-                      disabledOpacity: 0.5,
+                      disabledOpacity: 0.4,
                       disabledCursor: SystemMouseCursors.wait,
                       borderRadius: BorderRadius.circular(theme.radiusItem),
                       builder: (context, states) {
@@ -1941,7 +1941,7 @@ class DashedNote extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.5)),
+        style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.5)),
       ),
     );
   }
@@ -2080,7 +2080,7 @@ class _BranchRowState extends State<_BranchRow> {
                     if (widget.switching)
                       Text(
                         ghTr('git:switching'),
-                        style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.5)),
+                        style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.5)),
                       ),
                     if (current) GhIcon(GhIcons.check, size: theme.space(3), color: theme.accent),
                   ],

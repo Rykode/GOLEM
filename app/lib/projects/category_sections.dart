@@ -110,7 +110,7 @@ class CategorySectionHeader extends StatelessWidget {
                     ),
                   DefaultTextStyle.merge(
                     style: theme
-                        .text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.muted.withValues(alpha: 0.5))
+                        .text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mutedText(0.5))
                         .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -318,7 +318,7 @@ class _HiddenCategoriesSectionState extends State<HiddenCategoriesSection> {
                   padding: EdgeInsets.symmetric(horizontal: theme.space(1)),
                   child: Text(
                     tr.hidden_categories_hint,
-                    style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+                    style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
                   ),
                 ),
                 for (final entry in widget.entries) _row(context, theme, entry),
@@ -362,7 +362,7 @@ class _HiddenCategoriesSectionState extends State<HiddenCategoriesSection> {
           Text(
             ghTr('hidden_category_projects', count: entry.count),
             style: theme
-                .text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7))
+                .text(size: GhTextSize.x2s, color: theme.mutedText(0.7))
                 .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),
           GhPressable(

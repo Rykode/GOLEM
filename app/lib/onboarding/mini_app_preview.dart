@@ -98,7 +98,7 @@ class MiniAppPreview extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: theme.space(0.5)),
             child: Text(
               ghTr('onboarding:preview_heading'),
-              style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.8)),
+              style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.mutedText(0.8)),
             ),
           ),
           Visibility(

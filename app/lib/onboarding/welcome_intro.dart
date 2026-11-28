@@ -273,12 +273,12 @@ class _DiveInButton extends StatelessWidget {
       onPressed: onPressed,
       autofocus: true,
       borderRadius: radius,
-      rippleColor: Colors.white,
+      rippleColor: theme.onAccent,
       disabledOpacity: 1,
       builder: (context, states) => GhAnimatedBox(
         height: theme.space(12),
         padding: EdgeInsets.symmetric(horizontal: theme.space(8)),
-        color: states.active ? theme.accentBright : theme.accent,
+        color: states.active ? theme.accentHover : theme.accent,
         borderRadius: radius,
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -287,14 +287,14 @@ class _DiveInButton extends StatelessWidget {
           children: [
             Text(
               ghTr('onboarding:dive_in'),
-              style: theme.text(size: GhTextSize.sm, weight: GhWeight.semibold, color: Colors.white),
+              style: theme.text(size: GhTextSize.sm, weight: GhWeight.semibold, color: theme.onAccent),
             ),
             AnimatedSlide(
               offset: Offset(states.active ? (rtl ? -0.15 : 0.15) : 0, 0),
               duration: GhDurations.interactive,
               child: Transform.flip(
                 flipX: rtl,
-                child: GhIcon(GhIcons.chevronRight, size: theme.space(3.5), color: Colors.white),
+                child: GhIcon(GhIcons.chevronRight, size: theme.space(3.5), color: theme.onAccent),
               ),
             ),
           ],

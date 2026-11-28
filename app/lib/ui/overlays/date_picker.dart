@@ -241,7 +241,7 @@ class _GhDatePickerState extends State<GhDatePicker> {
               padding: EdgeInsetsDirectional.only(top: theme.space(1), start: theme.space(3)),
               child: Text(
                 widget.pastDateMessage!,
-                style: theme.text(size: GhTextSize.x3s, color: theme.danger),
+                style: theme.text(size: GhTextSize.x3s, color: theme.dangerText),
               ),
             ),
         ],
@@ -260,7 +260,7 @@ class _GhDatePickerState extends State<GhDatePicker> {
     return GhPressable(
       onPressed: widget.disabled ? null : _toggle,
       borderRadius: radius,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       disabledCursor: SystemMouseCursors.forbidden,
       semanticLabel: value.isNotEmpty ? _changeDueLabel(_formatValue(value)) : widget.addDueLabel ?? context.tr.common.date_add_due,
       builder: (context, states) {
@@ -524,7 +524,7 @@ class _DayButton extends StatelessWidget {
         final Color foreground;
         if (selected) {
           background = theme.accent;
-          foreground = Colors.white;
+          foreground = theme.onAccent;
         } else if (currentMonth && !past) {
           background = hovered ? theme.raised : theme.raised.withValues(alpha: 0);
           foreground = theme.ink;

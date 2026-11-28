@@ -57,7 +57,7 @@ class _LaunchArgsModalState extends State<LaunchArgsModal> {
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
     final tr = context.tr.common;
-    final hint = theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.6));
+    final hint = theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.6));
     final chipRadius = BorderRadius.circular(theme.radiusMd / 2);
     return GhModalShell(
       icon: GhIcon(GhIcons.code, size: theme.space(5), color: theme.ink),

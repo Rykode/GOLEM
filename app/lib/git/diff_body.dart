@@ -86,7 +86,7 @@ class DiffRowView extends StatelessWidget {
     }
     final isAdd = row.kind == 'add';
     final isDel = row.kind == 'delete';
-    final gutter = theme.text(size: GhTextSize.xs, mono: true, color: theme.muted.withValues(alpha: 0.4), lineHeight: 20 / 12);
+    final gutter = theme.text(size: GhTextSize.xs, mono: true, color: theme.mutedText(0.4), lineHeight: 20 / 12);
     Widget number(int? value) => SizedBox(
       width: 40,
       child: Padding(

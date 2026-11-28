@@ -294,7 +294,7 @@ class _RestoreProgressModalState extends State<RestoreProgressModal> {
                 padding: EdgeInsets.only(top: theme.space(1)),
                 child: Text(
                   _ts('restore_modal_warning'),
-                  style: theme.text(size: GhTextSize.xs, color: theme.amber),
+                  style: theme.text(size: GhTextSize.xs, color: theme.amberText),
                 ),
               ),
             ],

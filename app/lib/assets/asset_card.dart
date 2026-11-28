@@ -142,7 +142,7 @@ class AssetCard extends StatelessWidget {
                         if (asset.godotVersion.isNotEmpty)
                           Text(
                             'Godot ${asset.godotVersion}',
-                            style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.muted.withValues(alpha: 0.8)),
+                            style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.mutedText(0.8)),
                           ),
                       ],
                     ),

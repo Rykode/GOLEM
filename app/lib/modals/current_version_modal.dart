@@ -197,7 +197,7 @@ class CurrentVersionModal extends StatelessWidget {
             _row(theme, 'alias', _tv('cleanup_alias_badge'), info.aliasPath),
             _row(theme, 'dir', _tv('current_dir_label'), info.aliasesDir),
             Text(_tv('current_path_hint'), style: note),
-            if (info.method == 'shim') Text(_tv('current_shim_note'), style: note.copyWith(color: theme.amber)),
+            if (info.method == 'shim') Text(_tv('current_shim_note'), style: note.copyWith(color: theme.amberText)),
           ],
         ),
       ),

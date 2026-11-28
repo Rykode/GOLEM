@@ -77,7 +77,7 @@ class _CreateWorkspaceModalState extends State<CreateWorkspaceModal> {
           label: _busy ? tr.creating : tr.create_workspace,
           variant: GhButtonVariant.primary,
           paddingX: 5,
-          disabledOpacity: 0.5,
+          disabledOpacity: 0.4,
         ),
       ),
       child: Padding(
@@ -210,7 +210,7 @@ class _StartOptionButton extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                   color: active ? theme.accent : Colors.transparent,
                   border: Border.all(color: active ? theme.accent : theme.outline.withValues(alpha: 0.6)),
-                  child: active ? GhIcon(GhIcons.check, size: theme.space(2.5), color: Colors.white) : null,
+                  child: active ? GhIcon(GhIcons.check, size: theme.space(2.5), color: theme.onAccent) : null,
                 ),
               ],
             ),
