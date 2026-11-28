@@ -471,6 +471,48 @@ class Translations$common$en_US {
 	/// en-US: 'No files found'
 	String get project_size_empty => 'No files found';
 
+	/// en-US: 'Total size'
+	String get project_size_total => 'Total size';
+
+	/// en-US: 'Contents'
+	String get project_size_contents => 'Contents';
+
+	/// en-US: 'Scripts'
+	String get project_size_cat_scripts => 'Scripts';
+
+	/// en-US: 'C# scripts'
+	String get project_size_cat_csharp => 'C# scripts';
+
+	/// en-US: 'Scenes'
+	String get project_size_cat_scenes => 'Scenes';
+
+	/// en-US: 'Resources'
+	String get project_size_cat_resources => 'Resources';
+
+	/// en-US: 'Themes'
+	String get project_size_cat_themes => 'Themes';
+
+	/// en-US: 'Images'
+	String get project_size_cat_images => 'Images';
+
+	/// en-US: 'Audio'
+	String get project_size_cat_audio => 'Audio';
+
+	/// en-US: '3D models'
+	String get project_size_cat_models => '3D models';
+
+	/// en-US: 'Shaders'
+	String get project_size_cat_shaders => 'Shaders';
+
+	/// en-US: 'Engine files'
+	String get project_size_cat_engine => 'Engine files';
+
+	/// en-US: 'Imports'
+	String get project_size_cat_imports => 'Imports';
+
+	/// en-US: 'Other'
+	String get project_size_cat_other => 'Other';
+
 	/// en-US: 'Launch arguments'
 	String get launch_arguments => 'Launch arguments';
 
@@ -1400,6 +1442,18 @@ class Translations$common$en_US {
 
 	/// en-US: 'No tracked time in the last 7 days.'
 	String get time_weekly_empty => 'No tracked time in the last 7 days.';
+
+	/// en-US: 'Tracking now'
+	String get time_tracking_now => 'Tracking now';
+
+	/// en-US: 'Daily average'
+	String get time_daily_average => 'Daily average';
+
+	/// en-US: 'Best day'
+	String get time_best_day => 'Best day';
+
+	/// en-US: 'Active days'
+	String get time_active_days => 'Active days';
 
 	/// en-US: 'More actions'
 	String get project_more_aria => 'More actions';
@@ -4823,6 +4877,9 @@ class Translations$settings$en_US {
 	/// en-US: 'Installing…'
 	String get cli_tool_installing => 'Installing…';
 
+	/// en-US: 'Uninstalling…'
+	String get cli_tool_uninstalling => 'Uninstalling…';
+
 	/// en-US: 'Installed. Open a new terminal, then run: godothub'
 	String get cli_tool_installed_msg => 'Installed. Open a new terminal, then run: godothub';
 
@@ -6762,6 +6819,20 @@ extension on Translations {
 			'common.project_size' => 'Project size',
 			'common.project_size_scanning' => 'Scanning project files…',
 			'common.project_size_empty' => 'No files found',
+			'common.project_size_total' => 'Total size',
+			'common.project_size_contents' => 'Contents',
+			'common.project_size_cat_scripts' => 'Scripts',
+			'common.project_size_cat_csharp' => 'C# scripts',
+			'common.project_size_cat_scenes' => 'Scenes',
+			'common.project_size_cat_resources' => 'Resources',
+			'common.project_size_cat_themes' => 'Themes',
+			'common.project_size_cat_images' => 'Images',
+			'common.project_size_cat_audio' => 'Audio',
+			'common.project_size_cat_models' => '3D models',
+			'common.project_size_cat_shaders' => 'Shaders',
+			'common.project_size_cat_engine' => 'Engine files',
+			'common.project_size_cat_imports' => 'Imports',
+			'common.project_size_cat_other' => 'Other',
 			'common.launch_arguments' => 'Launch arguments',
 			'common.save_as_template' => 'Save as Template',
 			'common.git' => 'Git',
@@ -7068,6 +7139,10 @@ extension on Translations {
 			'common.time_weekly_chart' => 'Last 7 days',
 			'common.time_week_total' => '{{total}} this week',
 			'common.time_weekly_empty' => 'No tracked time in the last 7 days.',
+			'common.time_tracking_now' => 'Tracking now',
+			'common.time_daily_average' => 'Daily average',
+			'common.time_best_day' => 'Best day',
+			'common.time_active_days' => 'Active days',
 			'common.project_more_aria' => 'More actions',
 			'common.customize_card_section' => 'Project card',
 			'common.customize_card_show_size' => 'Show project size',
@@ -7123,6 +7198,8 @@ extension on Translations {
 			'common.check_updates_file' => 'File',
 			'common.check_updates_package' => 'Package',
 			'common.check_updates_signature' => 'Signature',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_signature_checked' => 'Checked with minisign before installing',
 			'common.check_updates_view_release' => 'View release on GitHub',
 			'common.check_updates_progress_size' => '{{downloaded}} of {{total}}',
@@ -7141,8 +7218,6 @@ extension on Translations {
 			'common.clone_repo_url_manual' => 'Paste URL manually',
 			'common.clone_repo_search_repos' => 'Search your repositories…',
 			'common.clone_repo_no_repos_found' => 'No repositories match your search.',
-			_ => null,
-		} ?? switch (path) {
 			'common.clone_repo_loading_repos' => 'Loading repositories…',
 			'common.clone_repo_load_error' => 'Failed to load repositories.',
 			'common.clone_repo_select' => 'Select',
@@ -7637,6 +7712,8 @@ extension on Translations {
 			'common.vault_added_toast_one' => 'Added {{count}} file',
 			'common.vault_added_toast_other' => 'Added {{count}} files',
 			'common.vault_added_to_projects_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Added to ${count} project', other: 'Added to ${count} projects', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_added_to_projects_toast_one' => 'Added to {{count}} project',
 			'common.vault_added_to_projects_toast_other' => 'Added to {{count}} projects',
 			'common.vault_item_empty' => 'This item has no files.',
@@ -7655,8 +7732,6 @@ extension on Translations {
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} addon installed', other: '${count} addons installed', ), 
 			'common.project_addons.count_one' => '{{count}} addon installed',
 			'common.project_addons.count_other' => '{{count}} addons installed',
-			_ => null,
-		} ?? switch (path) {
 			'common.project_addons.empty' => 'This project has no addons folder. Install addons from the Asset Store or copy them into res://addons.',
 			'common.project_addons.check_updates' => 'Check for updates',
 			'common.project_addons.checking' => 'Checking…',
@@ -8151,6 +8226,8 @@ extension on Translations {
 			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'Sign in with {{provider}}',
+			_ => null,
+		} ?? switch (path) {
 			'settings.git_auth_copy_code' => 'Copy code',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'Waiting for you to authorize…',
@@ -8169,8 +8246,6 @@ extension on Translations {
 			'settings.git_pat_save' => 'Save token',
 			'settings.git_pat_empty' => 'No tokens added yet.',
 			'settings.git_pat_remove' => 'Remove token',
-			_ => null,
-		} ?? switch (path) {
 			'settings.storage_title' => 'Storage & Auto-scan',
 			'settings.behavior_projects_title' => 'Projects',
 			'settings.file_watchers_title' => 'File watchers',
@@ -8418,6 +8493,7 @@ extension on Translations {
 			'settings.cli_tool_title' => 'Command-line tool',
 			'settings.cli_tool_install' => 'Install',
 			'settings.cli_tool_installing' => 'Installing…',
+			'settings.cli_tool_uninstalling' => 'Uninstalling…',
 			'settings.cli_tool_installed_msg' => 'Installed. Open a new terminal, then run: godothub',
 			'settings.cli_tool_uninstalled_msg' => 'Removed. The godothub command is no longer on your PATH.',
 			'settings.git_auth_step_copy' => 'Copy your code',
@@ -8664,6 +8740,8 @@ extension on Translations {
 			'versions.export_templates_remove_title' => 'Remove export templates?',
 			'versions.export_templates_remove_desc' => 'The export templates for {{tag}} will be deleted from disk. You can download them again later.',
 			'versions.export_templates_remove_confirm' => 'Remove',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_open_folder' => 'Open templates folder',
 			'versions.templates_folder' => 'Templates folder',
 			'versions.versions_folder' => 'Versions folder',
@@ -8683,8 +8761,6 @@ extension on Translations {
 			'versions.export_templates_size_summary' => '~{{download}} download · {{installed}} on disk',
 			'versions.export_templates_download_selected' => 'Download selected',
 			'versions.export_templates_loading_options' => 'Checking this release\'s available templates…',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_options_failed' => 'Couldn\'t load the templates for this release.',
 			'versions.export_templates_available' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '1 available template group', other: '${count} available template groups', ), 
 			'versions.export_templates_available_one' => '1 available template group',

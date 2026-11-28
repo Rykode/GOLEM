@@ -203,6 +203,20 @@ class _Translations$common$es_MX extends Translations$common$en_US {
 	@override String get project_size => 'Tamaño del Proyecto';
 	@override String get project_size_scanning => 'Scanning project files…';
 	@override String get project_size_empty => 'No files found';
+	@override String get project_size_total => 'Total size';
+	@override String get project_size_contents => 'Contents';
+	@override String get project_size_cat_scripts => 'Scripts';
+	@override String get project_size_cat_csharp => 'C# scripts';
+	@override String get project_size_cat_scenes => 'Scenes';
+	@override String get project_size_cat_resources => 'Resources';
+	@override String get project_size_cat_themes => 'Themes';
+	@override String get project_size_cat_images => 'Images';
+	@override String get project_size_cat_audio => 'Audio';
+	@override String get project_size_cat_models => '3D models';
+	@override String get project_size_cat_shaders => 'Shaders';
+	@override String get project_size_cat_engine => 'Engine files';
+	@override String get project_size_cat_imports => 'Imports';
+	@override String get project_size_cat_other => 'Other';
 	@override String get launch_arguments => 'Lanzando argumentos';
 	@override String get save_as_template => 'Guardar tipo plantilla';
 	@override String get git => 'Git';
@@ -526,6 +540,10 @@ class _Translations$common$es_MX extends Translations$common$en_US {
 	@override String get time_weekly_chart => 'Últimos 7 días';
 	@override String get time_week_total => '{{total}} esta semana';
 	@override String get time_weekly_empty => 'No hay tiempo registrado en los últimos 7 días.';
+	@override String get time_tracking_now => 'Tracking now';
+	@override String get time_daily_average => 'Daily average';
+	@override String get time_best_day => 'Best day';
+	@override String get time_active_days => 'Active days';
 	@override String get project_more_aria => 'Mas Acciones';
 	@override String get customize_card_section => 'Project Card';
 	@override String get customize_card_show_size => 'Show Project Size';
@@ -1785,6 +1803,7 @@ class _Translations$settings$es_MX extends Translations$settings$en_US {
 	@override String get cli_tool_title => 'Command-line tool';
 	@override String get cli_tool_install => 'Install';
 	@override String get cli_tool_installing => 'Installing...';
+	@override String get cli_tool_uninstalling => 'Uninstalling…';
 	@override String get cli_tool_installed_msg => 'Installed. Open a new terminal, then run: godothub';
 	@override String get cli_tool_uninstalled_msg => 'Removed. The godothub command is no longer on your PATH.';
 	@override String get git_auth_step_copy => 'Copy your code';
@@ -2621,6 +2640,20 @@ extension on TranslationsEsMx {
 			'common.project_size' => 'Tamaño del Proyecto',
 			'common.project_size_scanning' => 'Scanning project files…',
 			'common.project_size_empty' => 'No files found',
+			'common.project_size_total' => 'Total size',
+			'common.project_size_contents' => 'Contents',
+			'common.project_size_cat_scripts' => 'Scripts',
+			'common.project_size_cat_csharp' => 'C# scripts',
+			'common.project_size_cat_scenes' => 'Scenes',
+			'common.project_size_cat_resources' => 'Resources',
+			'common.project_size_cat_themes' => 'Themes',
+			'common.project_size_cat_images' => 'Images',
+			'common.project_size_cat_audio' => 'Audio',
+			'common.project_size_cat_models' => '3D models',
+			'common.project_size_cat_shaders' => 'Shaders',
+			'common.project_size_cat_engine' => 'Engine files',
+			'common.project_size_cat_imports' => 'Imports',
+			'common.project_size_cat_other' => 'Other',
 			'common.launch_arguments' => 'Lanzando argumentos',
 			'common.save_as_template' => 'Guardar tipo plantilla',
 			'common.git' => 'Git',
@@ -2927,6 +2960,10 @@ extension on TranslationsEsMx {
 			'common.time_weekly_chart' => 'Últimos 7 días',
 			'common.time_week_total' => '{{total}} esta semana',
 			'common.time_weekly_empty' => 'No hay tiempo registrado en los últimos 7 días.',
+			'common.time_tracking_now' => 'Tracking now',
+			'common.time_daily_average' => 'Daily average',
+			'common.time_best_day' => 'Best day',
+			'common.time_active_days' => 'Active days',
 			'common.project_more_aria' => 'Mas Acciones',
 			'common.customize_card_section' => 'Project Card',
 			'common.customize_card_show_size' => 'Show Project Size',
@@ -2982,6 +3019,8 @@ extension on TranslationsEsMx {
 			'common.check_updates_file' => 'File',
 			'common.check_updates_package' => 'Package',
 			'common.check_updates_signature' => 'Signature',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_signature_checked' => 'Checked with minisign before installing',
 			'common.check_updates_view_release' => 'View release on GitHub',
 			'common.check_updates_progress_size' => '{{downloaded}} of {{total}}',
@@ -3000,8 +3039,6 @@ extension on TranslationsEsMx {
 			'common.clone_repo_url_manual' => 'Pegar URL manualmente',
 			'common.clone_repo_search_repos' => 'Buscar en tus repositorios...',
 			'common.clone_repo_no_repos_found' => 'No se encontraron repositorios.',
-			_ => null,
-		} ?? switch (path) {
 			'common.clone_repo_loading_repos' => 'Cargando repositorios...',
 			'common.clone_repo_load_error' => 'Error al cargar repositorios.',
 			'common.clone_repo_select' => 'Seleccionar',
@@ -3496,6 +3533,8 @@ extension on TranslationsEsMx {
 			'common.vault_added_toast_one' => 'Added {{count}} file',
 			'common.vault_added_toast_other' => 'Added {{count}} files',
 			'common.vault_added_to_projects_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(count, one: 'Added to ${count} project', many: 'Added to ${count} projects', other: 'Added to ${count} projects', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_added_to_projects_toast_one' => 'Added to {{count}} project',
 			'common.vault_added_to_projects_toast_other' => 'Added to {{count}} projects',
 			'common.vault_item_empty' => 'This item has no files.',
@@ -3514,8 +3553,6 @@ extension on TranslationsEsMx {
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(count, one: '${count} addon installed', many: '${count} addons installed', other: '${count} addons installed', ), 
 			'common.project_addons.count_one' => '{{count}} addon installed',
 			'common.project_addons.count_other' => '{{count}} addons installed',
-			_ => null,
-		} ?? switch (path) {
 			'common.project_addons.empty' => 'This project has no addons folder. Install addons from the Asset Store or copy them into res://addons.',
 			'common.project_addons.check_updates' => 'Check for updates',
 			'common.project_addons.checking' => 'Checking…',
@@ -4010,6 +4047,8 @@ extension on TranslationsEsMx {
 			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'Sign in with {{provider}}',
+			_ => null,
+		} ?? switch (path) {
 			'settings.git_auth_copy_code' => 'Copy code',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'Waiting for you to authorize…',
@@ -4028,8 +4067,6 @@ extension on TranslationsEsMx {
 			'settings.git_pat_save' => 'Save token',
 			'settings.git_pat_empty' => 'No tokens added yet.',
 			'settings.git_pat_remove' => 'Remove token',
-			_ => null,
-		} ?? switch (path) {
 			'settings.storage_title' => 'Almacenamiento & Auto-Escaner',
 			'settings.behavior_projects_title' => 'Proyectos',
 			'settings.file_watchers_title' => 'Supervision de Archivos',
@@ -4277,6 +4314,7 @@ extension on TranslationsEsMx {
 			'settings.cli_tool_title' => 'Command-line tool',
 			'settings.cli_tool_install' => 'Install',
 			'settings.cli_tool_installing' => 'Installing...',
+			'settings.cli_tool_uninstalling' => 'Uninstalling…',
 			'settings.cli_tool_installed_msg' => 'Installed. Open a new terminal, then run: godothub',
 			'settings.cli_tool_uninstalled_msg' => 'Removed. The godothub command is no longer on your PATH.',
 			'settings.git_auth_step_copy' => 'Copy your code',
@@ -4523,6 +4561,8 @@ extension on TranslationsEsMx {
 			'versions.export_templates_remove_title' => 'Remove export templates?',
 			'versions.export_templates_remove_desc' => 'The export templates for {{tag}} will be deleted from disk. You can download them again later.',
 			'versions.export_templates_remove_confirm' => 'Remove',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_open_folder' => 'Open templates folder',
 			'versions.templates_folder' => 'Carpeta de plantillas',
 			'versions.versions_folder' => 'Carpeta de versiones',
@@ -4542,8 +4582,6 @@ extension on TranslationsEsMx {
 			'versions.export_templates_size_summary' => '~{{download}} download · {{installed}} on disk',
 			'versions.export_templates_download_selected' => 'Download selected',
 			'versions.export_templates_loading_options' => 'Checking this release\'s available templates…',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_options_failed' => 'Couldn\'t load the templates for this release.',
 			'versions.export_templates_available' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(count, one: '1 available template group', many: '${count} available template groups', other: '${count} available template groups', ), 
 			'versions.export_templates_available_one' => '1 available template group',

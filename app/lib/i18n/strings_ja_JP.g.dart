@@ -201,6 +201,20 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get project_size => 'プロジェクトのサイズ';
 	@override String get project_size_scanning => 'プロジェクトファイルをスキャン中…';
 	@override String get project_size_empty => 'ファイルが見つかりません';
+	@override String get project_size_total => 'Total size';
+	@override String get project_size_contents => 'Contents';
+	@override String get project_size_cat_scripts => 'Scripts';
+	@override String get project_size_cat_csharp => 'C# scripts';
+	@override String get project_size_cat_scenes => 'Scenes';
+	@override String get project_size_cat_resources => 'Resources';
+	@override String get project_size_cat_themes => 'Themes';
+	@override String get project_size_cat_images => 'Images';
+	@override String get project_size_cat_audio => 'Audio';
+	@override String get project_size_cat_models => '3D models';
+	@override String get project_size_cat_shaders => 'Shaders';
+	@override String get project_size_cat_engine => 'Engine files';
+	@override String get project_size_cat_imports => 'Imports';
+	@override String get project_size_cat_other => 'Other';
 	@override String get launch_arguments => '起動引数';
 	@override String get save_as_template => 'テンプレートとして保存';
 	@override String get git => 'Git';
@@ -516,6 +530,10 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get time_weekly_chart => '直近 7 日間';
 	@override String get time_week_total => '今週は {{total}}';
 	@override String get time_weekly_empty => '直近 7 日間に計測された時間はありません。';
+	@override String get time_tracking_now => 'Tracking now';
+	@override String get time_daily_average => 'Daily average';
+	@override String get time_best_day => 'Best day';
+	@override String get time_active_days => 'Active days';
 	@override String get project_more_aria => 'その他の操作';
 	@override String get customize_card_section => 'プロジェクトカード';
 	@override String get customize_card_show_size => 'プロジェクトのサイズを表示';
@@ -1717,6 +1735,7 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get cli_tool_title => 'コマンドラインツール';
 	@override String get cli_tool_install => 'インストール';
 	@override String get cli_tool_installing => 'インストール中…';
+	@override String get cli_tool_uninstalling => 'Uninstalling…';
 	@override String get cli_tool_installed_msg => 'インストールしました。新しいターミナルを開いて godothub を実行してください。';
 	@override String get cli_tool_uninstalled_msg => '削除しました。godothub コマンドは PATH から外れました。';
 	@override String get git_auth_step_copy => 'コードをコピー';
@@ -2511,6 +2530,20 @@ extension on TranslationsJaJp {
 			'common.project_size' => 'プロジェクトのサイズ',
 			'common.project_size_scanning' => 'プロジェクトファイルをスキャン中…',
 			'common.project_size_empty' => 'ファイルが見つかりません',
+			'common.project_size_total' => 'Total size',
+			'common.project_size_contents' => 'Contents',
+			'common.project_size_cat_scripts' => 'Scripts',
+			'common.project_size_cat_csharp' => 'C# scripts',
+			'common.project_size_cat_scenes' => 'Scenes',
+			'common.project_size_cat_resources' => 'Resources',
+			'common.project_size_cat_themes' => 'Themes',
+			'common.project_size_cat_images' => 'Images',
+			'common.project_size_cat_audio' => 'Audio',
+			'common.project_size_cat_models' => '3D models',
+			'common.project_size_cat_shaders' => 'Shaders',
+			'common.project_size_cat_engine' => 'Engine files',
+			'common.project_size_cat_imports' => 'Imports',
+			'common.project_size_cat_other' => 'Other',
 			'common.launch_arguments' => '起動引数',
 			'common.save_as_template' => 'テンプレートとして保存',
 			'common.git' => 'Git',
@@ -2817,6 +2850,10 @@ extension on TranslationsJaJp {
 			'common.time_weekly_chart' => '直近 7 日間',
 			'common.time_week_total' => '今週は {{total}}',
 			'common.time_weekly_empty' => '直近 7 日間に計測された時間はありません。',
+			'common.time_tracking_now' => 'Tracking now',
+			'common.time_daily_average' => 'Daily average',
+			'common.time_best_day' => 'Best day',
+			'common.time_active_days' => 'Active days',
 			'common.project_more_aria' => 'その他の操作',
 			'common.customize_card_section' => 'プロジェクトカード',
 			'common.customize_card_show_size' => 'プロジェクトのサイズを表示',
@@ -2872,6 +2909,8 @@ extension on TranslationsJaJp {
 			'common.check_updates_file' => 'ファイル',
 			'common.check_updates_package' => 'パッケージ',
 			'common.check_updates_signature' => '署名',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_signature_checked' => 'インストール前に minisign で検証します',
 			'common.check_updates_view_release' => 'GitHub でリリースを表示',
 			'common.check_updates_progress_size' => '{{total}} 中 {{downloaded}}',
@@ -2890,8 +2929,6 @@ extension on TranslationsJaJp {
 			'common.clone_repo_url_manual' => 'URL を手動で貼り付ける',
 			'common.clone_repo_search_repos' => 'リポジトリを検索…',
 			'common.clone_repo_no_repos_found' => '検索条件に一致するリポジトリはありません。',
-			_ => null,
-		} ?? switch (path) {
 			'common.clone_repo_loading_repos' => 'リポジトリを読み込み中…',
 			'common.clone_repo_load_error' => 'リポジトリの読み込みに失敗しました。',
 			'common.clone_repo_select' => '選択',
@@ -3386,6 +3423,8 @@ extension on TranslationsJaJp {
 			'common.vault_added_toast_one' => '{{count}} 件のファイルを追加しました',
 			'common.vault_added_toast_other' => '{{count}} 件のファイルを追加しました',
 			'common.vault_added_to_projects_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件のプロジェクトに追加しました', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_added_to_projects_toast_one' => '{{count}} 件のプロジェクトに追加しました',
 			'common.vault_added_to_projects_toast_other' => '{{count}} 件のプロジェクトに追加しました',
 			'common.vault_item_empty' => 'このアイテムにはファイルがありません。',
@@ -3404,8 +3443,6 @@ extension on TranslationsJaJp {
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件のアドオンをインストール済み', ), 
 			'common.project_addons.count_one' => '{{count}} 件のアドオンをインストール済み',
 			'common.project_addons.count_other' => '{{count}} 件のアドオンをインストール済み',
-			_ => null,
-		} ?? switch (path) {
 			'common.project_addons.empty' => 'このプロジェクトには addons フォルダがありません。アセットストアからアドオンをインストールするか、res://addons にコピーしてください。',
 			'common.project_addons.check_updates' => '更新を確認',
 			'common.project_addons.checking' => '確認中…',
@@ -3900,6 +3937,8 @@ extension on TranslationsJaJp {
 			'settings.motion' => 'アニメーション',
 			'settings.data' => 'データとバックアップ',
 			'settings.git_auth_title' => '{{provider}} でサインイン',
+			_ => null,
+		} ?? switch (path) {
 			'settings.git_auth_copy_code' => 'コードをコピー',
 			'settings.git_auth_copy_link' => 'リンクをコピー',
 			'settings.git_auth_waiting' => '認可の完了を待機中…',
@@ -3918,8 +3957,6 @@ extension on TranslationsJaJp {
 			'settings.git_pat_save' => 'トークンを保存',
 			'settings.git_pat_empty' => 'トークンはまだ追加されていません。',
 			'settings.git_pat_remove' => 'トークンを削除',
-			_ => null,
-		} ?? switch (path) {
 			'settings.storage_title' => 'ストレージと自動スキャン',
 			'settings.behavior_projects_title' => 'プロジェクト',
 			'settings.file_watchers_title' => 'ファイル監視',
@@ -4167,6 +4204,7 @@ extension on TranslationsJaJp {
 			'settings.cli_tool_title' => 'コマンドラインツール',
 			'settings.cli_tool_install' => 'インストール',
 			'settings.cli_tool_installing' => 'インストール中…',
+			'settings.cli_tool_uninstalling' => 'Uninstalling…',
 			'settings.cli_tool_installed_msg' => 'インストールしました。新しいターミナルを開いて godothub を実行してください。',
 			'settings.cli_tool_uninstalled_msg' => '削除しました。godothub コマンドは PATH から外れました。',
 			'settings.git_auth_step_copy' => 'コードをコピー',
@@ -4413,6 +4451,8 @@ extension on TranslationsJaJp {
 			'versions.export_templates_remove_title' => 'エクスポートテンプレートを削除しますか？',
 			'versions.export_templates_remove_desc' => '{{tag}} のエクスポートテンプレートがディスクから削除されます。あとで再ダウンロードできます。',
 			'versions.export_templates_remove_confirm' => '削除',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_open_folder' => 'テンプレートフォルダを開く',
 			'versions.templates_folder' => 'テンプレートフォルダー',
 			'versions.versions_folder' => 'バージョンフォルダー',
@@ -4432,8 +4472,6 @@ extension on TranslationsJaJp {
 			'versions.export_templates_size_summary' => 'ダウンロード 約 {{download}} · ディスク上 {{installed}}',
 			'versions.export_templates_download_selected' => '選択したものをダウンロード',
 			'versions.export_templates_loading_options' => 'このリリースで利用できるテンプレートを確認しています…',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_options_failed' => 'このリリースのテンプレートを読み込めませんでした。',
 			'versions.export_templates_available' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '利用可能なテンプレートグループ ${count} 個', ), 
 			'versions.export_templates_available_one' => '利用可能なテンプレートグループ 1 個',

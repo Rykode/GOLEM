@@ -342,6 +342,7 @@ class _RailButton extends StatelessWidget {
       focusNode: focusNode,
       onPressed: onPressed,
       selected: active,
+      focusStyle: GhFocusStyle.outline,
       borderRadius: radius,
       semanticLabel: label,
       excludeChildSemantics: true,

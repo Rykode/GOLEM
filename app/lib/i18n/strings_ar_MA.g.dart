@@ -206,6 +206,20 @@ class _Translations$common$ar_MA extends Translations$common$en_US {
 	@override String get project_size => 'حجم المشروع';
 	@override String get project_size_scanning => 'Scanning project files…';
 	@override String get project_size_empty => 'No files found';
+	@override String get project_size_total => 'Total size';
+	@override String get project_size_contents => 'Contents';
+	@override String get project_size_cat_scripts => 'Scripts';
+	@override String get project_size_cat_csharp => 'C# scripts';
+	@override String get project_size_cat_scenes => 'Scenes';
+	@override String get project_size_cat_resources => 'Resources';
+	@override String get project_size_cat_themes => 'Themes';
+	@override String get project_size_cat_images => 'Images';
+	@override String get project_size_cat_audio => 'Audio';
+	@override String get project_size_cat_models => '3D models';
+	@override String get project_size_cat_shaders => 'Shaders';
+	@override String get project_size_cat_engine => 'Engine files';
+	@override String get project_size_cat_imports => 'Imports';
+	@override String get project_size_cat_other => 'Other';
 	@override String get launch_arguments => 'خيارات الإقلاع';
 	@override String get save_as_template => 'إحفظ كقالب';
 	@override String get git => 'Git';
@@ -540,6 +554,10 @@ class _Translations$common$ar_MA extends Translations$common$en_US {
 	@override String get time_weekly_chart => 'أخر 7 أيام';
 	@override String get time_week_total => '{{total}} هذا الأسبوع';
 	@override String get time_weekly_empty => 'لا يوجد وقت متتبع في أخر 7 أيام.';
+	@override String get time_tracking_now => 'Tracking now';
+	@override String get time_daily_average => 'Daily average';
+	@override String get time_best_day => 'Best day';
+	@override String get time_active_days => 'Active days';
 	@override String get project_more_aria => 'المزيد';
 	@override String get customize_card_section => 'Project Card';
 	@override String get customize_card_show_size => 'أظهر حجم المشروع';
@@ -1886,6 +1904,7 @@ class _Translations$settings$ar_MA extends Translations$settings$en_US {
 	@override String get cli_tool_title => 'Command-line tool';
 	@override String get cli_tool_install => 'Install';
 	@override String get cli_tool_installing => 'Installing...';
+	@override String get cli_tool_uninstalling => 'Uninstalling…';
 	@override String get cli_tool_installed_msg => 'Installed. Open a new terminal, then run: godothub';
 	@override String get cli_tool_uninstalled_msg => 'Removed. The godothub command is no longer on your PATH.';
 	@override String get git_auth_step_copy => 'Copy your code';
@@ -2784,6 +2803,20 @@ extension on TranslationsArMa {
 			'common.project_size' => 'حجم المشروع',
 			'common.project_size_scanning' => 'Scanning project files…',
 			'common.project_size_empty' => 'No files found',
+			'common.project_size_total' => 'Total size',
+			'common.project_size_contents' => 'Contents',
+			'common.project_size_cat_scripts' => 'Scripts',
+			'common.project_size_cat_csharp' => 'C# scripts',
+			'common.project_size_cat_scenes' => 'Scenes',
+			'common.project_size_cat_resources' => 'Resources',
+			'common.project_size_cat_themes' => 'Themes',
+			'common.project_size_cat_images' => 'Images',
+			'common.project_size_cat_audio' => 'Audio',
+			'common.project_size_cat_models' => '3D models',
+			'common.project_size_cat_shaders' => 'Shaders',
+			'common.project_size_cat_engine' => 'Engine files',
+			'common.project_size_cat_imports' => 'Imports',
+			'common.project_size_cat_other' => 'Other',
 			'common.launch_arguments' => 'خيارات الإقلاع',
 			'common.save_as_template' => 'إحفظ كقالب',
 			'common.git' => 'Git',
@@ -3090,6 +3123,10 @@ extension on TranslationsArMa {
 			'common.time_weekly_chart' => 'أخر 7 أيام',
 			'common.time_week_total' => '{{total}} هذا الأسبوع',
 			'common.time_weekly_empty' => 'لا يوجد وقت متتبع في أخر 7 أيام.',
+			'common.time_tracking_now' => 'Tracking now',
+			'common.time_daily_average' => 'Daily average',
+			'common.time_best_day' => 'Best day',
+			'common.time_active_days' => 'Active days',
 			'common.project_more_aria' => 'المزيد',
 			'common.customize_card_section' => 'Project Card',
 			'common.customize_card_show_size' => 'أظهر حجم المشروع',
@@ -3145,6 +3182,8 @@ extension on TranslationsArMa {
 			'common.check_updates_file' => 'File',
 			'common.check_updates_package' => 'Package',
 			'common.check_updates_signature' => 'Signature',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_signature_checked' => 'Checked with minisign before installing',
 			'common.check_updates_view_release' => 'View release on GitHub',
 			'common.check_updates_progress_size' => '{{downloaded}} of {{total}}',
@@ -3163,8 +3202,6 @@ extension on TranslationsArMa {
 			'common.clone_repo_url_manual' => 'الصق الرابط يدويا',
 			'common.clone_repo_search_repos' => 'ابحث في مستودعاتك...',
 			'common.clone_repo_no_repos_found' => 'No repositories match your search.',
-			_ => null,
-		} ?? switch (path) {
 			'common.clone_repo_loading_repos' => 'جاري تحميل المستودعات...',
 			'common.clone_repo_load_error' => 'Failed to load repositories.',
 			'common.clone_repo_select' => 'اختر',
@@ -3659,6 +3696,8 @@ extension on TranslationsArMa {
 			'common.vault_added_toast_one' => 'Added {{count}} file',
 			'common.vault_added_toast_other' => 'Added {{count}} files',
 			'common.vault_added_to_projects_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: 'Added to ${count} projects', one: 'Added to ${count} project', two: 'Added to ${count} projects', few: 'Added to ${count} projects', many: 'Added to ${count} projects', other: 'Added to ${count} projects', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_added_to_projects_toast_one' => 'Added to {{count}} project',
 			'common.vault_added_to_projects_toast_other' => 'Added to {{count}} projects',
 			'common.vault_item_empty' => 'This item has no files.',
@@ -3677,8 +3716,6 @@ extension on TranslationsArMa {
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: '${count} addons installed', one: '${count} addon installed', two: '${count} addons installed', few: '${count} addons installed', many: '${count} addons installed', other: '${count} addons installed', ), 
 			'common.project_addons.count_one' => '{{count}} addon installed',
 			'common.project_addons.count_other' => '{{count}} addons installed',
-			_ => null,
-		} ?? switch (path) {
 			'common.project_addons.empty' => 'This project has no addons folder. Install addons from the Asset Store or copy them into res://addons.',
 			'common.project_addons.check_updates' => 'Check for updates',
 			'common.project_addons.checking' => 'Checking…',
@@ -4173,6 +4210,8 @@ extension on TranslationsArMa {
 			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'سجل الدخول مع {{provider}}',
+			_ => null,
+		} ?? switch (path) {
 			'settings.git_auth_copy_code' => 'انسخ الرمز',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'Waiting for you to authorize…',
@@ -4191,8 +4230,6 @@ extension on TranslationsArMa {
 			'settings.git_pat_save' => 'احفظ الرمز',
 			'settings.git_pat_empty' => 'لم يتم إضافة أي رمز بعد.',
 			'settings.git_pat_remove' => 'أزل الرمز (Token)',
-			_ => null,
-		} ?? switch (path) {
 			'settings.storage_title' => 'التخزين و البحث التلقائي',
 			'settings.behavior_projects_title' => 'المشاريع',
 			'settings.file_watchers_title' => 'مراقب التغييرات',
@@ -4440,6 +4477,7 @@ extension on TranslationsArMa {
 			'settings.cli_tool_title' => 'Command-line tool',
 			'settings.cli_tool_install' => 'Install',
 			'settings.cli_tool_installing' => 'Installing...',
+			'settings.cli_tool_uninstalling' => 'Uninstalling…',
 			'settings.cli_tool_installed_msg' => 'Installed. Open a new terminal, then run: godothub',
 			'settings.cli_tool_uninstalled_msg' => 'Removed. The godothub command is no longer on your PATH.',
 			'settings.git_auth_step_copy' => 'Copy your code',
@@ -4686,6 +4724,8 @@ extension on TranslationsArMa {
 			'versions.export_templates_remove_title' => 'Remove export templates?',
 			'versions.export_templates_remove_desc' => 'The export templates for {{tag}} will be deleted from disk. You can download them again later.',
 			'versions.export_templates_remove_confirm' => 'Remove',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_open_folder' => 'Open templates folder',
 			'versions.templates_folder' => 'مجلد القوالب',
 			'versions.versions_folder' => 'مجلد الإصدارات',
@@ -4705,8 +4745,6 @@ extension on TranslationsArMa {
 			'versions.export_templates_size_summary' => '~{{download}} download · {{installed}} on disk',
 			'versions.export_templates_download_selected' => 'Download selected',
 			'versions.export_templates_loading_options' => 'Checking this release\'s available templates…',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_options_failed' => 'Couldn\'t load the templates for this release.',
 			'versions.export_templates_available' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: '${count} available template groups', one: '1 available template group', two: '${count} available template groups', few: '${count} available template groups', many: '${count} available template groups', other: '${count} available template groups', ), 
 			'versions.export_templates_available_one' => '1 available template group',

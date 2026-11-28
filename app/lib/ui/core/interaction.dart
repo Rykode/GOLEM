@@ -240,6 +240,39 @@ class _GhPressableState extends State<GhPressable> {
   }
 }
 
+/// Whether the last input was the keyboard. Flutter keeps "traditional" focus highlights after a
+/// mouse click, so programmatic focus (a menu's first row, an autofocused button, a settings rail
+/// item that was just clicked) would otherwise show a ring with no keyboard involved. Like
+/// `:focus-visible` on the web: the ring shows after navigation keys, and hides on a pointer press.
+abstract final class GhInputModality {
+  static final ValueNotifier<bool> keyboard = ValueNotifier<bool>(false);
+  static bool _installed = false;
+
+  static final Set<LogicalKeyboardKey> _navigationKeys = {
+    LogicalKeyboardKey.tab,
+    LogicalKeyboardKey.arrowUp,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowLeft,
+    LogicalKeyboardKey.arrowRight,
+    LogicalKeyboardKey.home,
+    LogicalKeyboardKey.end,
+    LogicalKeyboardKey.space,
+    LogicalKeyboardKey.enter,
+  };
+
+  static void ensureInstalled() {
+    if (_installed) return;
+    _installed = true;
+    HardwareKeyboard.instance.addHandler((event) {
+      if (event is KeyDownEvent && _navigationKeys.contains(event.logicalKey)) keyboard.value = true;
+      return false;
+    });
+    GestureBinding.instance.pointerRouter.addGlobalRoute((event) {
+      if (event is PointerDownEvent) keyboard.value = false;
+    });
+  }
+}
+
 class GhFocusRing extends StatelessWidget {
   const GhFocusRing({
     super.key,
@@ -255,7 +288,55 @@ class GhFocusRing extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => child;
+  Widget build(BuildContext context) {
+    // The painter is swapped, never the widget structure, so showing the ring does not rebuild
+    // the child's state. It paints over the child without taking any layout space.
+    GhInputModality.ensureInstalled();
+    final theme = GhTheme.of(context);
+    return ValueListenableBuilder<bool>(
+      valueListenable: GhInputModality.keyboard,
+      child: child,
+      builder: (context, keyboard, child) {
+        final painter = visible && keyboard && style != GhFocusStyle.none
+            ? _GhFocusRingPainter(
+                // On light presets the plain accent is too faint against the surface to see.
+                color: ghReadable(theme.accentBright, theme.base, toward: theme.ink, minRatio: 3),
+                radius: borderRadius == BorderRadius.zero ? BorderRadius.circular(theme.radiusSm) : borderRadius,
+                outside: style == GhFocusStyle.ring,
+              )
+            : null;
+        return CustomPaint(foregroundPainter: painter, child: child);
+      },
+    );
+  }
+}
+
+class _GhFocusRingPainter extends CustomPainter {
+  const _GhFocusRingPainter({required this.color, required this.radius, required this.outside});
+
+  static const double _width = 2;
+
+  final Color color;
+  final BorderRadius radius;
+  final bool outside;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // A ring sits just outside the control's edge; an outline is drawn inside it, for controls
+    // that sit flush against their neighbours or a clipping parent.
+    final inflate = outside ? _width / 2 + 1 : -_width / 2;
+    final rrect = radius.toRRect(Offset.zero & size).inflate(inflate);
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _width
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GhFocusRingPainter old) => old.color != color || old.radius != radius || old.outside != outside;
 }
 
 class GhIconMotionScale extends StatelessWidget {

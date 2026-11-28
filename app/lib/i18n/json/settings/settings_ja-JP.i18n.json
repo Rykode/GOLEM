@@ -295,6 +295,7 @@
   "cli_tool_title": "コマンドラインツール",
   "cli_tool_install": "インストール",
   "cli_tool_installing": "インストール中…",
+  "cli_tool_uninstalling": "Uninstalling…",
   "cli_tool_installed_msg": "インストールしました。新しいターミナルを開いて godothub を実行してください。",
   "cli_tool_uninstalled_msg": "削除しました。godothub コマンドは PATH から外れました。",
   "git_auth_step_copy": "コードをコピー",
