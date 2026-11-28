@@ -30,7 +30,10 @@ Widget emptyProjectsView({required GhTheme theme, String? noMatch}) {
         spacing: theme.space(2),
         children: [
           GhIcon(GhIcons.node, size: theme.space(5), color: theme.muted.withValues(alpha: 0.5)),
-          Text(noMatch, style: theme.text(size: GhTextSize.sm, color: theme.muted)),
+          Text(
+            noMatch,
+            style: theme.text(size: GhTextSize.sm, color: theme.muted),
+          ),
         ],
       ),
     );
@@ -42,7 +45,8 @@ const double _cardGap = 8;
 const double _gridGap = 12;
 const double _gridMinTile = 260;
 
-int gridColumnsFor(double width) => math.max(1, ((width + _gridGap) / (_gridMinTile + _gridGap)).floor());
+int gridColumnsFor(double width, {double fontScale = 1}) =>
+    math.max(1, ((width + _gridGap) / (_gridMinTile * fontScale + _gridGap)).floor());
 
 class _Grouping {
   _Grouping(List<Project> unpinned, List<Category> categories) {
@@ -330,10 +334,7 @@ class _ProjectCardListState extends State<ProjectCardList> {
 
     final slivers = <Widget>[];
     if (projects.isEmpty) {
-      final empty = emptyProjectsView(
-        theme: theme,
-        noMatch: widget.hasActiveFilters ? tr.no_projects_match : null,
-      );
+      final empty = emptyProjectsView(theme: theme, noMatch: widget.hasActiveFilters ? tr.no_projects_match : null);
       if (widget.hiddenCategories.isEmpty) return empty;
       slivers.add(SliverToBoxAdapter(child: SizedBox(height: theme.space(96), child: empty)));
     } else {
@@ -456,7 +457,7 @@ class _ProjectCardGridState extends State<ProjectCardGrid> {
         padding: EdgeInsets.only(top: top, bottom: bottom),
         sliver: SliverLayoutBuilder(
           builder: (context, constraints) {
-            final columns = gridColumnsFor(constraints.crossAxisExtent);
+            final columns = gridColumnsFor(constraints.crossAxisExtent, fontScale: GhTheme.of(context).fontScale);
             final rows = (list.length / columns).ceil();
             return SliverList.separated(
               itemCount: rows,
@@ -532,10 +533,7 @@ class _ProjectCardGridState extends State<ProjectCardGrid> {
     }
 
     if (projects.isEmpty && !grouped && widget.hiddenCategories.isEmpty) {
-      return emptyProjectsView(
-        theme: theme,
-        noMatch: widget.hasActiveFilters ? tr.no_projects_match : null,
-      );
+      return emptyProjectsView(theme: theme, noMatch: widget.hasActiveFilters ? tr.no_projects_match : null);
     }
     final slivers = <Widget>[];
     if (showPinned) {
@@ -548,7 +546,7 @@ class _ProjectCardGridState extends State<ProjectCardGrid> {
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final columns = gridColumnsFor(constraints.maxWidth);
+              final columns = gridColumnsFor(constraints.maxWidth, fontScale: GhTheme.of(context).fontScale);
               final rows = <Widget>[];
               for (var start = 0; start < pinned.length; start += columns) {
                 final end = math.min(start + columns, pinned.length);
@@ -633,8 +631,10 @@ class ProjectCardKanban extends StatefulWidget {
     this.onCategoryContextMenu,
     this.columnWidthUnits,
     this.onColumnWidthChanged,
+    this.hasActiveFilters = false,
   });
 
+  final bool hasActiveFilters;
   final List<Project> projects;
   final List<Category> categories;
   final ProjectCardBuilder cardBuilder;
@@ -770,50 +770,53 @@ class _ProjectCardKanbanState extends State<ProjectCardKanban> {
       ),
     ];
     final width = theme.space(_units);
-    final board = Builder(
-      builder: (context) {
-        return Scrollbar(
-          controller: _horizontal,
-          child: GhScrollView(
-            controller: _horizontal,
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.only(bottom: theme.space(3)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final column in columns) ...[
-                  SizedBox(
-                    width: width,
-                    child: GhSortableContext(
-                      items: [for (final p in column.projects) p.id],
-                      child: KanbanColumn(
-                        key: ValueKey('kanban:${column.key}'),
-                        title: column.title,
-                        color: column.color,
-                        count: column.projects.length,
-                        compact: widget.compact,
-                        droppableId: 'kanban-cat-${column.key}',
-                        onMenu: column.category != null && widget.onCategoryContextMenu != null
-                            ? (position) => widget.onCategoryContextMenu!(position, column.category!)
-                            : null,
-                        itemCount: column.projects.length,
-                        itemBuilder: (context, index) {
-                          final p = column.projects[index];
-                          return _sortable(c, p, dndEnabled, widget.cardBuilder(p));
-                        },
-                        itemKey: (index) => column.projects[index].id,
-                      ),
-                    ),
+    final noMatch = widget.projects.isEmpty && widget.hasActiveFilters;
+    final board = noMatch
+        ? emptyProjectsView(theme: theme, noMatch: tr.no_projects_match)
+        : Builder(
+            builder: (context) {
+              return Scrollbar(
+                controller: _horizontal,
+                child: GhScrollView(
+                  controller: _horizontal,
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.only(bottom: theme.space(3)),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final column in columns) ...[
+                        SizedBox(
+                          width: width,
+                          child: GhSortableContext(
+                            items: [for (final p in column.projects) p.id],
+                            child: KanbanColumn(
+                              key: ValueKey('kanban:${column.key}'),
+                              title: column.title,
+                              color: column.color,
+                              count: column.projects.length,
+                              compact: widget.compact,
+                              droppableId: 'kanban-cat-${column.key}',
+                              onMenu: column.category != null && widget.onCategoryContextMenu != null
+                                  ? (position) => widget.onCategoryContextMenu!(position, column.category!)
+                                  : null,
+                              itemCount: column.projects.length,
+                              itemBuilder: (context, index) {
+                                final p = column.projects[index];
+                                return _sortable(c, p, dndEnabled, widget.cardBuilder(p));
+                              },
+                              itemKey: (index) => column.projects[index].id,
+                            ),
+                          ),
+                        ),
+                        _resizeGrip(theme),
+                      ],
+                    ],
                   ),
-                  _resizeGrip(theme),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
-    );
-    final scoped = dndEnabled
+                ),
+              );
+            },
+          );
+    final scoped = dndEnabled && !noMatch
         ? _dnd.scope(enabled: true, ignorePrefix: 'kanban-cat-', overlay: (p) => widget.cardBuilder(p, preview: true), child: board)
         : board;
     return Column(

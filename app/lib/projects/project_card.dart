@@ -591,17 +591,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                 spacing: theme.space(1.5),
                 runSpacing: theme.space(1.5),
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(child: _versionDropdown(context, theme, version)),
-                      if (project.pinned || reveal)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(start: theme.space(1.5)),
-                          child: _pinButton(context, theme),
-                        ),
-                    ],
-                  ),
+                  _versionDropdown(context, theme, version),
                   if (options.showTime) ..._timeButton(context, theme),
                   ...sizeChip,
                   ...categoryChip,
@@ -656,7 +646,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                           height: theme.space(12),
                           child: versionInstalled
                               ? Visibility(
-                                  visible: _hovered,
+                                  visible: reveal,
                                   maintainSize: true,
                                   maintainAnimation: true,
                                   maintainState: true,
@@ -805,7 +795,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                   projectInitials(displayName),
                   style: theme
                       .text(weight: FontWeight.w900, color: theme.accentBright.withValues(alpha: 0.7), lineHeight: 1)
-                      .copyWith(fontSize: 48),
+                      .copyWith(fontSize: theme.rem(3)),
                 ),
               ),
             ),
@@ -977,7 +967,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                         curve: GhCurves.outExpo,
                         builder: (context, color, _) => Text(
                           projectInitials(displayName),
-                          style: theme.text(weight: FontWeight.w900, color: color, lineHeight: 1).copyWith(fontSize: 84),
+                          style: theme.text(weight: FontWeight.w900, color: color, lineHeight: 1).copyWith(fontSize: theme.rem(5.25)),
                         ),
                       ),
                     ),
@@ -1243,16 +1233,20 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                   onBlur: () => _handleRename(index),
                 )
               else ...[
-                GhPressable(
-                  onPressed: () => widget.callbacks.onTagClick?.call(tag),
-                  focusStyle: GhFocusStyle.none,
-                  pressMotion: false,
-                  ripple: false,
-                  builder: (context, states) => GhBrightness(
-                    amount: states.active ? 1.25 : 1,
-                    child: Text(
-                      tag,
-                      style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, mono: true, color: color, letterSpacingEm: -0.025),
+                Flexible(
+                  child: GhPressable(
+                    onPressed: () => widget.callbacks.onTagClick?.call(tag),
+                    focusStyle: GhFocusStyle.none,
+                    pressMotion: false,
+                    ripple: false,
+                    builder: (context, states) => GhBrightness(
+                      amount: states.active ? 1.25 : 1,
+                      child: Text(
+                        tag,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, mono: true, color: color, letterSpacingEm: -0.025),
+                      ),
                     ),
                   ),
                 ),
@@ -1307,7 +1301,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
           ),
         );
         if (blur && !states.active) {
-          text = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4), child: text);
+          text = ImageFiltered(imageFilter: GhBlur.filter(GhBlur.xs), child: text);
         }
         if (_cover) return text;
         return Container(
@@ -1386,9 +1380,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                 ),
               ),
           ] else
-            Flexible(
-              child: Text(tr.no_version_selected, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
+            Flexible(child: Text(tr.no_version_selected, maxLines: 1, overflow: TextOverflow.ellipsis)),
           _chevron(theme, open),
         ]),
       ),
@@ -1432,7 +1424,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
       borderRadius: radius,
       builder: (context, states) => _chipFace(theme, states, [
         GhIcon(GhIcons.pin, size: theme.space(3), color: states.active ? theme.ink : theme.muted),
-        Text(tr.project_pin_aria),
+        Flexible(child: Text(tr.project_pin_aria, maxLines: 1, overflow: TextOverflow.ellipsis)),
       ]),
     );
   }
@@ -1472,7 +1464,10 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
       builder: (context, states) => _chipFace(
         theme,
         states,
-        [_hoverIcon(icon, theme.space(3), theme.muted.withValues(alpha: 0.6)), Text(label)],
+        [
+          _hoverIcon(icon, theme.space(3), theme.muted.withValues(alpha: 0.6)),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        ],
         background: states.active ? theme.raised : Colors.black.withValues(alpha: 0.1),
         border: theme.outline.withValues(alpha: 0.5),
       ),
@@ -1504,7 +1499,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
               border: Border.all(color: Colors.black.withValues(alpha: 0.2)),
             ),
           ),
-          Text(project.category ?? tr.uncategorized),
+          Flexible(child: Text(project.category ?? tr.uncategorized, maxLines: 1, overflow: TextOverflow.ellipsis)),
           _chevron(theme, open),
         ]),
       ),

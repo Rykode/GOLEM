@@ -735,7 +735,10 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
     );
 
     Widget body;
-    if (projectsState.error != null && projects.isEmpty) {
+    if (!projectsState.loaded && projectsState.error == null && projects.isEmpty) {
+      // First load still in flight: show nothing rather than flashing the "no projects" state.
+      body = const SizedBox.shrink();
+    } else if (projectsState.error != null && projects.isEmpty) {
       body = Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: theme.space(16)),
@@ -764,6 +767,7 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
           categories: surfaceCategories,
           cardBuilder: cardBuilder,
           selectedIds: _selected,
+          hasActiveFilters: hasActiveFilters,
           compact: widget.gitSidebarOpen,
           onReorder: dragEnabled
               ? (ids) async {
@@ -1195,16 +1199,25 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
                 .text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.ink)
                 .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),
-          const Spacer(),
-          _BatchButton(icon: GhIcons.play, label: tr.bulk_launch, style: _BatchStyle.accent, onPressed: _batchLaunch),
-          _BatchButton(icon: GhIcons.pin, label: tr.bulk_pin, onPressed: _batchPin),
-          _BatchButton(icon: GhIcons.tags, label: tr.bulk_tags, onPressed: () => _openBulkTags().ignore()),
-          _BatchButton(icon: GhIcons.x, label: tr.bulk_remove, onPressed: () => _confirmBatch(delete: false).ignore()),
-          _BatchButton(
-            icon: GhIcons.trash,
-            label: tr.delete,
-            style: _BatchStyle.danger,
-            onPressed: () => _confirmBatch(delete: true).ignore(),
+          Expanded(
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: theme.space(2),
+              runSpacing: theme.space(2),
+              children: [
+                _BatchButton(icon: GhIcons.play, label: tr.bulk_launch, style: _BatchStyle.accent, onPressed: _batchLaunch),
+                _BatchButton(icon: GhIcons.pin, label: tr.bulk_pin, onPressed: _batchPin),
+                _BatchButton(icon: GhIcons.tags, label: tr.bulk_tags, onPressed: () => _openBulkTags().ignore()),
+                _BatchButton(icon: GhIcons.x, label: tr.bulk_remove, onPressed: () => _confirmBatch(delete: false).ignore()),
+                _BatchButton(
+                  icon: GhIcons.trash,
+                  label: tr.delete,
+                  style: _BatchStyle.danger,
+                  onPressed: () => _confirmBatch(delete: true).ignore(),
+                ),
+              ],
+            ),
           ),
           GhTooltip(
             message: tr.clear_selection,
@@ -1377,9 +1390,14 @@ class _TagFilterChip extends StatelessWidget {
               height: theme.space(1.5),
               decoration: BoxDecoration(color: colorFromHex(tagColor(tag)), shape: BoxShape.circle),
             ),
-            Text(
-              tag,
-              style: theme.text(size: GhTextSize.base, weight: GhWeight.medium, color: theme.accentBright),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: theme.space(40)),
+              child: Text(
+                tag,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.text(size: GhTextSize.base, weight: GhWeight.medium, color: theme.accentBright),
+              ),
             ),
             GhIcon(GhIcons.x, size: theme.space(3), color: theme.accentBright),
           ],

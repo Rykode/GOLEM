@@ -705,7 +705,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
                         curve: GhCurves.outExpo,
                         builder: (context, color, _) => Text(
                           projectInitials(displayName, tileStyle: true),
-                          style: theme.text(weight: FontWeight.w900, color: color, lineHeight: 1).copyWith(fontSize: 112),
+                          style: theme.text(weight: FontWeight.w900, color: color, lineHeight: 1).copyWith(fontSize: theme.rem(7)),
                         ),
                       ),
                     ),
@@ -742,7 +742,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
               ),
             );
             if (blur && !states.highlighted) {
-              text = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4), child: text);
+              text = ImageFiltered(imageFilter: GhBlur.filter(GhBlur.xs), child: text);
             }
             return Padding(
               padding: EdgeInsets.symmetric(horizontal: theme.space(1), vertical: theme.space(0.5)),

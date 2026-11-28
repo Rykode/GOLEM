@@ -1054,13 +1054,40 @@ class _CollapseButton extends StatelessWidget {
     if (!collapsed) {
       return button;
     }
-    return IgnorePointer(
-      ignoring: !revealed,
-      child: AnimatedOpacity(
-        opacity: revealed ? 1 : 0,
-        duration: motion.css(GhDurations.interactive),
-        curve: GhCurves.outExpo,
-        child: button,
+    return _RevealOnFocus(revealed: revealed, child: button);
+  }
+}
+
+/// Fades its child in while [revealed] (the sidebar is hovered) or while focus is inside it, so the
+/// collapsed sidebar's expand button never takes keyboard focus while invisible.
+class _RevealOnFocus extends StatefulWidget {
+  const _RevealOnFocus({required this.revealed, required this.child});
+
+  final bool revealed;
+  final Widget child;
+
+  @override
+  State<_RevealOnFocus> createState() => _RevealOnFocusState();
+}
+
+class _RevealOnFocusState extends State<_RevealOnFocus> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = widget.revealed || _focused;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (value) => setState(() => _focused = value),
+      child: IgnorePointer(
+        ignoring: !visible,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: GhMotion.of(context).css(GhDurations.interactive),
+          curve: GhCurves.outExpo,
+          child: widget.child,
+        ),
       ),
     );
   }
