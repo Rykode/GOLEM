@@ -353,7 +353,7 @@ fn get_git_status_for_path(path: &str) -> GitStatus {
         };
     }
 
-    let output = git_helpers::git_raw(path, ["status", "--porcelain", "--branch"]).ok();
+    let output = git_helpers::git_raw(path, ["--no-optional-locks", "status", "--porcelain", "--branch"]).ok();
 
     match output {
         Some(out) => {
