@@ -74,6 +74,10 @@
     {
       "category": "fix",
       "text": "Changelog: entries without a creation time no longer sink to the bottom of the list"
+    },
+    {
+      "category": "fix",
+      "text": "Time tracking no longer stops when a project is open in two editors and one of them is closed"
     }
   ],
   "created_at": 1796428800

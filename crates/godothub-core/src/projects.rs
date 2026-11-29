@@ -1545,7 +1545,13 @@ pub(crate) fn launch_project(
     let kill_tree = launched.kill_tree;
 
     project.last_opened = Some(chrono::Utc::now().to_rfc3339());
-    project.session_started_at_ms = Some(epoch_ms() + SESSION_START_DELAY_MS);
+    // A second editor on a project that is already tracked joins the running session.
+    let already_tracked = app
+        .try_state::<ActiveProcesses>()
+        .is_some_and(|state| state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains_key(&id));
+    if !(already_tracked && project.session_started_at_ms.is_some()) {
+        project.session_started_at_ms = Some(epoch_ms() + SESSION_START_DELAY_MS);
+    }
     write_projects(&app, &projects)?;
     crate::time_stats::touch_activity(&app);
 
@@ -1702,6 +1708,17 @@ fn exit_if_hidden_and_idle(app: &AppHandle) {
     }
 }
 
+/// Another editor still open on the project whose tracked editor just closed, if any.
+fn surviving_editor(app: &AppHandle, id: &str) -> Option<(Project, TrackedHandle)> {
+    let project = read_projects(app).into_iter().find(|p| p.id == id)?;
+    let running = process::find_running_godot_processes().ok()?;
+    let other = running
+        .iter()
+        .find(|process| !process.is_export && same_path(&process.project_path, &project.path))?;
+    let handle = TrackedHandle::Pid { pid: other.pid, project_path: project.path.clone() };
+    Some((project, handle))
+}
+
 fn wait_until_exited(app: &AppHandle, id: &str) {
     const POLL: std::time::Duration = std::time::Duration::from_millis(500);
     loop {
@@ -1725,6 +1742,10 @@ fn wait_until_exited(app: &AppHandle, id: &str) {
             Liveness::Revalidate { pid, project_path } => still_listed(pid, &project_path),
         };
 
+        // The same project can be open in more than one editor. The session only ends when the
+        // last of them closes, so look for a survivor before settling.
+        let survivor = if running { None } else { surviving_editor(app, id) };
+
         let exited = if running {
             None
         } else {
@@ -1733,6 +1754,14 @@ fn wait_until_exited(app: &AppHandle, id: &str) {
                 // Removed meanwhile (stopped), or replaced by a newer launch that has its own watcher.
                 None => return,
                 Some(tracked) if tracked.launched_at != launched_at => return,
+                Some(_) if survivor.is_some() => {
+                    drop(active);
+                    if let Some((project, handle)) = survivor {
+                        // Replaces this entry and starts a watcher for the editor still open.
+                        retrack_stale_session(app, &project, handle);
+                    }
+                    return;
+                }
                 Some(tracked) => {
                     let elapsed = tracked.launched_at.elapsed().ok();
                     active.remove(id);
