@@ -778,7 +778,7 @@ class _GhSidebarState extends State<GhSidebar> {
   }
 }
 
-/// The app name at the top of the sidebar menus, in the same extra-bold, tightly tracked style as the title bar.
+/// The "Context Menu" title at the top of the sidebar menus, in the same extra-bold, tightly tracked style as the title bar.
 class _MenuTitle extends StatelessWidget {
   const _MenuTitle();
 
@@ -786,9 +786,9 @@ class _MenuTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1), theme.space(2), theme.space(0.5)),
+      padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1), theme.space(2), theme.space(0.5) + 1),
       child: Text(
-        'GodotHub',
+        'Context Menu',
         maxLines: 1,
         style: theme
             .text(size: GhTextSize.sm, weight: FontWeight.w900, color: theme.ink.withValues(alpha: 0.5), lineHeight: 1)
