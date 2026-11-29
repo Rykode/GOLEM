@@ -136,6 +136,12 @@ class _Translations$common$fr_FR extends Translations$common$en_US {
 	@override String get percent_complete => '{{percent}} % effectués';
 	@override String get expand_sidebar => 'Développer la barre latérale';
 	@override String get collapse_sidebar => 'Rabattre la barre latérale';
+	@override String get hide_tab => 'Hide {{name}}';
+	@override String get customize_tabs => 'Customize tabs';
+	@override String get collapse_group => 'Collapse {{name}}';
+	@override String get expand_group => 'Expand {{name}}';
+	@override String get collapse_all_groups => 'Collapse all groups';
+	@override String get expand_all_groups => 'Expand all groups';
 	@override String get saving => 'Enregistrement…';
 	@override String get save_changes => 'Enregistrer les modifications';
 	@override String get add_entry => 'Ajouter une entrée';
@@ -2573,6 +2579,12 @@ extension on TranslationsFrFr {
 			'common.percent_complete' => '{{percent}} % effectués',
 			'common.expand_sidebar' => 'Développer la barre latérale',
 			'common.collapse_sidebar' => 'Rabattre la barre latérale',
+			'common.hide_tab' => 'Hide {{name}}',
+			'common.customize_tabs' => 'Customize tabs',
+			'common.collapse_group' => 'Collapse {{name}}',
+			'common.expand_group' => 'Expand {{name}}',
+			'common.collapse_all_groups' => 'Collapse all groups',
+			'common.expand_all_groups' => 'Expand all groups',
 			'common.saving' => 'Enregistrement…',
 			'common.save_changes' => 'Enregistrer les modifications',
 			'common.add_entry' => 'Ajouter une entrée',
@@ -3013,14 +3025,14 @@ extension on TranslationsFrFr {
 			'common.check_updates_portable_desc' => 'Portable installs cannot auto-update. Download the latest version from GitHub and replace the existing files.',
 			'common.check_updates_download_from_github' => 'Download from GitHub',
 			'common.check_updates_details' => 'Update details',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_log' => 'Log',
 			'common.check_updates_released' => 'Released',
 			'common.check_updates_source' => 'Source',
 			'common.check_updates_file' => 'File',
 			'common.check_updates_package' => 'Package',
 			'common.check_updates_signature' => 'Signature',
-			_ => null,
-		} ?? switch (path) {
 			'common.check_updates_signature_checked' => 'Checked with minisign before installing',
 			'common.check_updates_view_release' => 'View release on GitHub',
 			'common.check_updates_progress_size' => '{{downloaded}} of {{total}}',
@@ -3527,14 +3539,14 @@ extension on TranslationsFrFr {
 			'common.vault_conflict_desc_one' => '{{count}} file already exists in the project. Overwrite it?',
 			'common.vault_conflict_desc_other' => '{{count}} files already exist in the project. Overwrite them?',
 			'common.vault_conflict_summary_desc' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(count, one: '${count} file already exists across the selected projects. Overwrite it?', many: '${count} files already exist across the selected projects. Overwrite them?', other: '${count} files already exist across the selected projects. Overwrite them?', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_conflict_summary_desc_one' => '{{count}} file already exists across the selected projects. Overwrite it?',
 			'common.vault_conflict_summary_desc_other' => '{{count}} files already exist across the selected projects. Overwrite them?',
 			'common.vault_added_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(count, one: 'Added ${count} file', many: 'Added ${count} files', other: 'Added ${count} files', ), 
 			'common.vault_added_toast_one' => 'Added {{count}} file',
 			'common.vault_added_toast_other' => 'Added {{count}} files',
 			'common.vault_added_to_projects_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(count, one: 'Added to ${count} project', many: 'Added to ${count} projects', other: 'Added to ${count} projects', ), 
-			_ => null,
-		} ?? switch (path) {
 			'common.vault_added_to_projects_toast_one' => 'Added to {{count}} project',
 			'common.vault_added_to_projects_toast_other' => 'Added to {{count}} projects',
 			'common.vault_item_empty' => 'This item has no files.',
@@ -4041,14 +4053,14 @@ extension on TranslationsFrFr {
 			'settings.landing_projects' => 'Projects',
 			'settings.landing_versions' => 'Versions',
 			'settings.landing_news' => 'Godot News',
+			_ => null,
+		} ?? switch (path) {
 			'settings.screen_reader_label' => 'Annonces du lecteur d\'écran',
 			'settings.advanced' => 'Avancé',
 			'settings.integrations' => 'Intégrations',
 			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'Se connecter avec {{provider}}',
-			_ => null,
-		} ?? switch (path) {
 			'settings.git_auth_copy_code' => 'Copier le code',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'En attente de votre autorisation…',
@@ -4555,14 +4567,14 @@ extension on TranslationsFrFr {
 			'versions.mise_missing' => 'mise not found',
 			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
 			'versions.export_templates_installed' => 'Templates',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_missing' => 'No templates',
 			'versions.export_templates_install' => 'Install export templates',
 			'versions.export_templates_remove' => 'Remove export templates',
 			'versions.export_templates_remove_title' => 'Remove export templates?',
 			'versions.export_templates_remove_desc' => 'The export templates for {{tag}} will be deleted from disk. You can download them again later.',
 			'versions.export_templates_remove_confirm' => 'Remove',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_open_folder' => 'Open templates folder',
 			'versions.templates_folder' => 'Dossier des modèles',
 			'versions.versions_folder' => 'Dossier des versions',

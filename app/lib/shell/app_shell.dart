@@ -30,6 +30,7 @@ import '../state/keyboard_shortcuts.dart';
 import '../state/news.dart';
 import '../state/open_todos_sync.dart';
 import '../state/projects.dart';
+import '../logic/features.dart';
 import '../state/settings.dart';
 import '../state/shell_signals.dart';
 import '../state/update_available.dart';
@@ -486,6 +487,14 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
+  /// Turns the feature behind a tab off, which also removes its view. Settings > Behavior brings it back.
+  void _hideTab(AppSettings settings, String id) {
+    final feature = GhFeatureId.fromId(id);
+    if (feature == null) return;
+    final current = ref.read(settingsProvider).value ?? settings;
+    ref.read(settingsProvider.notifier).save(withFeatures(current, enabledFeatures(current).difference({feature}))).ignore();
+  }
+
   void _resolveTab(AppSettings settings) {
     if (!_landingApplied && !_uiSwitchIntent) {
       _landingApplied = true;
@@ -603,6 +612,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       onSeenNewTabsChanged: (ids) => prefs.setItem(SidebarPrefs.seenNewTabs, jsonEncode(ids)),
       initialClosedGroups: SidebarPrefs.readList(prefs, SidebarPrefs.closedGroups),
       onClosedGroupsChanged: (ids) => prefs.setItem(SidebarPrefs.closedGroups, jsonEncode(ids)),
+      onHideTab: (id) => _hideTab(settings, id),
+      onCustomizeTabs: () => _openSettingsCategory('behavior'),
       accountMenuBuilder: (context, trigger) => AccountMenuHost(trigger: trigger, onNavigate: changeTab),
     );
   }

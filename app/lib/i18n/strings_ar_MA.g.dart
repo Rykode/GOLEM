@@ -139,6 +139,12 @@ class _Translations$common$ar_MA extends Translations$common$en_US {
 	@override String get percent_complete => '{{percent}}% مكتملة';
 	@override String get expand_sidebar => 'وسع الشريط الجانبي';
 	@override String get collapse_sidebar => 'أغلق الشريط الجانبي';
+	@override String get hide_tab => 'Hide {{name}}';
+	@override String get customize_tabs => 'Customize tabs';
+	@override String get collapse_group => 'Collapse {{name}}';
+	@override String get expand_group => 'Expand {{name}}';
+	@override String get collapse_all_groups => 'Collapse all groups';
+	@override String get expand_all_groups => 'Expand all groups';
 	@override String get saving => 'جاري الحفظ…';
 	@override String get save_changes => 'احفظ التغييرات';
 	@override String get add_entry => 'أضف مدخل';
@@ -2736,6 +2742,12 @@ extension on TranslationsArMa {
 			'common.percent_complete' => '{{percent}}% مكتملة',
 			'common.expand_sidebar' => 'وسع الشريط الجانبي',
 			'common.collapse_sidebar' => 'أغلق الشريط الجانبي',
+			'common.hide_tab' => 'Hide {{name}}',
+			'common.customize_tabs' => 'Customize tabs',
+			'common.collapse_group' => 'Collapse {{name}}',
+			'common.expand_group' => 'Expand {{name}}',
+			'common.collapse_all_groups' => 'Collapse all groups',
+			'common.expand_all_groups' => 'Expand all groups',
 			'common.saving' => 'جاري الحفظ…',
 			'common.save_changes' => 'احفظ التغييرات',
 			'common.add_entry' => 'أضف مدخل',
@@ -3176,14 +3188,14 @@ extension on TranslationsArMa {
 			'common.check_updates_portable_desc' => 'Portable installs cannot auto-update. Download the latest version from GitHub and replace the existing files.',
 			'common.check_updates_download_from_github' => 'حمل من GitHub',
 			'common.check_updates_details' => 'Update details',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_log' => 'Log',
 			'common.check_updates_released' => 'Released',
 			'common.check_updates_source' => 'Source',
 			'common.check_updates_file' => 'File',
 			'common.check_updates_package' => 'Package',
 			'common.check_updates_signature' => 'Signature',
-			_ => null,
-		} ?? switch (path) {
 			'common.check_updates_signature_checked' => 'Checked with minisign before installing',
 			'common.check_updates_view_release' => 'View release on GitHub',
 			'common.check_updates_progress_size' => '{{downloaded}} of {{total}}',
@@ -3690,14 +3702,14 @@ extension on TranslationsArMa {
 			'common.vault_conflict_desc_one' => '{{count}} file already exists in the project. Overwrite it?',
 			'common.vault_conflict_desc_other' => '{{count}} files already exist in the project. Overwrite them?',
 			'common.vault_conflict_summary_desc' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: '${count} files already exist across the selected projects. Overwrite them?', one: '${count} file already exists across the selected projects. Overwrite it?', two: '${count} files already exist across the selected projects. Overwrite them?', few: '${count} files already exist across the selected projects. Overwrite them?', many: '${count} files already exist across the selected projects. Overwrite them?', other: '${count} files already exist across the selected projects. Overwrite them?', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_conflict_summary_desc_one' => '{{count}} file already exists across the selected projects. Overwrite it?',
 			'common.vault_conflict_summary_desc_other' => '{{count}} files already exist across the selected projects. Overwrite them?',
 			'common.vault_added_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: 'Added ${count} files', one: 'Added ${count} file', two: 'Added ${count} files', few: 'Added ${count} files', many: 'Added ${count} files', other: 'Added ${count} files', ), 
 			'common.vault_added_toast_one' => 'Added {{count}} file',
 			'common.vault_added_toast_other' => 'Added {{count}} files',
 			'common.vault_added_to_projects_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: 'Added to ${count} projects', one: 'Added to ${count} project', two: 'Added to ${count} projects', few: 'Added to ${count} projects', many: 'Added to ${count} projects', other: 'Added to ${count} projects', ), 
-			_ => null,
-		} ?? switch (path) {
 			'common.vault_added_to_projects_toast_one' => 'Added to {{count}} project',
 			'common.vault_added_to_projects_toast_other' => 'Added to {{count}} projects',
 			'common.vault_item_empty' => 'This item has no files.',
@@ -4204,14 +4216,14 @@ extension on TranslationsArMa {
 			'settings.landing_projects' => 'المشاريع',
 			'settings.landing_versions' => 'الإصدارات',
 			'settings.landing_news' => 'أخبار Godot',
+			_ => null,
+		} ?? switch (path) {
 			'settings.screen_reader_label' => 'إشعارات قارئ الشاشة',
 			'settings.advanced' => 'متقدمة',
 			'settings.integrations' => 'التطبيقات المتصلة',
 			'settings.motion' => 'Motion',
 			'settings.data' => 'Data & Backup',
 			'settings.git_auth_title' => 'سجل الدخول مع {{provider}}',
-			_ => null,
-		} ?? switch (path) {
 			'settings.git_auth_copy_code' => 'انسخ الرمز',
 			'settings.git_auth_copy_link' => 'Copy link',
 			'settings.git_auth_waiting' => 'Waiting for you to authorize…',
@@ -4718,14 +4730,14 @@ extension on TranslationsArMa {
 			'versions.mise_missing' => 'mise not found',
 			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
 			'versions.export_templates_installed' => 'Templates',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_missing' => 'No templates',
 			'versions.export_templates_install' => 'Install export templates',
 			'versions.export_templates_remove' => 'Remove export templates',
 			'versions.export_templates_remove_title' => 'Remove export templates?',
 			'versions.export_templates_remove_desc' => 'The export templates for {{tag}} will be deleted from disk. You can download them again later.',
 			'versions.export_templates_remove_confirm' => 'Remove',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_open_folder' => 'Open templates folder',
 			'versions.templates_folder' => 'مجلد القوالب',
 			'versions.versions_folder' => 'مجلد الإصدارات',

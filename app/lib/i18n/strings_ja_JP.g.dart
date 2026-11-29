@@ -134,6 +134,12 @@ class _Translations$common$ja_JP extends Translations$common$en_US {
 	@override String get percent_complete => '{{percent}}% 完了';
 	@override String get expand_sidebar => 'サイドバーを展開';
 	@override String get collapse_sidebar => 'サイドバーを折りたたむ';
+	@override String get hide_tab => 'Hide {{name}}';
+	@override String get customize_tabs => 'Customize tabs';
+	@override String get collapse_group => 'Collapse {{name}}';
+	@override String get expand_group => 'Expand {{name}}';
+	@override String get collapse_all_groups => 'Collapse all groups';
+	@override String get expand_all_groups => 'Expand all groups';
 	@override String get saving => '保存中…';
 	@override String get save_changes => '変更を保存';
 	@override String get add_entry => 'エントリを追加';
@@ -2463,6 +2469,12 @@ extension on TranslationsJaJp {
 			'common.percent_complete' => '{{percent}}% 完了',
 			'common.expand_sidebar' => 'サイドバーを展開',
 			'common.collapse_sidebar' => 'サイドバーを折りたたむ',
+			'common.hide_tab' => 'Hide {{name}}',
+			'common.customize_tabs' => 'Customize tabs',
+			'common.collapse_group' => 'Collapse {{name}}',
+			'common.expand_group' => 'Expand {{name}}',
+			'common.collapse_all_groups' => 'Collapse all groups',
+			'common.expand_all_groups' => 'Expand all groups',
 			'common.saving' => '保存中…',
 			'common.save_changes' => '変更を保存',
 			'common.add_entry' => 'エントリを追加',
@@ -2903,14 +2915,14 @@ extension on TranslationsJaJp {
 			'common.check_updates_portable_desc' => 'ポータブル版は自動更新に対応していません。GitHub から最新バージョンをダウンロードし、既存のファイルを置き換えてください。',
 			'common.check_updates_download_from_github' => 'GitHub からダウンロード',
 			'common.check_updates_details' => '更新の詳細',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_log' => 'ログ',
 			'common.check_updates_released' => 'リリース日',
 			'common.check_updates_source' => '取得元',
 			'common.check_updates_file' => 'ファイル',
 			'common.check_updates_package' => 'パッケージ',
 			'common.check_updates_signature' => '署名',
-			_ => null,
-		} ?? switch (path) {
 			'common.check_updates_signature_checked' => 'インストール前に minisign で検証します',
 			'common.check_updates_view_release' => 'GitHub でリリースを表示',
 			'common.check_updates_progress_size' => '{{total}} 中 {{downloaded}}',
@@ -3417,14 +3429,14 @@ extension on TranslationsJaJp {
 			'common.vault_conflict_desc_one' => 'プロジェクトにはすでに {{count}} 件のファイルが存在します。上書きしますか？',
 			'common.vault_conflict_desc_other' => 'プロジェクトにはすでに {{count}} 件のファイルが存在します。上書きしますか？',
 			'common.vault_conflict_summary_desc' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '選択したプロジェクトには、合計 ${count} 件のファイルがすでに存在します。上書きしますか？', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_conflict_summary_desc_one' => '選択したプロジェクトには、合計 {{count}} 件のファイルがすでに存在します。上書きしますか？',
 			'common.vault_conflict_summary_desc_other' => '選択したプロジェクトには、合計 {{count}} 件のファイルがすでに存在します。上書きしますか？',
 			'common.vault_added_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件のファイルを追加しました', ), 
 			'common.vault_added_toast_one' => '{{count}} 件のファイルを追加しました',
 			'common.vault_added_toast_other' => '{{count}} 件のファイルを追加しました',
 			'common.vault_added_to_projects_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: '${count} 件のプロジェクトに追加しました', ), 
-			_ => null,
-		} ?? switch (path) {
 			'common.vault_added_to_projects_toast_one' => '{{count}} 件のプロジェクトに追加しました',
 			'common.vault_added_to_projects_toast_other' => '{{count}} 件のプロジェクトに追加しました',
 			'common.vault_item_empty' => 'このアイテムにはファイルがありません。',
@@ -3931,14 +3943,14 @@ extension on TranslationsJaJp {
 			'settings.landing_projects' => 'プロジェクト',
 			'settings.landing_versions' => 'バージョン',
 			'settings.landing_news' => 'Godot ニュース',
+			_ => null,
+		} ?? switch (path) {
 			'settings.screen_reader_label' => 'スクリーンリーダーの読み上げ',
 			'settings.advanced' => '詳細設定',
 			'settings.integrations' => '連携',
 			'settings.motion' => 'アニメーション',
 			'settings.data' => 'データとバックアップ',
 			'settings.git_auth_title' => '{{provider}} でサインイン',
-			_ => null,
-		} ?? switch (path) {
 			'settings.git_auth_copy_code' => 'コードをコピー',
 			'settings.git_auth_copy_link' => 'リンクをコピー',
 			'settings.git_auth_waiting' => '認可の完了を待機中…',
@@ -4445,14 +4457,14 @@ extension on TranslationsJaJp {
 			'versions.mise_missing' => 'mise が見つかりません',
 			'versions.mise_uninstall_desc' => 'mise が管理するストアから {{tag}} をアンインストールします。mise.toml でこのバージョンを指定しているプロジェクトでは、再インストールが必要になります。',
 			'versions.export_templates_installed' => 'テンプレートあり',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_missing' => 'テンプレートなし',
 			'versions.export_templates_install' => 'エクスポートテンプレートをインストール',
 			'versions.export_templates_remove' => 'エクスポートテンプレートを削除',
 			'versions.export_templates_remove_title' => 'エクスポートテンプレートを削除しますか？',
 			'versions.export_templates_remove_desc' => '{{tag}} のエクスポートテンプレートがディスクから削除されます。あとで再ダウンロードできます。',
 			'versions.export_templates_remove_confirm' => '削除',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_open_folder' => 'テンプレートフォルダを開く',
 			'versions.templates_folder' => 'テンプレートフォルダー',
 			'versions.versions_folder' => 'バージョンフォルダー',

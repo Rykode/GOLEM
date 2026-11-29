@@ -134,6 +134,12 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get percent_complete => '{{percent}}% 已完成';
 	@override String get expand_sidebar => '展开侧栏';
 	@override String get collapse_sidebar => '折叠侧栏';
+	@override String get hide_tab => 'Hide {{name}}';
+	@override String get customize_tabs => 'Customize tabs';
+	@override String get collapse_group => 'Collapse {{name}}';
+	@override String get expand_group => 'Expand {{name}}';
+	@override String get collapse_all_groups => 'Collapse all groups';
+	@override String get expand_all_groups => 'Expand all groups';
 	@override String get saving => '保存中…';
 	@override String get save_changes => '保存更改';
 	@override String get add_entry => '添加条目';
@@ -2461,6 +2467,12 @@ extension on TranslationsZhCn {
 			'common.percent_complete' => '{{percent}}% 已完成',
 			'common.expand_sidebar' => '展开侧栏',
 			'common.collapse_sidebar' => '折叠侧栏',
+			'common.hide_tab' => 'Hide {{name}}',
+			'common.customize_tabs' => 'Customize tabs',
+			'common.collapse_group' => 'Collapse {{name}}',
+			'common.expand_group' => 'Expand {{name}}',
+			'common.collapse_all_groups' => 'Collapse all groups',
+			'common.expand_all_groups' => 'Expand all groups',
 			'common.saving' => '保存中…',
 			'common.save_changes' => '保存更改',
 			'common.add_entry' => '添加条目',
@@ -2901,14 +2913,14 @@ extension on TranslationsZhCn {
 			'common.check_updates_portable_desc' => '便携式安装无法自动更新。请从 GitHub 下载最新版本并替换现有文件。',
 			'common.check_updates_download_from_github' => '从 GitHub 下载',
 			'common.check_updates_details' => '更新详情',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_log' => '日志',
 			'common.check_updates_released' => '已发布',
 			'common.check_updates_source' => '源代码',
 			'common.check_updates_file' => '文件',
 			'common.check_updates_package' => '包',
 			'common.check_updates_signature' => '签名',
-			_ => null,
-		} ?? switch (path) {
 			'common.check_updates_signature_checked' => '安装前已使用 minisign 验证',
 			'common.check_updates_view_release' => '在 GitHub 上查看发布内容',
 			'common.check_updates_progress_size' => '{{downloaded}} / {{total}}',
@@ -3415,14 +3427,14 @@ extension on TranslationsZhCn {
 			'common.vault_conflict_desc_one' => '项目中已存在 {{count}} 个文件。是否覆盖？',
 			'common.vault_conflict_desc_other' => '项目中已存在 {{count}} 个文件。是否覆盖？',
 			'common.vault_conflict_summary_desc' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '所选项目中已存在 ${count} 个文件。是否覆盖？', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_conflict_summary_desc_one' => '所选项目中已存在 {{count}} 个文件。是否覆盖？',
 			'common.vault_conflict_summary_desc_other' => '所选项目中已存在 {{count}} 个文件。是否覆盖？',
 			'common.vault_added_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '已添加 ${count} 个文件', ), 
 			'common.vault_added_toast_one' => '已添加 {{count}} 个文件',
 			'common.vault_added_toast_other' => '已添加 {{count}} 个文件',
 			'common.vault_added_to_projects_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '已添加到 ${count} 个项目', ), 
-			_ => null,
-		} ?? switch (path) {
 			'common.vault_added_to_projects_toast_one' => '已添加到 {{count}} 个项目',
 			'common.vault_added_to_projects_toast_other' => '已添加到 {{count}} 个项目',
 			'common.vault_item_empty' => '此条目没有文件。',
@@ -3929,14 +3941,14 @@ extension on TranslationsZhCn {
 			'settings.landing_projects' => '项目',
 			'settings.landing_versions' => '版本管理',
 			'settings.landing_news' => 'Godot 新闻',
+			_ => null,
+		} ?? switch (path) {
 			'settings.screen_reader_label' => '屏幕阅读器公告',
 			'settings.advanced' => '高级',
 			'settings.integrations' => '集成',
 			'settings.motion' => '动效',
 			'settings.data' => '数据与备份',
 			'settings.git_auth_title' => '使用 {{provider}} 登录',
-			_ => null,
-		} ?? switch (path) {
 			'settings.git_auth_copy_code' => '复制代码',
 			'settings.git_auth_copy_link' => '复制链接',
 			'settings.git_auth_waiting' => '等待你授权…',
@@ -4443,14 +4455,14 @@ extension on TranslationsZhCn {
 			'versions.mise_missing' => '未找到 mise',
 			'versions.mise_uninstall_desc' => 'mise 将从其自身的存储中卸载 {{tag}}。在 mise.toml 中设定该版本的项目将需要重新安装它。',
 			'versions.export_templates_installed' => '模板',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_missing' => '没有模板',
 			'versions.export_templates_install' => '安装导出模板',
 			'versions.export_templates_remove' => '移除导出模板',
 			'versions.export_templates_remove_title' => '确认删除导出模板？',
 			'versions.export_templates_remove_desc' => '{{tag}} 的导出模板将从磁盘删除。你可以稍后再次下载它们。',
 			'versions.export_templates_remove_confirm' => '删除',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_open_folder' => '打开模板所在文件夹',
 			'versions.templates_folder' => '模板文件夹',
 			'versions.versions_folder' => '版本文件夹',

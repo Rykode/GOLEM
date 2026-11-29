@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godothub/debug/gallery/sections/shell.dart';
@@ -49,7 +50,7 @@ const _tabs = [
   GhSidebarTab(id: 'projects', label: 'Projects', icon: GhIcons.folder, shortcut: 1, badge: 14),
   GhSidebarTab(id: 'versions', label: 'Versions', icon: GhIcons.download),
   GhSidebarTab(id: 'templates', label: 'Templates', icon: GhIcons.clone, group: _group),
-  GhSidebarTab(id: 'vault', label: 'Vault', icon: GhIcons.lock, group: _group, badge: 2),
+  GhSidebarTab(id: 'vault', label: 'Vault', icon: GhIcons.lock, group: _group, badge: 2, hideable: true),
   GhSidebarTab(id: 'news', label: 'Godot News', icon: GhIcons.news, isNew: true),
 ];
 
@@ -204,6 +205,72 @@ void main() {
       await tester.pumpAndSettle();
       expect(closed.last, isEmpty);
       expect(find.text('Vault'), findsOneWidget);
+    });
+
+    testWidgets('right-clicking a tab offers hide, group and sidebar actions', (tester) async {
+      final hidden = <String>[];
+      final closed = <List<String>>[];
+      final collapsed = <bool>[];
+      var customized = 0;
+      await tester.pumpWidget(
+        _app(
+          _sidebarHost(
+            GhSidebar(
+              tabs: _tabs,
+              activeTab: 'projects',
+              onTabChange: (_) {},
+              onHideTab: hidden.add,
+              onCustomizeTabs: () => customized++,
+              onClosedGroupsChanged: closed.add,
+              onCollapsedChanged: collapsed.add,
+            ),
+          ),
+        ),
+      );
+      Future<void> rightClick(Finder target) async {
+        await tester.tap(target, buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+      }
+
+      // A core tab cannot be hidden, and folding is offered only for tabs inside a group.
+      await rightClick(find.text('Projects'));
+      expect(find.text(t.common.hide_tab.replaceAll('{{name}}', 'Projects')), findsNothing);
+      expect(find.text(t.common.collapse_sidebar), findsOneWidget);
+      expect(find.text(t.common.collapse_group.replaceAll('{{name}}', 'Library')), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      await rightClick(find.text('Vault'));
+      expect(find.text('GodotHub'), findsOneWidget);
+      expect(find.text(t.common.collapse_group.replaceAll('{{name}}', 'Library')), findsOneWidget);
+      await tester.tap(find.text(t.common.hide_tab.replaceAll('{{name}}', 'Vault')));
+      await tester.pumpAndSettle();
+      expect(hidden, ['vault']);
+
+      await rightClick(find.text('Templates'));
+      await tester.tap(find.text(t.common.collapse_group.replaceAll('{{name}}', 'Library')));
+      await tester.pumpAndSettle();
+      expect(closed.last, ['library']);
+      expect(find.text('Vault'), findsNothing);
+
+      // The header has the same group actions, now offering to expand.
+      await rightClick(find.text('Library'));
+      expect(find.text(t.common.expand_group.replaceAll('{{name}}', 'Library')), findsOneWidget);
+      expect(find.text(t.common.hide_tab.replaceAll('{{name}}', 'Library')), findsNothing);
+      await tester.tap(find.text(t.common.customize_tabs));
+      await tester.pumpAndSettle();
+      expect(customized, 1);
+
+      await rightClick(find.text('Library'));
+      await tester.tap(find.text(t.common.expand_group.replaceAll('{{name}}', 'Library')));
+      await tester.pumpAndSettle();
+      expect(closed.last, isEmpty);
+      expect(find.text('Vault'), findsOneWidget);
+
+      await rightClick(find.text('Godot News'));
+      await tester.tap(find.text(t.common.collapse_sidebar));
+      await tester.pumpAndSettle();
+      expect(collapsed, [true]);
     });
 
     testWidgets('collapses to icons and expands back', (tester) async {

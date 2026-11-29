@@ -12,6 +12,7 @@ import '../controls/negative_margin.dart';
 import '../core/interaction.dart';
 import '../core/tooltip.dart';
 import '../core/ui_settings.dart';
+import '../overlays/context_menu.dart';
 import '../overlays/dropdown.dart';
 import '../overlays/menu.dart';
 import 'account_menu.dart';
@@ -43,6 +44,7 @@ class GhSidebarTab {
     required this.label,
     required this.icon,
     this.isNew = false,
+    this.hideable = false,
     this.group,
     this.shortcut,
     this.badge,
@@ -52,6 +54,9 @@ class GhSidebarTab {
   final String label;
   final FaIconData icon;
   final bool isNew;
+
+  /// Whether the tab's right-click menu offers to hide it (and its view).
+  final bool hideable;
   final GhSidebarGroup? group;
   final int? shortcut;
   final int? badge;
@@ -89,6 +94,8 @@ class GhSidebar extends StatefulWidget {
     this.onSeenNewTabsChanged,
     this.initialClosedGroups = const [],
     this.onClosedGroupsChanged,
+    this.onHideTab,
+    this.onCustomizeTabs,
     this.onSettingsClick,
     this.accountMenuBuilder,
     this.isMac,
@@ -124,6 +131,8 @@ class GhSidebar extends StatefulWidget {
   final ValueChanged<List<String>>? onSeenNewTabsChanged;
   final List<String> initialClosedGroups;
   final ValueChanged<List<String>>? onClosedGroupsChanged;
+  final ValueChanged<String>? onHideTab;
+  final VoidCallback? onCustomizeTabs;
   final VoidCallback? onSettingsClick;
   final GhAccountMenuBuilder? accountMenuBuilder;
   final bool? isMac;
@@ -209,6 +218,68 @@ class _GhSidebarState extends State<GhSidebar> {
 
   void _toggleGroup(String id) =>
       _saveClosedGroups(_closedGroups.contains(id) ? _closedGroups.where((g) => g != id).toList() : [..._closedGroups, id]);
+
+  void _setAllGroups({required bool open}) =>
+      _saveClosedGroups(open ? const [] : [for (final group in _groups()) if (group.group != null) group.id]);
+
+  /// The right-click menu of a tab or group header: hide the tab, fold the group or every group, fold the
+  /// sidebar, and a shortcut to the settings that bring hidden tabs back.
+  List<GhMenuItem> _contextMenu({GhSidebarTab? tab, GhSidebarGroup? group}) {
+    final tr = context.tr.common;
+    group ??= tab?.group;
+    final hide = widget.onHideTab;
+    final customize = widget.onCustomizeTabs;
+    final groups = [
+      for (final entry in _groups())
+        if (entry.group != null) entry,
+    ];
+    final anyOpen = groups.any((entry) => !_closedGroups.contains(entry.id));
+    final sections = <List<GhMenuItem>>[
+      [
+        if (tab != null && tab.hideable && hide != null)
+          GhMenuItem(id: 'hide-tab', label: tr.hide_tab.args({'name': tab.label}), icon: GhIcons.eyeSlash, onSelected: () => hide(tab.id)),
+      ],
+      [
+        if (!_collapsed && group != null)
+          GhMenuItem(
+            id: 'toggle-group',
+            label: _closedGroups.contains(group.id) ? tr.expand_group.args({'name': group.label}) : tr.collapse_group.args({'name': group.label}),
+            icon: _closedGroups.contains(group.id) ? GhIcons.chevronDown : GhIcons.chevronUp,
+            onSelected: () => _toggleGroup(group!.id),
+          ),
+        if (!_collapsed && groups.length > 1)
+          GhMenuItem(
+            id: 'toggle-all-groups',
+            label: anyOpen ? tr.collapse_all_groups : tr.expand_all_groups,
+            icon: anyOpen ? GhIcons.chevronUp : GhIcons.chevronDown,
+            onSelected: () => _setAllGroups(open: !anyOpen),
+          ),
+      ],
+      [
+        GhMenuItem(
+          id: 'toggle-sidebar',
+          label: _collapsed ? (widget.expandLabel ?? tr.expand_sidebar) : (widget.collapseLabel ?? tr.collapse_sidebar),
+          // Points the way the sidebar moves: toward its own edge to fold, away from it to open.
+          icon: _collapsed == (Directionality.of(context) == TextDirection.rtl) ? GhIcons.chevronLeft : GhIcons.chevronRight,
+          onSelected: _toggleCollapsed,
+        ),
+        if (customize != null) GhMenuItem(id: 'customize-tabs', label: tr.customize_tabs, icon: GhIcons.gear, onSelected: customize),
+      ],
+    ].where((section) => section.isNotEmpty).toList();
+    return [
+      for (var i = 0; i < sections.length; i++)
+        for (var j = 0; j < sections[i].length; j++)
+          j == sections[i].length - 1 && i < sections.length - 1 ? _withDivider(sections[i][j]) : sections[i][j],
+    ];
+  }
+
+  GhMenuItem _withDivider(GhMenuItem item) => GhMenuItem(
+    id: item.id,
+    label: item.label,
+    icon: item.icon,
+    onSelected: item.onSelected,
+    dividerAfter: true,
+  );
 
   void _markTabSeen(String id) {
     if (_seenNew.contains(id)) {
@@ -545,12 +616,18 @@ class _GhSidebarState extends State<GhSidebar> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        GhSidebarGroupHeader(
-          group: group.group!,
-          open: open,
-          activeLabel: activeInGroup?.label,
-          badge: groupBadge,
-          onPressed: () => _toggleGroup(group.id),
+        GhContextMenuArea(
+          compact: true,
+          header: const _MenuTitle(),
+          label: group.group!.label,
+          items: () => _contextMenu(group: group.group),
+          child: GhSidebarGroupHeader(
+            group: group.group!,
+            open: open,
+            activeLabel: activeInGroup?.label,
+            badge: groupBadge,
+            onPressed: () => _toggleGroup(group.id),
+          ),
         ),
         GhDisclosure(
           open: open,
@@ -593,8 +670,12 @@ class _GhSidebarState extends State<GhSidebar> {
       onPressed: onMenuToggle ?? () => _pressTab(tab),
       sharedTag: _sharedTag,
     );
+    // The account and settings buttons at the bottom are not tabs, so they get no tab menu.
+    Widget menu(Widget child) => chrome
+        ? child
+        : GhContextMenuArea(compact: true, header: const _MenuTitle(), label: tab.label, items: () => _contextMenu(tab: tab), child: child);
     if (!collapsedView) {
-      return button;
+      return menu(button);
     }
     final tooltip = GhTooltip(
       side: GhSide.right,
@@ -602,7 +683,7 @@ class _GhSidebarState extends State<GhSidebar> {
       content: shortcut == null ? null : _TooltipWithShortcut(label: tab.label, shortcut: shortcut),
       child: button,
     );
-    return layout == GhSidebarTabLayout.square ? _unclamped(tooltip) : tooltip;
+    return menu(layout == GhSidebarTabLayout.square ? _unclamped(tooltip) : tooltip);
   }
 
   Widget _unclamped(Widget child) => OverflowBox(fit: OverflowBoxFit.deferToChild, maxWidth: double.infinity, child: child);
@@ -693,6 +774,26 @@ class _GhSidebarState extends State<GhSidebar> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: collapsed ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
       children: _gapped(children, theme.space(collapsed ? 1 : 1.5)),
+    );
+  }
+}
+
+/// The app name at the top of the sidebar menus, in the same extra-bold, tightly tracked style as the title bar.
+class _MenuTitle extends StatelessWidget {
+  const _MenuTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1), theme.space(2), theme.space(0.5)),
+      child: Text(
+        'GodotHub',
+        maxLines: 1,
+        style: theme
+            .text(size: GhTextSize.sm, weight: FontWeight.w900, color: theme.ink.withValues(alpha: 0.5), lineHeight: 1)
+            .copyWith(letterSpacing: -0.3),
+      ),
     );
   }
 }

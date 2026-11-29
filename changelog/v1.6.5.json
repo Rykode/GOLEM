@@ -24,6 +24,10 @@
       "text": "Faster startup, and the Git sidebar stays responsive with long change lists"
     },
     {
+      "category": "add",
+      "text": "Right-click a sidebar tab to hide it, collapse its group or all groups, or collapse the sidebar"
+    },
+    {
       "category": "fix",
       "text": "Text is easier to read on light themes: dim and status-coloured text, text on light accent buttons, console logs and menu dividers"
     },

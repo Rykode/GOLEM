@@ -18,6 +18,7 @@ class GhContextMenu extends StatefulWidget {
     required this.onClose,
     this.compact = false,
     this.label,
+    this.header,
     this.visible = true,
     this.onExited,
   });
@@ -27,6 +28,9 @@ class GhContextMenu extends StatefulWidget {
   final VoidCallback onClose;
   final bool compact;
   final String? label;
+
+  /// A title shown above the items, with a divider under it.
+  final Widget? header;
   final bool visible;
   final VoidCallback? onExited;
 
@@ -186,6 +190,10 @@ class _GhContextMenuState extends State<GhContextMenu> with WidgetsBindingObserv
       point = overlayBox.globalToLocal(point);
     }
     final rows = <Widget>[];
+    if (widget.header != null) {
+      rows.add(widget.header!);
+      rows.add(GhMenuDivider(compact: widget.compact));
+    }
     for (final item in widget.items) {
       rows.add(
         GhMenuButton(
@@ -273,12 +281,21 @@ class _ContextMenuLayout extends SingleChildLayoutDelegate {
 }
 
 class GhContextMenuArea extends StatefulWidget {
-  const GhContextMenuArea({super.key, required this.items, required this.child, this.compact = false, this.label, this.enabled = true});
+  const GhContextMenuArea({
+    super.key,
+    required this.items,
+    required this.child,
+    this.compact = false,
+    this.label,
+    this.header,
+    this.enabled = true,
+  });
 
   final List<GhMenuItem> Function() items;
   final Widget child;
   final bool compact;
   final String? label;
+  final Widget? header;
   final bool enabled;
 
   @override
@@ -324,6 +341,8 @@ class _GhContextMenuAreaState extends State<GhContextMenuArea> {
       behavior: HitTestBehavior.opaque,
       onSecondaryTapUp: widget.enabled ? (details) => _open(details.globalPosition) : null,
       child: Stack(
+        // The wrapped child keeps the constraints it would have had without the menu area.
+        fit: StackFit.passthrough,
         clipBehavior: Clip.none,
         children: [
           widget.child,
@@ -337,6 +356,7 @@ class _GhContextMenuAreaState extends State<GhContextMenuArea> {
                 position: menu.position,
                 compact: widget.compact,
                 label: widget.label,
+                header: widget.header,
                 visible: !menu.closing,
                 onClose: () => _close(menu),
                 onExited: () => _remove(menu),
