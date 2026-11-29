@@ -66,6 +66,11 @@
     {
       "category": "fix",
       "text": "Windows: failed project stops and jump-list opens show an error, editors launched through a .cmd no longer flash a console, launch scripts handle non-ASCII folder names, and new worktree paths keep backslashes"
+    },
+    {
+      "category": "fix",
+      "text": "Changelog: entries without a creation time no longer sink to the bottom of the list"
     }
-  ]
+  ],
+  "created_at": 1796428800
 }

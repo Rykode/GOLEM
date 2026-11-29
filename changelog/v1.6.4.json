@@ -15,5 +15,6 @@
       "category": "fix",
       "text": "Linux: with \"Close application on project open\" on, the GodotHub window no longer comes back as an empty transparent window after the project's editor closes or the tray icon is clicked"
     }
-  ]
+  ],
+  "created_at": 1795737600
 }
