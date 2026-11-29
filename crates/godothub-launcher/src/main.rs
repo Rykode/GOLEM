@@ -5,6 +5,8 @@ use std::process::Command;
 
 use godothub_launcher::{Crash, Layout};
 
+const RELEASES_URL: &str = "https://github.com/Rykode/GodotHub/releases/latest";
+
 fn main() {
     let code = run().unwrap_or_else(|message| {
         show_error(&message);
@@ -28,6 +30,13 @@ fn run() -> Result<i32, String> {
         .current;
     loop {
         let app = layout.app_dir(&version).join(name);
+        if !app.is_file() {
+            if let Some(previous) = layout.recover_missing_exe(&version, &name.to_string_lossy()).ok().flatten() {
+                let _ = layout.record_crash(Crash { version: version.clone(), code: -1, rolled_back_to: Some(previous.clone()) });
+                version = previous;
+                continue;
+            }
+        }
         let result = Command::new(&app).args(&args).status();
         let crash_code = match &result {
             Ok(status) if !status.success() && args.is_empty() => Some(status.code().map_or(-1, i64::from)),
@@ -44,6 +53,10 @@ fn run() -> Result<i32, String> {
         }
         return match result {
             Ok(status) => Ok(status.code().unwrap_or(1)),
+            Err(e) if !app.is_file() => Err(format!(
+                "GodotHub's files are missing: {}\n\nAntivirus software may have removed them. Check its quarantine, or reinstall the latest release from {RELEASES_URL}\n\n({e})",
+                app.display()
+            )),
             Err(e) => Err(format!("Could not start {}: {e}", app.display())),
         };
     }
