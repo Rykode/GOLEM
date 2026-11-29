@@ -295,6 +295,7 @@
   "cli_tool_title": "命令行工具",
   "cli_tool_install": "安装",
   "cli_tool_installing": "安装中...",
+  "cli_tool_uninstalling": "Uninstalling…",
   "cli_tool_installed_msg": "安装完成.。打开一个新的终端, 然后运行: godothub",
   "cli_tool_uninstalled_msg": "卸载完成。 godothub 命令已不再在你的 PATH 中.",
   "git_auth_step_copy": "复制代码",

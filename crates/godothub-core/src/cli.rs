@@ -294,7 +294,7 @@ fn project_root_from(path: Option<PathBuf>) -> Result<PathBuf, String> {
         Some(path) => path,
         None => std::env::current_dir().map_err(|e| e.to_string())?,
     };
-    let start = std::fs::canonicalize(&start).unwrap_or(start);
+    let start = resolve::canonical_plain(&start).unwrap_or(start);
     resolve::find_project_root(&start).ok_or_else(|| {
         "No Godot project here: project.godot was not found in this or any parent directory."
             .to_string()
@@ -1030,7 +1030,7 @@ mod tests {
         }
 
         fn project_root(&self) -> String {
-            std::fs::canonicalize(&self.project)
+            resolve::canonical_plain(&self.project)
                 .unwrap()
                 .display()
                 .to_string()

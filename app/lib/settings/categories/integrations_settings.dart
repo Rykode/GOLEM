@@ -29,7 +29,7 @@ import 'settings_buttons.dart';
 
 String _ts(String key, {Map<String, Object?> args = const {}}) => ghTr('settings:$key', args: args);
 
-void _toastError(Object error) => ghToasts.pushToast(GhToastType.error, '$error');
+void _toastError(Object error) => ghToasts.reportError(error);
 
 class IntegrationsSettings extends ConsumerStatefulWidget {
   const IntegrationsSettings({super.key});
@@ -49,6 +49,9 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
   String? _patMessage;
   String? _syncBusy;
   String? _syncMessage;
+  bool _syncFailed = false;
+  bool _patSaving = false;
+  bool _accountBusy = false;
   String? _syncUrl;
   String? _lastPushedAt;
   final _manualGistUrl = TextEditingController();
@@ -105,17 +108,29 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
     showGitAuthModal(context, provider: provider, baseUrl: baseUrl, clientId: clientId, onConnected: (_) => _refreshGitAuth()).ignore();
   }
 
-  Future<void> _disconnect(String provider) async {
+  Future<void> _withAccountBusy(Future<void> Function() action) async {
+    if (_accountBusy) return;
+    setState(() => _accountBusy = true);
     try {
-      await GitAuthApi.disconnect(provider);
-    } catch (e) {
-      _toastError(e);
+      try {
+        await action();
+      } catch (e) {
+        _toastError(e);
+      }
+      await _refreshGitAuth();
+    } finally {
+      if (mounted) setState(() => _accountBusy = false);
     }
-    await _refreshGitAuth();
   }
 
+  Future<void> _disconnect(String provider) => _withAccountBusy(() => GitAuthApi.disconnect(provider));
+
   Future<void> _savePat() async {
-    setState(() => _patMessage = null);
+    if (_patSaving) return;
+    setState(() {
+      _patSaving = true;
+      _patMessage = null;
+    });
     try {
       await GitAuthApi.savePat(_patHost.text, _patUser.text, _patToken.text);
       _patHost.clear();
@@ -124,23 +139,19 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
       if (mounted) setState(() => _patOpen = false);
       await _refreshGitAuth();
     } catch (e) {
-      if (mounted) setState(() => _patMessage = '$e');
+      if (mounted) setState(() => _patMessage = settingsErrorText(e));
+    } finally {
+      if (mounted) setState(() => _patSaving = false);
     }
   }
 
-  Future<void> _removePat(String host) async {
-    try {
-      await GitAuthApi.removePat(host);
-    } catch (e) {
-      _toastError(e);
-    }
-    await _refreshGitAuth();
-  }
+  Future<void> _removePat(String host) => _withAccountBusy(() => GitAuthApi.removePat(host));
 
   Future<void> _syncPush() async {
     setState(() {
       _syncBusy = 'push';
       _syncMessage = null;
+      _syncFailed = false;
     });
     try {
       final result = await SettingsApi.gistSyncPush();
@@ -151,7 +162,12 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
         _syncMessage = _ts('sync_push_done');
       });
     } catch (e) {
-      if (mounted) setState(() => _syncMessage = '$e');
+      if (mounted) {
+        setState(() {
+          _syncMessage = settingsErrorText(e);
+          _syncFailed = true;
+        });
+      }
     } finally {
       if (mounted) setState(() => _syncBusy = null);
     }
@@ -163,8 +179,12 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
 
   Future<void> _manualPull() async {
     final url = _manualGistUrl.text.trim();
-    if (url.isEmpty) return;
-    setState(() => _manualPullBusy = true);
+    if (url.isEmpty || _manualPullBusy) return;
+    setState(() {
+      _manualPullBusy = true;
+      _syncMessage = null;
+      _syncFailed = false;
+    });
     try {
       await SettingsApi.gistSyncSaveGistUrl(url);
       final info = await SettingsApi.gistSyncGetInfo();
@@ -172,7 +192,12 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
       if (info != null) setState(() => _syncUrl = info.gistUrl);
       _openRestore();
     } catch (e) {
-      if (mounted) setState(() => _syncMessage = '$e');
+      if (mounted) {
+        setState(() {
+          _syncMessage = settingsErrorText(e);
+          _syncFailed = true;
+        });
+      }
     } finally {
       if (mounted) setState(() => _manualPullBusy = false);
     }
@@ -276,7 +301,7 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
     ),
     child: Text(
       text,
-      style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.mint),
+      style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.mintText),
     ),
   );
 
@@ -308,7 +333,7 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
           ),
           if (account != null)
             SettingsButton(
-              onPressed: () => _disconnect(provider),
+              onPressed: _accountBusy ? null : () => _disconnect(provider),
               label: _ts('git_disconnect'),
               tone: SettingsButtonTone.dangerQuiet,
               compact: true,
@@ -347,7 +372,7 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
     background: background ?? theme.overlay,
     borderColor: theme.outline.withValues(alpha: 0.5),
     focusBorderColor: theme.accentDim,
-    borderRadius: BorderRadius.circular(theme.radiusBtn),
+    borderRadius: BorderRadius.circular(theme.radiusItem),
     padding: EdgeInsets.symmetric(horizontal: theme.space(padX), vertical: theme.space(padY)),
   );
 
@@ -389,7 +414,7 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
           if (pats.isEmpty && !_patOpen)
             Text(
               _ts('git_pat_empty'),
-              style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.6)),
+              style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.6)),
             ),
           if (pats.isNotEmpty)
             Column(
@@ -439,18 +464,15 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
             ],
           ),
         ),
-        GhTooltip(
-          message: _ts('git_pat_remove'),
-          side: GhSide.left,
-          child: _IconAction(
-            icon: GhIcons.trash,
-            label: _ts('git_pat_remove'),
-            onPressed: () => _removePat(pat.host),
-            radius: theme.radiusBtn,
-            box: null,
-            padding: theme.space(1.5),
-            idle: theme.muted.withValues(alpha: 0.6),
-          ),
+        _IconAction(
+          icon: GhIcons.trash,
+          label: _ts('git_pat_remove'),
+          onPressed: _accountBusy ? null : () => _removePat(pat.host),
+          radius: theme.radiusBtn,
+          box: null,
+          padding: theme.space(1.5),
+          idle: theme.muted.withValues(alpha: 0.6),
+          tooltipSide: GhSide.left,
         ),
       ],
     ),
@@ -463,26 +485,20 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
       Row(
         spacing: theme.space(2),
         children: [
-          Expanded(child: _input(theme, _patHost, _ts('git_pat_host_placeholder'))),
-          Expanded(child: _input(theme, _patUser, _ts('git_pat_username'))),
+          Expanded(child: _input(theme, _patHost, _ts('git_pat_host_placeholder'), onSubmitted: (_) => FocusScope.of(context).nextFocus())),
+          Expanded(child: _input(theme, _patUser, _ts('git_pat_username'), onSubmitted: (_) => FocusScope.of(context).nextFocus())),
         ],
       ),
-      _input(theme, _patToken, _ts('git_pat_token'), obscure: true),
+      _input(theme, _patToken, _ts('git_pat_token'), obscure: true, onSubmitted: (_) => _savePat()),
       if (_patMessage != null)
         Text(
           _patMessage!,
-          style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+          style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
         ),
       Row(
         spacing: theme.space(2),
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          SettingsButton(
-            onPressed: _savePat,
-            label: _ts('git_pat_save'),
-            tone: SettingsButtonTone.accent,
-            compact: true,
-            radius: theme.radiusItem,
-          ),
           SettingsButton(
             onPressed: () => setState(() {
               _patOpen = false;
@@ -493,6 +509,13 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
             compact: true,
             radius: theme.radiusItem,
             paddingX: 3.5,
+          ),
+          SettingsButton(
+            onPressed: _patSaving ? null : _savePat,
+            label: _ts('git_pat_save'),
+            tone: SettingsButtonTone.accent,
+            compact: true,
+            radius: theme.radiusItem,
           ),
         ],
       ),
@@ -532,7 +555,7 @@ class _IntegrationsSettingsState extends ConsumerState<IntegrationsSettings> {
                       padding: EdgeInsets.only(top: theme.space(1.5)),
                       child: Text(
                         message,
-                        style: theme.text(size: GhTextSize.xs, color: theme.muted),
+                        style: theme.text(size: GhTextSize.xs, color: _syncFailed ? theme.dangerText : theme.muted),
                       ),
                     ),
                   if (syncUrl != null)
@@ -639,32 +662,38 @@ class _IconAction extends StatelessWidget {
     required this.box,
     required this.padding,
     required this.idle,
+    this.tooltipSide,
   });
 
   final FaIconData icon;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final double radius;
   final double? box;
   final double padding;
   final Color idle;
+  final GhSide? tooltipSide;
 
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
     final shape = BorderRadius.circular(radius);
-    return GhPressable(
-      onPressed: onPressed,
-      semanticLabel: label,
-      borderRadius: shape,
-      builder: (context, states) => GhAnimatedBox(
-        width: box,
-        height: box,
-        alignment: Alignment.center,
-        padding: box == null ? EdgeInsets.all(padding) : null,
-        color: states.active ? theme.danger.withValues(alpha: 0.1) : theme.danger.withValues(alpha: 0),
+    return GhTooltip(
+      message: label,
+      side: tooltipSide,
+      child: GhPressable(
+        onPressed: onPressed,
+        semanticLabel: label,
         borderRadius: shape,
-        child: GhIcon(icon, size: theme.space(3.5), color: states.active ? theme.danger : idle),
+        builder: (context, states) => GhAnimatedBox(
+          width: box,
+          height: box,
+          alignment: Alignment.center,
+          padding: box == null ? EdgeInsets.all(padding) : null,
+          color: states.active ? theme.danger.withValues(alpha: 0.1) : theme.danger.withValues(alpha: 0),
+          borderRadius: shape,
+          child: GhIcon(icon, size: theme.space(3.5), color: states.active ? theme.danger : idle),
+        ),
       ),
     );
   }
@@ -766,13 +795,13 @@ class _DiscordSettingsState extends ConsumerState<_DiscordSettings> {
               background: theme.base,
               borderColor: theme.outline.withValues(alpha: 0.5),
               focusBorderColor: theme.accentDim,
-              borderRadius: BorderRadius.circular(theme.radiusBtn),
+              borderRadius: BorderRadius.circular(theme.radiusItem),
               padding: EdgeInsets.symmetric(horizontal: theme.space(3.5), vertical: theme.space(2.5)),
             ),
             if ((settings.discordAppId ?? '').trim().isEmpty)
               Text(
                 _ts('discord_builtin_hint'),
-                style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.mint),
+                style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.mintText),
               ),
             Text.rich(
               TextSpan(
@@ -864,7 +893,7 @@ class _DiscordSettingsState extends ConsumerState<_DiscordSettings> {
           else
             Text(
               _ts('discord_excluded_empty'),
-              style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+              style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
             ),
         ]),
         _section(theme, [
@@ -952,7 +981,7 @@ class _PresenceCardState extends State<_PresenceCard> {
     background: theme.base,
     borderColor: theme.outline.withValues(alpha: 0.5),
     focusBorderColor: theme.accentDim,
-    borderRadius: BorderRadius.circular(theme.radiusBtn),
+    borderRadius: BorderRadius.circular(theme.radiusItem),
     padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(2)),
   );
 

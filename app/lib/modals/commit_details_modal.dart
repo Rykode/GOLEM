@@ -105,7 +105,7 @@ class _CommitDetailsModalState extends State<CommitDetailsModal> {
                     ),
                     Text(
                       details.date,
-                      style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.6)),
+                      style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.6)),
                     ),
                   ],
                 ),

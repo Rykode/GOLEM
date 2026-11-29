@@ -127,36 +127,14 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
     required VoidCallback? onPressed,
     bool expand = false,
   }) {
-    final radius = BorderRadius.circular(theme.radiusBtn);
-    final enabled = onPressed != null;
-    return GhPressable(
+    return GhButton(
       onPressed: onPressed,
-      disabledOpacity: null,
-      disabledCursor: SystemMouseCursors.forbidden,
-      rippleColor: Colors.white,
-      borderRadius: radius,
-      builder: (context, states) => GhAnimatedBox(
-        color: enabled ? (states.active ? theme.accentBright : theme.accent) : theme.raised,
-        borderRadius: radius,
-        border: Border.all(color: enabled ? theme.accent : theme.line),
-        padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2)),
-        child: Row(
-          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: theme.space(1.5),
-          children: [
-            GhIcon(icon, size: theme.space(3.5), color: enabled ? Colors.white : theme.muted.withValues(alpha: 0.4)),
-            Text(
-              label,
-              style: theme.text(
-                size: GhTextSize.sm,
-                weight: GhWeight.medium,
-                color: enabled ? Colors.white : theme.muted.withValues(alpha: 0.4),
-              ),
-            ),
-          ],
-        ),
-      ),
+      label: label,
+      icon: icon,
+      variant: GhButtonVariant.primary,
+      paddingY: 2,
+      iconSize: theme.space(3.5),
+      expand: expand,
     );
   }
 
@@ -176,6 +154,7 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
   Widget _trash(GhTheme theme, {required VoidCallback onPressed, double size = 3}) => GhPressable(
     onPressed: onPressed,
     semanticLabel: _tv('alias_remove'),
+    tooltip: _tv('alias_remove'),
     borderRadius: BorderRadius.circular(theme.radiusBtn),
     builder: (context, states) => GhAnimatedBox(
       color: theme.danger.withValues(alpha: states.active ? 0.1 : 0),
@@ -292,7 +271,7 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
                   else
                     Text(
                       _tv('aliases_no_versions'),
-                      style: theme.text(size: GhTextSize.xs, color: theme.amber),
+                      style: theme.text(size: GhTextSize.xs, color: theme.amberText),
                     ),
                   if (_needsMonoNote(_tag))
                     Text(
@@ -363,12 +342,12 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
                     if (outcome.created.isNotEmpty)
                       Text(
                         _tv('aliases_batch_created', count: outcome.created.length),
-                        style: theme.text(size: GhTextSize.xs, color: theme.mint),
+                        style: theme.text(size: GhTextSize.xs, color: theme.mintText),
                       ),
                     if (outcome.skipped.isNotEmpty) ...[
                       Text(
                         _tv('aliases_batch_skipped', count: outcome.skipped.length),
-                        style: theme.text(size: GhTextSize.xs, color: theme.amber),
+                        style: theme.text(size: GhTextSize.xs, color: theme.amberText),
                       ),
                       for (final skip in outcome.skipped)
                         GhTooltip(
@@ -387,7 +366,7 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
             if (_error != null)
               Text(
                 _error!,
-                style: theme.text(size: GhTextSize.xs, color: theme.danger, lineHeight: 1.625),
+                style: theme.text(size: GhTextSize.xs, color: theme.dangerText, lineHeight: 1.625),
               ),
             if (widget.aliases.isEmpty)
               Padding(
@@ -439,7 +418,7 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
                                           ),
                                           child: Text(
                                             _tv('alias_shim_badge'),
-                                            style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.amber),
+                                            style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.amberText),
                                           ),
                                         ),
                                       ),

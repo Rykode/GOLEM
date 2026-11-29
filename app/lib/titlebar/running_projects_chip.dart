@@ -91,6 +91,7 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
   final List<RunningProject> _running = [];
   final List<StreamSubscription<Object>> _subscriptions = [];
   Timer? _ticker;
+  Timer? _retry;
   int _now = DateTime.now().millisecondsSinceEpoch;
   bool _open = false;
 
@@ -105,11 +106,19 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
     _loadInitial(source);
   }
 
-  Future<void> _loadInitial(RunningProjectsSource source) async {
+  Future<void> _loadInitial(RunningProjectsSource source, {int retries = 2}) async {
     List<RunningProject> projects;
     try {
       projects = await source.load();
     } on Object {
+      // Keep whatever is already known (launch events still add to it) and try again shortly, so a
+      // transient failure does not leave the chip hidden for good.
+      if (retries > 0 && mounted) {
+        _retry?.cancel();
+        _retry = Timer(const Duration(seconds: 5), () {
+          if (mounted) _loadInitial(source, retries: retries - 1);
+        });
+      }
       return;
     }
     if (!mounted || projects.isEmpty) return;
@@ -162,6 +171,7 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _retry?.cancel();
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }
@@ -356,6 +366,7 @@ class _RunningProjectRowState extends State<_RunningProjectRow> {
               color: tokens.muted.withValues(alpha: 0.5),
               hoverColor: tokens.danger,
               hoverBackground: tokens.danger.withValues(alpha: 0.1),
+              tooltip: '${context.tr.common.stop} ${project.name}',
               semanticLabel: '${context.tr.common.stop} ${project.name}',
               onPressed: widget.onStop,
             ),

@@ -110,6 +110,30 @@ void main() {
     expect(requests, hasLength(3));
   });
 
+  testWidgets('a poll tick refreshes a bounded slice of a large list, going round', (tester) async {
+    final all = [for (var i = 0; i < gitStatusPollBatch * 2 + 30; i++) '/p${i.toString().padLeft(4, '0')}'];
+    server = {for (final path in all) path: const GitStatus(branch: 'main', hasUncommitted: false, isRepo: true)};
+    final c = container();
+    final sub = c.listen(gitStatusMapProvider(gitStatusRequest(all, true)), (_, _) {});
+    await flush(tester);
+    expect(requests.single, hasLength(all.length));
+
+    await tester.pump(gitStatusPollInterval);
+    await flush(tester);
+    expect(requests, hasLength(2));
+    expect(requests[1], hasLength(gitStatusPollBatch));
+    expect(requests[1].first, all.first);
+
+    await tester.pump(gitStatusPollInterval);
+    await flush(tester);
+    expect(requests[2].first, all[gitStatusPollBatch]);
+    // Entries outside the slice keep their last known status.
+    expect(sub.read().statusMap, hasLength(all.length));
+
+    sub.close();
+    await flush(tester);
+  });
+
   testWidgets('keeps the previous map instance when nothing changed and ignores failures', (tester) async {
     final c = container();
     final sub = c.listen(gitStatusMapProvider(gitStatusRequest(['/a', '/b'], true)), (_, _) {});

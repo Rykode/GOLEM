@@ -41,6 +41,7 @@ import '../ui/feedback/toast.dart';
 import '../ui/overlays/context_menu.dart';
 import '../ui/overlays/dropdown.dart';
 import '../ui/overlays/menu.dart';
+import '../ui/overlays/popup_registry.dart';
 import '../ui/overlays/slash_menu.dart';
 import '../ui/controls/search_bar.dart';
 import '../ui/reusables/tool_buttons.dart';
@@ -194,7 +195,11 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
   }
 
   bool _onKey(KeyEvent event) {
-    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape && _selected.isNotEmpty && mounted) {
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape &&
+        _selected.isNotEmpty &&
+        mounted &&
+        // A dropdown or menu is open: this Escape closes it and must not also clear the selection.
+        !GhPopupRegistry.isMenuOpen) {
       _clearSelection();
     }
     return false;
@@ -735,7 +740,10 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
     );
 
     Widget body;
-    if (projectsState.error != null && projects.isEmpty) {
+    if (!projectsState.loaded && projectsState.error == null && projects.isEmpty) {
+      // First load still in flight: show nothing rather than flashing the "no projects" state.
+      body = const SizedBox.shrink();
+    } else if (projectsState.error != null && projects.isEmpty) {
       body = Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: theme.space(16)),
@@ -764,6 +772,7 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
           categories: surfaceCategories,
           cardBuilder: cardBuilder,
           selectedIds: _selected,
+          hasActiveFilters: hasActiveFilters,
           compact: widget.gitSidebarOpen,
           onReorder: dragEnabled
               ? (ids) async {
@@ -1043,7 +1052,7 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
                   ),
                   AnimatedRotation(
                     turns: open ? 0.5 : 0,
-                    duration: GhMotion.of(context).css(const Duration(milliseconds: 500)),
+                    duration: GhMotion.of(context).css(GhDurations.iconTransform),
                     curve: GhCurves.spring,
                     child: GhIcon(GhIcons.chevronDown, size: theme.space(2.5)),
                   ),
@@ -1185,7 +1194,7 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
                       ? theme.accent
                       : (states.active ? theme.accent.withValues(alpha: 0.6) : theme.muted.withValues(alpha: 0.4)),
                 ),
-                child: GhIcon(GhIcons.check, size: theme.space(3), color: allSelected ? Colors.white : Colors.transparent),
+                child: GhIcon(GhIcons.check, size: theme.space(3), color: allSelected ? theme.onAccent : Colors.transparent),
               ),
             ),
           ),
@@ -1195,16 +1204,25 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
                 .text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.ink)
                 .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),
-          const Spacer(),
-          _BatchButton(icon: GhIcons.play, label: tr.bulk_launch, style: _BatchStyle.accent, onPressed: _batchLaunch),
-          _BatchButton(icon: GhIcons.pin, label: tr.bulk_pin, onPressed: _batchPin),
-          _BatchButton(icon: GhIcons.tags, label: tr.bulk_tags, onPressed: () => _openBulkTags().ignore()),
-          _BatchButton(icon: GhIcons.x, label: tr.bulk_remove, onPressed: () => _confirmBatch(delete: false).ignore()),
-          _BatchButton(
-            icon: GhIcons.trash,
-            label: tr.delete,
-            style: _BatchStyle.danger,
-            onPressed: () => _confirmBatch(delete: true).ignore(),
+          Expanded(
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: theme.space(2),
+              runSpacing: theme.space(2),
+              children: [
+                _BatchButton(icon: GhIcons.play, label: tr.bulk_launch, style: _BatchStyle.accent, onPressed: _batchLaunch),
+                _BatchButton(icon: GhIcons.pin, label: tr.bulk_pin, onPressed: _batchPin),
+                _BatchButton(icon: GhIcons.tags, label: tr.bulk_tags, onPressed: () => _openBulkTags().ignore()),
+                _BatchButton(icon: GhIcons.x, label: tr.bulk_remove, onPressed: () => _confirmBatch(delete: false).ignore()),
+                _BatchButton(
+                  icon: GhIcons.trash,
+                  label: tr.delete,
+                  style: _BatchStyle.danger,
+                  onPressed: () => _confirmBatch(delete: true).ignore(),
+                ),
+              ],
+            ),
           ),
           GhTooltip(
             message: tr.clear_selection,
@@ -1249,7 +1267,7 @@ class _BatchButton extends StatelessWidget {
       builder: (context, states) {
         final hover = states.active;
         final (background, foreground) = switch (style) {
-          _BatchStyle.accent => (hover ? theme.accentBright : theme.accent, theme.ink),
+          _BatchStyle.accent => (hover ? theme.accentHover : theme.accent, theme.onAccent),
           _BatchStyle.danger => (theme.danger.withValues(alpha: hover ? 0.2 : 0.1), theme.danger),
           _BatchStyle.neutral => (hover ? theme.overlay : theme.raised, hover ? theme.ink : theme.muted),
         };
@@ -1377,9 +1395,14 @@ class _TagFilterChip extends StatelessWidget {
               height: theme.space(1.5),
               decoration: BoxDecoration(color: colorFromHex(tagColor(tag)), shape: BoxShape.circle),
             ),
-            Text(
-              tag,
-              style: theme.text(size: GhTextSize.base, weight: GhWeight.medium, color: theme.accentBright),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: theme.space(40)),
+              child: Text(
+                tag,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.text(size: GhTextSize.base, weight: GhWeight.medium, color: theme.accentBright),
+              ),
             ),
             GhIcon(GhIcons.x, size: theme.space(3), color: theme.accentBright),
           ],
@@ -1469,12 +1492,12 @@ class _AccentButton extends StatelessWidget {
       onPressed: onPressed,
       borderRadius: radius,
       builder: (context, states) => GhAnimatedBox(
-        color: states.active ? theme.accentBright : theme.accent,
+        color: states.active ? theme.accentHover : theme.accent,
         borderRadius: radius,
         padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2)),
         child: Text(
           label,
-          style: theme.text(size: GhTextSize.sm, color: theme.ink),
+          style: theme.text(size: GhTextSize.sm, color: theme.onAccent),
         ),
       ),
     );
@@ -1499,7 +1522,7 @@ class _NewPillButtonState extends State<_NewPillButton> {
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
     final motion = GhMotion.of(context);
-    final duration = motion.css(const Duration(milliseconds: 500));
+    final duration = motion.css(GhDurations.iconTransform);
     return GhPressable(
       onPressed: () {
         _spin.currentState?.spin();
@@ -1513,7 +1536,7 @@ class _NewPillButtonState extends State<_NewPillButton> {
           height: theme.space(9),
           constraints: BoxConstraints(minWidth: theme.space(9)),
           padding: EdgeInsetsDirectional.only(start: theme.space(2)),
-          color: hover ? theme.accentBright : theme.accent,
+          color: hover ? theme.accentHover : theme.accent,
           borderRadius: BorderRadius.circular(999),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1524,7 +1547,7 @@ class _NewPillButtonState extends State<_NewPillButton> {
                   turns: hover ? 0.25 : 0,
                   duration: duration,
                   curve: GhCurves.spring,
-                  child: GhIcon(GhIcons.plus, size: theme.space(5), color: theme.ink),
+                  child: GhIcon(GhIcons.plus, size: theme.space(5), color: theme.onAccent),
                 ),
               ),
               ClipRect(

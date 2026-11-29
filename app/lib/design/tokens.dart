@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
@@ -176,6 +177,51 @@ class GhTheme extends ThemeExtension<GhTheme> {
   Color get placeholder => muted.withValues(alpha: 0.85);
   Color get caret => accentBright;
 
+  /// Text or icon colour for content drawn on an [accent] fill. White is kept wherever it is
+  /// readable enough for UI text (3:1), so the default look does not change; light accents such
+  /// as yellow or lime get dark text instead.
+  Color get onAccent => ghOnColor(accent);
+
+  /// Same for a [danger] fill.
+  Color get onDanger => ghOnColor(danger);
+
+  /// The accent fill for a hovered primary control. [accentBright] when white text still reads on
+  /// it, otherwise the nearest step toward it that does, so hovering never costs the label its contrast.
+  Color get accentHover {
+    final foreground = onAccent;
+    for (var t = 1.0; t >= 0; t -= 0.1) {
+      final candidate = Color.lerp(accent, accentBright, t)!;
+      if (ghContrast(foreground, candidate) >= 3) return candidate;
+    }
+    return accent;
+  }
+
+  /// The danger fill while hovered: a little lighter, unless that would cost [onDanger] its contrast.
+  Color get dangerHover {
+    final lighter = Color.lerp(danger, Colors.white, 0.1)!;
+    return ghContrast(onDanger, lighter) >= 3 ? lighter : danger;
+  }
+
+  /// Status colours as text. The plain [mint], [amber] and [danger] are fills and icon colours
+  /// that fail contrast on light surfaces, so these shift toward the ink colour until they read.
+  Color get mintText => ghReadable(mint, base, toward: ink);
+  Color get amberText => ghReadable(amber, base, toward: ink);
+  Color get dangerText => ghReadable(danger, base, toward: ink);
+
+  /// [muted] at [alpha] for text. Alphas are remapped into the range that is readable (at least
+  /// 3:1 against [base], or as strong as full [muted] gets), so the order of the tiers is kept
+  /// (a lower alpha is still dimmer) but the dimmest one no longer drops below readable. A hard
+  /// floor instead would flatten every tier to the same colour on most presets.
+  Color mutedText([double alpha = 1]) {
+    final target = math.min(3.0, ghContrast(muted, base));
+    var floor = 0.0;
+    while (floor < 1 && ghContrast(Color.alphaBlend(muted.withValues(alpha: floor), base), base) < target) {
+      floor += 0.02;
+    }
+    floor = floor.clamp(0.0, 1.0);
+    return muted.withValues(alpha: floor + (1 - floor) * alpha.clamp(0.0, 1.0));
+  }
+
   TextStyle text({
     GhTextSize size = GhTextSize.sm,
     FontWeight weight = GhWeight.normal,
@@ -309,11 +355,11 @@ class GhTheme extends ThemeExtension<GhTheme> {
     final scheme = ColorScheme(
       brightness: brightness,
       primary: accent,
-      onPrimary: Colors.white,
+      onPrimary: onAccent,
       secondary: accentBright,
-      onSecondary: Colors.white,
+      onSecondary: ghOnColor(accentBright),
       error: danger,
-      onError: Colors.white,
+      onError: onDanger,
       surface: base,
       onSurface: ink,
       onSurfaceVariant: muted,
@@ -441,4 +487,31 @@ class GhTheme extends ThemeExtension<GhTheme> {
     languageCode,
     bodyFont,
   ]);
+}
+
+/// WCAG contrast ratio between two opaque colours.
+double ghContrast(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+/// White on [fill] when it reads at 3:1 or better, otherwise near-black.
+Color ghOnColor(Color fill) => ghContrast(Colors.white, fill) >= 3 ? Colors.white : const Color(0xFF111318);
+
+/// [color] moved toward [toward] until it reaches [minRatio] on [background].
+Color ghReadable(Color color, Color background, {required Color toward, double minRatio = 4.5}) {
+  if (ghContrast(color, background) >= minRatio) return color;
+  for (var t = 0.1; t <= 1; t += 0.1) {
+    final candidate = Color.lerp(color, toward, t)!;
+    if (ghContrast(candidate, background) >= minRatio) return candidate;
+  }
+  // Even the ink colour is not enough on this background (some presets): continue to black or
+  // white, whichever contrasts, so the colour stays a darkened or lightened status colour.
+  final extreme = background.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+  for (var t = 0.1; t <= 1; t += 0.1) {
+    final candidate = Color.lerp(color, extreme, t)!;
+    if (ghContrast(candidate, background) >= minRatio) return candidate;
+  }
+  return extreme;
 }

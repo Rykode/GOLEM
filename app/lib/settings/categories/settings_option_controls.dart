@@ -4,8 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design/design.dart';
+import '../../motion/motion.dart';
 import '../../src/rust/api/types.dart';
 import '../../state/settings.dart';
+import '../../ui/feedback/toast.dart';
 import '../../ui/core/interaction.dart';
 import '../../ui/core/i18n.dart';
 
@@ -19,7 +21,7 @@ Future<void> saveSettings(WidgetRef ref, AppSettings Function(AppSettings curren
 
 void ignoreAll(Future<void> Function() action) {
   try {
-    unawaited(action().catchError((Object _) {}));
+    unawaited(action().catchError((Object e) => ghToasts.reportError(e)));
   } catch (_) {}
 }
 
@@ -53,7 +55,7 @@ class SettingsDropdownTrigger extends StatelessWidget {
             ),
             AnimatedRotation(
               turns: open ? 0.5 : 0,
-              duration: GhDurations.iconTransform,
+              duration: GhMotion.of(context).css(GhDurations.iconTransform),
               child: GhIcon(GhIcons.chevronDown, size: theme.space(3), color: theme.muted),
             ),
           ],
@@ -84,11 +86,11 @@ class SettingsOutlineButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final radius = BorderRadius.circular(theme.radiusItem);
+    final radius = BorderRadius.circular(theme.radiusBtn);
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       builder: (context, states) {
         final hover = states.active;
         final (Color border, Color? fill, Color text) = switch (tone) {

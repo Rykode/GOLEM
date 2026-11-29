@@ -222,8 +222,47 @@ fn update_pending(dir: &Path, mutate: impl FnOnce(&mut PendingStore)) -> bool {
 
 /// The history stored in a project folder, or an empty one when the file is
 /// missing or belongs to another project (a copied folder).
+/// Parsed time files by path, valid while the file's modified time and length are unchanged. The
+/// project list reads every project's file on each refresh, so an unchanged file costs one stat
+/// instead of an open and a parse. Every writer replaces the file atomically, which changes both.
+type FileStamp = (std::time::SystemTime, u64);
+
+fn project_file_cache() -> &'static Mutex<HashMap<PathBuf, (FileStamp, ProjectTimeFile)>> {
+    static CACHE: std::sync::OnceLock<Mutex<HashMap<PathBuf, (FileStamp, ProjectTimeFile)>>> = std::sync::OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// Dropped by every writer once it has written. A coarse filesystem clock can give two writes in a
+/// row the same modified time (and the same length), which the stamp alone would not tell apart.
+fn forget_cached_project_file(root: &Path) {
+    project_file_cache()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .remove(&project_file_path(root));
+}
+
 fn read_project_file(root: &Path, project_id: &str) -> ProjectTimeFile {
-    let file: ProjectTimeFile = persist::load_json(&project_file_path(root)).value;
+    type Stamp = FileStamp;
+    let path = project_file_path(root);
+    let stamp: Option<Stamp> = std::fs::metadata(&path).ok().and_then(|m| Some((m.modified().ok()?, m.len())));
+    let cache = project_file_cache();
+    let cached = stamp.and_then(|stamp| {
+        let map = cache.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        map.get(&path).filter(|(seen, _)| *seen == stamp).map(|(_, file)| file.clone())
+    });
+    let file: ProjectTimeFile = match cached {
+        Some(file) => file,
+        None => {
+            let file: ProjectTimeFile = persist::load_json(&path).value;
+            if let Some(stamp) = stamp {
+                cache
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .insert(path, (stamp, file.clone()));
+            }
+            file
+        }
+    };
     if file.project_id == project_id {
         file
     } else {
@@ -238,13 +277,17 @@ fn deliver(root: &Path, change: &Change) -> bool {
         return false;
     };
     ignore_in_git(&metadata);
-    persist::update_json::<ProjectTimeFile, _>(&project_file_path(root), |file| {
+    forget_cached_project_file(root);
+    let written = persist::update_json::<ProjectTimeFile, _>(&project_file_path(root), |file| {
         if file.project_id != change.project_id {
             *file = ProjectTimeFile::empty(&change.project_id);
         }
         file.apply(change);
     })
-    .is_ok()
+    .is_ok();
+    // Again after the write: a read that landed in between could have cached the old content.
+    forget_cached_project_file(root);
+    written
 }
 
 /// Keeps the time files out of Git in repositories that don't ignore
@@ -368,6 +411,12 @@ pub(crate) fn read_stats_for(dir: &Path, projects: &[Project]) -> TimeStatsStore
 
 pub fn read_stats_from(dir: &Path) -> TimeStatsStore {
     read_stats_for(dir, &crate::projects::read_projects_from(dir))
+}
+
+/// Reads the stats file on the blocking pool, so a slow disk does not stall the async runtime.
+async fn read_stats_off_thread(app: &AppHandle) -> TimeStatsStore {
+    let app = app.clone();
+    crate::runtime::spawn_blocking(move || read_stats(&app)).await.unwrap_or_default()
 }
 
 pub fn read_stats(app: &AppHandle) -> TimeStatsStore {
@@ -580,7 +629,7 @@ fn days_in_month(year: i32, month: u32) -> u32 {
 }
 
 pub async fn get_activity(app: AppHandle, range: String) -> Vec<(String, u64)> {
-    let store = read_stats(&app);
+    let store = read_stats_off_thread(&app).await;
     let now = chrono::Local::now();
     match range.as_str() {
         "daily" => {
@@ -699,7 +748,7 @@ pub struct TimeInsights {
 }
 
 pub async fn get_time_insights(app: AppHandle) -> TimeInsights {
-    let store = read_stats(&app);
+    let store = read_stats_off_thread(&app).await;
     let now = chrono::Local::now();
 
     let mut by_date: std::collections::BTreeMap<chrono::NaiveDate, u64> =

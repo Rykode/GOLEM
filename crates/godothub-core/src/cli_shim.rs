@@ -148,15 +148,16 @@ fn with_environment_key(edit: impl FnOnce(&str) -> Option<String>) -> Result<boo
     let env = hkcu
         .open_subkey_with_flags("Environment", KEY_READ | KEY_WRITE)
         .map_err(|e| e.to_string())?;
-    let current = match env.get_raw_value("Path") {
-        Ok(value) => decode_utf16(&value.bytes),
-        Err(_) => String::new(),
-    };
+    let existing = env.get_raw_value("Path").ok();
+    let current = existing.as_ref().map(|value| decode_utf16(&value.bytes)).unwrap_or_default();
     let Some(next) = edit(&current) else {
         return Ok(false);
     };
+    // Keep the type the user's Path already has: forcing REG_EXPAND_SZ onto a plain REG_SZ value
+    // would make any literal %...% text in it expand later.
+    let vtype = existing.map(|value| value.vtype).unwrap_or(REG_EXPAND_SZ);
     let raw = RegValue {
-        vtype: REG_EXPAND_SZ,
+        vtype,
         bytes: encode_utf16(&next),
     };
     env.set_raw_value("Path", &raw).map_err(|e| e.to_string())?;

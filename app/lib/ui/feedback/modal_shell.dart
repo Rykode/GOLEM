@@ -248,7 +248,7 @@ class _GhModalShellState extends State<GhModalShell> {
                     Expanded(
                       child: Text(
                         error,
-                        style: theme.text(size: GhTextSize.xs, color: theme.danger, lineHeight: 1.5),
+                        style: theme.text(size: GhTextSize.xs, color: theme.dangerText, lineHeight: 1.5),
                       ),
                     ),
                   ],

@@ -45,10 +45,12 @@ class TodoBoard extends ChangeNotifier {
 
   bool get manualOrder => statusSort == null && dueDateSort == null;
 
-  Future<bool> addTodo(ProjectTodo todo) => notifier.saveTodos([...todos, todo], rememberFailure: false);
+  Future<bool> addTodo(ProjectTodo todo) => notifier.mutateTodos((current) => [...current, todo], rememberFailure: false);
 
-  Future<bool> updateTodo(ProjectTodo updated, {bool rememberFailure = true}) =>
-      notifier.saveTodos([for (final todo in todos) todo.id == updated.id ? updated : todo], rememberFailure: rememberFailure);
+  Future<bool> updateTodo(ProjectTodo updated, {bool rememberFailure = true}) => notifier.mutateTodos(
+    (current) => [for (final todo in current) todo.id == updated.id ? updated : todo],
+    rememberFailure: rememberFailure,
+  );
 
   void setStatus(ProjectTodo todo, TodoStatus status) {
     _previousStatus.remove(todo.id);
@@ -85,12 +87,14 @@ class TodoBoard extends ChangeNotifier {
   }
 
   void reorder(String activeId, String overId) {
-    final from = todos.indexWhere((todo) => todo.id == activeId);
-    final to = todos.indexWhere((todo) => todo.id == overId);
-    if (from < 0 || to < 0 || from == to) return;
-    final next = [...todos];
-    next.insert(to, next.removeAt(from));
-    notifier.saveTodos(next);
+    notifier.mutateTodos((current) {
+      final from = current.indexWhere((todo) => todo.id == activeId);
+      final to = current.indexWhere((todo) => todo.id == overId);
+      if (from < 0 || to < 0 || from == to) return current;
+      final next = [...current];
+      next.insert(to, next.removeAt(from));
+      return next;
+    });
   }
 
   void setSearch(String value) {
@@ -163,10 +167,12 @@ class TodoBoard extends ChangeNotifier {
       variant: GhConfirmVariant.danger,
     );
     if (ok) {
-      await notifier.saveTodos([
-        for (final entry in todos)
-          if (entry.id != todo.id) entry,
-      ]);
+      await notifier.mutateTodos(
+        (current) => [
+          for (final entry in current)
+            if (entry.id != todo.id) entry,
+        ],
+      );
     }
   }
 
@@ -188,7 +194,7 @@ class _AccentAction extends StatelessWidget {
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       disabledCursor: SystemMouseCursors.forbidden,
       builder: (context, states) => GhAnimatedBox(
         color: theme.accent.withValues(alpha: states.active ? 0.2 : 0.1),
@@ -238,7 +244,7 @@ class _QuietAction extends StatelessWidget {
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       disabledCursor: SystemMouseCursors.forbidden,
       builder: (context, states) {
         final color = states.active ? theme.ink : theme.muted;
@@ -333,7 +339,7 @@ class _ProjectTodoListModalState extends ConsumerState<ProjectTodoListModal> {
                       children: [
                         TextSpan(
                           text: '  •  ',
-                          style: TextStyle(color: theme.muted.withValues(alpha: 0.4)),
+                          style: TextStyle(color: theme.mutedText(0.4)),
                         ),
                         TextSpan(text: tt('completed_count', count: todos.length - pending)),
                       ],
@@ -772,13 +778,13 @@ class _ProjectTodoPanelState extends ConsumerState<ProjectTodoPanel> {
                       Flexible(
                         child: Text(
                           tt('save_changes_failed'),
-                          style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+                          style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
                         ),
                       ),
                       GhPressable(
                         onPressed: saving ? null : () => board.notifier.retrySave(),
                         borderRadius: BorderRadius.circular(theme.radiusBtn),
-                        disabledOpacity: 0.5,
+                        disabledOpacity: 0.4,
                         disabledCursor: SystemMouseCursors.forbidden,
                         builder: (context, states) => GhAnimatedBox(
                           color: theme.danger.withValues(alpha: states.active ? 0.1 : 0),
@@ -787,7 +793,7 @@ class _ProjectTodoPanelState extends ConsumerState<ProjectTodoPanel> {
                           padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(1)),
                           child: Text(
                             ghTr('try_again'),
-                            style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+                            style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
                           ),
                         ),
                       ),

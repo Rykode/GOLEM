@@ -42,7 +42,7 @@ class SettingsButton extends StatelessWidget {
       builder: (context, states) {
         final hover = states.active && enabled;
         final (Color background, Color? border, Color foreground) = switch (tone) {
-          SettingsButtonTone.accent => (hover ? theme.accentBright : theme.accent, null, const Color(0xFFFFFFFF)),
+          SettingsButtonTone.accent => (hover ? theme.accentHover : theme.accent, null, theme.onAccent),
           SettingsButtonTone.outline => (
             hover ? theme.raised : theme.raised.withValues(alpha: 0),
             hover ? theme.accentDim : theme.outline.withValues(alpha: 0.5),
@@ -60,7 +60,7 @@ class SettingsButton extends StatelessWidget {
           ),
         };
         return Opacity(
-          opacity: enabled ? 1 : (compact ? 0.4 : 0.5),
+          opacity: enabled ? 1 : 0.4,
           child: GhAnimatedBox(
             color: background,
             borderRadius: shape,

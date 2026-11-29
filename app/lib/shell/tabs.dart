@@ -85,6 +85,7 @@ List<GhSidebarTab> sidebarTabsFor(AppSettings settings, {int newsUnread = 0, Tra
                   label: ghTr('nav:group_${tab.group}', translations: translations),
                   icon: tabGroupIcons[tab.group]!,
                 ),
+          hideable: GhFeatureId.fromId(tab.id) != null,
           shortcut: shortcuts.contains(tab.id) ? shortcuts.indexOf(tab.id) + 1 : null,
           badge: tab.id == 'news' && newsUnread > 0 ? newsUnread : null,
         ),

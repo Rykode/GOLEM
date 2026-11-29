@@ -387,7 +387,8 @@ fn script_title(raw: &str) -> String {
 
 #[cfg(target_os = "windows")]
 fn console_script_body(program: &Path, args: &[String], title: &str) -> String {
-    let mut body = String::from("@echo off\r\n");
+    // cmd reads the script in the OEM code page; UTF-8 keeps accented and CJK paths intact.
+    let mut body = String::from("@echo off\r\nchcp 65001 >nul\r\n");
     body.push_str(&format!("title {}\r\n", script_title(title)));
     body.push_str(&quote_script_arg(&program.display().to_string()));
     for arg in args {

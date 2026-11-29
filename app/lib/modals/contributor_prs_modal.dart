@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../api/opener.dart';
 import '../design/design.dart';
@@ -92,6 +93,21 @@ class _ContributorPrsModalState extends State<ContributorPrsModal> {
   List<ContributorPr> _prs = const [];
   bool _loading = true;
   bool _error = false;
+  final FocusScopeNode _scope = FocusScopeNode(debugLabel: 'ContributorPrsModal');
+
+  @override
+  void dispose() {
+    _scope.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.escape) return KeyEventResult.ignored;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return KeyEventResult.ignored;
+    widget.onClose();
+    return KeyEventResult.handled;
+  }
 
   @override
   void initState() {
@@ -160,7 +176,7 @@ class _ContributorPrsModalState extends State<ContributorPrsModal> {
             Text(ghTr('contributor_pr_load_failed'), style: muted),
             Text(
               ghTr('contributor_pr_network_hint'),
-              style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.5)),
+              style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.5)),
             ),
           ],
         ),
@@ -190,7 +206,7 @@ class _ContributorPrsModalState extends State<ContributorPrsModal> {
                       padding: EdgeInsets.only(top: theme.space(0.5)),
                       child: Text(
                         '#${_prs[i].number}',
-                        style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+                        style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.mutedText(0.5)),
                       ),
                     ),
                     Expanded(
@@ -237,81 +253,88 @@ class _ContributorPrsModalState extends State<ContributorPrsModal> {
             padding: EdgeInsets.all(theme.space(4)),
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: theme.rem(32), maxHeight: MediaQuery.sizeOf(context).height * 0.8),
-              child: Semantics(
-                scopesRoute: true,
-                explicitChildNodes: true,
-                namesRoute: true,
-                label: widget.login,
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: Container(
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      color: theme.surface,
-                      borderRadius: BorderRadius.circular(theme.radiusModal),
-                      boxShadow: GhShadows.xl2(),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: theme.space(5), vertical: theme.space(4)),
-                          decoration: BoxDecoration(
-                            border: Border(bottom: BorderSide(color: theme.line)),
-                          ),
-                          child: Row(
-                            spacing: theme.space(3),
-                            children: [
-                              ClipOval(
-                                child: Image.network(
-                                  widget.avatarUrl,
-                                  frameBuilder: ghFadeInFrameBuilder,
-                                  width: theme.space(9),
-                                  height: theme.space(9),
-                                  fit: BoxFit.cover,
-                                  semanticLabel: widget.login,
-                                  errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+              child: FocusScope(
+                node: _scope,
+                autofocus: true,
+                onKeyEvent: _onKey,
+                child: Semantics(
+                  scopesRoute: true,
+                  explicitChildNodes: true,
+                  namesRoute: true,
+                  label: widget.login,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: theme.surface,
+                        borderRadius: BorderRadius.circular(theme.radiusModal),
+                        boxShadow: GhShadows.xl2(),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: theme.space(5), vertical: theme.space(4)),
+                            decoration: BoxDecoration(
+                              border: Border(bottom: BorderSide(color: theme.line)),
+                            ),
+                            child: Row(
+                              spacing: theme.space(3),
+                              children: [
+                                ClipOval(
+                                  child: Image.network(
+                                    widget.avatarUrl,
+                                    frameBuilder: ghFadeInFrameBuilder,
+                                    width: theme.space(9),
+                                    height: theme.space(9),
+                                    fit: BoxFit.cover,
+                                    semanticLabel: widget.login,
+                                    errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                                  ),
                                 ),
-                              ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    GhPressable(
-                                      onPressed: () => _open('https://github.com/${widget.login}'),
-                                      builder: (context, states) => Text(
-                                        widget.login,
-                                        style: theme.text(
-                                          size: GhTextSize.sm,
-                                          weight: GhWeight.semibold,
-                                          color: states.active ? theme.accent : theme.ink,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      GhPressable(
+                                        onPressed: () => _open('https://github.com/${widget.login}'),
+                                        tooltip: 'github.com/${widget.login}',
+                                        builder: (context, states) => Text(
+                                          widget.login,
+                                          style: theme.text(
+                                            size: GhTextSize.sm,
+                                            weight: GhWeight.semibold,
+                                            color: states.active ? theme.accent : theme.ink,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    Text(
-                                      count,
-                                      style: theme.text(size: GhTextSize.x2s, color: theme.muted),
-                                    ),
-                                  ],
+                                      Text(
+                                        count,
+                                        style: theme.text(size: GhTextSize.x2s, color: theme.muted),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              GhPressable(
-                                onPressed: widget.onClose,
-                                semanticLabel: ghTr('close'),
-                                borderRadius: BorderRadius.circular(theme.radiusMd),
-                                builder: (context, states) => GhAnimatedBox(
-                                  padding: EdgeInsets.all(theme.space(1.5)),
-                                  color: states.active ? theme.raised : theme.raised.withValues(alpha: 0),
+                                GhPressable(
+                                  onPressed: widget.onClose,
+                                  semanticLabel: ghTr('close'),
+                                  tooltip: ghTr('close'),
                                   borderRadius: BorderRadius.circular(theme.radiusMd),
-                                  child: GhIcon(GhIcons.x, size: theme.space(4), color: states.active ? theme.ink : theme.muted),
+                                  builder: (context, states) => GhAnimatedBox(
+                                    padding: EdgeInsets.all(theme.space(1.5)),
+                                    color: states.active ? theme.raised : theme.raised.withValues(alpha: 0),
+                                    borderRadius: BorderRadius.circular(theme.radiusMd),
+                                    child: GhIcon(GhIcons.x, size: theme.space(4), color: states.active ? theme.ink : theme.muted),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Flexible(child: GhScrollView(child: body)),
-                      ],
+                          Flexible(child: GhScrollView(child: body)),
+                        ],
+                      ),
                     ),
                   ),
                 ),

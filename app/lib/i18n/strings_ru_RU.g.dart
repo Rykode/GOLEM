@@ -137,6 +137,12 @@ class _Translations$common$ru_RU extends Translations$common$en_US {
 	@override String get percent_complete => 'Готово: {{percent}}%';
 	@override String get expand_sidebar => 'Развернуть боковую панель';
 	@override String get collapse_sidebar => 'Свернуть боковую панель';
+	@override String get hide_tab => 'Hide {{name}}';
+	@override String get customize_tabs => 'Customize tabs';
+	@override String get collapse_group => 'Collapse {{name}}';
+	@override String get expand_group => 'Expand {{name}}';
+	@override String get collapse_all_groups => 'Collapse all groups';
+	@override String get expand_all_groups => 'Expand all groups';
 	@override String get saving => 'Сохранение…';
 	@override String get save_changes => 'Сохранить изменения';
 	@override String get add_entry => 'Добавить запись';
@@ -204,6 +210,20 @@ class _Translations$common$ru_RU extends Translations$common$en_US {
 	@override String get project_size => 'Размер проекта';
 	@override String get project_size_scanning => 'Scanning project files…';
 	@override String get project_size_empty => 'No files found';
+	@override String get project_size_total => 'Total size';
+	@override String get project_size_contents => 'Contents';
+	@override String get project_size_cat_scripts => 'Scripts';
+	@override String get project_size_cat_csharp => 'C# scripts';
+	@override String get project_size_cat_scenes => 'Scenes';
+	@override String get project_size_cat_resources => 'Resources';
+	@override String get project_size_cat_themes => 'Themes';
+	@override String get project_size_cat_images => 'Images';
+	@override String get project_size_cat_audio => 'Audio';
+	@override String get project_size_cat_models => '3D models';
+	@override String get project_size_cat_shaders => 'Shaders';
+	@override String get project_size_cat_engine => 'Engine files';
+	@override String get project_size_cat_imports => 'Imports';
+	@override String get project_size_cat_other => 'Other';
 	@override String get launch_arguments => 'Аргументы запуска';
 	@override String get save_as_template => 'Сохранить как шаблон';
 	@override String get git => 'Git';
@@ -531,6 +551,10 @@ class _Translations$common$ru_RU extends Translations$common$en_US {
 	@override String get time_weekly_chart => 'Last 7 days';
 	@override String get time_week_total => '{{total}} this week';
 	@override String get time_weekly_empty => 'No tracked time in the last 7 days.';
+	@override String get time_tracking_now => 'Tracking now';
+	@override String get time_daily_average => 'Daily average';
+	@override String get time_best_day => 'Best day';
+	@override String get time_active_days => 'Active days';
 	@override String get project_more_aria => 'Дополнительные действия';
 	@override String get customize_card_section => 'Project Card';
 	@override String get customize_card_show_size => 'Show Project Size';
@@ -1819,6 +1843,7 @@ class _Translations$settings$ru_RU extends Translations$settings$en_US {
 	@override String get cli_tool_title => 'Command-line tool';
 	@override String get cli_tool_install => 'Install';
 	@override String get cli_tool_installing => 'Installing...';
+	@override String get cli_tool_uninstalling => 'Uninstalling…';
 	@override String get cli_tool_installed_msg => 'Installed. Open a new terminal, then run: godothub';
 	@override String get cli_tool_uninstalled_msg => 'Removed. The godothub command is no longer on your PATH.';
 	@override String get git_auth_step_copy => 'Copy your code';
@@ -2609,6 +2634,12 @@ extension on TranslationsRuRu {
 			'common.percent_complete' => 'Готово: {{percent}}%',
 			'common.expand_sidebar' => 'Развернуть боковую панель',
 			'common.collapse_sidebar' => 'Свернуть боковую панель',
+			'common.hide_tab' => 'Hide {{name}}',
+			'common.customize_tabs' => 'Customize tabs',
+			'common.collapse_group' => 'Collapse {{name}}',
+			'common.expand_group' => 'Expand {{name}}',
+			'common.collapse_all_groups' => 'Collapse all groups',
+			'common.expand_all_groups' => 'Expand all groups',
 			'common.saving' => 'Сохранение…',
 			'common.save_changes' => 'Сохранить изменения',
 			'common.add_entry' => 'Добавить запись',
@@ -2676,6 +2707,20 @@ extension on TranslationsRuRu {
 			'common.project_size' => 'Размер проекта',
 			'common.project_size_scanning' => 'Scanning project files…',
 			'common.project_size_empty' => 'No files found',
+			'common.project_size_total' => 'Total size',
+			'common.project_size_contents' => 'Contents',
+			'common.project_size_cat_scripts' => 'Scripts',
+			'common.project_size_cat_csharp' => 'C# scripts',
+			'common.project_size_cat_scenes' => 'Scenes',
+			'common.project_size_cat_resources' => 'Resources',
+			'common.project_size_cat_themes' => 'Themes',
+			'common.project_size_cat_images' => 'Images',
+			'common.project_size_cat_audio' => 'Audio',
+			'common.project_size_cat_models' => '3D models',
+			'common.project_size_cat_shaders' => 'Shaders',
+			'common.project_size_cat_engine' => 'Engine files',
+			'common.project_size_cat_imports' => 'Imports',
+			'common.project_size_cat_other' => 'Other',
 			'common.launch_arguments' => 'Аргументы запуска',
 			'common.save_as_template' => 'Сохранить как шаблон',
 			'common.git' => 'Git',
@@ -2982,6 +3027,10 @@ extension on TranslationsRuRu {
 			'common.time_weekly_chart' => 'Last 7 days',
 			'common.time_week_total' => '{{total}} this week',
 			'common.time_weekly_empty' => 'No tracked time in the last 7 days.',
+			'common.time_tracking_now' => 'Tracking now',
+			'common.time_daily_average' => 'Daily average',
+			'common.time_best_day' => 'Best day',
+			'common.time_active_days' => 'Active days',
 			'common.project_more_aria' => 'Дополнительные действия',
 			'common.customize_card_section' => 'Project Card',
 			'common.customize_card_show_size' => 'Show Project Size',
@@ -3031,6 +3080,8 @@ extension on TranslationsRuRu {
 			'common.check_updates_portable_desc' => 'Portable installs cannot auto-update. Download the latest version from GitHub and replace the existing files.',
 			'common.check_updates_download_from_github' => 'Скачать с GitHub',
 			'common.check_updates_details' => 'Update details',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_log' => 'Log',
 			'common.check_updates_released' => 'Released',
 			'common.check_updates_source' => 'Source',
@@ -3055,8 +3106,6 @@ extension on TranslationsRuRu {
 			'common.clone_repo_url_manual' => 'Вставить URL вручную',
 			'common.clone_repo_search_repos' => 'Поиск по вашим репозиториям...',
 			'common.clone_repo_no_repos_found' => 'Репозитории не найдены.',
-			_ => null,
-		} ?? switch (path) {
 			'common.clone_repo_loading_repos' => 'Загрузка репозиториев...',
 			'common.clone_repo_load_error' => 'Не удалось загрузить репозитории.',
 			'common.clone_repo_select' => 'Выбрать',
@@ -3545,6 +3594,8 @@ extension on TranslationsRuRu {
 			'common.vault_conflict_desc_one' => '{{count}} file already exists in the project. Overwrite it?',
 			'common.vault_conflict_desc_other' => '{{count}} files already exist in the project. Overwrite them?',
 			'common.vault_conflict_summary_desc' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, one: '${count} file already exists across the selected projects. Overwrite it?', few: '${count} files already exist across the selected projects. Overwrite them?', many: '${count} files already exist across the selected projects. Overwrite them?', other: '${count} files already exist across the selected projects. Overwrite them?', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_conflict_summary_desc_one' => '{{count}} file already exists across the selected projects. Overwrite it?',
 			'common.vault_conflict_summary_desc_other' => '{{count}} files already exist across the selected projects. Overwrite them?',
 			'common.vault_added_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, one: 'Added ${count} file', few: 'Added ${count} files', many: 'Added ${count} files', other: 'Added ${count} files', ), 
@@ -3569,8 +3620,6 @@ extension on TranslationsRuRu {
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, one: '${count} addon installed', few: '${count} addons installed', many: '${count} addons installed', other: '${count} addons installed', ), 
 			'common.project_addons.count_one' => '{{count}} addon installed',
 			'common.project_addons.count_other' => '{{count}} addons installed',
-			_ => null,
-		} ?? switch (path) {
 			'common.project_addons.empty' => 'This project has no addons folder. Install addons from the Asset Store or copy them into res://addons.',
 			'common.project_addons.check_updates' => 'Check for updates',
 			'common.project_addons.checking' => 'Checking…',
@@ -4059,6 +4108,8 @@ extension on TranslationsRuRu {
 			'settings.landing_projects' => 'Projects',
 			'settings.landing_versions' => 'Versions',
 			'settings.landing_news' => 'Godot News',
+			_ => null,
+		} ?? switch (path) {
 			'settings.screen_reader_label' => 'Screen reader announcements',
 			'settings.advanced' => 'Дополнительно',
 			'settings.integrations' => 'Integrations',
@@ -4083,8 +4134,6 @@ extension on TranslationsRuRu {
 			'settings.git_pat_save' => 'Save token',
 			'settings.git_pat_empty' => 'No tokens added yet.',
 			'settings.git_pat_remove' => 'Remove token',
-			_ => null,
-		} ?? switch (path) {
 			'settings.storage_title' => 'Хранилище и сканирование',
 			'settings.behavior_projects_title' => 'Проекты',
 			'settings.file_watchers_title' => 'Наблюдение за файлами',
@@ -4332,6 +4381,7 @@ extension on TranslationsRuRu {
 			'settings.cli_tool_title' => 'Command-line tool',
 			'settings.cli_tool_install' => 'Install',
 			'settings.cli_tool_installing' => 'Installing...',
+			'settings.cli_tool_uninstalling' => 'Uninstalling…',
 			'settings.cli_tool_installed_msg' => 'Installed. Open a new terminal, then run: godothub',
 			'settings.cli_tool_uninstalled_msg' => 'Removed. The godothub command is no longer on your PATH.',
 			'settings.git_auth_step_copy' => 'Copy your code',
@@ -4572,6 +4622,8 @@ extension on TranslationsRuRu {
 			'versions.mise_missing' => 'mise not found',
 			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
 			'versions.export_templates_installed' => 'Templates',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_missing' => 'No templates',
 			'versions.export_templates_install' => 'Install export templates',
 			'versions.export_templates_remove' => 'Remove export templates',
@@ -4597,8 +4649,6 @@ extension on TranslationsRuRu {
 			'versions.export_templates_size_summary' => '~{{download}} download · {{installed}} on disk',
 			'versions.export_templates_download_selected' => 'Download selected',
 			'versions.export_templates_loading_options' => 'Checking this release\'s available templates…',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_options_failed' => 'Couldn\'t load the templates for this release.',
 			'versions.export_templates_available' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, one: '1 available template group', few: '${count} available template groups', many: '${count} available template groups', other: '${count} available template groups', ), 
 			'versions.export_templates_available_one' => '1 available template group',

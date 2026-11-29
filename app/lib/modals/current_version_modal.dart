@@ -92,31 +92,12 @@ class OutlineIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final radius = BorderRadius.circular(theme.radiusItem);
-    return GhPressable(
+    return GhButton(
       onPressed: onPressed,
-      borderRadius: radius,
-      builder: (context, states) => GhAnimatedBox(
-        color: states.active ? theme.raised : theme.raised.withValues(alpha: 0),
-        borderRadius: radius,
-        border: Border.all(color: states.active ? theme.accentDim : theme.line),
-        padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2.5)),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: theme.space(2),
-          children: [
-            GhIcon(icon, size: theme.space(4), color: states.active ? theme.ink : theme.muted),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.text(size: GhTextSize.sm, color: states.active ? theme.ink : theme.muted),
-              ),
-            ),
-          ],
-        ),
-      ),
+      label: label,
+      icon: icon,
+      iconSize: theme.space(4),
+      variant: GhButtonVariant.outline,
     );
   }
 }
@@ -197,7 +178,7 @@ class CurrentVersionModal extends StatelessWidget {
             _row(theme, 'alias', _tv('cleanup_alias_badge'), info.aliasPath),
             _row(theme, 'dir', _tv('current_dir_label'), info.aliasesDir),
             Text(_tv('current_path_hint'), style: note),
-            if (info.method == 'shim') Text(_tv('current_shim_note'), style: note.copyWith(color: theme.amber)),
+            if (info.method == 'shim') Text(_tv('current_shim_note'), style: note.copyWith(color: theme.amberText)),
           ],
         ),
       ),

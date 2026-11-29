@@ -95,7 +95,7 @@ class ProjectTodoList extends StatelessWidget {
 
   Widget _columnLabel(GhTheme theme, String label) => Text(
     label,
-    style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.muted.withValues(alpha: 0.6)),
+    style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mutedText(0.6)),
   );
 
   Widget _statusControl(GhTheme theme, ProjectTodo todo) {
@@ -129,7 +129,7 @@ class ProjectTodoList extends StatelessWidget {
         onPressed: disabled ? null : toggle,
         expanded: open,
         borderRadius: radius,
-        disabledOpacity: 0.5,
+        disabledOpacity: 0.4,
         disabledCursor: SystemMouseCursors.forbidden,
         semanticLabel: tt('change_status', args: {'status': label}),
         builder: (context, states) => GhAnimatedBox(
@@ -159,7 +159,7 @@ class ProjectTodoList extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
-        style: theme.text(size: GhTextSize.x3s, color: theme.mint.withValues(alpha: 0.8)),
+        style: theme.text(size: GhTextSize.x3s, color: theme.mintText.withValues(alpha: 0.8)),
       );
       return SizedBox(
         width: width,
@@ -171,7 +171,7 @@ class ProjectTodoList extends StatelessWidget {
       maxLines: 1,
       softWrap: false,
       textAlign: TextAlign.center,
-      style: overdue ? TextStyle(color: theme.danger, fontWeight: FontWeight.w500) : null,
+      style: overdue ? TextStyle(color: theme.dangerText, fontWeight: FontWeight.w500) : null,
     );
     return SizedBox(
       width: width,
@@ -212,7 +212,7 @@ class ProjectTodoList extends StatelessWidget {
           GhPressable(
             onPressed: disabled ? null : () => onToggleCompleted(todo),
             borderRadius: small,
-            disabledOpacity: 0.5,
+            disabledOpacity: 0.4,
             disabledCursor: SystemMouseCursors.forbidden,
             semanticLabel: completed ? tt('mark_not_completed') : tt('mark_completed'),
             builder: (context, states) => SizedBox(
@@ -247,7 +247,7 @@ class ProjectTodoList extends StatelessWidget {
             Text(
               '#${todo.number}',
               textDirection: TextDirection.ltr,
-              style: theme.text(size: GhTextSize.x4s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+              style: theme.text(size: GhTextSize.x4s, mono: true, color: theme.mutedText(0.5)),
             ),
           Expanded(
             child: Align(
@@ -330,7 +330,7 @@ class ProjectTodoList extends StatelessWidget {
                   onPressed: disabled ? null : toggle,
                   expanded: open,
                   borderRadius: small,
-                  disabledOpacity: 0.5,
+                  disabledOpacity: 0.4,
                   disabledCursor: SystemMouseCursors.forbidden,
                   semanticLabel: tt('task_actions'),
                   builder: (context, states) {

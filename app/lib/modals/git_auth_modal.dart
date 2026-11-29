@@ -251,7 +251,7 @@ class _GitAuthModalState extends State<GitAuthModal> {
                       ? GhIcon(GhIcons.check, size: theme.space(3), color: theme.mint)
                       : Text(
                           '$index',
-                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: active ? Colors.white : theme.muted),
+                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: active ? theme.onAccent : theme.muted),
                         ),
                 ),
                 if (!last)
@@ -310,10 +310,10 @@ class _GitAuthModalState extends State<GitAuthModal> {
           child: GhPressable(
             onPressed: _copyCode,
             semanticLabel: '${_s('git_auth_copy_code')}: ${flow.userCode}',
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(theme.radiusCard),
             builder: (context, states) => GhAnimatedBox(
               color: theme.base,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(theme.radiusCard),
               border: Border.all(color: states.active ? theme.accentDim : theme.outline.withValues(alpha: 0.5)),
               padding: EdgeInsetsDirectional.fromSTEB(theme.space(4), theme.space(3), theme.space(3), theme.space(3)),
               child: Row(

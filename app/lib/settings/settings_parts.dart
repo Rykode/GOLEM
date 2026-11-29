@@ -8,6 +8,14 @@ import '../ui/core/interaction.dart';
 
 export '../ui/reusables/segmented.dart';
 
+/// Readable text for an error shown inline in a status row (toasts go through
+/// `ghToasts.reportError`, which strips the same prefix).
+String settingsErrorText(Object? error) {
+  const prefix = 'Exception: ';
+  final text = '$error';
+  return text.startsWith(prefix) ? text.substring(prefix.length) : text;
+}
+
 class SettingsSubsection extends ConsumerStatefulWidget {
   const SettingsSubsection({
     super.key,
@@ -118,16 +126,25 @@ class SettingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final row = Row(
-      spacing: theme.space(4),
-      children: [
-        Text(
-          label,
-          style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.muted),
-        ),
-        Expanded(child: SettingsDividerLine(theme: theme)),
-        child,
-      ],
+    // The label is capped so a long label or a large text scale wraps instead
+    // of pushing the fixed-width control out of the row.
+    final row = LayoutBuilder(
+      builder: (context, constraints) => Row(
+        spacing: theme.space(4),
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth.isFinite ? constraints.maxWidth * 0.6 : double.infinity),
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+              style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.muted),
+            ),
+          ),
+          Expanded(child: SettingsDividerLine(theme: theme)),
+          child,
+        ],
+      ),
     );
     if (!divider) return row;
     return Container(

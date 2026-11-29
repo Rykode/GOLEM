@@ -213,7 +213,7 @@ class _InstallAssetModalState extends ConsumerState<InstallAssetModal> {
         selected: active,
         borderRadius: radius,
         builder: (context, states) {
-          final color = active ? Colors.white : (states.active ? theme.ink : theme.muted);
+          final color = active ? theme.onAccent : (states.active ? theme.ink : theme.muted);
           return GhAnimatedBox(
             height: theme.space(8),
             padding: EdgeInsets.symmetric(horizontal: theme.space(3)),
@@ -244,7 +244,7 @@ class _InstallAssetModalState extends ConsumerState<InstallAssetModal> {
     final radius = BorderRadius.circular(theme.radiusItem);
     return GhPressable(
       onPressed: _installing ? null : _saveAsNewTemplate,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       disabledCursor: SystemMouseCursors.forbidden,
       borderRadius: radius,
       builder: (context, states) => GhDashedBox(
@@ -276,7 +276,7 @@ class _InstallAssetModalState extends ConsumerState<InstallAssetModal> {
                       padding: EdgeInsets.only(top: theme.space(0.5)),
                       child: Text(
                         ghTr('asset_new_template_hint'),
-                        style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7), lineHeight: 1.375),
+                        style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7), lineHeight: 1.375),
                       ),
                     ),
                   ],
@@ -377,7 +377,7 @@ class _InstallAssetModalState extends ConsumerState<InstallAssetModal> {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.6)),
+                      style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.6)),
                     ),
                   ),
                 ],

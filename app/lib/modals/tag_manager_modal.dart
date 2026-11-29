@@ -219,7 +219,7 @@ class _TagManagerModalState extends State<TagManagerModal> {
                 if (duplicate)
                   Text(
                     _error!,
-                    style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+                    style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
                   ),
               ],
             ),
@@ -348,6 +348,7 @@ class _TagManagerModalState extends State<TagManagerModal> {
             child: GhPressable(
               onPressed: () => _removeTag(index),
               semanticLabel: '${tr.remove_tag}: $tag',
+              tooltip: '${tr.remove_tag}: $tag',
               borderRadius: radius,
               builder: (context, states) => GhAnimatedBox(
                 padding: EdgeInsets.all(theme.space(1)),

@@ -50,14 +50,12 @@ pub fn save_to(path: &Path, state: WindowState) -> Result<(), String> {
     entry.insert("width".into(), state.width.into());
     entry.insert("height".into(), state.height.into());
     entry.insert("maximized".into(), state.maximized.into());
-    if !state.maximized || !entry.contains_key("x") {
-        entry.insert("x".into(), state.x.into());
-        entry.insert("y".into(), state.y.into());
-    }
-    if !state.maximized || !entry.contains_key("prev_x") {
-        entry.insert("prev_x".into(), state.x.into());
-        entry.insert("prev_y".into(), state.y.into());
-    }
+    // The caller always passes the restored (non-maximized) bounds, so a window that was
+    // moved to another monitor and then maximized still reopens on that monitor.
+    entry.insert("x".into(), state.x.into());
+    entry.insert("y".into(), state.y.into());
+    entry.insert("prev_x".into(), state.x.into());
+    entry.insert("prev_y".into(), state.y.into());
     entry.entry("visible").or_insert(true.into());
     entry.entry("decorated").or_insert(true.into());
     entry.entry("fullscreen").or_insert(false.into());
@@ -144,14 +142,15 @@ mod tests {
     }
 
     #[test]
-    fn maximizing_keeps_the_restored_position() {
+    fn maximizing_keeps_the_restored_bounds_from_the_caller() {
         let path = temp_file("maximized");
         save_to(&path, WindowState { width: 1280, height: 720, x: 100, y: 50, maximized: false }).unwrap();
-        save_to(&path, WindowState { width: 1920, height: 1040, x: 0, y: 0, maximized: true }).unwrap();
+        // Moved to another monitor, then maximized: the caller passes the moved restored bounds.
+        save_to(&path, WindowState { width: 1280, height: 720, x: 2100, y: 80, maximized: true }).unwrap();
         let saved: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!(saved["main"]["maximized"], true);
-        assert_eq!((saved["main"]["x"].as_i64(), saved["main"]["prev_x"].as_i64()), (Some(100), Some(100)));
-        assert_eq!(load_from(&path).unwrap().width, 1920);
+        assert_eq!((saved["main"]["x"].as_i64(), saved["main"]["prev_x"].as_i64()), (Some(2100), Some(2100)));
+        assert_eq!(load_from(&path).unwrap().width, 1280);
         let _ = std::fs::remove_dir_all(path.parent().unwrap());
     }
 }

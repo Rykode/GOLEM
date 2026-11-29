@@ -223,13 +223,13 @@ class _HeaderButton extends StatelessWidget {
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,
-      rippleColor: primary ? Colors.white : null,
+      rippleColor: primary ? theme.onAccent : null,
       builder: (context, states) {
-        final color = primary ? Colors.white : (states.active ? theme.ink : theme.muted);
+        final color = primary ? theme.onAccent : (states.active ? theme.ink : theme.muted);
         return GhAnimatedBox(
           height: theme.space(8),
           padding: EdgeInsets.symmetric(horizontal: theme.space(4)),
-          color: primary ? (states.active ? theme.accentBright : theme.accent) : theme.overlay,
+          color: primary ? (states.active ? theme.accentHover : theme.accent) : theme.overlay,
           borderRadius: radius,
           border: primary ? null : Border.all(color: states.active ? theme.accentDim : theme.outline.withValues(alpha: 0.5)),
           child: Row(
@@ -519,7 +519,7 @@ class _ChangelogEntryCardState extends State<ChangelogEntryCard> {
                                         GhIcon(GhIcons.alertTriangle, size: theme.space(3), color: theme.amber),
                                         Text(
                                           _tc('changelog_known_issues'),
-                                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.amber),
+                                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.amberText),
                                         ),
                                       ],
                                     ),

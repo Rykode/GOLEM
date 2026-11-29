@@ -167,7 +167,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
   }
 
   void _saveName(AppSettings settings, String? name) {
-    ref.read(settingsProvider.notifier).save(copySettings(settings, dashboardCustomName: () => name)).ignore();
+    ref.read(settingsProvider.notifier).save(copySettings(settings, dashboardCustomName: () => name)).then<void>((_) {}, onError: (Object e) => ghToasts.reportError(e));
   }
 
   void _commitName() {
@@ -417,32 +417,32 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         label: td('dashboard_stat_projects'),
         icon: GhIcons.folder,
         value: '${projects.length}',
-        animate: projects.length,
+        animate: projects.length,
         onPressed: () => AppSignals.emit(setTabSignal, 'projects'),
       ),
       DashKpiCard(
         label: td('dashboard_stat_total_time'),
         hint: td('dashboard_stat_total_time_hint'),
         icon: GhIcons.clock,
-        value: formatDuration(totalProjectMs(projects)),
+        value: formatDuration(totalProjectMs(projects)),
         delay: 40,
       ),
       DashKpiCard(
         label: td('dashboard_insights_current_streak'),
         icon: GhIcons.rocket,
-        value: td('dashboard_insights_days', count: insights?.currentStreakDays ?? 0),
+        value: insights == null ? '—' : td('dashboard_insights_days', count: insights.currentStreakDays),
         delay: 80,
       ),
       DashKpiCard(
         label: td('dashboard_insights_this_month'),
         icon: GhIcons.history,
-        value: formatDuration((insights?.thisMonthSeconds.toInt() ?? 0) * 1000),
+        value: insights == null ? '—' : formatDuration(insights.thisMonthSeconds.toInt() * 1000),
         sub: delta == null
             ? null
             : delta >= 0
             ? td('dashboard_insights_delta_up', args: {'pct': delta})
             : td('dashboard_insights_delta_down', args: {'pct': delta.abs()}),
-        subDown: delta != null && delta < 0,
+        subDown: delta != null && delta < 0,
         delay: 120,
       ),
     ];
@@ -576,7 +576,11 @@ class _HoverReveal extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => AnimatedOpacity(opacity: visible ? 1 : 0, duration: GhDurations.interactive, child: child);
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: visible ? 1 : 0,
+    duration: GhMotion.of(context).css(GhDurations.interactive),
+    child: child,
+  );
 }
 
 class _Clock extends StatefulWidget {
@@ -649,7 +653,7 @@ class _ClockState extends State<_Clock> {
         ),
         Text(
           formatDate(_now, widget.dateFormat),
-          style: theme.text(size: GhTextSize.sm, color: theme.muted.withValues(alpha: 0.7), lineHeight: 1),
+          style: theme.text(size: GhTextSize.sm, color: theme.mutedText(0.7), lineHeight: 1),
         ),
       ],
     );
@@ -729,7 +733,7 @@ class _TopByTime extends StatelessWidget {
                                       ),
                                       Text(
                                         formatDuration(seconds * 1000),
-                                        style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+                                        style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
                                       ),
                                     ],
                                   ),
@@ -854,7 +858,7 @@ class _RunningPanelState extends State<_RunningPanel> {
                                 ),
                                 Text(
                                   '${p.version.isNotEmpty ? 'Godot ${p.version} · ' : ''}${formatDuration(_now - p.startedAtMs)}',
-                                  style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+                                  style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
                                 ),
                               ],
                             ),
@@ -862,6 +866,7 @@ class _RunningPanelState extends State<_RunningPanel> {
                           GhPressable(
                             onPressed: () => widget.onStop(p.id),
                             semanticLabel: '${td('stop')} ${p.name}',
+                            tooltip: '${td('stop')} ${p.name}',
                             borderRadius: radius,
                             builder: (context, states) => GhAnimatedBox(
                               width: theme.space(6),
@@ -910,7 +915,7 @@ class _EngineRowState extends State<_EngineRow> {
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: AnimatedContainer(
-          duration: GhDurations.interactive,
+          duration: GhMotion.of(context).css(GhDurations.interactive),
           padding: EdgeInsets.all(theme.space(2.5)),
           decoration: dashRowDecoration(theme, _hovered),
           child: Row(
@@ -930,7 +935,7 @@ class _EngineRowState extends State<_EngineRow> {
                       v.executablePath,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.muted.withValues(alpha: 0.7)),
+                      style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.mutedText(0.7)),
                     ),
                   ],
                 ),
@@ -938,6 +943,7 @@ class _EngineRowState extends State<_EngineRow> {
               GhPressable(
                 onPressed: widget.onOpen,
                 semanticLabel: name,
+                tooltip: name,
                 borderRadius: radius,
                 builder: (context, states) => GhAnimatedBox(
                   padding: EdgeInsets.all(theme.space(1.5)),

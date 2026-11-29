@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -125,8 +126,9 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   void initState() {
     super.initState();
     _message.text = _commitDrafts[_path] ?? '';
+    _hadMessage = _message.text.trim().isNotEmpty;
     _message.addListener(_saveDraft);
-    _message.addListener(_changed);
+    _message.addListener(_messageChanged);
     _query.addListener(_changed);
     _newBranch.addListener(_changed);
     _changes = AppEvents.of(AppEventKind.gitProjectChanged).listen((_) {
@@ -164,6 +166,22 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     if (mounted) setState(() {});
   }
 
+  bool _hadMessage = false;
+
+  /// The commit message only changes what is drawn when it goes from empty to not (the commit
+  /// button), so typing does not rebuild the whole sidebar, and every file row, per keystroke.
+  void _messageChanged() {
+    final has = _message.text.trim().isNotEmpty;
+    if (has == _hadMessage) return;
+    _hadMessage = has;
+    _changed();
+  }
+
+  /// Rows built per group in the changes list; a few thousand changed files (after regenerating
+  /// imports or dropping in assets) would otherwise mean thousands of row widgets at once.
+  static const int _fileRowPage = 200;
+  int _fileRowLimit = _fileRowPage;
+
   void _saveDraft() {
     final text = _message.text;
     if (text.trim().isEmpty) {
@@ -190,9 +208,11 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       _newBranchMode = false;
       _protectionKey = '';
       _branchProtected = false;
+      _fileRowLimit = _fileRowPage;
     });
     _newBranch.clear();
     _message.text = _commitDrafts[_path] ?? '';
+    _hadMessage = _message.text.trim().isNotEmpty;
     _query.clear();
   }
 
@@ -263,36 +283,41 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
 
   Future<void> _refreshChanges() async {
     try {
-      final files = await GitApi.changedFiles(_path);
-      if (mounted) setState(() => _files = files);
+      final path = _path;
+      final files = await GitApi.changedFiles(path);
+      if (mounted && path == _path) setState(() => _files = files);
     } catch (_) {}
   }
 
   Future<void> _refreshLog() async {
     try {
-      final commits = await GitApi.logEntries(_path);
-      if (mounted) setState(() => _commits = commits);
+      final path = _path;
+      final commits = await GitApi.logEntries(path);
+      if (mounted && path == _path) setState(() => _commits = commits);
     } catch (_) {}
   }
 
   Future<void> _refreshStashes() async {
     try {
-      final stashes = await GitApi.stashList(_path);
-      if (mounted) setState(() => _stashes = stashes);
+      final path = _path;
+      final stashes = await GitApi.stashList(path);
+      if (mounted && path == _path) setState(() => _stashes = stashes);
     } catch (_) {}
   }
 
   Future<void> _refreshAheadBehind() async {
     try {
-      final value = await GitApi.aheadBehind(_path);
-      if (mounted) setState(() => _aheadBehind = value);
+      final path = _path;
+      final value = await GitApi.aheadBehind(path);
+      if (mounted && path == _path) setState(() => _aheadBehind = value);
     } catch (_) {}
   }
 
   Future<void> _refreshMergeState() async {
     try {
-      final results = await Future.wait<Object>([GitApi.isMerging(_path), GitApi.mergeConflictFiles(_path)]);
-      if (!mounted) return;
+      final path = _path;
+      final results = await Future.wait<Object>([GitApi.isMerging(path), GitApi.mergeConflictFiles(path)]);
+      if (!mounted || path != _path) return;
       setState(() {
         _merging = results[0] as bool;
         _conflicts = results[1] as List<String>;
@@ -301,8 +326,9 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   }
 
   Future<void> _refreshBranches() async {
-    final branches = await GitApi.listBranches(_path);
-    if (!mounted) return;
+    final path = _path;
+    final branches = await GitApi.listBranches(path);
+    if (!mounted || path != _path) return;
     setState(() => _branches = branches);
     _syncProtection();
   }
@@ -612,10 +638,16 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       return;
     }
     setState(() => _committing = true);
+    final path = _path;
+    final hasStaged = _files.any(isStagedChange);
     try {
-      if (!_visibleFiles.any(isStagedChange)) await GitApi.stageFile(_path, '.');
-      await GitApi.commit(_path, msg, false);
-      _message.clear();
+      if (!hasStaged) await GitApi.stageFile(path, '.');
+      await GitApi.commit(path, msg, false);
+      if (path == _path) {
+        _message.clear();
+      } else {
+        _commitDrafts.remove(path);
+      }
       widget.onRefresh();
       _notifyStatus();
       _refreshChanges();
@@ -634,14 +666,21 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     final base = _currentBranchInfo?.name;
     if (msg.isEmpty || base == null || _committing) return;
     setState(() => _committing = true);
+    final path = _path;
+    // Read before any await: after a project switch `_files` belongs to the other repository.
+    final hasStaged = _files.any(isStagedChange);
     try {
-      await GitApi.createBranch(_path, branch);
-      await GitApi.switchBranch(_path, branch);
-      if (!_visibleFiles.any(isStagedChange)) await GitApi.stageFile(_path, '.');
-      await GitApi.commit(_path, msg, false);
-      _message.clear();
-      await GitApi.branchPublish(_path, branch);
-      final url = await GitAuthApi.openPullRequest(_path, branch, base, msg.split('\n').first);
+      await GitApi.createBranch(path, branch);
+      await GitApi.switchBranch(path, branch);
+      if (!hasStaged) await GitApi.stageFile(path, '.');
+      await GitApi.commit(path, msg, false);
+      if (path == _path) {
+        _message.clear();
+      } else {
+        _commitDrafts.remove(path);
+      }
+      await GitApi.branchPublish(path, branch);
+      final url = await GitAuthApi.openPullRequest(path, branch, base, msg.split('\n').first);
       _ok(_g('pr_opened_ok', args: {'branch': branch}));
       OpenerApi.openUrl(url).catchError(_fail);
     } finally {
@@ -734,7 +773,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(2)),
     child: Text(
       text,
-      style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.5)),
+      style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.5)),
     ),
   );
 
@@ -808,7 +847,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                 padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(3)),
                 child: Text(
                   _g('auth_connect_hint'),
-                  style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.6), lineHeight: 1.625),
+                  style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.6), lineHeight: 1.625),
                 ),
               ),
             ]
@@ -844,7 +883,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                               ),
                               Text(
                                 '@${pat.username}',
-                                style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.6)),
+                                style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.6)),
                               ),
                             ],
                           ),
@@ -940,7 +979,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                     : GhIcon(GhIcons.trash, size: theme.space(3.5), color: theme.danger),
                 Text(
                   _g('abort_merge'),
-                  style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.danger),
+                  style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.dangerText),
                 ),
               ],
             ),
@@ -1377,20 +1416,20 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
         onPressed: message.isEmpty || _committing ? null : _commit,
         disabledOpacity: 0.4,
         disabledCursor: SystemMouseCursors.forbidden,
-        rippleColor: Colors.white,
+        rippleColor: theme.onAccent,
         borderRadius: BorderRadius.circular(theme.radiusItem),
         builder: (context, states) => GhAnimatedBox(
-          color: states.active ? theme.accentBright : theme.accent,
+          color: states.active ? theme.accentHover : theme.accent,
           borderRadius: BorderRadius.circular(theme.radiusItem),
           padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2)),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: theme.space(1.5),
             children: [
-              GhIcon(_branchProtected ? GhIcons.lock : GhIcons.check, size: theme.space(3.5), color: Colors.white),
+              GhIcon(_branchProtected ? GhIcons.lock : GhIcons.check, size: theme.space(3.5), color: theme.onAccent),
               Text(
                 _committing ? _g('committing') : _g('commit'),
-                style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: Colors.white),
+                style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.onAccent),
               ),
             ],
           ),
@@ -1474,7 +1513,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                             message: ref,
                             child: Text(
                               ref,
-                              style: theme.text(size: GhTextSize.x4s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+                              style: theme.text(size: GhTextSize.x4s, mono: true, color: theme.mutedText(0.5)),
                             ),
                           ),
                         ],
@@ -1558,7 +1597,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   }
 
   Widget _groupHeader(GhTheme theme, String label, int count) {
-    final style = theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.7));
+    final style = theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.mutedText(0.7));
     return Padding(
       padding: EdgeInsets.fromLTRB(theme.space(2.5), theme.space(1.5), theme.space(2.5), theme.space(0.5)),
       child: Row(
@@ -1575,6 +1614,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     final visible = _visibleFiles;
     final staged = visible.where(isStagedChange).toList();
     final unstaged = visible.where(isUnstagedChange).toList();
+    final hiddenRows = math.max(0, staged.length - _fileRowLimit) + math.max(0, unstaged.length - _fileRowLimit);
     final Widget body;
     if (_changesLoading) {
       body = _hint(theme, ghTr('checking_changes'));
@@ -1588,12 +1628,17 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
         children: [
           if (staged.isNotEmpty) ...[
             _groupHeader(theme, _g('staged_changes'), staged.length),
-            for (final f in staged) _fileRow(theme, f, staged: true),
+            for (final f in staged.take(_fileRowLimit)) _fileRow(theme, f, staged: true),
           ],
           if (unstaged.isNotEmpty) ...[
             _groupHeader(theme, _g('changes_title'), unstaged.length),
-            for (final f in unstaged) _fileRow(theme, f, staged: false),
+            for (final f in unstaged.take(_fileRowLimit)) _fileRow(theme, f, staged: false),
           ],
+          if (hiddenRows > 0)
+            Padding(
+              padding: EdgeInsets.only(top: theme.space(1.5)),
+              child: GhOutlineAction(onPressed: () => setState(() => _fileRowLimit += _fileRowPage), label: ghTr('show_more')),
+            ),
         ],
       );
     }
@@ -1636,7 +1681,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   List<GhMenuItem> _menuItems() {
     void run(Future<void> Function() action) => action();
     return [
-      if (_visibleFiles.any(isStagedChange))
+      if (_files.any(isStagedChange))
         GhMenuItem(
           id: 'unstage-all',
           label: _g('unstage_all_changes'),
@@ -1720,7 +1765,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                 padding: EdgeInsets.symmetric(horizontal: theme.space(2), vertical: theme.space(1.5)),
                 child: Text(
                   '…',
-                  style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.5)),
+                  style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.5)),
                 ),
               )
             else if (_remotes.isEmpty)
@@ -1736,7 +1781,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                     child: GhPressable(
                       onPressed: _syncing ? null : _sync,
                       semanticLabel: _g('sync'),
-                      disabledOpacity: 0.5,
+                      disabledOpacity: 0.4,
                       disabledCursor: SystemMouseCursors.wait,
                       borderRadius: BorderRadius.circular(theme.radiusItem),
                       builder: (context, states) {
@@ -1941,7 +1986,7 @@ class DashedNote extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.5)),
+        style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.5)),
       ),
     );
   }
@@ -2080,7 +2125,7 @@ class _BranchRowState extends State<_BranchRow> {
                     if (widget.switching)
                       Text(
                         ghTr('git:switching'),
-                        style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.5)),
+                        style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.5)),
                       ),
                     if (current) GhIcon(GhIcons.check, size: theme.space(3), color: theme.accent),
                   ],

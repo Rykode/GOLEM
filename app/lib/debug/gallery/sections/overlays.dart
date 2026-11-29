@@ -250,8 +250,8 @@ class _AccountHeaderState extends State<_AccountHeader> {
     return Container(
       margin: EdgeInsets.only(bottom: theme.space(1)),
       padding: EdgeInsets.only(top: theme.space(1.5), bottom: theme.space(2.5)),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: GhMenuColors.divider)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: GhMenuColors.divider(theme))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -375,8 +375,8 @@ class _GhDropdownState extends State<GhDropdown> with WidgetsBindingObserver {
     return Container(
       margin: EdgeInsets.only(bottom: theme.space(1)),
       padding: EdgeInsets.all(theme.space(widget.compact ? 0.5 : 1)),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: GhMenuColors.divider)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: GhMenuColors.divider(theme))),
       ),
       child: Row(children: buttons),
     );

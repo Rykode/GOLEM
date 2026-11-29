@@ -348,7 +348,7 @@ fn validate_output(root: &Path, value: &str, overwrite: bool) -> Result<PathBuf,
     if !ancestor.is_dir() {
         return Err("The output parent is not a folder".into());
     }
-    let physical = fs::canonicalize(ancestor).map_err(|e| e.to_string())?;
+    let physical = crate::resolve::canonical_plain(ancestor).map_err(|e| e.to_string())?;
     let output = physical.join(
         requested
             .strip_prefix(ancestor)
@@ -537,7 +537,7 @@ fn start(
     let workspace = crate::workspace::active_workspace_dir(&app);
     let (project, version) = project_version(&app, &id)?;
     let version = version.ok_or("The bound Godot version is not installed")?;
-    let root = fs::canonicalize(&project.path).map_err(|e| e.to_string())?;
+    let root = crate::resolve::canonical_plain(Path::new(&project.path)).map_err(|e| e.to_string())?;
     let catalog = catalog_for(&project, Some(&version))?;
     if let Some(error) = catalog.engine_error {
         return Err(error);

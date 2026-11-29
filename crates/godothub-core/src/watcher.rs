@@ -134,6 +134,17 @@ fn create_debounced_watcher(
     Some(watcher)
 }
 
+/// Events that can add or remove a project or version: entries created, removed or renamed. A file
+/// being saved inside a project (data or metadata changes) cannot, and a game being edited or
+/// exported fires those constantly, each one otherwise queueing a full rescan of every scan folder.
+fn changes_entries(event: &Event) -> bool {
+    use notify::event::ModifyKind;
+    matches!(
+        event.kind,
+        EventKind::Create(_) | EventKind::Remove(_) | EventKind::Modify(ModifyKind::Name(_))
+    )
+}
+
 fn create_debounced_multi_watcher(
     app: AppHandle,
     dirs: Vec<PathBuf>,
@@ -184,8 +195,12 @@ fn create_debounced_multi_watcher(
                         if is_ignored_watcher_event(&event) {
                             continue;
                         }
-                        last_event = Instant::now();
-                        pending = true;
+                        if changes_entries(&event) {
+                            last_event = Instant::now();
+                            pending = true;
+                        } else if pending {
+                            last_event = Instant::now();
+                        }
                     }
                 },
                 Ok(Err(e)) => {
@@ -368,4 +383,29 @@ pub fn restart_watchers(app: AppHandle) -> Result<(), String> {
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod entry_event_tests {
+    use super::changes_entries;
+    use notify::event::{CreateKind, DataChange, MetadataKind, ModifyKind, RemoveKind, RenameMode};
+    use notify::{Event, EventKind};
+
+    fn event(kind: EventKind) -> Event {
+        Event::new(kind)
+    }
+
+    #[test]
+    fn entry_changes_start_a_rescan() {
+        assert!(changes_entries(&event(EventKind::Create(CreateKind::File))));
+        assert!(changes_entries(&event(EventKind::Remove(RemoveKind::Folder))));
+        assert!(changes_entries(&event(EventKind::Modify(ModifyKind::Name(RenameMode::Both)))));
+    }
+
+    #[test]
+    fn content_and_metadata_changes_do_not() {
+        assert!(!changes_entries(&event(EventKind::Modify(ModifyKind::Data(DataChange::Content)))));
+        assert!(!changes_entries(&event(EventKind::Modify(ModifyKind::Metadata(MetadataKind::Any)))));
+        assert!(!changes_entries(&event(EventKind::Modify(ModifyKind::Any))));
+    }
 }

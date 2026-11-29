@@ -42,8 +42,13 @@ abstract interface class DiscordTransport {
   Future<void> close();
 }
 
+const int _maxDiscordFrameBytes = 1 << 20;
+
 Future<DiscordFrame> readDiscordFrame(DiscordTransport transport) async {
   final (op, length) = decodeDiscordHeader(await transport.read(8));
+  // Discord frames are small JSON; a huge length from whatever owns the pipe would otherwise be
+  // allocated in full.
+  if (length < 0 || length > _maxDiscordFrameBytes) throw const FormatException('Discord sent an oversized frame');
   final body = length == 0 ? '{}' : utf8.decode(await transport.read(length));
   final decoded = jsonDecode(body);
   return DiscordFrame(op, decoded is Map<String, Object?> ? decoded : const {});
@@ -146,14 +151,15 @@ class _WindowsPipeTransport implements DiscordTransport {
 
   final SendPort _requests;
   final Isolate _isolate;
+  int _handle = -1;
 
   static Future<DiscordTransport?> open() async {
     final ready = ReceivePort();
     final isolate = await Isolate.spawn(_pipeWorker, ready.sendPort);
     final requests = await ready.first as SendPort;
     final transport = _WindowsPipeTransport(requests, isolate);
-    final opened = await transport._call<bool>(('open', null));
-    if (opened) return transport;
+    transport._handle = await transport._call<int>(('open', null));
+    if (transport._handle != -1) return transport;
     await transport.close();
     return null;
   }
@@ -175,12 +181,32 @@ class _WindowsPipeTransport implements DiscordTransport {
 
   @override
   Future<void> close() async {
+    final closing = _call<bool>(('close', null));
     try {
-      await _call<bool>(('close', null)).timeout(const Duration(seconds: 1));
-    } catch (_) {}
+      await closing.timeout(const Duration(seconds: 1));
+    } catch (_) {
+      // The worker is blocked inside ReadFile, so it never sees the close request and
+      // Isolate.kill cannot interrupt it. Cancelling the pending read lets the worker return,
+      // handle the queued close (which releases the pipe handle) and then be killed.
+      _cancelPendingRead();
+      try {
+        await closing.timeout(const Duration(seconds: 1));
+      } catch (_) {}
+    }
     _isolate.kill(priority: Isolate.immediate);
   }
+
+  void _cancelPendingRead() {
+    if (_handle == -1) return;
+    try {
+      final cancel = DynamicLibrary.open('kernel32.dll').lookupFunction<_CancelIoExNative, _CancelIoExDart>('CancelIoEx');
+      cancel(_handle, nullptr);
+    } catch (_) {}
+  }
 }
+
+typedef _CancelIoExNative = Int32 Function(IntPtr, Pointer<Void>);
+typedef _CancelIoExDart = int Function(int, Pointer<Void>);
 
 typedef _CreateFileNative = IntPtr Function(Pointer<Utf16>, Uint32, Uint32, Pointer<Void>, Uint32, Uint32, IntPtr);
 typedef _CreateFileDart = int Function(Pointer<Utf16>, int, int, Pointer<Void>, int, int, int);
@@ -211,7 +237,7 @@ void _pipeWorker(SendPort ready) {
           handle = createFile(name, genericRead | genericWrite, 0, nullptr, openExisting, 0, 0);
           calloc.free(name);
         }
-        reply.send(handle != invalidHandle);
+        reply.send(handle);
       case 'write':
         final bytes = argument! as Uint8List;
         final buffer = calloc<Uint8>(bytes.length);

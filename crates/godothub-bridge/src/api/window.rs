@@ -25,7 +25,7 @@ pub async fn save_window_state(state: WindowState) -> Result<(), CoreError> {
 
 pub async fn open_from_args(args: Vec<String>) -> Result<bool, CoreError> {
     let app = app()?;
-    Ok(godothub_core::recent::open_from_args(&app, &args))
+    Ok(godothub_core::recent::open_from_args(&app, &args).await?)
 }
 
 pub async fn open_launch_args() -> Result<bool, CoreError> {

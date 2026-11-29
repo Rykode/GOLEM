@@ -84,9 +84,19 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
 
   bool get _reveal => _hovered || _focusWithin;
 
+  bool _primaryDown = false;
+
+  void _onPointerDown(PointerDownEvent event) => _primaryDown = event.buttons == kPrimaryButton;
+
   void _onPointerUp(PointerUpEvent event) {
     if (!mounted) return;
     if (widget.preview) return;
+    final primary = _primaryDown;
+    _primaryDown = false;
+    if (!primary) {
+      _lastUp = null;
+      return;
+    }
     final self = context.findRenderObject();
     final modifiers = SelectModifiers.current();
     final last = _lastUp;
@@ -397,7 +407,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
                       unavailableHint,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.text(size: GhTextSize.x3s, color: theme.amber.withValues(alpha: 0.8), lineHeight: 1.625),
+                      style: theme.text(size: GhTextSize.x3s, color: theme.amberText.withValues(alpha: 0.8), lineHeight: 1.625),
                     ),
                   ),
                 ],
@@ -455,7 +465,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: theme.space(6)),
           child: DefaultTextStyle.merge(
-            style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+            style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: theme.space(3),
@@ -534,7 +544,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
             ),
           if (timeChildren.isNotEmpty)
             DefaultTextStyle.merge(
-              style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+              style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
               child: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: theme.space(2),
@@ -622,7 +632,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
         canRequestFocus: false,
         skipTraversal: true,
         onFocusChange: (value) => setState(() => _focusWithin = value),
-        child: Listener(onPointerUp: _onPointerUp, child: tile),
+        child: Listener(onPointerDown: _onPointerDown, onPointerUp: _onPointerUp, child: tile),
       ),
     );
   }
@@ -691,11 +701,11 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
                       grayscale: false,
                       child: TweenAnimationBuilder<Color?>(
                         tween: ColorTween(end: _hovered ? theme.accentBright : theme.muted),
-                        duration: GhMotion.of(context).css(const Duration(milliseconds: 500)),
+                        duration: GhMotion.of(context).css(GhDurations.iconTransform),
                         curve: GhCurves.outExpo,
                         builder: (context, color, _) => Text(
                           projectInitials(displayName, tileStyle: true),
-                          style: theme.text(weight: FontWeight.w900, color: color, lineHeight: 1).copyWith(fontSize: 112),
+                          style: theme.text(weight: FontWeight.w900, color: color, lineHeight: 1).copyWith(fontSize: theme.rem(7)),
                         ),
                       ),
                     ),
@@ -732,7 +742,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
               ),
             );
             if (blur && !states.highlighted) {
-              text = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4), child: text);
+              text = ImageFiltered(imageFilter: GhBlur.filter(GhBlur.xs), child: text);
             }
             return Padding(
               padding: EdgeInsets.symmetric(horizontal: theme.space(1), vertical: theme.space(0.5)),
@@ -1085,7 +1095,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
       ],
       trigger: (context, open, toggle) => GhPressable(
         onPressed: disabled ? null : toggle,
-        disabledOpacity: 0.6,
+        disabledOpacity: 0.4,
         disabledCursor: SystemMouseCursors.forbidden,
         expanded: open,
         semanticLabel: tr.godot_version_label,

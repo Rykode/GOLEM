@@ -31,12 +31,20 @@ import '../ui/shell/smooth_scroll.dart';
 
 const consolePollMs = 180;
 const consolePollIdleMs = 1000;
+const _maxPollFailures = 5;
 const consoleMaxRenderedLines = 2000;
 const consoleMaxStoredLines = 5000;
 const consolePillStorageKey = 'new_ui_console_pill';
 const consolePillMargin = 10.0;
 const consoleSnapDistance = 56.0;
 const _logColor = Color(0xFFD7DAE0);
+
+/// The log pane is always a dark terminal surface: the log text and the ANSI palette are made
+/// for dark backgrounds, and a dark pane on a light theme reads as a terminal, a washed-out one does not.
+Color _logHint(GhTheme theme) => theme.isLight ? const Color(0xFF9AA0AB) : theme.mutedText(0.6);
+
+Color _logSurface(GhTheme theme) =>
+    theme.isLight ? const Color(0xFF1B1D22) : Color.alphaBlend(const Color(0x59000000), theme.raised);
 
 Offset clampConsolePill(Offset pos, Size frame, Size size) {
   final maxX = math.max(consolePillMargin, frame.width - size.width - consolePillMargin);
@@ -134,8 +142,8 @@ class ConsoleRow extends StatelessWidget {
     final base = line.text.contains('\u001b')
         ? _logColor
         : switch (level) {
-            ConsoleLevel.error => theme.danger.withValues(alpha: 0.85),
-            ConsoleLevel.warning => theme.amber.withValues(alpha: 0.85),
+            ConsoleLevel.error => ghReadable(theme.danger, _logSurface(theme), toward: Colors.white),
+            ConsoleLevel.warning => ghReadable(theme.amber, _logSurface(theme), toward: Colors.white),
             ConsoleLevel.info => _logColor,
           };
     return Text.rich(
@@ -173,6 +181,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
   Timer? _poll;
   (bool, bool, String?) _pollKey = (false, false, null);
   bool _fetching = false;
+  int _pollFailures = 0;
   bool _pinned = true;
   bool _restoredOnce = false;
   int? _dragPointer;
@@ -210,6 +219,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
         AppEvents.of(AppEventKind.projectLaunched).listen((event) {
           final payload = event.projectLaunched;
           if (payload == null || !payload.console) return;
+          _pollFailures = 0;
           _apply(() {
             _states[payload.id] = ConsoleTabState(name: payload.name);
             _activeId = payload.id;
@@ -301,6 +311,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
     final key = (_open, _minimized, _activeId);
     if (key == _pollKey) return;
     _pollKey = key;
+    _pollFailures = 0;
     _poll?.cancel();
     _poll = null;
     final id = _activeId;
@@ -315,6 +326,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
     _fetching = true;
     try {
       final snapshot = await ProjectsApi.getConsole(id, BigInt.from(current?.nextSeq ?? 0));
+      _pollFailures = 0;
       ExportRun? exportRun;
       final tracked = current?.exportRun;
       if (tracked != null) {
@@ -354,7 +366,10 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
         );
       });
     } catch (_) {
-      if (mounted && _activeId == id) _patch(id, (s) => s.copyWith(running: false, done: true));
+      // One failed poll is usually transient; only give up after several in a row.
+      if (++_pollFailures >= _maxPollFailures && mounted && _activeId == id) {
+        _patch(id, (s) => s.copyWith(running: false, done: true));
+      }
     } finally {
       _fetching = false;
     }
@@ -578,7 +593,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
     ];
     final trimmed = (state?.lines.length ?? 0) - entries.length;
     final filteredOut = entries.length - visible.length;
-    final hint = theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.6));
+    final hint = theme.text(size: GhTextSize.x3s, mono: true, color: _logHint(theme));
     final run = state?.exportRun;
     final running = state?.running ?? false;
     final exitCode = state?.exitCode;
@@ -612,7 +627,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
                       : running
                       ? tr.console_waiting
                       : tr.console_empty,
-                  style: theme.text(size: GhTextSize.xs, mono: true, color: theme.muted.withValues(alpha: 0.6)),
+                  style: theme.text(size: GhTextSize.xs, mono: true, color: _logHint(theme)),
                 ),
               ),
             ),
@@ -663,7 +678,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
                   GhIcon(GhIcons.terminal, size: theme.space(3.5), color: theme.muted),
                   Text(
                     tr.console_title,
-                    style: theme.text(size: GhTextSize.sm, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.9)),
+                    style: theme.text(size: GhTextSize.sm, weight: GhWeight.semibold, color: theme.mutedText(0.9)),
                   ),
                   if (status != null)
                     Builder(
@@ -739,7 +754,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
             ),
             Expanded(
               child: ColoredBox(
-                color: const Color(0x59000000),
+                color: _logSurface(theme),
                 child: DefaultTextStyle(style: logStyle, child: log),
               ),
             ),
@@ -769,7 +784,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
                           if (run.error != null)
                             Text(
                               run.error!,
-                              style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+                              style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
                             ),
                           if (run.status == 'cancelled')
                             Text(
@@ -806,7 +821,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
                         tr.console_crash_hint.args({'code': exitCode}),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+                        style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
                       ),
                     ),
                   ],
@@ -940,7 +955,7 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
                 ),
                 Text(
                   _exitLabel(state),
-                  style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.7)),
+                  style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.7)),
                 ),
                 if (errors > 0) badge(errors, theme.danger) else if (warnings > 0) badge(warnings, theme.amber),
                 GhIcon(GhIcons.windowMaximize, size: theme.space(3), color: theme.muted.withValues(alpha: 0.5)),

@@ -139,6 +139,12 @@ class _Translations$common$ar_MA extends Translations$common$en_US {
 	@override String get percent_complete => '{{percent}}% مكتملة';
 	@override String get expand_sidebar => 'وسع الشريط الجانبي';
 	@override String get collapse_sidebar => 'أغلق الشريط الجانبي';
+	@override String get hide_tab => 'Hide {{name}}';
+	@override String get customize_tabs => 'Customize tabs';
+	@override String get collapse_group => 'Collapse {{name}}';
+	@override String get expand_group => 'Expand {{name}}';
+	@override String get collapse_all_groups => 'Collapse all groups';
+	@override String get expand_all_groups => 'Expand all groups';
 	@override String get saving => 'جاري الحفظ…';
 	@override String get save_changes => 'احفظ التغييرات';
 	@override String get add_entry => 'أضف مدخل';
@@ -206,6 +212,20 @@ class _Translations$common$ar_MA extends Translations$common$en_US {
 	@override String get project_size => 'حجم المشروع';
 	@override String get project_size_scanning => 'Scanning project files…';
 	@override String get project_size_empty => 'No files found';
+	@override String get project_size_total => 'Total size';
+	@override String get project_size_contents => 'Contents';
+	@override String get project_size_cat_scripts => 'Scripts';
+	@override String get project_size_cat_csharp => 'C# scripts';
+	@override String get project_size_cat_scenes => 'Scenes';
+	@override String get project_size_cat_resources => 'Resources';
+	@override String get project_size_cat_themes => 'Themes';
+	@override String get project_size_cat_images => 'Images';
+	@override String get project_size_cat_audio => 'Audio';
+	@override String get project_size_cat_models => '3D models';
+	@override String get project_size_cat_shaders => 'Shaders';
+	@override String get project_size_cat_engine => 'Engine files';
+	@override String get project_size_cat_imports => 'Imports';
+	@override String get project_size_cat_other => 'Other';
 	@override String get launch_arguments => 'خيارات الإقلاع';
 	@override String get save_as_template => 'إحفظ كقالب';
 	@override String get git => 'Git';
@@ -540,6 +560,10 @@ class _Translations$common$ar_MA extends Translations$common$en_US {
 	@override String get time_weekly_chart => 'أخر 7 أيام';
 	@override String get time_week_total => '{{total}} هذا الأسبوع';
 	@override String get time_weekly_empty => 'لا يوجد وقت متتبع في أخر 7 أيام.';
+	@override String get time_tracking_now => 'Tracking now';
+	@override String get time_daily_average => 'Daily average';
+	@override String get time_best_day => 'Best day';
+	@override String get time_active_days => 'Active days';
 	@override String get project_more_aria => 'المزيد';
 	@override String get customize_card_section => 'Project Card';
 	@override String get customize_card_show_size => 'أظهر حجم المشروع';
@@ -1886,6 +1910,7 @@ class _Translations$settings$ar_MA extends Translations$settings$en_US {
 	@override String get cli_tool_title => 'Command-line tool';
 	@override String get cli_tool_install => 'Install';
 	@override String get cli_tool_installing => 'Installing...';
+	@override String get cli_tool_uninstalling => 'Uninstalling…';
 	@override String get cli_tool_installed_msg => 'Installed. Open a new terminal, then run: godothub';
 	@override String get cli_tool_uninstalled_msg => 'Removed. The godothub command is no longer on your PATH.';
 	@override String get git_auth_step_copy => 'Copy your code';
@@ -2717,6 +2742,12 @@ extension on TranslationsArMa {
 			'common.percent_complete' => '{{percent}}% مكتملة',
 			'common.expand_sidebar' => 'وسع الشريط الجانبي',
 			'common.collapse_sidebar' => 'أغلق الشريط الجانبي',
+			'common.hide_tab' => 'Hide {{name}}',
+			'common.customize_tabs' => 'Customize tabs',
+			'common.collapse_group' => 'Collapse {{name}}',
+			'common.expand_group' => 'Expand {{name}}',
+			'common.collapse_all_groups' => 'Collapse all groups',
+			'common.expand_all_groups' => 'Expand all groups',
 			'common.saving' => 'جاري الحفظ…',
 			'common.save_changes' => 'احفظ التغييرات',
 			'common.add_entry' => 'أضف مدخل',
@@ -2784,6 +2815,20 @@ extension on TranslationsArMa {
 			'common.project_size' => 'حجم المشروع',
 			'common.project_size_scanning' => 'Scanning project files…',
 			'common.project_size_empty' => 'No files found',
+			'common.project_size_total' => 'Total size',
+			'common.project_size_contents' => 'Contents',
+			'common.project_size_cat_scripts' => 'Scripts',
+			'common.project_size_cat_csharp' => 'C# scripts',
+			'common.project_size_cat_scenes' => 'Scenes',
+			'common.project_size_cat_resources' => 'Resources',
+			'common.project_size_cat_themes' => 'Themes',
+			'common.project_size_cat_images' => 'Images',
+			'common.project_size_cat_audio' => 'Audio',
+			'common.project_size_cat_models' => '3D models',
+			'common.project_size_cat_shaders' => 'Shaders',
+			'common.project_size_cat_engine' => 'Engine files',
+			'common.project_size_cat_imports' => 'Imports',
+			'common.project_size_cat_other' => 'Other',
 			'common.launch_arguments' => 'خيارات الإقلاع',
 			'common.save_as_template' => 'إحفظ كقالب',
 			'common.git' => 'Git',
@@ -3090,6 +3135,10 @@ extension on TranslationsArMa {
 			'common.time_weekly_chart' => 'أخر 7 أيام',
 			'common.time_week_total' => '{{total}} هذا الأسبوع',
 			'common.time_weekly_empty' => 'لا يوجد وقت متتبع في أخر 7 أيام.',
+			'common.time_tracking_now' => 'Tracking now',
+			'common.time_daily_average' => 'Daily average',
+			'common.time_best_day' => 'Best day',
+			'common.time_active_days' => 'Active days',
 			'common.project_more_aria' => 'المزيد',
 			'common.customize_card_section' => 'Project Card',
 			'common.customize_card_show_size' => 'أظهر حجم المشروع',
@@ -3139,6 +3188,8 @@ extension on TranslationsArMa {
 			'common.check_updates_portable_desc' => 'Portable installs cannot auto-update. Download the latest version from GitHub and replace the existing files.',
 			'common.check_updates_download_from_github' => 'حمل من GitHub',
 			'common.check_updates_details' => 'Update details',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_log' => 'Log',
 			'common.check_updates_released' => 'Released',
 			'common.check_updates_source' => 'Source',
@@ -3163,8 +3214,6 @@ extension on TranslationsArMa {
 			'common.clone_repo_url_manual' => 'الصق الرابط يدويا',
 			'common.clone_repo_search_repos' => 'ابحث في مستودعاتك...',
 			'common.clone_repo_no_repos_found' => 'No repositories match your search.',
-			_ => null,
-		} ?? switch (path) {
 			'common.clone_repo_loading_repos' => 'جاري تحميل المستودعات...',
 			'common.clone_repo_load_error' => 'Failed to load repositories.',
 			'common.clone_repo_select' => 'اختر',
@@ -3653,6 +3702,8 @@ extension on TranslationsArMa {
 			'common.vault_conflict_desc_one' => '{{count}} file already exists in the project. Overwrite it?',
 			'common.vault_conflict_desc_other' => '{{count}} files already exist in the project. Overwrite them?',
 			'common.vault_conflict_summary_desc' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: '${count} files already exist across the selected projects. Overwrite them?', one: '${count} file already exists across the selected projects. Overwrite it?', two: '${count} files already exist across the selected projects. Overwrite them?', few: '${count} files already exist across the selected projects. Overwrite them?', many: '${count} files already exist across the selected projects. Overwrite them?', other: '${count} files already exist across the selected projects. Overwrite them?', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_conflict_summary_desc_one' => '{{count}} file already exists across the selected projects. Overwrite it?',
 			'common.vault_conflict_summary_desc_other' => '{{count}} files already exist across the selected projects. Overwrite them?',
 			'common.vault_added_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: 'Added ${count} files', one: 'Added ${count} file', two: 'Added ${count} files', few: 'Added ${count} files', many: 'Added ${count} files', other: 'Added ${count} files', ), 
@@ -3677,8 +3728,6 @@ extension on TranslationsArMa {
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: '${count} addons installed', one: '${count} addon installed', two: '${count} addons installed', few: '${count} addons installed', many: '${count} addons installed', other: '${count} addons installed', ), 
 			'common.project_addons.count_one' => '{{count}} addon installed',
 			'common.project_addons.count_other' => '{{count}} addons installed',
-			_ => null,
-		} ?? switch (path) {
 			'common.project_addons.empty' => 'This project has no addons folder. Install addons from the Asset Store or copy them into res://addons.',
 			'common.project_addons.check_updates' => 'Check for updates',
 			'common.project_addons.checking' => 'Checking…',
@@ -4167,6 +4216,8 @@ extension on TranslationsArMa {
 			'settings.landing_projects' => 'المشاريع',
 			'settings.landing_versions' => 'الإصدارات',
 			'settings.landing_news' => 'أخبار Godot',
+			_ => null,
+		} ?? switch (path) {
 			'settings.screen_reader_label' => 'إشعارات قارئ الشاشة',
 			'settings.advanced' => 'متقدمة',
 			'settings.integrations' => 'التطبيقات المتصلة',
@@ -4191,8 +4242,6 @@ extension on TranslationsArMa {
 			'settings.git_pat_save' => 'احفظ الرمز',
 			'settings.git_pat_empty' => 'لم يتم إضافة أي رمز بعد.',
 			'settings.git_pat_remove' => 'أزل الرمز (Token)',
-			_ => null,
-		} ?? switch (path) {
 			'settings.storage_title' => 'التخزين و البحث التلقائي',
 			'settings.behavior_projects_title' => 'المشاريع',
 			'settings.file_watchers_title' => 'مراقب التغييرات',
@@ -4440,6 +4489,7 @@ extension on TranslationsArMa {
 			'settings.cli_tool_title' => 'Command-line tool',
 			'settings.cli_tool_install' => 'Install',
 			'settings.cli_tool_installing' => 'Installing...',
+			'settings.cli_tool_uninstalling' => 'Uninstalling…',
 			'settings.cli_tool_installed_msg' => 'Installed. Open a new terminal, then run: godothub',
 			'settings.cli_tool_uninstalled_msg' => 'Removed. The godothub command is no longer on your PATH.',
 			'settings.git_auth_step_copy' => 'Copy your code',
@@ -4680,6 +4730,8 @@ extension on TranslationsArMa {
 			'versions.mise_missing' => 'mise not found',
 			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
 			'versions.export_templates_installed' => 'Templates',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_missing' => 'No templates',
 			'versions.export_templates_install' => 'Install export templates',
 			'versions.export_templates_remove' => 'Remove export templates',
@@ -4705,8 +4757,6 @@ extension on TranslationsArMa {
 			'versions.export_templates_size_summary' => '~{{download}} download · {{installed}} on disk',
 			'versions.export_templates_download_selected' => 'Download selected',
 			'versions.export_templates_loading_options' => 'Checking this release\'s available templates…',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_options_failed' => 'Couldn\'t load the templates for this release.',
 			'versions.export_templates_available' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: '${count} available template groups', one: '1 available template group', two: '${count} available template groups', few: '${count} available template groups', many: '${count} available template groups', other: '${count} available template groups', ), 
 			'versions.export_templates_available_one' => '1 available template group',

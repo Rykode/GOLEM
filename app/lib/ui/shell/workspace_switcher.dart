@@ -37,10 +37,10 @@ class GhWorkspaceBadge extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: active ? Colors.white.withValues(alpha: 0.15) : theme.raised,
-        border: Border.all(color: active ? Colors.white.withValues(alpha: 0.2) : theme.outline.withValues(alpha: 0.5)),
+        color: active ? theme.onAccent.withValues(alpha: 0.15) : theme.raised,
+        border: Border.all(color: active ? theme.onAccent.withValues(alpha: 0.2) : theme.outline.withValues(alpha: 0.5)),
       ),
-      child: GhIcon(workspaceIcon(workspace.icon), size: theme.space(3), color: active ? Colors.white : theme.muted),
+      child: GhIcon(workspaceIcon(workspace.icon), size: theme.space(3), color: active ? theme.onAccent : theme.muted),
     );
   }
 }

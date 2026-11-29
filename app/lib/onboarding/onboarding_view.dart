@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api.dart';
@@ -37,6 +38,7 @@ import '../ui/feedback/modal_shell.dart';
 import '../ui/feedback/toast.dart';
 import '../ui/overlays/dropdown.dart';
 import '../ui/overlays/menu.dart';
+import '../ui/overlays/popup_registry.dart';
 import '../ui/reusables/dir_list.dart';
 import '../ui/shell/overlay_scroll_area.dart';
 import '../ui/reusables/view_header.dart';
@@ -64,6 +66,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
   final GlobalKey _wordmark = GlobalKey();
   final GlobalKey _preview = GlobalKey();
   final TextEditingController _categoryInput = TextEditingController();
+  final FocusNode _keyFocus = FocusNode(debugLabel: 'OnboardingView keys', skipTraversal: true);
   late final GhTimeline _reveal = GhTimeline(vsync: this);
   late final List<Animation<double>> _revealTracks = [
     _reveal.add(GhTrack(start: 0, duration: 0.7, ease: GhEase.out)),
@@ -108,6 +111,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
   void dispose() {
     _reveal.dispose();
     _categoryInput.dispose();
+    _keyFocus.dispose();
     super.dispose();
   }
 
@@ -118,7 +122,19 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
   void _decideIntro(WorkspacesView view) {
     if (_introDecided || !view.loaded) return;
     _introDecided = true;
-    if (!_introStarted && _intro && !_introFor(view)) setState(() => _intro = false);
+    if (!_introStarted && _intro && !_introFor(view)) {
+      setState(() => _intro = false);
+      _focusKeyScope();
+    }
+  }
+
+  /// Escape-to-go-back needs focus inside this view. Without the welcome intro (a second workspace)
+  /// nothing else puts it there, so take it once the first frame is up.
+  void _focusKeyScope() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final primary = FocusManager.instance.primaryFocus;
+      if (mounted && (primary == null || primary is FocusScopeNode)) _keyFocus.requestFocus();
+    });
   }
 
   void _revealShell() {
@@ -191,7 +207,9 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
   Future<void> _morph() async => _lifted?.morph();
 
   void _finish(bool skip) {
-    _notifier.finish(skip, beforeComplete: skip ? null : _celebrate, afterComplete: skip ? null : _morph).ignore();
+    _notifier
+        .finish(skip, beforeComplete: skip ? null : _celebrate, afterComplete: skip ? null : _morph)
+        .catchError((Object e) => ghToasts.reportError(e));
   }
 
   Workspace? _currentWorkspace(WorkspacesView view) {
@@ -394,51 +412,78 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
       ],
     );
 
-    return ColoredBox(
-      color: theme.base,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TitleBar(isMac: widget.isMac ?? Platform.isMacOS, minimal: true),
-              Expanded(
-                child: AnimatedOpacity(
-                  opacity: _shellFading ? 0 : 1,
-                  duration: motion.gsap(0.4),
-                  curve: GhEase.easeIn,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(theme.space(4), theme.space(2), theme.space(4), theme.space(4)),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: theme.space(4),
-                      children: [
-                        GhPoseTransition(animation: _revealTracks[0], from: _shellFrom, child: aside),
-                        Expanded(
-                          child: GhPoseTransition(animation: _revealTracks[1], from: _shellFrom, child: main),
+    return Shortcuts(
+      shortcuts: {const SingleActivator(LogicalKeyboardKey.escape): const _OnboardingBackIntent()},
+      child: Actions(
+        actions: {
+          _OnboardingBackIntent: _OnboardingBackAction(
+            // Escape goes back only when it can; otherwise it is left for whoever else wants it (a
+            // popup, a text field that is being edited), and the key is not swallowed.
+            canBack: () =>
+                !_intro &&
+                !finishing &&
+                stepIndex > 0 &&
+                !GhPopupRegistry.isMenuOpen &&
+                FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<EditableText>() == null,
+            back: _notifier.goBack,
+          ),
+        },
+        child: Focus(
+          focusNode: _keyFocus,
+          skipTraversal: true,
+          child: ColoredBox(
+            color: theme.base,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TitleBar(isMac: widget.isMac ?? Platform.isMacOS, minimal: true),
+                    Expanded(
+                      child: AnimatedOpacity(
+                        opacity: _shellFading ? 0 : 1,
+                        duration: motion.gsap(0.4),
+                        curve: GhEase.easeIn,
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(theme.space(4), theme.space(2), theme.space(4), theme.space(4)),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: theme.space(4),
+                            children: [
+                              GhPoseTransition(animation: _revealTracks[0], from: _shellFrom, child: aside),
+                              Expanded(
+                                child: GhPoseTransition(animation: _revealTracks[1], from: _shellFrom, child: main),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (_intro)
+                  Positioned.fill(
+                    child: WelcomeIntro(
+                      target: _wordmark,
+                      onLeave: _revealShell,
+                      onDone: () {
+                        if (!mounted) return;
+                        setState(() => _intro = false);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          final primary = FocusManager.instance.primaryFocus;
+                          if (mounted && (primary == null || primary is FocusScopeNode)) _keyFocus.requestFocus();
+                        });
+                      },
+                      targetHidden: (hidden) {
+                        if (mounted) setState(() => _wordmarkHidden = hidden);
+                      },
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-          if (_intro)
-            Positioned.fill(
-              child: WelcomeIntro(
-                target: _wordmark,
-                onLeave: _revealShell,
-                onDone: () {
-                  if (mounted) setState(() => _intro = false);
-                },
-                targetHidden: (hidden) {
-                  if (mounted) setState(() => _wordmarkHidden = hidden);
-                },
-              ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -466,9 +511,15 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.ink)),
+                Text(
+                  title,
+                  style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.ink),
+                ),
                 SizedBox(height: theme.space(0.5)),
-                Text(description, style: theme.text(size: GhTextSize.x2s, color: theme.muted, lineHeight: 1.625)),
+                Text(
+                  description,
+                  style: theme.text(size: GhTextSize.x2s, color: theme.muted, lineHeight: 1.625),
+                ),
               ],
             ),
           ),
@@ -865,7 +916,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
                 if (count != null)
                   Text(
                     '$count',
-                    style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.muted.withValues(alpha: 0.6)),
+                    style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mutedText(0.6)),
                   ),
                 const Spacer(),
                 if (count != null)
@@ -1046,6 +1097,28 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
 
 String _fmt(double value) => value == value.roundToDouble() ? '${value.round()}' : '$value';
 
+class _OnboardingBackIntent extends Intent {
+  const _OnboardingBackIntent();
+}
+
+/// Disabled while going back is not possible, so Shortcuts leaves the Escape key unhandled and
+/// it still reaches whatever else wants it.
+class _OnboardingBackAction extends Action<_OnboardingBackIntent> {
+  _OnboardingBackAction({required this.canBack, required this.back});
+
+  final bool Function() canBack;
+  final VoidCallback back;
+
+  @override
+  bool isEnabled(_OnboardingBackIntent intent) => canBack();
+
+  @override
+  Object? invoke(_OnboardingBackIntent intent) {
+    back();
+    return null;
+  }
+}
+
 class _StepButton extends StatelessWidget {
   const _StepButton({
     super.key,
@@ -1094,7 +1167,7 @@ class _StepButton extends StatelessWidget {
                   borderRadius: BorderRadius.circular(theme.radiusMd),
                 ),
                 child: done
-                    ? GhIcon(GhIcons.check, size: theme.space(3), color: Colors.white)
+                    ? GhIcon(GhIcons.check, size: theme.space(3), color: theme.onAccent)
                     : Text(
                         '${index + 1}',
                         style: theme.text(size: GhTextSize.x3s, weight: GhWeight.bold, color: active ? theme.accentBright : theme.muted),
@@ -1130,7 +1203,7 @@ class _FooterBack extends StatelessWidget {
       key: const ValueKey('onboarding-back'),
       onPressed: onPressed,
       borderRadius: radius,
-      disabledOpacity: 0.5,
+      disabledOpacity: 0.4,
       builder: (context, states) {
         final color = states.active ? theme.ink : theme.muted;
         return GhAnimatedBox(
@@ -1175,25 +1248,25 @@ class _PrimaryFooterButton extends StatelessWidget {
     return GhPressable(
       onPressed: onPressed,
       borderRadius: radius,
-      rippleColor: Colors.white,
+      rippleColor: theme.onAccent,
       disabledOpacity: compact ? 0.5 : 0.6,
       builder: (context, states) => GhAnimatedBox(
         padding: EdgeInsets.symmetric(horizontal: theme.space(compact ? 4 : 6), vertical: theme.space(2.5)),
-        color: states.active ? theme.accentBright : theme.accent,
+        color: states.active ? theme.accentHover : theme.accent,
         borderRadius: radius,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: theme.space(1.5),
           children: [
-            if (leading != null) GhIcon(leading!, size: theme.space(3.5), color: Colors.white),
+            if (leading != null) GhIcon(leading!, size: theme.space(3.5), color: theme.onAccent),
             Text(
               label,
-              style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: Colors.white),
+              style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.onAccent),
             ),
             if (trailing != null)
               Transform.flip(
                 flipX: rtl,
-                child: GhIcon(trailing!, size: theme.space(3.5), color: Colors.white),
+                child: GhIcon(trailing!, size: theme.space(3.5), color: theme.onAccent),
               ),
           ],
         ),
@@ -1231,10 +1304,7 @@ class _TemplateSuggestion extends StatelessWidget {
                 width: theme.space(4),
                 height: theme.space(4),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: theme.accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(theme.radiusMd),
-                ),
+                decoration: BoxDecoration(color: theme.accent.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(theme.radiusMd)),
                 child: GhIcon(GhIcons.copy, size: theme.space(3), color: theme.accentBright),
               ),
               Flexible(
@@ -1296,7 +1366,7 @@ class _ThemeModeSegmented extends StatelessWidget {
               borderRadius: radius,
               builder: (context, states) {
                 final active = value == mode;
-                final fg = active ? Colors.white : (states.highlighted ? theme.ink : theme.muted);
+                final fg = active ? theme.onAccent : (states.highlighted ? theme.ink : theme.muted);
                 return GhAnimatedBox(
                   padding: EdgeInsets.symmetric(horizontal: theme.space(3.5), vertical: theme.space(1.5)),
                   color: active ? theme.accent : (states.highlighted ? theme.raised : Colors.transparent),
@@ -1367,7 +1437,7 @@ class _LanguageDropdown extends StatelessWidget {
               ),
               AnimatedRotation(
                 turns: open ? 0.5 : 0,
-                duration: GhDurations.iconTransform,
+                duration: GhMotion.of(context).css(GhDurations.iconTransform),
                 child: GhIcon(GhIcons.chevronDown, size: theme.space(3), color: theme.muted),
               ),
             ],

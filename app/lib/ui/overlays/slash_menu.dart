@@ -49,7 +49,7 @@ class GhSlashMenu extends StatelessWidget {
             Text(
               title,
               maxLines: 1,
-              style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.6)),
+              style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.mutedText(0.6)),
             ),
             SizedBox(width: theme.space(2)),
             Expanded(child: Container(height: 1, color: theme.outline.withValues(alpha: 0.4))),
@@ -61,7 +61,7 @@ class GhSlashMenu extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: theme.space(2), vertical: theme.space(2)),
           child: Text(
             emptyLabel,
-            style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.7)),
+            style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.7)),
           ),
         )
       else
@@ -77,7 +77,7 @@ class GhSlashMenu extends StatelessWidget {
           padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(2), theme.space(2), theme.space(1)),
           child: Text(
             footer!,
-            style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.6)),
+            style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.6)),
           ),
         ),
     ];

@@ -12,6 +12,7 @@ import '../controls/negative_margin.dart';
 import '../core/interaction.dart';
 import '../core/tooltip.dart';
 import '../core/ui_settings.dart';
+import '../overlays/context_menu.dart';
 import '../overlays/dropdown.dart';
 import '../overlays/menu.dart';
 import 'account_menu.dart';
@@ -43,6 +44,7 @@ class GhSidebarTab {
     required this.label,
     required this.icon,
     this.isNew = false,
+    this.hideable = false,
     this.group,
     this.shortcut,
     this.badge,
@@ -52,6 +54,9 @@ class GhSidebarTab {
   final String label;
   final FaIconData icon;
   final bool isNew;
+
+  /// Whether the tab's right-click menu offers to hide it (and its view).
+  final bool hideable;
   final GhSidebarGroup? group;
   final int? shortcut;
   final int? badge;
@@ -89,6 +94,8 @@ class GhSidebar extends StatefulWidget {
     this.onSeenNewTabsChanged,
     this.initialClosedGroups = const [],
     this.onClosedGroupsChanged,
+    this.onHideTab,
+    this.onCustomizeTabs,
     this.onSettingsClick,
     this.accountMenuBuilder,
     this.isMac,
@@ -124,6 +131,8 @@ class GhSidebar extends StatefulWidget {
   final ValueChanged<List<String>>? onSeenNewTabsChanged;
   final List<String> initialClosedGroups;
   final ValueChanged<List<String>>? onClosedGroupsChanged;
+  final ValueChanged<String>? onHideTab;
+  final VoidCallback? onCustomizeTabs;
   final VoidCallback? onSettingsClick;
   final GhAccountMenuBuilder? accountMenuBuilder;
   final bool? isMac;
@@ -209,6 +218,68 @@ class _GhSidebarState extends State<GhSidebar> {
 
   void _toggleGroup(String id) =>
       _saveClosedGroups(_closedGroups.contains(id) ? _closedGroups.where((g) => g != id).toList() : [..._closedGroups, id]);
+
+  void _setAllGroups({required bool open}) =>
+      _saveClosedGroups(open ? const [] : [for (final group in _groups()) if (group.group != null) group.id]);
+
+  /// The right-click menu of a tab or group header: hide the tab, fold the group or every group, fold the
+  /// sidebar, and a shortcut to the settings that bring hidden tabs back.
+  List<GhMenuItem> _contextMenu({GhSidebarTab? tab, GhSidebarGroup? group}) {
+    final tr = context.tr.common;
+    group ??= tab?.group;
+    final hide = widget.onHideTab;
+    final customize = widget.onCustomizeTabs;
+    final groups = [
+      for (final entry in _groups())
+        if (entry.group != null) entry,
+    ];
+    final anyOpen = groups.any((entry) => !_closedGroups.contains(entry.id));
+    final sections = <List<GhMenuItem>>[
+      [
+        if (tab != null && tab.hideable && hide != null)
+          GhMenuItem(id: 'hide-tab', label: tr.hide_tab.args({'name': tab.label}), icon: GhIcons.eyeSlash, onSelected: () => hide(tab.id)),
+      ],
+      [
+        if (!_collapsed && group != null)
+          GhMenuItem(
+            id: 'toggle-group',
+            label: _closedGroups.contains(group.id) ? tr.expand_group.args({'name': group.label}) : tr.collapse_group.args({'name': group.label}),
+            icon: _closedGroups.contains(group.id) ? GhIcons.chevronDown : GhIcons.chevronUp,
+            onSelected: () => _toggleGroup(group!.id),
+          ),
+        if (!_collapsed && groups.length > 1)
+          GhMenuItem(
+            id: 'toggle-all-groups',
+            label: anyOpen ? tr.collapse_all_groups : tr.expand_all_groups,
+            icon: anyOpen ? GhIcons.chevronUp : GhIcons.chevronDown,
+            onSelected: () => _setAllGroups(open: !anyOpen),
+          ),
+      ],
+      [
+        GhMenuItem(
+          id: 'toggle-sidebar',
+          label: _collapsed ? (widget.expandLabel ?? tr.expand_sidebar) : (widget.collapseLabel ?? tr.collapse_sidebar),
+          // Points the way the sidebar moves: toward its own edge to fold, away from it to open.
+          icon: _collapsed == (Directionality.of(context) == TextDirection.rtl) ? GhIcons.chevronLeft : GhIcons.chevronRight,
+          onSelected: _toggleCollapsed,
+        ),
+        if (customize != null) GhMenuItem(id: 'customize-tabs', label: tr.customize_tabs, icon: GhIcons.gear, onSelected: customize),
+      ],
+    ].where((section) => section.isNotEmpty).toList();
+    return [
+      for (var i = 0; i < sections.length; i++)
+        for (var j = 0; j < sections[i].length; j++)
+          j == sections[i].length - 1 && i < sections.length - 1 ? _withDivider(sections[i][j]) : sections[i][j],
+    ];
+  }
+
+  GhMenuItem _withDivider(GhMenuItem item) => GhMenuItem(
+    id: item.id,
+    label: item.label,
+    icon: item.icon,
+    onSelected: item.onSelected,
+    dividerAfter: true,
+  );
 
   void _markTabSeen(String id) {
     if (_seenNew.contains(id)) {
@@ -545,12 +616,18 @@ class _GhSidebarState extends State<GhSidebar> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        GhSidebarGroupHeader(
-          group: group.group!,
-          open: open,
-          activeLabel: activeInGroup?.label,
-          badge: groupBadge,
-          onPressed: () => _toggleGroup(group.id),
+        GhContextMenuArea(
+          compact: true,
+          header: const _MenuTitle(),
+          label: group.group!.label,
+          items: () => _contextMenu(group: group.group),
+          child: GhSidebarGroupHeader(
+            group: group.group!,
+            open: open,
+            activeLabel: activeInGroup?.label,
+            badge: groupBadge,
+            onPressed: () => _toggleGroup(group.id),
+          ),
         ),
         GhDisclosure(
           open: open,
@@ -593,8 +670,12 @@ class _GhSidebarState extends State<GhSidebar> {
       onPressed: onMenuToggle ?? () => _pressTab(tab),
       sharedTag: _sharedTag,
     );
+    // The account and settings buttons at the bottom are not tabs, so they get no tab menu.
+    Widget menu(Widget child) => chrome
+        ? child
+        : GhContextMenuArea(compact: true, header: const _MenuTitle(), label: tab.label, items: () => _contextMenu(tab: tab), child: child);
     if (!collapsedView) {
-      return button;
+      return menu(button);
     }
     final tooltip = GhTooltip(
       side: GhSide.right,
@@ -602,7 +683,7 @@ class _GhSidebarState extends State<GhSidebar> {
       content: shortcut == null ? null : _TooltipWithShortcut(label: tab.label, shortcut: shortcut),
       child: button,
     );
-    return layout == GhSidebarTabLayout.square ? _unclamped(tooltip) : tooltip;
+    return menu(layout == GhSidebarTabLayout.square ? _unclamped(tooltip) : tooltip);
   }
 
   Widget _unclamped(Widget child) => OverflowBox(fit: OverflowBoxFit.deferToChild, maxWidth: double.infinity, child: child);
@@ -697,6 +778,26 @@ class _GhSidebarState extends State<GhSidebar> {
   }
 }
 
+/// The "Context Menu" title at the top of the sidebar menus, in the same extra-bold, tightly tracked style as the title bar.
+class _MenuTitle extends StatelessWidget {
+  const _MenuTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1), theme.space(2), theme.space(0.5) + 6),
+      child: Text(
+        'The Menu',
+        maxLines: 1,
+        style: theme
+            .text(size: GhTextSize.sm, weight: FontWeight.w800, color: theme.ink.withValues(alpha: 0.5), lineHeight: 1)
+            .copyWith(letterSpacing: -0.3),
+      ),
+    );
+  }
+}
+
 class _TooltipWithShortcut extends StatelessWidget {
   const _TooltipWithShortcut({required this.label, required this.shortcut});
 
@@ -739,7 +840,7 @@ class _Kbd extends StatelessWidget {
         label,
         maxLines: 1,
         softWrap: false,
-        style: theme.text(size: GhTextSize.x4s, mono: true, color: theme.muted.withValues(alpha: 0.7), lineHeight: 1.25 / 0.875),
+        style: theme.text(size: GhTextSize.x4s, mono: true, color: theme.mutedText(0.7), lineHeight: 1.25 / 0.875),
       ),
     );
   }
@@ -766,7 +867,7 @@ class _CountBadge extends StatelessWidget {
         maxLines: 1,
         softWrap: false,
         style: theme
-            .text(size: small ? GhTextSize.x4s : GhTextSize.x3s, weight: GhWeight.semibold, color: Colors.white, lineHeight: 1)
+            .text(size: small ? GhTextSize.x4s : GhTextSize.x3s, weight: GhWeight.semibold, color: theme.onAccent, lineHeight: 1)
             .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
       ),
     );
@@ -788,7 +889,7 @@ class _NewBadge extends StatelessWidget {
         label,
         maxLines: 1,
         softWrap: false,
-        style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: Colors.white, lineHeight: 1),
+        style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.onAccent, lineHeight: 1),
       ),
     );
   }
@@ -875,7 +976,7 @@ class GhSidebarTabButton extends StatelessWidget {
         trailing.add(
           AnimatedOpacity(
             opacity: states.hovered || states.focused ? 1 : 0,
-            duration: motion.css(const Duration(milliseconds: 200)),
+            duration: motion.css(GhDurations.color),
             curve: GhCurves.outExpo,
             child: _Kbd(label: shortcut!),
           ),
@@ -1054,13 +1155,40 @@ class _CollapseButton extends StatelessWidget {
     if (!collapsed) {
       return button;
     }
-    return IgnorePointer(
-      ignoring: !revealed,
-      child: AnimatedOpacity(
-        opacity: revealed ? 1 : 0,
-        duration: motion.css(GhDurations.interactive),
-        curve: GhCurves.outExpo,
-        child: button,
+    return _RevealOnFocus(revealed: revealed, child: button);
+  }
+}
+
+/// Fades its child in while [revealed] (the sidebar is hovered) or while focus is inside it, so the
+/// collapsed sidebar's expand button never takes keyboard focus while invisible.
+class _RevealOnFocus extends StatefulWidget {
+  const _RevealOnFocus({required this.revealed, required this.child});
+
+  final bool revealed;
+  final Widget child;
+
+  @override
+  State<_RevealOnFocus> createState() => _RevealOnFocusState();
+}
+
+class _RevealOnFocusState extends State<_RevealOnFocus> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = widget.revealed || _focused;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (value) => setState(() => _focused = value),
+      child: IgnorePointer(
+        ignoring: !visible,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: GhMotion.of(context).css(GhDurations.interactive),
+          curve: GhCurves.outExpo,
+          child: widget.child,
+        ),
       ),
     );
   }

@@ -73,7 +73,7 @@ class _GhSegmentedState extends State<GhSegmented> {
                           size: GhTextSize.xs,
                           weight: GhWeight.medium,
                           mono: option.mono,
-                          color: active ? Colors.white : (states.highlighted ? theme.ink : theme.muted),
+                          color: active ? theme.onAccent : (states.highlighted ? theme.ink : theme.muted),
                         ),
                       ),
                     ),

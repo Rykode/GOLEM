@@ -109,6 +109,7 @@ class TitleBarButton extends StatefulWidget {
     this.semanticLabel,
     this.expanded,
     this.ripple = true,
+    this.press = true,
     this.borderRadius,
   });
 
@@ -118,6 +119,7 @@ class TitleBarButton extends StatefulWidget {
   final String? semanticLabel;
   final bool? expanded;
   final bool ripple;
+  final bool press;
   final BorderRadius? borderRadius;
 
   @override
@@ -161,6 +163,7 @@ class _TitleBarButtonState extends State<TitleBarButton> {
         child: GhPressMotion(
           enabled: enabled,
           ripple: widget.ripple,
+          press: widget.press,
           borderRadius: widget.borderRadius ?? BorderRadius.circular(TitleBarTokens.of(context).itemRadius),
           pulse: _pulse,
           child: widget.semanticLabel == null
@@ -194,6 +197,8 @@ class TitleBarIconButton extends StatelessWidget {
     this.tooltip,
     this.semanticLabel,
     this.expanded,
+    this.pressMotion = true,
+    this.ripple = true,
   });
 
   final FaIconData icon;
@@ -209,6 +214,8 @@ class TitleBarIconButton extends StatelessWidget {
   final String? tooltip;
   final String? semanticLabel;
   final bool? expanded;
+  final bool pressMotion;
+  final bool ripple;
 
   @override
   Widget build(BuildContext context) {
@@ -218,6 +225,8 @@ class TitleBarIconButton extends StatelessWidget {
       tooltip: tooltip,
       semanticLabel: semanticLabel,
       expanded: expanded,
+      press: pressMotion,
+      ripple: ripple,
       borderRadius: BorderRadius.circular(radius ?? tokens.itemRadius),
       builder: (context, hovered) => Container(
         width: width,

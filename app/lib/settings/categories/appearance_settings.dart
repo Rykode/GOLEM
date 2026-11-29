@@ -382,7 +382,7 @@ class _PresetGroupButton extends StatelessWidget {
               if (count != null)
                 Text(
                   '$count',
-                  style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.muted.withValues(alpha: 0.6)),
+                  style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mutedText(0.6)),
                 ),
               const Spacer(),
               if (selected)

@@ -82,7 +82,7 @@ class CreditsSettings extends ConsumerWidget {
               ),
               GhPressable(
                 onPressed: () =>
-                    OpenerApi.openUrl(creditsDeveloperUrl).catchError((Object e) => ghToasts.pushToast(GhToastType.error, '$e')),
+                    OpenerApi.openUrl(creditsDeveloperUrl).catchError((Object e) => ghToasts.reportError(e)),
                 borderRadius: radius,
                 builder: (context, states) => GhAnimatedBox(
                   borderRadius: radius,

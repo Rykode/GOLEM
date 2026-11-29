@@ -138,11 +138,11 @@ class _DiffViewerModalState extends State<DiffViewerModal> {
                   if (!_loading && !empty) ...[
                     Text(
                       '+${counts.adds}',
-                      style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, mono: true, color: theme.mint),
+                      style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, mono: true, color: theme.mintText),
                     ),
                     Text(
                       '-${counts.dels}',
-                      style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, mono: true, color: theme.danger),
+                      style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, mono: true, color: theme.dangerText),
                     ),
                   ],
                 ],

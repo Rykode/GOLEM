@@ -461,7 +461,7 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
                       padding: EdgeInsets.only(top: theme.space(0.5)),
                       child: Text(
                         _tv('export_templates_orphans_desc'),
-                        style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.8)),
+                        style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.8)),
                       ),
                     ),
                   ],
@@ -755,7 +755,7 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
               ),
               Text(
                 '$count',
-                style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.muted.withValues(alpha: 0.6)),
+                style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mutedText(0.6)),
               ),
             ],
           );

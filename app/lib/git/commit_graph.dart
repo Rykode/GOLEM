@@ -78,7 +78,7 @@ class _CommitGraphState extends State<CommitGraph> {
         padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(2.5)),
         child: Text(
           ghTr('git:no_commits_found'),
-          style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.5)),
+          style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.5)),
         ),
       );
     }

@@ -168,11 +168,12 @@ class _BulkTagModalState extends State<BulkTagModal> {
                           ),
                           Text(
                             '$count/${_projects.length}',
-                            style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+                            style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.5)),
                           ),
                           GhPressable(
                             onPressed: () => _removeTag(tag),
                             semanticLabel: tr.remove_tag.args({'tag': tag}),
+                            tooltip: tr.remove_tag.args({'tag': tag}),
                             borderRadius: BorderRadius.circular(theme.rem(0.25)),
                             builder: (context, states) => GhAnimatedBox(
                               color: states.active ? theme.danger.withValues(alpha: 0.1) : theme.danger.withValues(alpha: 0),

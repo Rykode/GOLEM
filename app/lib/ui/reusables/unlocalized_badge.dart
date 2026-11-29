@@ -37,7 +37,7 @@ class GhUnlocalizedBadge extends StatelessWidget {
       ),
       child: Text(
         'UNLOCALIZED',
-        style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.amber, letterSpacingEm: 0.025),
+        style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.amberText, letterSpacingEm: 0.025),
       ),
     );
   }

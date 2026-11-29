@@ -540,7 +540,7 @@ class _CheckForUpdatesModalState extends ConsumerState<CheckForUpdatesModal> {
           decoration: BoxDecoration(color: theme.amber.withValues(alpha: 0.15), borderRadius: radius),
           child: Text(
             'PREVIEW',
-            style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.amber, letterSpacingEm: 0.05),
+            style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.amberText, letterSpacingEm: 0.05),
           ),
         ),
         for (final s in UpdateStateType.values)
@@ -1006,7 +1006,7 @@ class _CheckForUpdatesModalState extends ConsumerState<CheckForUpdatesModal> {
               GhIcon(GhIcons.lock, size: theme.space(3.5), color: theme.mint),
               Text(
                 ghTr('check_updates_signature_verified'),
-                style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.mint),
+                style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.mintText),
               ),
             ],
           ),

@@ -57,6 +57,9 @@ class ProjectsNotifier extends ApiDataNotifier<List<Project>> {
   bool get keepsError => true;
 
   @override
+  bool get keepsDataOnError => true;
+
+  @override
   Future<List<Project>> fetch() async {
     final list = await ProjectsApi.list();
     _refreshTrayMenu();

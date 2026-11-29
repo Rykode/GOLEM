@@ -318,15 +318,15 @@ class _ReleaseNotesDraftModalState extends State<ReleaseNotesDraftModal> {
                     onPressed: _loading || _from.isEmpty || _to.isEmpty ? null : _generate,
                     semanticLabel: ghTr('changelog_draft_generate'),
                     disabledOpacity: 0.4,
-                    rippleColor: Colors.white,
+                    rippleColor: theme.onAccent,
                     borderRadius: BorderRadius.circular(theme.radiusItem),
                     builder: (context, states) {
-                      Widget glyph = GhIcon(GhIcons.refresh, size: theme.space(3.5), color: Colors.white);
-                      if (_loading) glyph = GhSpinnerIcon(color: Colors.white);
+                      Widget glyph = GhIcon(GhIcons.refresh, size: theme.space(3.5), color: theme.onAccent);
+                      if (_loading) glyph = GhSpinnerIcon(color: theme.onAccent);
                       return GhAnimatedBox(
                         width: theme.space(9),
                         height: theme.space(9),
-                        color: states.active ? theme.accentBright : theme.accent,
+                        color: states.active ? theme.accentHover : theme.accent,
                         borderRadius: BorderRadius.circular(theme.radiusItem),
                         alignment: Alignment.center,
                         child: glyph,
@@ -352,7 +352,7 @@ class _ReleaseNotesDraftModalState extends State<ReleaseNotesDraftModal> {
                         '${draft.from} → ${draft.to}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.muted.withValues(alpha: 0.6)),
+                        style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.mutedText(0.6)),
                       ),
                     ),
                   ],
@@ -373,7 +373,7 @@ class _ReleaseNotesDraftModalState extends State<ReleaseNotesDraftModal> {
                             ghTr('changelog_draft_none'),
                             textAlign: TextAlign.center,
                             style: theme
-                                .text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.7))
+                                .text(size: GhTextSize.xs, color: theme.mutedText(0.7))
                                 .copyWith(fontStyle: FontStyle.italic),
                           ),
                         ),
@@ -387,7 +387,7 @@ class _ReleaseNotesDraftModalState extends State<ReleaseNotesDraftModal> {
                             if (row.hash != null)
                               Text(
                                 row.hash!,
-                                style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.5)),
+                                style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.5)),
                               ),
                           ],
                         ),
@@ -410,7 +410,7 @@ class _ReleaseNotesDraftModalState extends State<ReleaseNotesDraftModal> {
                         padding: EdgeInsets.only(bottom: theme.space(0.5)),
                         child: Text(
                           ghTr('skipped'),
-                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.7)),
+                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.mutedText(0.7)),
                         ),
                       ),
                       for (var i = 0; i < draft.skipped.length; i++)
@@ -425,19 +425,19 @@ class _ReleaseNotesDraftModalState extends State<ReleaseNotesDraftModal> {
                             ),
                             Text(
                               draft.skipped[i].hash,
-                              style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.7)),
+                              style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.7)),
                             ),
                             Expanded(
                               child: Text(
                                 draft.skipped[i].subject,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: theme.text(size: GhTextSize.x2s, color: theme.muted.withValues(alpha: 0.7)),
+                                style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
                               ),
                             ),
                             Text(
                               draft.skipped[i].reason.toUpperCase(),
-                              style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.4), letterSpacingEm: 0.025),
+                              style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.4), letterSpacingEm: 0.025),
                             ),
                           ],
                         ),

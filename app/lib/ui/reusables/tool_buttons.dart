@@ -295,7 +295,7 @@ class _GhScanButtonState extends State<GhScanButton> {
               GhScanPhase.idle => (hover ? theme.raised : theme.overlay, hover ? theme.ink : theme.muted),
               GhScanPhase.done => (theme.mint, theme.overlay),
               GhScanPhase.error => (theme.danger, theme.overlay),
-              GhScanPhase.scanning => (theme.accent, Colors.white),
+              GhScanPhase.scanning => (theme.accent, theme.onAccent),
             };
             return GhAnimatedBox(
               width: theme.space(10),

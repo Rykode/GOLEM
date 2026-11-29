@@ -435,7 +435,12 @@ class GhDndScopeState extends State<GhDndScope> with TickerProviderStateMixin {
     _stop();
     GhDndScope.lastDropAt = DateTime.now().millisecondsSinceEpoch.toDouble();
     model._setDropping(active);
-    final result = widget.onDragEnd(active, over);
+    FutureOr<void> result;
+    try {
+      result = widget.onDragEnd(active, over);
+    } catch (_) {
+      result = null;
+    }
     model._set(clear: true);
     _animateDrop(active, from);
     if (result is Future) {
@@ -902,7 +907,7 @@ class GhDragLiftOverlay extends StatelessWidget {
               ),
               child: Text(
                 '$count',
-                style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: Colors.white),
+                style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: ghOnColor(theme.accentBright)),
               ),
             ),
           ),

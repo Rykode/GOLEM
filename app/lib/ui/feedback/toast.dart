@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../i18n/i18n.dart';
+
 enum GhToastType { success, error, info }
 
 @immutable
@@ -60,7 +62,7 @@ class GhToastStore {
       Exception() || Error() => _errorMessage(error),
       _ => '',
     };
-    pushToast(GhToastType.error, message.isNotEmpty ? message : 'Something went wrong', ttlMs: errorTtlMs);
+    pushToast(GhToastType.error, message.isNotEmpty ? message : ghTr('app_error_title'), ttlMs: errorTtlMs);
   }
 
   String _errorMessage(Object? error) {

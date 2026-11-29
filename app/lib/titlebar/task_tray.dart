@@ -195,7 +195,7 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
                       decoration: BoxDecoration(color: tokens.amber, shape: BoxShape.circle),
                       child: Text(
                         count > 9 ? '9+' : '$count',
-                        style: TextStyle(fontSize: TbFontSize.x4s, fontWeight: FontWeight.w700, height: 1, color: Colors.white),
+                        style: TextStyle(fontSize: TbFontSize.x4s, fontWeight: FontWeight.w700, height: 1, color: ghOnColor(tokens.amber)),
                       ),
                     ),
                   ),

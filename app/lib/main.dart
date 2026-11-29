@@ -56,10 +56,14 @@ Future<void> main() async {
       ? await core.startCore()
       : await core.startCoreIn(dataDir: dataOverride, configDir: dataOverride, cacheDir: '$dataOverride/cache');
   final current = await settings.getSettings();
+  // The window (saved bounds, title, decorations) does not depend on the prefs or the locale, so it
+  // starts while they load instead of after them.
+  final windowStart = AppWindow.start(title: title, useOsDecorations: current.useOsDecorations);
+  windowStart.ignore(); // awaited below; this only keeps a failure from being reported twice
   await UiPrefsStore.instance.load();
   await GhI18n.init(settingsLanguage: current.language, settingsRtlLayout: current.rtlLayout);
   warmUpFonts(languageCode: GhI18n.instance.locale.flutterLocale.languageCode);
-  final window = await AppWindow.start(title: title, useOsDecorations: current.useOsDecorations);
+  final window = await windowStart;
   final tray = await TrayController.start(tooltip: title).catchError((Object _) => null);
   tray?.minimizeToTray = current.minimizeToTray;
   runApp(

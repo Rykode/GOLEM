@@ -269,11 +269,23 @@ pub async fn check_addon_updates(app: AppHandle, id: String) -> Result<Vec<Addon
     Ok(updates)
 }
 
-fn restore(backup: &Path, target: &Path) {
+fn restore(backup: &Path, target: &Path) -> Result<(), String> {
     if target.exists() {
-        let _ = crate::templates::remove_dir_force(target);
+        crate::templates::remove_dir_force(target).map_err(|e| e.to_string())?;
     }
-    let _ = fs::rename(backup, target);
+    fs::rename(backup, target).map_err(|e| e.to_string())
+}
+
+/// Appends how the old addon fared once a failed update was rolled back, so the message
+/// never claims the old version was kept when it was not.
+fn rolled_back(failure: String, restored: Result<(), String>, backup: &Path) -> String {
+    match restored {
+        Ok(()) => format!("{failure}, so the old version was kept"),
+        Err(e) => format!(
+            "{failure}. The old version could not be put back ({e}); it is still at {}",
+            backup.display()
+        ),
+    }
 }
 
 pub async fn update_project_addon(
@@ -295,7 +307,9 @@ pub async fn update_project_addon(
     }
     let backup = dir.join("addons").join(format!(".{folder}.godothub-update"));
     if backup.exists() {
-        crate::templates::remove_dir_force(&backup).map_err(|e| e.to_string())?;
+        return Err(format!(
+            "A previous update of this addon was interrupted. Its old version is still in addons/.{folder}.godothub-update; restore or remove that folder first"
+        ));
     }
     fs::rename(&target, &backup).map_err(|e| format!("Could not move the old addon aside: {e}"))?;
     let installed = crate::asset_library::install_asset(app.clone(), asset_id, Some(id), None).await;
@@ -307,12 +321,15 @@ pub async fn update_project_addon(
             Ok(())
         }
         Ok(_) => {
-            restore(&backup, &target);
-            Err(format!("The new download does not contain addons/{folder}, so the old version was kept"))
+            let restored = restore(&backup, &target);
+            Err(rolled_back(format!("The new download does not contain addons/{folder}"), restored, &backup))
         }
         Err(error) => {
-            restore(&backup, &target);
-            Err(error)
+            let restored = restore(&backup, &target);
+            Err(match restored {
+                Ok(()) => error,
+                Err(_) => rolled_back(error, restored, &backup),
+            })
         }
     }
 }

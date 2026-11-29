@@ -12,6 +12,7 @@ import '../../state/settings.dart';
 import '../../state/shell_signals.dart';
 import '../../state/workspaces.dart';
 import '../../ui/core/i18n.dart';
+import '../settings_parts.dart' show settingsErrorText;
 import 'settings_buttons.dart';
 
 String _ts(String key, {num? count, Map<String, Object?> args = const {}}) => ghTr('settings:$key', count: count, args: args);
@@ -55,7 +56,7 @@ class _DataSettingsState extends ConsumerState<DataSettings> {
     try {
       message = await action();
     } catch (e) {
-      message = '$e';
+      message = settingsErrorText(e);
     }
     if (mounted) setState(() => set(null, message));
   }

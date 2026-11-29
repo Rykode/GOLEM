@@ -62,10 +62,10 @@ class GhOutlineAction extends StatelessWidget {
       semanticLabel: semanticLabel ?? label,
       tooltip: tooltip,
       borderRadius: radius,
-      rippleColor: primary ? Colors.white : null,
+      rippleColor: primary ? theme.onAccent : null,
       builder: (context, states) {
         final hover = states.active;
-        final foreground = primary ? Colors.white : theme.ink;
+        final foreground = primary ? theme.onAccent : theme.ink;
         Widget? leading;
         if (busy) {
           leading = GhSpinnerIcon(size: iconSize, color: foreground);
@@ -74,7 +74,7 @@ class GhOutlineAction extends StatelessWidget {
           if (spinIcon) leading = GhSpinning(child: leading);
         }
         return GhAnimatedBox(
-          color: primary ? (hover ? theme.accentBright : theme.accent) : (hover ? theme.overlay : theme.raised),
+          color: primary ? (hover ? theme.accentHover : theme.accent) : (hover ? theme.overlay : theme.raised),
           borderRadius: radius,
           border: Border.all(color: primary ? theme.accentDim : (hover ? theme.accentDim : theme.line)),
           padding: EdgeInsets.symmetric(horizontal: theme.space(primary ? 4 : 3), vertical: theme.space(2)),
@@ -129,7 +129,7 @@ class GhFieldLabel extends StatelessWidget {
             if (optional != null)
               TextSpan(
                 text: ' $optional',
-                style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.6)),
+                style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.6)),
               ),
           ],
         ),
@@ -316,13 +316,13 @@ class GhBusyButton extends StatelessWidget {
       onPressed: onPressed,
       autofocus: autofocus,
       borderRadius: radius,
-      disabledOpacity: danger ? 0.4 : 0.5,
+      disabledOpacity: 0.4,
       disabledCursor: SystemMouseCursors.forbidden,
-      rippleColor: Colors.white,
+      rippleColor: danger ? theme.onDanger : theme.onAccent,
       builder: (context, states) => GhAnimatedBox(
         color: danger
-            ? Color.lerp(theme.danger, Colors.white, states.active ? 0.1 : 0)!
-            : (states.active ? theme.accentBright : theme.accent),
+            ? (states.active ? theme.dangerHover : theme.danger)
+            : (states.active ? theme.accentHover : theme.accent),
         borderRadius: radius,
         padding: EdgeInsets.symmetric(horizontal: theme.space(paddingX), vertical: theme.space(2.5)),
         child: Row(
@@ -330,15 +330,15 @@ class GhBusyButton extends StatelessWidget {
           spacing: theme.space(2),
           children: [
             if (busy)
-              const GhSpinnerIcon(color: Colors.white)
+              GhSpinnerIcon(color: danger ? theme.onDanger : theme.onAccent)
             else if (icon != null)
-              GhIcon(icon!, size: theme.space(3.5), color: Colors.white),
+              GhIcon(icon!, size: theme.space(3.5), color: danger ? theme.onDanger : theme.onAccent),
             Flexible(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: Colors.white),
+                style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: danger ? theme.onDanger : theme.onAccent),
               ),
             ),
           ],

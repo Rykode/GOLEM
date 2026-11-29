@@ -92,9 +92,21 @@ fn clean_known_issues(issues: Vec<String>) -> Vec<String> {
         .collect()
 }
 
+/// When an entry belongs in the list. An entry written by hand may have no `created_at`; it then falls back
+/// to its release date, so it is not listed as the oldest entry of all.
+fn sort_time(entry: &ChangelogEntry) -> i64 {
+    if entry.created_at > 0 {
+        return entry.created_at;
+    }
+    chrono::NaiveDate::parse_from_str(entry.date.trim(), "%Y-%m-%d")
+        .ok()
+        .and_then(|date| date.and_hms_opt(0, 0, 0))
+        .map_or(0, |time| time.and_utc().timestamp())
+}
+
 pub fn list_changelog_entries() -> Vec<ChangelogEntry> {
     let mut entries = read_entries();
-    entries.sort_by_key(|b| std::cmp::Reverse(b.created_at));
+    entries.sort_by_key(|entry| std::cmp::Reverse(sort_time(entry)));
     entries
 }
 
@@ -487,6 +499,28 @@ mod tests {
         tags.dedup();
         assert_eq!(ids.len(), entries.len());
         assert_eq!(tags.len(), entries.len());
+    }
+
+    #[test]
+    fn entries_without_created_at_are_listed_by_their_date() {
+        let mut old = entry("old", "v1.6.3");
+        old.created_at = 1_795_388_520; // 2026-11-22
+        let mut newer = entry("newer", "v1.6.4");
+        newer.date = "2026-11-27".into();
+        let mut newest = entry("newest", "v1.6.5");
+        newest.date = "2026-12-05".into();
+        let undated = entry("undated", "v0.0.1");
+        let mut entries = vec![undated, old, newest, newer];
+        entries.sort_by_key(|e| std::cmp::Reverse(sort_time(e)));
+        let order: Vec<&str> = entries.iter().map(|e| e.id.as_str()).collect();
+        assert_eq!(order, ["newest", "newer", "old", "undated"]);
+    }
+
+    #[test]
+    fn every_changelog_file_has_a_place_in_the_list() {
+        for entry in read_entries() {
+            assert!(sort_time(&entry) > 0, "{} has neither created_at nor a valid date", entry.version);
+        }
     }
 
     #[test]

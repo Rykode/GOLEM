@@ -430,7 +430,7 @@ class _AssetDetailModalState extends ConsumerState<AssetDetailModal> {
         children: [
           Text(
             ghTr('asset_installed_in'),
-            style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.mint),
+            style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.mintText),
           ),
           for (final install in installs)
             Row(

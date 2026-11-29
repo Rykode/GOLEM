@@ -115,7 +115,7 @@ class _WorkspaceEditModalState extends State<WorkspaceEditModal> {
           label: tr.save,
           variant: GhButtonVariant.primary,
           paddingX: 5,
-          disabledOpacity: 0.5,
+          disabledOpacity: 0.4,
         ),
       ),
       child: Padding(

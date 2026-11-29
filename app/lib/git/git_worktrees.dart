@@ -187,7 +187,7 @@ class _GitWorktreesState extends State<GitWorktrees> {
                     if (wt.isMain)
                       Text(
                         ghTr('git:worktree_main'),
-                        style: theme.text(size: GhTextSize.x4s, color: theme.muted.withValues(alpha: 0.7)),
+                        style: theme.text(size: GhTextSize.x4s, color: theme.mutedText(0.7)),
                       ),
                     GhTooltip(
                       message: clean,
@@ -212,7 +212,7 @@ class _GitWorktreesState extends State<GitWorktrees> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textDirection: TextDirection.ltr,
-                    style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.6)),
+                    style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.6)),
                   ),
                 ),
               ],
@@ -296,7 +296,7 @@ class _GitWorktreesState extends State<GitWorktrees> {
         else if (_error == null && _worktrees.isEmpty)
           Padding(
             padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(3)),
-            child: Text(ghTr('git:no_worktrees'), style: muted.copyWith(color: theme.muted.withValues(alpha: 0.7))),
+            child: Text(ghTr('git:no_worktrees'), style: muted.copyWith(color: theme.mutedText(0.7))),
           )
         else
           for (final wt in _worktrees) _row(theme, wt),
@@ -309,7 +309,7 @@ class _GitWorktreesState extends State<GitWorktrees> {
               children: [
                 Text(
                   ghTr('git:worktrees_load_error'),
-                  style: theme.text(size: GhTextSize.x2s, color: theme.danger),
+                  style: theme.text(size: GhTextSize.x2s, color: theme.dangerText),
                 ),
                 Padding(
                   padding: EdgeInsets.only(top: theme.space(1)),
@@ -545,7 +545,7 @@ class _RemoveWorktreeModalState extends State<RemoveWorktreeModal> {
                       padding: EdgeInsets.only(bottom: theme.space(3)),
                       child: Text(
                         ghTr('git:worktree_discard_warning'),
-                        style: theme.text(size: GhTextSize.xs, color: theme.danger, lineHeight: 1.625),
+                        style: theme.text(size: GhTextSize.xs, color: theme.dangerText, lineHeight: 1.625),
                       ),
                     ),
                     GhCheckbox(
@@ -561,7 +561,7 @@ class _RemoveWorktreeModalState extends State<RemoveWorktreeModal> {
             if (_error != null)
               Text(
                 _error!,
-                style: theme.text(size: GhTextSize.xs, color: theme.danger),
+                style: theme.text(size: GhTextSize.xs, color: theme.dangerText),
               ),
           ],
         ),

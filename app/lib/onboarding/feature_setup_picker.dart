@@ -173,7 +173,7 @@ class _FeatureSetupPickerState extends State<FeatureSetupPicker> {
     padding: EdgeInsets.symmetric(horizontal: theme.space(1)),
     child: Text(
       text,
-      style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.8)),
+      style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.mutedText(0.8)),
     ),
   );
 
@@ -279,7 +279,7 @@ class _RadioDot extends StatelessWidget {
         color: active ? theme.accent : null,
         border: Border.all(color: active ? theme.accent : theme.outline.withValues(alpha: 0.6)),
       ),
-      child: active ? GhIcon(GhIcons.check, size: theme.space(2.5), color: Colors.white) : null,
+      child: active ? GhIcon(GhIcons.check, size: theme.space(2.5), color: theme.onAccent) : null,
     );
   }
 }

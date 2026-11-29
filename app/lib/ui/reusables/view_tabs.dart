@@ -25,7 +25,7 @@ class GhViewTabs extends StatelessWidget {
         selected: active,
         semanticLabel: tab.label,
         builder: (context, states) {
-          final color = active ? Colors.white : (states.active ? theme.ink : theme.muted);
+          final color = active ? theme.onAccent : (states.active ? theme.ink : theme.muted);
           return GhAnimatedBox(
             color: active ? theme.accent : (states.active ? theme.raised : theme.raised.withValues(alpha: 0)),
             borderRadius: radius,

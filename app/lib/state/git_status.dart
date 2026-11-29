@@ -13,6 +13,10 @@ const Duration gitStatusPollInterval = Duration(milliseconds: 30000);
 const Duration gitStatusFreshFor = Duration(milliseconds: 5000);
 const Duration gitStatusRefreshDebounce = Duration(milliseconds: 300);
 
+/// A poll tick refreshes at most this many repositories, going round the list. Each one is a
+/// `git status` process, so a few hundred projects would otherwise mean a few hundred spawns every tick.
+const int gitStatusPollBatch = 100;
+
 @immutable
 class GitStatusStoreState {
   const GitStatusStoreState({this.statusMap = const {}, this.fetches = 0});
@@ -31,6 +35,8 @@ class GitStatusStore extends Notifier<GitStatusStoreState> {
   Future<void>? _queuedForced;
   Timer? _pollTimer;
   Timer? _debounceTimer;
+  int _pollCursor = 0;
+  bool _sliceInFlight = false;
 
   bool get hasFetched => _lastFetchedAt != 0;
 
@@ -57,7 +63,7 @@ class GitStatusStore extends Notifier<GitStatusStoreState> {
   void register(Object id, List<String> paths) {
     _activePaths[id] = paths;
     _pollTimer ??= Timer.periodic(gitStatusPollInterval, (_) {
-      if (!ghAppHidden()) unawaited(refresh(true));
+      if (!ghAppHidden()) unawaited(_pollSlice());
     });
   }
 
@@ -84,10 +90,41 @@ class GitStatusStore extends Notifier<GitStatusStoreState> {
     return changed ? merged : current;
   }
 
+  Future<void> _pollSlice() {
+    final paths = _wantedPaths();
+    if (paths.length <= gitStatusPollBatch) return refresh(true);
+    final inFlight = _inFlight;
+    if (inFlight != null) return inFlight;
+    final start = _pollCursor % paths.length;
+    _pollCursor = start + gitStatusPollBatch;
+    final slice = [for (var i = 0; i < gitStatusPollBatch; i++) paths[(start + i) % paths.length]];
+    final wanted = paths.toSet();
+    final request = Future<Map<String, GitStatus>>.sync(() => GitApi.batchStatus(slice))
+        .then<void>((statuses) {
+          if (!ref.mounted) return;
+          final merged = _merge({
+            for (final entry in {...state.statusMap, ...statuses}.entries)
+              if (wanted.contains(entry.key)) entry.key: entry.value,
+          });
+          if (!identical(merged, state.statusMap)) {
+            state = GitStatusStoreState(statusMap: merged, fetches: state.fetches + 1);
+          }
+        })
+        .catchError((Object _) {})
+        .whenComplete(() {
+          _inFlight = null;
+          _sliceInFlight = false;
+        });
+    _sliceInFlight = true;
+    _inFlight = request;
+    return request;
+  }
+
   Future<void> refresh(bool force) {
     final inFlight = _inFlight;
     if (inFlight != null) {
-      if (!force) return inFlight;
+      // A slice only covers part of the list, so it cannot answer a request for every path.
+      if (!force && !_sliceInFlight) return inFlight;
       return _queuedForced ??= inFlight.then((_) {
         _queuedForced = null;
         return refresh(true);

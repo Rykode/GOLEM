@@ -7,6 +7,8 @@ import '../design/design.dart';
 import '../motion/motion.dart';
 import '../motion/presence.dart';
 
+const int _maxIconDecodeWidth = 384;
+
 final Map<String, ({Uint8List bytes, bool svg})?> _decoded = {};
 
 ({Uint8List bytes, bool svg})? decodeIconDataUrl(String url) {
@@ -61,6 +63,9 @@ class ProjectIconImage extends StatelessWidget {
     }
     return Image.memory(
       decoded.bytes,
+      // Icons are shown at most a few hundred pixels wide; decoding a 1024px+ source for every
+      // card would hold megabytes per project in the image cache. Smaller sources are not upscaled.
+      cacheWidth: _maxIconDecodeWidth,
       frameBuilder: ghFadeInFrameBuilder,
       fit: fit,
       gaplessPlayback: true,
@@ -110,7 +115,7 @@ class ProjectBackdropIcon extends StatelessWidget {
     final motion = GhMotion.of(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: hovered ? 1 : 0),
-      duration: motion.css(const Duration(milliseconds: 500)),
+      duration: motion.css(GhDurations.iconTransform),
       curve: GhCurves.outExpo,
       child: child,
       builder: (context, t, child) {

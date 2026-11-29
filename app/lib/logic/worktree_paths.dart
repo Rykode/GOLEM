@@ -26,5 +26,7 @@ String worktreeProjectPath(String projectPath, String currentRoot, String nextRo
 String defaultWorktreePath(String projectPath) {
   final path = _slashed(projectPath);
   final split = path.lastIndexOf('/');
-  return '${path.substring(0, split + 1)}${path.substring(split + 1)}-worktree';
+  final joined = '${path.substring(0, split + 1)}${path.substring(split + 1)}-worktree';
+  // Show it in the same style as the project path, so a Windows path stays with backslashes.
+  return projectPath.contains(r'\') ? joined.replaceAll('/', r'\') : joined;
 }

@@ -139,7 +139,7 @@ class AssetPageButton extends StatelessWidget {
                       style: theme.text(
                         size: GhTextSize.xs,
                         weight: GhWeight.medium,
-                        color: current ? Colors.white : (hover ? theme.ink : theme.muted),
+                        color: current ? theme.onAccent : (hover ? theme.ink : theme.muted),
                       ),
                     ),
                   ),
@@ -195,7 +195,7 @@ class AssetPagination extends StatelessWidget {
                   child: Text(
                     '…',
                     textAlign: TextAlign.center,
-                    style: theme.text(size: GhTextSize.xs, color: theme.muted.withValues(alpha: 0.5)),
+                    style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.5)),
                   ),
                 ),
               )

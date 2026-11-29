@@ -134,6 +134,12 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get percent_complete => '{{percent}}% 已完成';
 	@override String get expand_sidebar => '展开侧栏';
 	@override String get collapse_sidebar => '折叠侧栏';
+	@override String get hide_tab => 'Hide {{name}}';
+	@override String get customize_tabs => 'Customize tabs';
+	@override String get collapse_group => 'Collapse {{name}}';
+	@override String get expand_group => 'Expand {{name}}';
+	@override String get collapse_all_groups => 'Collapse all groups';
+	@override String get expand_all_groups => 'Expand all groups';
 	@override String get saving => '保存中…';
 	@override String get save_changes => '保存更改';
 	@override String get add_entry => '添加条目';
@@ -201,6 +207,20 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get project_size => '项目大小';
 	@override String get project_size_scanning => '正在扫描项目文件…';
 	@override String get project_size_empty => '未找到文件';
+	@override String get project_size_total => 'Total size';
+	@override String get project_size_contents => 'Contents';
+	@override String get project_size_cat_scripts => 'Scripts';
+	@override String get project_size_cat_csharp => 'C# scripts';
+	@override String get project_size_cat_scenes => 'Scenes';
+	@override String get project_size_cat_resources => 'Resources';
+	@override String get project_size_cat_themes => 'Themes';
+	@override String get project_size_cat_images => 'Images';
+	@override String get project_size_cat_audio => 'Audio';
+	@override String get project_size_cat_models => '3D models';
+	@override String get project_size_cat_shaders => 'Shaders';
+	@override String get project_size_cat_engine => 'Engine files';
+	@override String get project_size_cat_imports => 'Imports';
+	@override String get project_size_cat_other => 'Other';
 	@override String get launch_arguments => '启动参数';
 	@override String get save_as_template => '另存为模板';
 	@override String get git => 'Git';
@@ -515,6 +535,10 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get time_weekly_chart => '最近 7 天';
 	@override String get time_week_total => '本周 {{total}}';
 	@override String get time_weekly_empty => '最近 7 天没有记录的时间。';
+	@override String get time_tracking_now => 'Tracking now';
+	@override String get time_daily_average => 'Daily average';
+	@override String get time_best_day => 'Best day';
+	@override String get time_active_days => 'Active days';
 	@override String get project_more_aria => '更多操作';
 	@override String get customize_card_section => '项目卡片';
 	@override String get customize_card_show_size => '显示项目大小';
@@ -1716,6 +1740,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get cli_tool_title => '命令行工具';
 	@override String get cli_tool_install => '安装';
 	@override String get cli_tool_installing => '安装中...';
+	@override String get cli_tool_uninstalling => 'Uninstalling…';
 	@override String get cli_tool_installed_msg => '安装完成.。打开一个新的终端, 然后运行: godothub';
 	@override String get cli_tool_uninstalled_msg => '卸载完成。 godothub 命令已不再在你的 PATH 中.';
 	@override String get git_auth_step_copy => '复制代码';
@@ -2442,6 +2467,12 @@ extension on TranslationsZhCn {
 			'common.percent_complete' => '{{percent}}% 已完成',
 			'common.expand_sidebar' => '展开侧栏',
 			'common.collapse_sidebar' => '折叠侧栏',
+			'common.hide_tab' => 'Hide {{name}}',
+			'common.customize_tabs' => 'Customize tabs',
+			'common.collapse_group' => 'Collapse {{name}}',
+			'common.expand_group' => 'Expand {{name}}',
+			'common.collapse_all_groups' => 'Collapse all groups',
+			'common.expand_all_groups' => 'Expand all groups',
 			'common.saving' => '保存中…',
 			'common.save_changes' => '保存更改',
 			'common.add_entry' => '添加条目',
@@ -2509,6 +2540,20 @@ extension on TranslationsZhCn {
 			'common.project_size' => '项目大小',
 			'common.project_size_scanning' => '正在扫描项目文件…',
 			'common.project_size_empty' => '未找到文件',
+			'common.project_size_total' => 'Total size',
+			'common.project_size_contents' => 'Contents',
+			'common.project_size_cat_scripts' => 'Scripts',
+			'common.project_size_cat_csharp' => 'C# scripts',
+			'common.project_size_cat_scenes' => 'Scenes',
+			'common.project_size_cat_resources' => 'Resources',
+			'common.project_size_cat_themes' => 'Themes',
+			'common.project_size_cat_images' => 'Images',
+			'common.project_size_cat_audio' => 'Audio',
+			'common.project_size_cat_models' => '3D models',
+			'common.project_size_cat_shaders' => 'Shaders',
+			'common.project_size_cat_engine' => 'Engine files',
+			'common.project_size_cat_imports' => 'Imports',
+			'common.project_size_cat_other' => 'Other',
 			'common.launch_arguments' => '启动参数',
 			'common.save_as_template' => '另存为模板',
 			'common.git' => 'Git',
@@ -2815,6 +2860,10 @@ extension on TranslationsZhCn {
 			'common.time_weekly_chart' => '最近 7 天',
 			'common.time_week_total' => '本周 {{total}}',
 			'common.time_weekly_empty' => '最近 7 天没有记录的时间。',
+			'common.time_tracking_now' => 'Tracking now',
+			'common.time_daily_average' => 'Daily average',
+			'common.time_best_day' => 'Best day',
+			'common.time_active_days' => 'Active days',
 			'common.project_more_aria' => '更多操作',
 			'common.customize_card_section' => '项目卡片',
 			'common.customize_card_show_size' => '显示项目大小',
@@ -2864,6 +2913,8 @@ extension on TranslationsZhCn {
 			'common.check_updates_portable_desc' => '便携式安装无法自动更新。请从 GitHub 下载最新版本并替换现有文件。',
 			'common.check_updates_download_from_github' => '从 GitHub 下载',
 			'common.check_updates_details' => '更新详情',
+			_ => null,
+		} ?? switch (path) {
 			'common.check_updates_log' => '日志',
 			'common.check_updates_released' => '已发布',
 			'common.check_updates_source' => '源代码',
@@ -2888,8 +2939,6 @@ extension on TranslationsZhCn {
 			'common.clone_repo_url_manual' => '手动粘贴 URL',
 			'common.clone_repo_search_repos' => '搜索你的仓库...',
 			'common.clone_repo_no_repos_found' => '没有匹配的仓库。',
-			_ => null,
-		} ?? switch (path) {
 			'common.clone_repo_loading_repos' => '加载仓库中...',
 			'common.clone_repo_load_error' => '加载仓库失败。',
 			'common.clone_repo_select' => '选择',
@@ -3378,6 +3427,8 @@ extension on TranslationsZhCn {
 			'common.vault_conflict_desc_one' => '项目中已存在 {{count}} 个文件。是否覆盖？',
 			'common.vault_conflict_desc_other' => '项目中已存在 {{count}} 个文件。是否覆盖？',
 			'common.vault_conflict_summary_desc' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '所选项目中已存在 ${count} 个文件。是否覆盖？', ), 
+			_ => null,
+		} ?? switch (path) {
 			'common.vault_conflict_summary_desc_one' => '所选项目中已存在 {{count}} 个文件。是否覆盖？',
 			'common.vault_conflict_summary_desc_other' => '所选项目中已存在 {{count}} 个文件。是否覆盖？',
 			'common.vault_added_toast' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '已添加 ${count} 个文件', ), 
@@ -3402,8 +3453,6 @@ extension on TranslationsZhCn {
 			'common.project_addons.count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '已安装 ${count} 个插件', ), 
 			'common.project_addons.count_one' => '已安装 {{count}} 个插件',
 			'common.project_addons.count_other' => '已安装 {{count}} 个插件',
-			_ => null,
-		} ?? switch (path) {
 			'common.project_addons.empty' => '此项目没有 addons 文件夹。请从资源商店安装插件，或将其复制到 res://addons。',
 			'common.project_addons.check_updates' => '检查更新',
 			'common.project_addons.checking' => '正在检查…',
@@ -3892,6 +3941,8 @@ extension on TranslationsZhCn {
 			'settings.landing_projects' => '项目',
 			'settings.landing_versions' => '版本管理',
 			'settings.landing_news' => 'Godot 新闻',
+			_ => null,
+		} ?? switch (path) {
 			'settings.screen_reader_label' => '屏幕阅读器公告',
 			'settings.advanced' => '高级',
 			'settings.integrations' => '集成',
@@ -3916,8 +3967,6 @@ extension on TranslationsZhCn {
 			'settings.git_pat_save' => '保存令牌',
 			'settings.git_pat_empty' => '尚未添加令牌。',
 			'settings.git_pat_remove' => '删除令牌',
-			_ => null,
-		} ?? switch (path) {
 			'settings.storage_title' => '存储与自动扫描',
 			'settings.behavior_projects_title' => '项目',
 			'settings.file_watchers_title' => '文件监听',
@@ -4165,6 +4214,7 @@ extension on TranslationsZhCn {
 			'settings.cli_tool_title' => '命令行工具',
 			'settings.cli_tool_install' => '安装',
 			'settings.cli_tool_installing' => '安装中...',
+			'settings.cli_tool_uninstalling' => 'Uninstalling…',
 			'settings.cli_tool_installed_msg' => '安装完成.。打开一个新的终端, 然后运行: godothub',
 			'settings.cli_tool_uninstalled_msg' => '卸载完成。 godothub 命令已不再在你的 PATH 中.',
 			'settings.git_auth_step_copy' => '复制代码',
@@ -4405,6 +4455,8 @@ extension on TranslationsZhCn {
 			'versions.mise_missing' => '未找到 mise',
 			'versions.mise_uninstall_desc' => 'mise 将从其自身的存储中卸载 {{tag}}。在 mise.toml 中设定该版本的项目将需要重新安装它。',
 			'versions.export_templates_installed' => '模板',
+			_ => null,
+		} ?? switch (path) {
 			'versions.export_templates_missing' => '没有模板',
 			'versions.export_templates_install' => '安装导出模板',
 			'versions.export_templates_remove' => '移除导出模板',
@@ -4430,8 +4482,6 @@ extension on TranslationsZhCn {
 			'versions.export_templates_size_summary' => '~{{download}} 下载 · {{installed}} 已安装',
 			'versions.export_templates_download_selected' => '下载所选',
 			'versions.export_templates_loading_options' => '正在检查此版本的可用模板…',
-			_ => null,
-		} ?? switch (path) {
 			'versions.export_templates_options_failed' => '无法加载此版本的模板。',
 			'versions.export_templates_available' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '${count} 个可用模板组', ), 
 			'versions.export_templates_available_one' => '1 个可用模板组',

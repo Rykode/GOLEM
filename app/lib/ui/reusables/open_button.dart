@@ -79,24 +79,31 @@ class _GhOpenButtonState extends State<GhOpenButton> {
       tooltip: tooltip,
       semanticLabel: widget.label,
       excludeChildSemantics: true,
-      rippleColor: Colors.white,
+      rippleColor: theme.onAccent,
       builder: (context, states) {
         final hover = states.active;
-        final foreground = disabled ? theme.muted.withValues(alpha: 0.4) : Colors.white;
+        final foreground = disabled ? theme.muted.withValues(alpha: 0.4) : theme.onAccent;
         return GhAnimatedBox(
           height: height,
           padding: EdgeInsets.symmetric(horizontal: theme.space(compact ? 3 : widget.paddingX)),
           alignment: Alignment.center,
-          color: disabled ? theme.raised : (hover ? theme.accentBright : theme.accent),
+          color: disabled ? theme.raised : (hover ? theme.accentHover : theme.accent),
           borderRadius: mainRadius,
           border: Border.all(color: theme.outline.withValues(alpha: 0.5)),
           boxShadow: shadow,
-          child: Text(
-            widget.label,
-            maxLines: 1,
-            softWrap: false,
-            overflow: compact ? TextOverflow.ellipsis : TextOverflow.visible,
-            style: textStyle.copyWith(color: foreground),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: textStyle.copyWith(color: foreground),
+                ),
+              ),
+            ],
           ),
         );
       },

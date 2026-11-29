@@ -173,7 +173,7 @@ Widget sectionCaps(GhTheme theme, String text, {double inset = 0}) => Padding(
   padding: EdgeInsets.symmetric(horizontal: inset),
   child: Text(
     text,
-    style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.muted.withValues(alpha: 0.7)),
+    style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.mutedText(0.7)),
   ),
 );
 
@@ -344,10 +344,12 @@ class DiscoveryList extends StatelessWidget {
                               spacing: theme.space(2.5),
                               children: [
                                 ExcludeSemantics(
-                                  child: GhCheckbox(
-                                    checked: isImported || selected.contains(r.key),
-                                    disabled: isImported,
-                                    onChanged: (_) => onToggle(r.key),
+                                  child: ExcludeFocus(
+                                    child: GhCheckbox(
+                                      checked: isImported || selected.contains(r.key),
+                                      disabled: isImported,
+                                      onChanged: (_) => onToggle(r.key),
+                                    ),
                                   ),
                                 ),
                                 Expanded(
@@ -365,7 +367,7 @@ class DiscoveryList extends StatelessWidget {
                                           r.secondary!,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.muted.withValues(alpha: 0.6)),
+                                          style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.6)),
                                         ),
                                     ],
                                   ),
@@ -400,10 +402,10 @@ class DiscoveryList extends StatelessWidget {
           child: GhPressable(
             onPressed: busy || selectable == 0 ? null : onAdd,
             borderRadius: btnRadius,
-            rippleColor: Colors.white,
+            rippleColor: theme.onAccent,
             builder: (context, states) => GhAnimatedBox(
               padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(1.5)),
-              color: states.active ? theme.accentBright : theme.accent,
+              color: states.active ? theme.accentHover : theme.accent,
               borderRadius: btnRadius,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -411,13 +413,13 @@ class DiscoveryList extends StatelessWidget {
                 children: [
                   if (busy)
                     GhSpinning(
-                      child: GhIcon(GhIcons.refresh, size: theme.space(3), color: Colors.white),
+                      child: GhIcon(GhIcons.refresh, size: theme.space(3), color: theme.onAccent),
                     )
                   else
-                    GhIcon(GhIcons.plus, size: theme.space(3), color: Colors.white),
+                    GhIcon(GhIcons.plus, size: theme.space(3), color: theme.onAccent),
                   Text(
                     addLabel(selectable),
-                    style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: Colors.white),
+                    style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.onAccent),
                   ),
                 ],
               ),
@@ -427,7 +429,7 @@ class DiscoveryList extends StatelessWidget {
         if (hint != null)
           Text(
             hint,
-            style: theme.text(size: GhTextSize.x3s, color: theme.muted.withValues(alpha: 0.7), lineHeight: 1.625),
+            style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.7), lineHeight: 1.625),
           ),
       ],
     );
@@ -861,7 +863,7 @@ class _OnboardingCloudBackupState extends State<OnboardingCloudBackup> {
                     Expanded(
                       child: Text(
                         _to('git_connected_as', args: {'username': user}),
-                        style: theme.text(size: GhTextSize.xs, color: theme.mint),
+                        style: theme.text(size: GhTextSize.xs, color: theme.mintText),
                       ),
                     ),
                   ],
@@ -869,19 +871,19 @@ class _OnboardingCloudBackupState extends State<OnboardingCloudBackup> {
                 GhPressable(
                   onPressed: _restore,
                   borderRadius: radius,
-                  rippleColor: Colors.white,
+                  rippleColor: theme.onAccent,
                   builder: (context, states) => GhAnimatedBox(
                     padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2.5)),
-                    color: states.active ? theme.accentBright : theme.accent,
+                    color: states.active ? theme.accentHover : theme.accent,
                     borderRadius: radius,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       spacing: theme.space(2),
                       children: [
-                        GhIcon(GhIcons.cloudArrowDown, size: theme.space(3.5), color: Colors.white),
+                        GhIcon(GhIcons.cloudArrowDown, size: theme.space(3.5), color: theme.onAccent),
                         Text(
                           ghTr('settings:sync_pull_btn'),
-                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: Colors.white),
+                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.onAccent),
                         ),
                       ],
                     ),

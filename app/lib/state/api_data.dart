@@ -37,11 +37,15 @@ abstract class ApiDataNotifier<T> extends Notifier<ApiData<T>> {
 
   bool get keepsError => false;
 
+  /// Keep the last loaded data when a refresh fails, instead of falling back to [initial].
+  bool get keepsDataOnError => false;
+
   Future<T> fetch();
 
   void setup() {}
 
   int _generation = 0;
+  int _loadedGeneration = -1;
 
   @override
   ApiData<T> build() {
@@ -62,10 +66,15 @@ abstract class ApiDataNotifier<T> extends Notifier<ApiData<T>> {
     try {
       final data = await fetch();
       if (generation != _generation || !ref.mounted) return;
+      _loadedGeneration = generation;
       state = ApiData<T>(data: data, loaded: true, loading: false);
     } catch (error) {
       if (generation != _generation || !ref.mounted) return;
-      state = ApiData<T>(data: initial, loaded: true, loading: false, error: keepsError ? '$error' : null);
+      // A failed refresh keeps what was already loaded, so a transient error does not
+      // replace a populated view with an error screen.
+      // Data carried over from before a rebuild (a workspace switch) is not kept.
+      final kept = keepsDataOnError && _loadedGeneration == generation ? state.data : initial;
+      state = ApiData<T>(data: kept, loaded: true, loading: false, error: keepsError ? '$error' : null);
     }
   }
 
