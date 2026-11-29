@@ -159,6 +159,23 @@ impl Layout {
         Ok(Some(previous))
     }
 
+    /// Falls back to the previous version when the current one's executable has
+    /// vanished (antivirus, cleanup tools), even after it was confirmed.
+    pub fn recover_missing_exe(&self, version: &str, exe_name: &str) -> io::Result<Option<String>> {
+        let mut state = self.read_state()?;
+        if state.current != version || self.app_dir(version).join(exe_name).is_file() {
+            return Ok(None);
+        }
+        let Some(previous) = state.previous.clone().filter(|p| self.app_dir(p).join(exe_name).is_file()) else {
+            return Ok(None);
+        };
+        state.failed = Some(std::mem::replace(&mut state.current, previous.clone()));
+        state.previous = None;
+        state.trial = false;
+        self.write_state(&state)?;
+        Ok(Some(previous))
+    }
+
     pub fn record_crash(&self, crash: Crash) -> io::Result<()> {
         let mut state = self.read_state()?;
         state.crash = Some(crash);
@@ -313,6 +330,33 @@ mod tests {
         layout.activate("0.2.0").unwrap();
         std::fs::remove_dir_all(layout.app_dir("0.1.0")).unwrap();
         assert_eq!(layout.rollback_after_failure("0.2.0").unwrap(), None);
+        assert_eq!(layout.read_state().unwrap().current, "0.2.0");
+    }
+
+    #[test]
+    fn a_confirmed_version_whose_exe_vanished_falls_back_to_the_previous_one() {
+        let root = Root::new("vanished");
+        let layout = installed(&root, "0.1.0");
+        layout.stage("0.2.0", EXE, payload("0.2.0")).unwrap();
+        layout.activate("0.2.0").unwrap();
+        layout.confirm("0.2.0").unwrap();
+        assert_eq!(layout.recover_missing_exe("0.2.0", EXE).unwrap(), None);
+        std::fs::remove_file(layout.app_dir("0.2.0").join(EXE)).unwrap();
+        assert_eq!(layout.recover_missing_exe("0.2.0", EXE).unwrap(), Some("0.1.0".into()));
+        let state = layout.read_state().unwrap();
+        assert_eq!(state, State { current: "0.1.0".into(), previous: None, trial: false, failed: Some("0.2.0".into()), crash: None });
+    }
+
+    #[test]
+    fn a_vanished_exe_with_no_usable_previous_version_changes_nothing() {
+        let root = Root::new("vanished-no-previous");
+        let layout = installed(&root, "0.1.0");
+        std::fs::remove_file(layout.app_dir("0.1.0").join(EXE)).unwrap();
+        assert_eq!(layout.recover_missing_exe("0.1.0", EXE).unwrap(), None);
+        layout.stage("0.2.0", EXE, payload("0.2.0")).unwrap();
+        layout.activate("0.2.0").unwrap();
+        std::fs::remove_file(layout.app_dir("0.2.0").join(EXE)).unwrap();
+        assert_eq!(layout.recover_missing_exe("0.2.0", EXE).unwrap(), None);
         assert_eq!(layout.read_state().unwrap().current, "0.2.0");
     }
 
