@@ -786,12 +786,12 @@ class _MenuTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1), theme.space(2), theme.space(0.5) + 1),
+      padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1), theme.space(2), theme.space(0.5) + 6),
       child: Text(
-        'Context Menu',
+        'The Menu',
         maxLines: 1,
         style: theme
-            .text(size: GhTextSize.sm, weight: FontWeight.w900, color: theme.ink.withValues(alpha: 0.5), lineHeight: 1)
+            .text(size: GhTextSize.sm, weight: FontWeight.w800, color: theme.ink.withValues(alpha: 0.5), lineHeight: 1)
             .copyWith(letterSpacing: -0.3),
       ),
     );
