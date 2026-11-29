@@ -101,7 +101,7 @@ fn collect_files(dir: &Path, base: &Path, out: &mut BTreeMap<String, String>) {
 /// no root, and no drive prefix (`C:foo` is not absolute on Windows but still escapes).
 fn is_safe_relative(rel: &str) -> bool {
     !rel.is_empty()
-        && !rel.split(['/', '\\']).any(|c| c.is_empty() || (cfg!(windows) && c.contains(':')))
+        && !rel.split(['/', '\\']).any(|c| c.is_empty() || c == "." || c == ".." || c.contains(':'))
         && Path::new(rel).components().all(|c| matches!(c, std::path::Component::Normal(_)))
 }
 
