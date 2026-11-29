@@ -69,6 +69,10 @@
     },
     {
       "category": "fix",
+      "text": "Windows: if an update's files go missing (for example removed by antivirus), GodotHub now starts the previous version instead of failing to open, and the error explains what happened"
+    },
+    {
+      "category": "fix",
       "text": "Changelog: entries without a creation time no longer sink to the bottom of the list"
     }
   ],
