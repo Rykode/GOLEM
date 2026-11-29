@@ -241,7 +241,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await rightClick(find.text('Vault'));
-      expect(find.text('GodotHub'), findsOneWidget);
+      expect(find.text('The Menu'), findsOneWidget);
       expect(find.text(t.common.collapse_group.replaceAll('{{name}}', 'Library')), findsOneWidget);
       await tester.tap(find.text(t.common.hide_tab.replaceAll('{{name}}', 'Vault')));
       await tester.pumpAndSettle();
