@@ -1710,13 +1710,27 @@ fn exit_if_hidden_and_idle(app: &AppHandle) {
 
 /// Another editor still open on the project whose tracked editor just closed, if any.
 fn surviving_editor(app: &AppHandle, id: &str) -> Option<(Project, TrackedHandle)> {
+    // Project > Reload Current Project starts the new editor as the old one shuts down, so it can
+    // appear in the process list a moment after the old process is gone. Give it a few seconds.
+    const ATTEMPTS: u32 = 8;
     let project = read_projects(app).into_iter().find(|p| p.id == id)?;
-    let running = process::find_running_godot_processes().ok()?;
-    let other = running
-        .iter()
-        .find(|process| !process.is_export && same_path(&process.project_path, &project.path))?;
-    let handle = TrackedHandle::Pid { pid: other.pid, project_path: project.path.clone() };
-    Some((project, handle))
+    for attempt in 0..ATTEMPTS {
+        if attempt > 0 {
+            std::thread::sleep(std::time::Duration::from_millis(750));
+            crate::time_stats::touch_activity(app);
+        }
+        let Ok(running) = process::find_running_godot_processes() else {
+            return None;
+        };
+        if let Some(other) = running
+            .iter()
+            .find(|process| !process.is_export && same_path(&process.project_path, &project.path))
+        {
+            let handle = TrackedHandle::Pid { pid: other.pid, project_path: project.path.clone() };
+            return Some((project, handle));
+        }
+    }
+    None
 }
 
 fn wait_until_exited(app: &AppHandle, id: &str) {
@@ -1744,6 +1758,8 @@ fn wait_until_exited(app: &AppHandle, id: &str) {
 
         // The same project can be open in more than one editor. The session only ends when the
         // last of them closes, so look for a survivor before settling.
+        // Measured before the search so the wait for a successor is not counted as play time.
+        let elapsed_at_exit = launched_at.elapsed().ok();
         let survivor = if running { None } else { surviving_editor(app, id) };
 
         let exited = if running {
@@ -1762,10 +1778,9 @@ fn wait_until_exited(app: &AppHandle, id: &str) {
                     }
                     return;
                 }
-                Some(tracked) => {
-                    let elapsed = tracked.launched_at.elapsed().ok();
+                Some(_) => {
                     active.remove(id);
-                    Some(elapsed)
+                    Some(elapsed_at_exit)
                 }
             }
         };

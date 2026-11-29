@@ -77,7 +77,7 @@
     },
     {
       "category": "fix",
-      "text": "Time tracking no longer stops when a project is open in two editors and one of them is closed"
+      "text": "Time tracking no longer stops when a project is open in two editors and one of them is closed, or when Godot restarts the project with Project > Reload Current Project"
     }
   ],
   "created_at": 1796428800
