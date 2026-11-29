@@ -38,20 +38,29 @@ const Size minimumWindowSize = Size(1180, 680);
     math.max(saved.height / scale, minimumWindowSize.height),
   );
   final position = Offset(saved.x / scale, saved.y / scale);
-  final containing = workAreas.where((area) => area.contains(position + const Offset(48, 16))).firstOrNull;
+  final containing = workAreas
+      .where((area) => area.contains(position + const Offset(48, 16)))
+      .firstOrNull;
   final visible = containing != null;
   if (containing != null) {
     final desktop = workAreas.reduce((a, b) => a.expandToInclude(b));
     const tolerance = 16.0;
-    if (desktop.inflate(tolerance).contains(position) && desktop.inflate(tolerance).contains((position & size).bottomRight)) {
+    if (desktop.inflate(tolerance).contains(position) &&
+        desktop.inflate(tolerance).contains((position & size).bottomRight)) {
       return (size: size, position: position);
     }
     // A window saved on a larger display (or before the taskbar moved) must still fit this one,
     // or its title bar and caption buttons end up off-screen.
     size = fitToArea(size, containing);
     final fitted = Offset(
-      position.dx.clamp(containing.left, math.max(containing.left, containing.right - size.width)),
-      position.dy.clamp(containing.top, math.max(containing.top, containing.bottom - size.height)),
+      position.dx.clamp(
+        containing.left,
+        math.max(containing.left, containing.right - size.width),
+      ),
+      position.dy.clamp(
+        containing.top,
+        math.max(containing.top, containing.bottom - size.height),
+      ),
     );
     return (size: size, position: fitted);
   }
@@ -74,7 +83,11 @@ Size fitToArea(Size size, Rect? area) {
   );
 }
 
-rust.WindowState windowStateFrom({required Rect bounds, required bool maximized, required double scale}) {
+rust.WindowState windowStateFrom({
+  required Rect bounds,
+  required bool maximized,
+  required double scale,
+}) {
   return rust.WindowState(
     width: (bounds.width * scale).round(),
     height: (bounds.height * scale).round(),
@@ -101,7 +114,9 @@ class AppWindow {
   Timer? _hardStopTimer;
   bool _closing = false;
   int _repaintGeneration = 0;
-  static const _repaintDelays = [Duration.zero, Duration(milliseconds: 80), Duration(milliseconds: 250), Duration(milliseconds: 600)];
+  static const _repaintInterval = Duration(milliseconds: 100);
+  static const _repaintWindow = Duration(seconds: 4);
+  DateTime? _repaintUntil;
   bool Function()? keepAliveOnClose;
   bool? startedWithOsDecorations;
 
@@ -117,10 +132,14 @@ class AppWindow {
 
   bool get isMac => Platform.isMacOS;
 
-  static Future<AppWindow> start({required String title, required bool useOsDecorations}) async {
+  static Future<AppWindow> start({
+    required String title,
+    required bool useOsDecorations,
+  }) async {
     final window = WindowManager.instance.getCurrent()!;
     final scale = PlatformDispatcher.instance.views.first.devicePixelRatio;
-    final app = AppWindow._(window, scale)..startedWithOsDecorations = useOsDecorations;
+    final app = AppWindow._(window, scale)
+      ..startedWithOsDecorations = useOsDecorations;
     _instance = app;
 
     window.title = title;
@@ -137,28 +156,47 @@ class AppWindow {
     final primaryArea = DisplayManager.instance.getPrimary()?.workArea.toRect();
     final workAreas = [
       ?primaryArea,
-      ...DisplayManager.instance.getAll().map((display) => display.workArea.toRect()).where((r) => r != primaryArea),
+      ...DisplayManager.instance
+          .getAll()
+          .map((display) => display.workArea.toRect())
+          .where((r) => r != primaryArea),
     ];
-    final restored = restoredWindow(saved: saved, scale: scale, workAreas: workAreas);
+    final restored = restoredWindow(
+      saved: saved,
+      scale: scale,
+      workAreas: workAreas,
+    );
     final position = restored?.position;
     if (restored != null && position != null) {
       window.bounds = (position & restored.size).toNative();
     } else {
       // The default height can be taller than a 150% DPI work area, which would centre the
       // title bar above the top of the screen.
-      window.setSize(fitToArea(restored?.size ?? defaultWindowSize, primaryArea).toNative(), false);
+      window.setSize(
+        fitToArea(restored?.size ?? defaultWindowSize, primaryArea).toNative(),
+        false,
+      );
       window.center();
     }
     if (restored == null && Platform.isLinux) {
       // Nothing saved: the default size gets held too, or the shadow gutter and the
       // window manager leave it larger than asked, and that size is then saved.
-      app._holdRestoredSize(fitToArea(defaultWindowSize, primaryArea), hideWindow: false);
+      app._holdRestoredSize(
+        fitToArea(defaultWindowSize, primaryArea),
+        hideWindow: false,
+      );
     }
     if (restored != null && !(saved?.maximized ?? false)) {
       // Wayland always composites, so the window can be left invisible while it settles.
       // The OS frame would show over an empty window, and without a compositor it would be black.
-      final hideWhileSettling = !useOsDecorations && Platform.environment.containsKey('WAYLAND_DISPLAY');
-      app._holdRestoredSize(restored.size, position: restored.position, hideWindow: hideWhileSettling);
+      final hideWhileSettling =
+          !useOsDecorations &&
+          Platform.environment.containsKey('WAYLAND_DISPLAY');
+      app._holdRestoredSize(
+        restored.size,
+        position: restored.position,
+        hideWindow: hideWhileSettling,
+      );
     }
     app._normalBounds = window.bounds.toRect();
     if (saved?.maximized ?? false) {
@@ -166,7 +204,8 @@ class AppWindow {
         // The size and position set before the window is mapped are not what the window
         // has when it is un-maximized (with OS decorations it came back 37px taller each
         // time). Keep the saved normal bounds as they are and apply them on un-maximize.
-        final normal = (restored.position ?? app._normalBounds!.topLeft) & restored.size;
+        final normal =
+            (restored.position ?? app._normalBounds!.topLeft) & restored.size;
         app._normalBounds = normal;
         app._pendingNormal = restored.position == null ? null : normal;
       }
@@ -197,7 +236,11 @@ class AppWindow {
   /// position gets the same treatment: the window manager places a window by its own
   /// rules when it maps it, and the position set before that is lost (on X11 the
   /// window came up at 0,0 and that was then saved over the real position).
-  void _holdRestoredSize(Size size, {Offset? position, required bool hideWindow}) {
+  void _holdRestoredSize(
+    Size size, {
+    Offset? position,
+    required bool hideWindow,
+  }) {
     if (!Platform.isLinux) return;
     _restoredSize = size;
     _restoredPosition = position;
@@ -213,7 +256,10 @@ class AppWindow {
     if (_restoredSize == null) return;
     _settleTimer?.cancel();
     _hardStopTimer?.cancel();
-    _settleTimer = Timer(const Duration(milliseconds: 1500), _releaseRestoredSize);
+    _settleTimer = Timer(
+      const Duration(milliseconds: 1500),
+      _releaseRestoredSize,
+    );
     _hardStopTimer = Timer(const Duration(seconds: 3), _releaseRestoredSize);
   }
 
@@ -229,13 +275,19 @@ class AppWindow {
     final target = _restoredSize;
     if (target == null) return false;
     _settleTimer?.cancel();
-    _settleTimer = Timer(const Duration(milliseconds: 1200), _releaseRestoredSize);
+    _settleTimer = Timer(
+      const Duration(milliseconds: 1200),
+      _releaseRestoredSize,
+    );
     final bounds = _window.bounds.toRect();
     final position = _restoredPosition;
     if (position != null) {
-      if ((bounds.left - position.dx).abs() >= 1 || (bounds.top - position.dy).abs() >= 1) {
+      if ((bounds.left - position.dx).abs() >= 1 ||
+          (bounds.top - position.dy).abs() >= 1) {
         // Wayland never reports a position, so there the retries run out and the hold ends.
-        if (_positionRetries > 0 && !_window.isMaximized && !_window.isMinimized) {
+        if (_positionRetries > 0 &&
+            !_window.isMaximized &&
+            !_window.isMinimized) {
           _positionRetries--;
           _window.bounds = (position & target).toNative();
           return true;
@@ -244,7 +296,8 @@ class AppWindow {
       }
     }
     final current = bounds.size;
-    if ((current.width - target.width).abs() < 1 && (current.height - target.height).abs() < 1) {
+    if ((current.width - target.width).abs() < 1 &&
+        (current.height - target.height).abs() < 1) {
       return false;
     }
     if (_restoreRetries > 0 && !_window.isMaximized && !_window.isMinimized) {
@@ -259,6 +312,9 @@ class AppWindow {
   Future<void> _onWindowEvent(WindowEvent event) async {
     switch (event) {
       case WindowResizedEvent() || WindowMovedEvent():
+        if (Platform.isLinux && _repaintingAfterShow) {
+          SchedulerBinding.instance.scheduleForcedFrame();
+        }
         if (_reassertRestoredSize()) break;
         if (!_window.isMaximized && !_window.isMinimized) {
           _normalBounds = _window.bounds.toRect();
@@ -293,7 +349,10 @@ class AppWindow {
   /// position. A window that is showing is asked directly; a hidden, minimized or
   /// maximized one keeps its cached normal bounds.
   Rect _boundsToSave() {
-    if (Platform.isLinux && _window.isVisible && !_window.isMaximized && !_window.isMinimized) {
+    if (Platform.isLinux &&
+        _window.isVisible &&
+        !_window.isMaximized &&
+        !_window.isMinimized) {
       final live = _window.bounds.toRect();
       if (live.width > 0 && live.height > 0) return live;
     }
@@ -304,13 +363,19 @@ class AppWindow {
     final bounds = _boundsToSave();
     try {
       await rust.saveWindowState(
-        state: windowStateFrom(bounds: bounds, maximized: _window.isMaximized, scale: _scale),
+        state: windowStateFrom(
+          bounds: bounds,
+          maximized: _window.isMaximized,
+          scale: _scale,
+        ),
       );
     } catch (_) {}
   }
 
   Future<void> _onSecondInstance(AppEvent event) async {
-    final opened = await _open(() => rust.openFromArgs(args: event.args ?? const []));
+    final opened = await _open(
+      () => rust.openFromArgs(args: event.args ?? const []),
+    );
     if (!opened) {
       showAndFocus();
     }
@@ -344,14 +409,28 @@ class AppWindow {
   /// is only mapped some time after `show()` (Wayland waits for a configure), so a
   /// frame is forced right away and again a few times while it maps. A forced frame
   /// is drawn even while Flutter thinks the app is hidden.
+  ///
+  /// A fixed few frames were not enough: on GNOME Wayland the surface can map well after
+  /// 600 ms (Godot is loading and the compositor is busy), so every frame had already been
+  /// drawn to nothing. Frames are forced every 100 ms for a few seconds instead, and again
+  /// whenever the window reports a resize or restore while that period lasts.
   void _repaintAfterShow() {
     final generation = ++_repaintGeneration;
-    for (final delay in _repaintDelays) {
-      Timer(delay, () {
-        if (generation != _repaintGeneration || _closing) return;
-        SchedulerBinding.instance.scheduleForcedFrame();
-      });
+    _repaintUntil = DateTime.now().add(_repaintWindow);
+    void tick() {
+      if (generation != _repaintGeneration || _closing) return;
+      final until = _repaintUntil;
+      if (until == null || DateTime.now().isAfter(until)) return;
+      SchedulerBinding.instance.scheduleForcedFrame();
+      Timer(_repaintInterval, tick);
     }
+
+    tick();
+  }
+
+  bool get _repaintingAfterShow {
+    final until = _repaintUntil;
+    return until != null && DateTime.now().isBefore(until);
   }
 
   void hide() {
