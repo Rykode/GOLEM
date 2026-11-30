@@ -13,9 +13,11 @@ import 'package:godothub/design/design.dart';
 import 'package:godothub/logic/settings_copy.dart';
 import 'package:godothub/settings/categories/storage_settings.dart';
 import 'package:godothub/settings/settings_view.dart';
+import 'package:godothub/ui/core/interaction.dart';
 import 'package:godothub/ui/reusables/tool_buttons.dart';
 import 'package:godothub/modals/command_palette.dart';
 import 'package:godothub/modals/create_workspace_modal.dart';
+import 'package:godothub/rebrand/rebrand.dart';
 import 'package:godothub/shell/app_shell.dart';
 import 'package:godothub/shell/git_sidebar_overlay.dart';
 import 'package:godothub/changelog/changelog_view.dart';
@@ -525,6 +527,87 @@ void main() {
       await pumpShell(tester, copySettings(baseSettings, setupComplete: false));
       expect(find.byType(OnboardingView), findsOneWidget);
       expect(find.byType(GhSidebar), findsNothing);
+    });
+  });
+
+  group('rebrand', () {
+    Finder pill() => find.text(Rebrand.pillLabel);
+
+    testWidgets('the pill shows until it is opened, and never again after that', (tester) async {
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      expect(pill(), findsOneWidget);
+      expect(shouldShowRebrand(prefs), isTrue);
+
+      await tester.tap(pill());
+      await settle(tester);
+      expect(find.text(Rebrand.headline), findsOneWidget);
+      expect(pill(), findsNothing);
+      expect(shouldShowRebrand(prefs), isFalse);
+
+      await tester.tap(find.byKey(const ValueKey('rebrand-got-it')));
+      await settle(tester);
+      expect(find.text(Rebrand.headline), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpShell(tester, shellSettings());
+      expect(pill(), findsNothing);
+    });
+
+    testWidgets('dismissing the pill counts as seen without opening the modal', (tester) async {
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      expect(pill(), findsOneWidget);
+
+      await tester.tap(find.byWidgetPredicate((w) => w is GhPressable && w.semanticLabel == 'Dismiss Flint announcement'));
+      await settle(tester);
+      expect(pill(), findsNothing);
+      expect(find.text(Rebrand.headline), findsNothing);
+      expect(shouldShowRebrand(prefs), isFalse);
+    });
+
+    testWidgets('does not show during first-run setup', (tester) async {
+      fakeBackend();
+      rust
+        ..on('crateApiDiscoveryScanGodotRecentProjects', () async => const <DiscoveredProject>[])
+        ..on('crateApiDiscoveryDetectGodotInstalls', () async => const <DiscoveredInstall>[])
+        ..on('crateApiAppGetOsUsername', () async => 'Tester')
+        ..on('crateApiGitAuthGetGitAuthState', () async => const GitAuthState(pats: []))
+        ..on('crateApiWorkspaceListWorkspaceScanDirs', () async => const <WorkspaceScanDirs>[])
+        ..on('crateApiMiseMiseRefreshStatus', () async => const MiseStatus(available: false));
+      await pumpShell(tester, copySettings(baseSettings, setupComplete: false));
+      expect(pill(), findsNothing);
+      expect(shouldShowRebrand(prefs), isTrue);
+    });
+
+    testWidgets('debug: opens the modal even when already seen, and leaves the flag alone', (tester) async {
+      markRebrandSeen(prefs);
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      expect(pill(), findsNothing);
+
+      AppSignals.emit(showRebrandSignal, 'modal');
+      await settle(tester);
+      expect(find.text(Rebrand.headline), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('rebrand-vote:like')));
+      await settle(tester);
+      expect(find.text(Rebrand.voteThanks), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('rebrand-got-it')));
+      await settle(tester);
+      expect(shouldShowRebrand(prefs), isFalse);
+      expect(pill(), findsNothing);
+    });
+
+    testWidgets('debug: show pill clears the seen flag and brings the pill back', (tester) async {
+      markRebrandSeen(prefs);
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      expect(pill(), findsNothing);
+
+      AppSignals.emit(showRebrandSignal, 'pill');
+      await settle(tester);
+      expect(pill(), findsOneWidget);
+      expect(shouldShowRebrand(prefs), isTrue);
     });
   });
 }

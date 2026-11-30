@@ -307,6 +307,14 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
               description: 'Displays the one-time bottom banner now, ignoring the 30-minute usage timer and the dismissed flag.',
               children: [_DebugButton(label: 'Show', onPressed: () => AppSignals.emit(showAnnouncementSignal))],
             ),
+            _DebugRow(
+              label: 'Show Flint rebrand announcement',
+              description: 'Opens the rebrand modal now, even if it was already seen. Like and Dislike send nothing here. "Show pill" clears the seen flag and brings the sidebar pill back.',
+              children: [
+                _DebugButton(label: 'Open modal', onPressed: () => AppSignals.emit(showRebrandSignal, 'modal')),
+                _DebugButton(label: 'Show pill', onPressed: () => AppSignals.emit(showRebrandSignal, 'pill')),
+              ],
+            ),
           ],
         ),
         _DebugSection(
