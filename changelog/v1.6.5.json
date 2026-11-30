@@ -45,6 +45,14 @@
     },
     {
       "category": "fix",
+      "text": "Linux: with OS window decorations the window no longer grows on every launch, and its size is saved while you resize it, not only on close"
+    },
+    {
+      "category": "fix",
+      "text": "Linux: the window repaints more reliably when opened again from the tray, and no longer shows a see-through ghost window while it settles"
+    },
+    {
+      "category": "fix",
       "text": "A failed refresh no longer empties the project list, failed saves (settings, tags) show an error, and right-clicking a card no longer opens its todos"
     },
     {

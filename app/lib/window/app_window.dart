@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:nativeapi/nativeapi.dart' show DisplayManager;
 import 'package:window_manager/window_manager.dart';
 
+import '../api/diagnostics.dart';
 import '../api/events.dart';
 import '../logic/pending_save.dart';
 import '../src/rust/api/native.dart' as native;
@@ -83,6 +84,34 @@ Size fitToArea(Size size, Rect? area) {
   );
 }
 
+/// What is saved and restored for a window. On Linux the size is the content size: a window that
+/// is not mapped yet knows nothing about its title bar and shadow, so a saved frame size came back
+/// that much taller on every launch with OS decorations (about 37px, #352). The position stays
+/// the frame's corner, which is what the native side moves.
+Rect windowGeometry(Window window) {
+  if (!Platform.isLinux) return window.bounds.toRect();
+  final position = window.position;
+  final size = window.contentSize;
+  return Rect.fromLTWH(position.x, position.y, size.width, size.height);
+}
+
+void setWindowGeometry(Window window, Rect rect) {
+  if (!Platform.isLinux) {
+    window.bounds = rect.toNative();
+    return;
+  }
+  window.position = rect.topLeft.toNative();
+  window.contentSize = rect.size.toNative();
+}
+
+void setWindowSize(Window window, Size size) {
+  if (Platform.isLinux) {
+    window.contentSize = size.toNative();
+  } else {
+    window.setSize(size.toNative(), false);
+  }
+}
+
 rust.WindowState windowStateFrom({
   required Rect bounds,
   required bool maximized,
@@ -113,6 +142,9 @@ class AppWindow {
   Timer? _settleTimer;
   Timer? _hardStopTimer;
   bool _closing = false;
+  bool _nudging = false;
+  bool _nudgePending = false;
+  Timer? _saveDebounce;
   int _repaintGeneration = 0;
   static const _repaintInterval = Duration(milliseconds: 100);
   static const _repaintWindow = Duration(seconds: 4);
@@ -120,8 +152,8 @@ class AppWindow {
   bool Function()? keepAliveOnClose;
   bool? startedWithOsDecorations;
 
-  /// False while the window is still settling to its restored size on Linux; the app
-  /// stays invisible until then, so it appears once, at the right size.
+  /// False hides the app's content. Nothing sets it any more: hiding it left a transparent
+  /// window on screen while the size settled.
   static final ValueNotifier<bool> settled = ValueNotifier(true);
 
   static AppWindow? _instance;
@@ -168,37 +200,33 @@ class AppWindow {
     );
     final position = restored?.position;
     if (restored != null && position != null) {
-      window.bounds = (position & restored.size).toNative();
+      setWindowGeometry(window, position & restored.size);
     } else {
       // The default height can be taller than a 150% DPI work area, which would centre the
       // title bar above the top of the screen.
-      window.setSize(
-        fitToArea(restored?.size ?? defaultWindowSize, primaryArea).toNative(),
-        false,
+      setWindowSize(
+        window,
+        fitToArea(restored?.size ?? defaultWindowSize, primaryArea),
       );
       window.center();
     }
     if (restored == null && Platform.isLinux) {
       // Nothing saved: the default size gets held too, or the shadow gutter and the
       // window manager leave it larger than asked, and that size is then saved.
-      app._holdRestoredSize(
-        fitToArea(defaultWindowSize, primaryArea),
-        hideWindow: false,
-      );
+      app._holdRestoredSize(fitToArea(defaultWindowSize, primaryArea));
     }
     if (restored != null && !(saved?.maximized ?? false)) {
-      // Wayland always composites, so the window can be left invisible while it settles.
-      // The OS frame would show over an empty window, and without a compositor it would be black.
-      final hideWhileSettling =
-          !useOsDecorations &&
-          Platform.environment.containsKey('WAYLAND_DISPLAY');
-      app._holdRestoredSize(
-        restored.size,
-        position: restored.position,
-        hideWindow: hideWhileSettling,
+      app._holdRestoredSize(restored.size, position: restored.position);
+    }
+    app._normalBounds = windowGeometry(window);
+    if (Platform.isLinux) {
+      Diagnostics.record(
+        'window',
+        'start scale=$scale session=${Platform.environment['XDG_SESSION_TYPE']} osDecorations=$useOsDecorations '
+            'saved=${saved == null ? 'none' : '${saved.width}x${saved.height}@${saved.x},${saved.y}${saved.maximized ? ' maximized' : ''}'} '
+            'restored=${restored == null ? 'none' : '${restored.size} ${restored.position}'}',
       );
     }
-    app._normalBounds = window.bounds.toRect();
     if (saved?.maximized ?? false) {
       if (Platform.isLinux && restored != null) {
         // The size and position set before the window is mapped are not what the window
@@ -236,17 +264,12 @@ class AppWindow {
   /// position gets the same treatment: the window manager places a window by its own
   /// rules when it maps it, and the position set before that is lost (on X11 the
   /// window came up at 0,0 and that was then saved over the real position).
-  void _holdRestoredSize(
-    Size size, {
-    Offset? position,
-    required bool hideWindow,
-  }) {
+  void _holdRestoredSize(Size size, {Offset? position}) {
     if (!Platform.isLinux) return;
     _restoredSize = size;
     _restoredPosition = position;
     _positionRetries = 6;
     _restoreRetries = 3;
-    if (hideWindow) settled.value = false;
     // Only a failsafe: the settle clock proper starts once the window is shown, because
     // the compositor resizes it after it maps, however long the app took to start.
     _hardStopTimer = Timer(const Duration(seconds: 10), _releaseRestoredSize);
@@ -279,7 +302,7 @@ class AppWindow {
       const Duration(milliseconds: 1200),
       _releaseRestoredSize,
     );
-    final bounds = _window.bounds.toRect();
+    final bounds = windowGeometry(_window);
     final position = _restoredPosition;
     if (position != null) {
       if ((bounds.left - position.dx).abs() >= 1 ||
@@ -289,7 +312,7 @@ class AppWindow {
             !_window.isMaximized &&
             !_window.isMinimized) {
           _positionRetries--;
-          _window.bounds = (position & target).toNative();
+          setWindowGeometry(_window, position & target);
           return true;
         }
         _restoredPosition = null;
@@ -302,7 +325,7 @@ class AppWindow {
     }
     if (_restoreRetries > 0 && !_window.isMaximized && !_window.isMinimized) {
       _restoreRetries--;
-      _window.setSize(target.toNative(), false);
+      setWindowSize(_window, target);
       return true;
     }
     _releaseRestoredSize();
@@ -315,15 +338,17 @@ class AppWindow {
         if (Platform.isLinux && _repaintingAfterShow) {
           SchedulerBinding.instance.scheduleForcedFrame();
         }
+        if (_nudging) break;
         if (_reassertRestoredSize()) break;
         if (!_window.isMaximized && !_window.isMinimized) {
-          _normalBounds = _window.bounds.toRect();
+          _normalBounds = windowGeometry(_window);
+          _saveSoon();
         }
       case WindowRestoredEvent():
         final normal = _pendingNormal;
         if (normal != null && !_window.isMaximized) {
           _pendingNormal = null;
-          _window.bounds = normal.toNative();
+          setWindowGeometry(_window, normal);
         }
       case WindowCloseRequestedEvent():
         event.request.cancel();
@@ -353,10 +378,30 @@ class AppWindow {
         _window.isVisible &&
         !_window.isMaximized &&
         !_window.isMinimized) {
-      final live = _window.bounds.toRect();
+      final live = windowGeometry(_window);
       if (live.width > 0 && live.height > 0) return live;
     }
-    return _normalBounds ?? _window.bounds.toRect();
+    return _normalBounds ?? windowGeometry(_window);
+  }
+
+  /// A close is the only other time the geometry is saved, so a kill, crash or logout lost it.
+  /// Not while the restored size is still being held, hidden, minimized, maximized or nudged:
+  /// those are not the user's own sizes.
+  void _saveSoon() {
+    if (!Platform.isLinux || _closing || _nudging || _restoredSize != null) {
+      return;
+    }
+    if (!_window.isVisible || _window.isMaximized || _window.isMinimized) {
+      return;
+    }
+    _saveDebounce?.cancel();
+    _saveDebounce = Timer(const Duration(milliseconds: 800), () {
+      if (_closing || _nudging || _restoredSize != null) return;
+      if (!_window.isVisible || _window.isMaximized || _window.isMinimized) {
+        return;
+      }
+      unawaited(_saveState());
+    });
   }
 
   Future<void> _saveState() async {
@@ -394,13 +439,57 @@ class AppWindow {
   }
 
   void showAndFocus() {
+    final wasHidden = !_window.isVisible;
     if (_window.isMinimized) {
       _window.restore();
     }
     _window.show();
     _window.focus();
     native.setMainWindowVisible(visible: true);
-    if (Platform.isLinux) _repaintAfterShow();
+    if (Platform.isLinux) {
+      _repaintAfterShow();
+      if (wasHidden) _nudgeAfterShow();
+    }
+  }
+
+  /// Forced frames only drive Dart. A surface that was destroyed with the hidden window can
+  /// still miss the first frame, and the window stays an empty rectangle. A real resize makes
+  /// the engine present a new frame, so the window is made one pixel wider and put back once
+  /// it is mapped. It is skipped when the size is not the user's to change.
+  void _nudgeAfterShow() {
+    if (_nudgePending) return;
+    _nudgePending = true;
+    Diagnostics.record('window', 'shown again, visible=${_window.isVisible}');
+    // A window that was hidden can map well after show() on Wayland, and until it does the
+    // native size is only what was last asked for. The last size seen in a resize event is
+    // the one that is put back, so a stale launch size can never overwrite the user's.
+    Timer(const Duration(milliseconds: 1200), () {
+      _nudgePending = false;
+      final base = _normalBounds?.size;
+      if (base == null || _closing || _nudging) return;
+      if (!_window.isVisible ||
+          _window.isMaximized ||
+          _window.isMinimized ||
+          _window.isFullScreen) {
+        return;
+      }
+      _nudging = true;
+      _window.contentSize = Size(base.width + 1, base.height).toNative();
+      Timer(const Duration(milliseconds: 150), () {
+        if (!_closing) _window.contentSize = base.toNative();
+        Timer(const Duration(milliseconds: 350), () {
+          _nudging = false;
+          if (!_closing &&
+              _window.isVisible &&
+              !_window.isMaximized &&
+              !_window.isMinimized) {
+            // Whatever the window really is now, including a resize made meanwhile.
+            _normalBounds = windowGeometry(_window);
+          }
+          SchedulerBinding.instance.scheduleForcedFrame();
+        });
+      });
+    });
   }
 
   /// On Linux a window that was hidden and is shown again comes back as an empty
@@ -440,6 +529,7 @@ class AppWindow {
 
   Future<void> _prepareExit() async {
     _closing = true;
+    _saveDebounce?.cancel();
     await flushPendingSave().catchError((Object _) {});
     await _saveState();
     TrayController.instance?.dispose();
