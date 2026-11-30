@@ -282,7 +282,6 @@ pub(crate) fn apply_app_backup(app: &AppHandle, backup: AppBackup) -> Result<App
         return Err("The backup doesn't contain any workspaces".into());
     }
 
-    let mut last_settings: Option<AppSettings> = None;
     let mut restored_ids: std::collections::HashSet<String> = std::collections::HashSet::new();
 
     for wb in backup.workspaces {
@@ -299,7 +298,7 @@ pub(crate) fn apply_app_backup(app: &AppHandle, backup: AppBackup) -> Result<App
             Some(ws) => {
                 restored_ids.insert(ws.id.clone());
                 let dir = crate::workspace::workspace_dir(app, &ws.id);
-                last_settings = Some(apply_workspace_backup_in(&dir, wb)?);
+                apply_workspace_backup_in(&dir, wb)?;
                 let _ = crate::workspace::update_workspace(
                     app.clone(),
                     ws.id,
@@ -312,7 +311,7 @@ pub(crate) fn apply_app_backup(app: &AppHandle, backup: AppBackup) -> Result<App
                 let ws = crate::workspace::create_workspace_silent(app, wname, wicon, wcolor)?;
                 restored_ids.insert(ws.id.clone());
                 let dir = crate::workspace::workspace_dir(app, &ws.id);
-                last_settings = Some(apply_workspace_backup_in(&dir, wb)?);
+                apply_workspace_backup_in(&dir, wb)?;
             }
         }
     }
@@ -341,7 +340,9 @@ pub(crate) fn apply_app_backup(app: &AppHandle, backup: AppBackup) -> Result<App
     }
 
     let _ = crate::watcher::restart_watchers(app.clone());
-    Ok(last_settings.unwrap_or_else(|| crate::settings::read_settings(app)))
+    // The caller applies these to the active workspace, so return that workspace's own settings,
+    // not those of whichever workspace the backup happened to list last.
+    Ok(crate::settings::read_settings(app))
 }
 
 pub async fn export_app_backup(app: AppHandle, path: String) -> Result<(), String> {

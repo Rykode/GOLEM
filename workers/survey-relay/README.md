@@ -1,15 +1,19 @@
 # survey-relay
 
-Cloudflare Worker behind the in-app survey. It serves the survey to show and forwards
-responses to a Discord channel. The webhook URL is a Worker secret and never ships in the app.
-Surveys are JSON in KV, so a new survey needs no app release.
+Cloudflare Worker behind the in-app survey. It serves the survey to show and stores responses in
+a D1 database. If `DISCORD_WEBHOOK_URL` is set, each stored response is also posted to a Discord
+channel as a notification (best effort; a Discord failure never loses a response). The webhook URL
+is a Worker secret and never ships in the app. Surveys are JSON in KV, so a new survey needs no
+app release.
 
 ## Deploy
 
 ```
 cd workers/survey-relay
 npx wrangler kv namespace create SURVEY_KV     # paste the id into wrangler.toml
-npx wrangler secret put DISCORD_WEBHOOK_URL
+npx wrangler d1 create godothub-survey         # paste the database_id into wrangler.toml
+npx wrangler d1 execute godothub-survey --remote --file schema.sql
+npx wrangler secret put DISCORD_WEBHOOK_URL    # optional, notifications only
 npx wrangler secret put IP_HASH_SALT           # any long random string
 npx wrangler deploy
 ```
@@ -60,6 +64,16 @@ id does not show it again; use a new id for a new survey.
 
 Keep the English text plain; surveys are not translated.
 
+## Reading responses
+
+```
+npx wrangler d1 execute godothub-survey --remote --command "SELECT answers->>'stance' AS answer, COUNT(*) AS n FROM responses WHERE survey_id = '<id>' GROUP BY answer"
+npx wrangler d1 export godothub-survey --remote --output responses.sql
+```
+
+`answers` is JSON keyed by question id (option id for choices, text for text questions). One row
+per install and survey (`UNIQUE (survey_id, install_id)`).
+
 ## Responses
 
 `POST /` with `content-type: application/json`:
@@ -77,7 +91,7 @@ Keep the English text plain; surveys are not translated.
 
 Answers are checked against the stored survey (unknown option ids are rejected). `200 {ok:true}`
 (`duplicate:true` for a repeat install), `400/413/415` bad request, `404` unknown or expired
-survey, `429` rate limited (10/hour per IP), `502/503` Discord failed. IPs are only used as a
+survey, `429` rate limited (10/hour per IP), `503` storage failed. IPs are only used as a
 salted hash for a one-hour counter.
 
 `GET /active` returns the survey JSON, or `204` when there is none.

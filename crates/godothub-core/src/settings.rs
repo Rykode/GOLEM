@@ -111,9 +111,13 @@ struct SettingsExport {
 
 pub fn export_settings(app: AppHandle, path: String) -> Result<(), String> {
     let projects = crate::projects::read_projects(&app);
+    // Machine-specific secrets stay out of a file that may be shared.
+    let mut exported = read_settings(&app);
+    exported.github_token = None;
+    exported.external_editor_path = None;
     let data = SettingsExport {
         exported_at: chrono::Utc::now().to_rfc3339(),
-        settings: read_settings(&app),
+        settings: exported,
         time_stats: Some(crate::time_stats::read_stats(&app)),
         project_totals: Some(
             projects
@@ -136,6 +140,8 @@ pub async fn import_settings(app: AppHandle, path: String) -> Result<AppSettings
     let current = read_settings(&app);
     let mut merged = data.settings;
     merged.dismissed_project_paths = current.dismissed_project_paths;
+    merged.github_token = current.github_token;
+    merged.external_editor_path = current.external_editor_path;
     merged.setup_complete = true;
     write_settings(&app, &merged).map_err(|e| e.to_string())?;
 
