@@ -85,6 +85,10 @@ pub fn migrate_identifier(app: &crate::AppHandle) {
         let _ = fs::remove_dir(&old_dir);
     }
 
+    if result.failed > 0 {
+        return;
+    }
+
     let _ = fs::write(
         &marker,
         format!(

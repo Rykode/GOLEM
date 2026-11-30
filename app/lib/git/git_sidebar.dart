@@ -443,9 +443,10 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   Future<void> _sync() async {
     if (_syncing) return;
     setState(() => _syncing = true);
+    final path = _path;
     try {
-      await GitApi.pull(_path);
-      await GitApi.push(_path);
+      await GitApi.pull(path);
+      await GitApi.push(path);
       await _afterHeadChange(merge: true);
       _ok(_g('synced_ok'));
       _notifyDesktop(_g('synced_ok'));
@@ -489,9 +490,10 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   }
 
   Future<void> _discardAll() async {
+    final path = _path;
     try {
-      await GitApi.stashPush(_path);
-      await GitApi.discardChanges(_path, false);
+      await GitApi.stashPush(path);
+      await GitApi.discardChanges(path, false);
       await _refreshStashes();
       await _refreshChanges();
       _notifyStatus();

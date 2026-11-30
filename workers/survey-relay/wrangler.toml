@@ -9,5 +9,12 @@ binding = "SURVEY_KV"
 id = "17da17e654e8450287820be2f8c3ebbd"
 
 # Secrets (never put these in this file):
-#   npx wrangler secret put DISCORD_WEBHOOK_URL
+#   npx wrangler secret put DISCORD_WEBHOOK_URL   (optional: notifications only)
 #   npx wrangler secret put IP_HASH_SALT
+
+# Create with: npx wrangler d1 create godothub-survey
+# then paste the returned database_id below and apply schema.sql (see README).
+[[d1_databases]]
+binding = "DB"
+database_name = "godothub-survey"
+database_id = "ae2f9e95-4163-4c78-9221-affe6c197ef0"

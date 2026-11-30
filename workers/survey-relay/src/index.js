@@ -68,6 +68,7 @@ function parseAnswers(survey, answers) {
   if (!answers || typeof answers !== "object" || Array.isArray(answers)) return null;
   const choices = [];
   const texts = [];
+  const stored = {};
   for (const q of survey.questions) {
     const raw = answers[q.id];
     if (q.type === "choice") {
@@ -78,6 +79,7 @@ function parseAnswers(survey, answers) {
       const index = (q.options || []).findIndex((o) => o.id === raw);
       if (index < 0) return null;
       choices.push({ question: q.text, option: q.options[index], index });
+      stored[q.id] = raw;
     } else if (q.type === "text") {
       const value = cleanText(raw);
       if (!value) {
@@ -85,11 +87,12 @@ function parseAnswers(survey, answers) {
         continue;
       }
       texts.push({ question: q.text, value });
+      stored[q.id] = value;
     } else {
       return null;
     }
   }
-  return choices.length || texts.length ? { choices, texts } : null;
+  return choices.length || texts.length ? { choices, texts, stored } : null;
 }
 
 const CHOICE_COLORS = [0x3ba55d, 0xfaa61a, 0xed4245, 0x747f8d, 0x5865f2, 0x9b59b6, 0xe67e22, 0x95a5a6];
@@ -127,7 +130,17 @@ function buildEmbed(survey, parsed, data) {
   };
 }
 
-async function handleResponse(request, env) {
+async function notifyDiscord(env, embed) {
+  try {
+    await fetch(env.DISCORD_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ username: "GodotHub Survey", allowed_mentions: { parse: [] }, embeds: [embed] }),
+    });
+  } catch {}
+}
+
+async function handleResponse(request, env, ctx) {
   if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
     return json(415, { error: "unsupported_media_type" });
   }
@@ -156,22 +169,29 @@ async function handleResponse(request, env) {
   const parsed = parseAnswers(survey, data.answers);
   if (!parsed) return json(400, { error: "invalid_answers" });
 
-  const voteKey = `vote:${survey.id}:${data.installId}`;
-  if (await env.SURVEY_KV.get(voteKey)) return json(200, { ok: true, duplicate: true });
+  const existing = await env.DB
+    .prepare("SELECT 1 FROM responses WHERE survey_id = ? AND install_id = ?")
+    .bind(survey.id, data.installId)
+    .first();
+  if (existing) return json(200, { ok: true, duplicate: true });
   if (await overIpLimit(env, request)) return json(429, { error: "rate_limited" });
 
-  const res = await fetch(env.DISCORD_WEBHOOK_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      username: "GodotHub Survey",
-      allowed_mentions: { parse: [] },
-      embeds: [buildEmbed(survey, parsed, data)],
-    }),
-  });
-  if (!res.ok) return json(res.status === 429 ? 503 : 502, { error: "upstream_failed" });
+  let inserted;
+  try {
+    inserted = await env.DB
+      .prepare(
+        "INSERT OR IGNORE INTO responses (survey_id, install_id, answers, app_version, platform, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      )
+      .bind(survey.id, data.installId, JSON.stringify(parsed.stored), data.appVersion, data.platform, new Date().toISOString())
+      .run();
+  } catch {
+    return json(503, { error: "storage_failed" });
+  }
+  if (inserted.meta.changes === 0) return json(200, { ok: true, duplicate: true });
 
-  await env.SURVEY_KV.put(voteKey, "1", { expirationTtl: 60 * 60 * 24 * 365 });
+  if (env.DISCORD_WEBHOOK_URL) {
+    ctx.waitUntil(notifyDiscord(env, buildEmbed(survey, parsed, data)));
+  }
   return json(200, { ok: true });
 }
 
@@ -307,12 +327,12 @@ async function handleAdmin(request, env, path) {
 }
 
 export default {
-  async fetch(request, env) {
-    if (!env.DISCORD_WEBHOOK_URL || !env.IP_HASH_SALT) return json(500, { error: "not_configured" });
+  async fetch(request, env, ctx) {
+    if (!env.DB || !env.IP_HASH_SALT) return json(500, { error: "not_configured" });
     const path = new URL(request.url).pathname;
     if (path.startsWith("/admin/")) return handleAdmin(request, env, path);
     if (request.method === "GET" && path === "/active") return handleActive(env);
-    if (request.method === "POST" && path === "/") return handleResponse(request, env);
+    if (request.method === "POST" && path === "/") return handleResponse(request, env, ctx);
     return json(405, { error: "method_not_allowed" });
   },
 };

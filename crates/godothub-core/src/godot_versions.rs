@@ -1329,6 +1329,15 @@ async fn run_download(app: AppHandle, key: String) {
             .map(|s| s.to_string());
         let resolved = resp.url().to_string();
 
+        // 416 means the partial file is not a valid resume point (typically already complete). Its body
+        // is an error page, so drop the file and ask again from the start instead of writing it over the zip.
+        if existing > 0 && status.as_u16() == 416 {
+            if let Err(e) = fs::remove_file(&zip_path) {
+                return finish_with_error(&app, &key, format!("Couldn't restart the download: {e}"));
+            }
+            continue;
+        }
+
         let (truncate, start_offset, total) =
             match resume_action(status.as_u16(), content_range.as_deref(), existing) {
                 ResumeMode::Resume => {
