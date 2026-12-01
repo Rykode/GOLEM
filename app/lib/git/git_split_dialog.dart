@@ -22,6 +22,13 @@ Future<List<CommitGroup>?> showGitSplitDialog(BuildContext context, List<CommitG
   (modal) => GitSplitDialog(groups: groups, onClose: (chosen) => Navigator.of(modal).pop(chosen)),
 );
 
+/// The first line of an error, cut short: a failed commit carries git's whole status listing, which no toast can show.
+String _shortError(Object? error) {
+  final text = '$error'.replaceFirst('CoreError: ', '');
+  final line = text.split('\n').map((l) => l.trim()).firstWhere((l) => l.isNotEmpty, orElse: () => text.trim());
+  return line.length > 160 ? '${line.substring(0, 160)}…' : line;
+}
+
 /// The commit bar's "Split into commits" flow: ask, check the identity, commit the chosen groups in order and report.
 /// [precommit] is the project check, run once before the first commit; false stops the split. Returns true when every chosen group landed.
 Future<bool> gitSplitFlow(
@@ -41,7 +48,12 @@ Future<bool> gitSplitFlow(
   final done = result;
   if (!ran || done == null) return false;
   if (done.ok) {
-    ghToasts.pushToast(GhToastType.success, gitTr('split_done', args: {'count': '${done.landed.length}'}));
+    if (done.landed.isNotEmpty) {
+      ghToasts.pushToast(GhToastType.success, gitTr('split_done', args: {'count': '${done.landed.length}'}));
+    }
+    if (done.skipped.isNotEmpty) {
+      ghToasts.pushToast(GhToastType.info, gitTr('split_skipped_empty', args: {'count': '${done.skipped.length}'}));
+    }
     if (done.leftUnstaged.isNotEmpty) {
       ghToasts.pushToast(GhToastType.info, gitTr('split_left_unstaged', args: {'count': '${done.leftUnstaged.length}'}));
     }
@@ -49,7 +61,7 @@ Future<bool> gitSplitFlow(
   }
   final args = {
     'message': done.failed?.label.split('\n').first ?? '',
-    'error': '${done.error}',
+    'error': _shortError(done.error),
     'landed': done.landed.map((g) => g.label.split('\n').first).join(', '),
     'count': '${done.landed.length}',
   };

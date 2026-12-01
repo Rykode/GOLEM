@@ -60,6 +60,9 @@ class GhToastCard extends StatelessWidget {
                         toast.message,
                         Text(
                           toast.message,
+                          // An error can carry a command's whole output; a toast taller than the window cuts off at the top.
+                          maxLines: 8,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.text(size: GhTextSize.xs, color: theme.ink, lineHeight: 1.375),
                         ),
                       ),

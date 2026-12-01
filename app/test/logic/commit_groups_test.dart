@@ -129,6 +129,30 @@ void main() {
       );
     }
 
+    test('a group that stages nothing is skipped, not an error, and the other groups still commit', () async {
+      final committed = <String>[];
+      var staged = <String>[];
+      final r = await executeSplit(
+        groups: [
+          g('one', ['a']),
+          g('only line endings', ['crlf.import']),
+          g('three', ['c']),
+        ],
+        before: const [],
+        unstageAll: () async => staged = [],
+        // Git drops a line-ending-only change when it is staged.
+        stage: (p) async {
+          if (!p.endsWith('.import')) staged.add(p);
+        },
+        hasStaged: () async => staged.isNotEmpty,
+        commit: (m) async => committed.add(m),
+      );
+      expect(r.ok, isTrue);
+      expect(committed, ['one', 'three']);
+      expect(r.landed.map((x) => x.label), ['one', 'three']);
+      expect(r.skipped.map((x) => x.label), ['only line endings']);
+    });
+
     test('commits each group in order, unstaging first', () async {
       final r = await run(
         [

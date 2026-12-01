@@ -970,6 +970,7 @@ class GitRepoController extends ChangeNotifier {
       unstageAll: () => GitApi.unstageFile(path, '.'),
       stage: (file) => GitApi.stageFile(path, file),
       commit: (message) => GitApi.commit(path, message, false),
+      hasStaged: () async => (await GitApi.changedFiles(path)).any((f) => isIndexed(f.status)),
     );
     if (result.landed.isNotEmpty) _headChanged();
     await _refreshChanges(path, generation);

@@ -144,9 +144,12 @@ List<CommitGroup> suggestCommitGroups(List<GitChangedFile> files) {
 /// What [executeSplit] did. [landed] are the groups that became commits, in order; [failed] is the group that stopped
 /// the run (null when all landed) with its [error].
 class SplitCommitResult {
-  const SplitCommitResult({required this.landed, this.failed, this.error, this.leftUnstaged = const []});
+  const SplitCommitResult({required this.landed, this.failed, this.error, this.leftUnstaged = const [], this.skipped = const []});
 
   final List<CommitGroup> landed;
+
+  /// Groups that had nothing to commit once staged (for example files that only differ by line endings): left alone, not an error.
+  final List<CommitGroup> skipped;
   final CommitGroup? failed;
   final Object? error;
 
@@ -168,8 +171,10 @@ Future<SplitCommitResult> executeSplit({
   required Future<void> Function() unstageAll,
   required Future<void> Function(String path) stage,
   required Future<void> Function(String message) commit,
+  Future<bool> Function()? hasStaged,
 }) async {
   final landed = <CommitGroup>[];
+  final skipped = <CommitGroup>[];
   CommitGroup? failed;
   Object? error;
   var touched = false;
@@ -179,6 +184,11 @@ Future<SplitCommitResult> executeSplit({
       touched = true;
       for (final path in group.paths) {
         await stage(path);
+      }
+      // Git lists a file as modified for a line-ending change that staging then drops: there is nothing to commit.
+      if (hasStaged != null && !await hasStaged()) {
+        skipped.add(group);
+        continue;
       }
       await commit(group.label);
       landed.add(group);
@@ -214,7 +224,7 @@ Future<SplitCommitResult> executeSplit({
       // The index could not be reset; the files themselves are untouched.
     }
   }
-  return SplitCommitResult(landed: landed, failed: failed, error: error, leftUnstaged: leftUnstaged);
+  return SplitCommitResult(landed: landed, failed: failed, error: error, leftUnstaged: leftUnstaged, skipped: skipped);
 }
 
 /// True when the first status column says something is staged.

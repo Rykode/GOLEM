@@ -1574,13 +1574,39 @@ pub async fn git_file_diff(path: String, file_path: String) -> Result<GitDiffRes
         };
 
         if diff_text.trim().is_empty() {
-            return Err(format!("No diff available for '{}'", file_path));
+            // A file git does not track yet has no diff against anything: show its content as added lines. Anything else
+            // that is empty (a mode change, a file that went back to its committed state) is a diff with no hunks, not an error.
+            return Ok(untracked_file_diff(&path, &file_path).unwrap_or(GitDiffResult { hunks: Vec::new() }));
         }
 
         Ok(parse_diff_text(&diff_text))
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// The diff of a file git does not track yet, against nothing: every line is an addition. `None` when the file is tracked,
+/// missing or unreadable.
+fn untracked_file_diff(path: &str, file_path: &str) -> Option<GitDiffResult> {
+    let listed = git_helpers::git_raw(
+        path,
+        ["ls-files", "--others", "--exclude-standard", "-z", "--", file_path],
+    )
+    .ok()?;
+    if git_helpers::output_stdout(&listed).trim_matches('\u{0}').is_empty() {
+        return None;
+    }
+    // `--no-index` exits with 1 when the files differ, so only the output counts.
+    let out = git_helpers::git_raw(
+        path,
+        ["diff", "--no-index", "--no-color", "--", "/dev/null", file_path],
+    )
+    .ok()?;
+    let text = git_helpers::output_stdout(&out);
+    if text.trim().is_empty() {
+        return Some(GitDiffResult { hunks: Vec::new() });
+    }
+    Some(parse_diff_text(&text))
 }
 
 fn parse_diff_text(diff_text: &str) -> GitDiffResult {
@@ -1867,6 +1893,47 @@ mod changed_files_tests {
         assert!(paths.contains(&"newdir/a.txt".to_string()), "got {paths:?}");
         assert!(paths.contains(&"newdir/sub/b.txt".to_string()), "got {paths:?}");
         assert!(!paths.iter().any(|p| p.ends_with('/')), "got {paths:?}");
+    }
+
+    fn file_diff(dir: &Path, file: &str) -> Result<GitDiffResult, String> {
+        tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap()
+            .block_on(git_file_diff(dir.to_str().unwrap().to_string(), file.to_string()))
+    }
+
+    #[test]
+    fn a_new_file_in_a_new_folder_diffs_as_all_added_lines() {
+        let dir = temp_repo("untracked-diff");
+        fs::create_dir_all(dir.join("addons/ide/outline")).unwrap();
+        fs::write(dir.join("addons/ide/outline/button.gd"), "extends Node
+var a = 1
+").unwrap();
+        let diff = file_diff(&dir, "addons/ide/outline/button.gd");
+        let _ = fs::remove_dir_all(&dir);
+        let diff = diff.expect("a new file must not be an error");
+        assert_eq!(diff.hunks.len(), 1);
+        assert_eq!(diff.hunks[0].new_lines, 2);
+        assert!(diff.hunks[0].lines.iter().all(|l| l.kind == "add"), "got {:?}", diff.hunks[0].lines);
+    }
+
+    #[test]
+    fn an_empty_new_file_and_a_clean_file_are_diffs_with_no_hunks_not_errors() {
+        let dir = temp_repo("empty-diff");
+        fs::write(dir.join("empty.txt"), "").unwrap();
+        fs::write(dir.join("kept.txt"), "x
+").unwrap();
+        git_helpers::git_cmd(dir.to_str().unwrap(), ["add", "kept.txt"]).unwrap();
+        git_helpers::git_cmd(
+            dir.to_str().unwrap(),
+            ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "k"],
+        )
+        .unwrap();
+        let empty = file_diff(&dir, "empty.txt");
+        let clean = file_diff(&dir, "kept.txt");
+        let _ = fs::remove_dir_all(&dir);
+        assert!(empty.expect("empty new file").hunks.is_empty());
+        assert!(clean.expect("clean file").hunks.is_empty());
     }
 
     fn files(raw: &str) -> Vec<(String, String)> {
