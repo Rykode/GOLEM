@@ -1542,6 +1542,10 @@ class _Translations$git$ja_JP extends Translations$git$en_US {
 	@override String get scene_res_ext => 'External resource';
 	@override String get scene_res_sub => 'Sub resource';
 	@override String get scene_res_main => 'Resource';
+	@override String get scene_sum_added => '{{n}} added';
+	@override String get scene_sum_changed => '{{n}} changed';
+	@override String get scene_sum_removed => '{{n}} removed';
+	@override String get scene_value_copied => 'Value copied';
 	@override String get branch_in_worktree => 'Checked out in the worktree at {{path}}';
 	@override String get branch_in_main_worktree => 'Checked out in the main worktree at {{path}}';
 	@override String get branch_worktree_missing => 'Checked out in a worktree whose folder is missing: {{path}}';
@@ -4379,6 +4383,10 @@ extension on TranslationsJaJp {
 			'git.scene_res_ext' => 'External resource',
 			'git.scene_res_sub' => 'Sub resource',
 			'git.scene_res_main' => 'Resource',
+			'git.scene_sum_added' => '{{n}} added',
+			'git.scene_sum_changed' => '{{n}} changed',
+			'git.scene_sum_removed' => '{{n}} removed',
+			'git.scene_value_copied' => 'Value copied',
 			'git.branch_in_worktree' => 'Checked out in the worktree at {{path}}',
 			'git.branch_in_main_worktree' => 'Checked out in the main worktree at {{path}}',
 			'git.branch_worktree_missing' => 'Checked out in a worktree whose folder is missing: {{path}}',
@@ -4768,12 +4776,12 @@ extension on TranslationsJaJp {
 			'settings.restore_modal_todos_other' => '{{count}} 件のタスクを含みます',
 			'settings.restore_modal_project_scan_dirs' => '{{count}} 件のプロジェクトスキャンフォルダが復元されます',
 			'settings.restore_modal_version_scan_dirs' => '{{count}} 件の Godot バージョンフォルダが復元されます',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_workspace_list' => 'ワークスペース',
 			'settings.restore_modal_warning' => '現在の設定とワークスペースのデータが上書きされます。変更を反映するにはアプリの再起動が必要です。',
 			'settings.restore_modal_apply_btn' => '適用して再起動',
 			'settings.restore_modal_done_title' => 'バックアップを復元しました',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => '下のボタンをクリックして再起動し、すべての変更を適用してください。',
 			'settings.settings_exported' => '設定をエクスポートしました。',
 			'settings.settings_imported' => '設定をインポートしました。',

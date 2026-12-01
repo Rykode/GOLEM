@@ -1590,6 +1590,10 @@ class _Translations$git$pt_BR extends Translations$git$en_US {
 	@override String get scene_res_ext => 'External resource';
 	@override String get scene_res_sub => 'Sub resource';
 	@override String get scene_res_main => 'Resource';
+	@override String get scene_sum_added => '{{n}} added';
+	@override String get scene_sum_changed => '{{n}} changed';
+	@override String get scene_sum_removed => '{{n}} removed';
+	@override String get scene_value_copied => 'Value copied';
 	@override String get branch_in_worktree => 'Checked out in the worktree at {{path}}';
 	@override String get branch_in_main_worktree => 'Checked out in the main worktree at {{path}}';
 	@override String get branch_worktree_missing => 'Checked out in a worktree whose folder is missing: {{path}}';
@@ -4489,6 +4493,10 @@ extension on TranslationsPtBr {
 			'git.scene_res_ext' => 'External resource',
 			'git.scene_res_sub' => 'Sub resource',
 			'git.scene_res_main' => 'Resource',
+			'git.scene_sum_added' => '{{n}} added',
+			'git.scene_sum_changed' => '{{n}} changed',
+			'git.scene_sum_removed' => '{{n}} removed',
+			'git.scene_value_copied' => 'Value copied',
 			'git.branch_in_worktree' => 'Checked out in the worktree at {{path}}',
 			'git.branch_in_main_worktree' => 'Checked out in the main worktree at {{path}}',
 			'git.branch_worktree_missing' => 'Checked out in a worktree whose folder is missing: {{path}}',
@@ -4878,12 +4886,12 @@ extension on TranslationsPtBr {
 			'settings.restore_modal_todos_other' => 'Includes {{count}} to-dos',
 			'settings.restore_modal_project_scan_dirs' => 'Pastas configuradas para projetos: {{count}}',
 			'settings.restore_modal_version_scan_dirs' => 'Pastas configuradas para versões: {{count}}',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_workspace_list' => 'Espaços de trabalho',
 			'settings.restore_modal_warning' => 'Isso substituirá suas configurações atuais e os dados dos espaços de trabalho. Você precisará reiniciar o aplicativo para aplicar as alterações.',
 			'settings.restore_modal_apply_btn' => 'Aplicar e reiniciar',
 			'settings.restore_modal_done_title' => 'Backup restaurado',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => 'Clique no botão abaixo para reiniciar e aplicar todas as alterações.',
 			'settings.settings_exported' => 'Configurações exportadas.',
 			'settings.settings_imported' => 'Configurações importadas.',

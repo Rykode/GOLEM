@@ -1541,6 +1541,10 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get scene_res_ext => 'External resource';
 	@override String get scene_res_sub => 'Sub resource';
 	@override String get scene_res_main => 'Resource';
+	@override String get scene_sum_added => '{{n}} added';
+	@override String get scene_sum_changed => '{{n}} changed';
+	@override String get scene_sum_removed => '{{n}} removed';
+	@override String get scene_value_copied => 'Value copied';
 	@override String get branch_in_worktree => 'Checked out in the worktree at {{path}}';
 	@override String get branch_in_main_worktree => 'Checked out in the main worktree at {{path}}';
 	@override String get branch_worktree_missing => 'Checked out in a worktree whose folder is missing: {{path}}';
@@ -4377,6 +4381,10 @@ extension on TranslationsZhCn {
 			'git.scene_res_ext' => 'External resource',
 			'git.scene_res_sub' => 'Sub resource',
 			'git.scene_res_main' => 'Resource',
+			'git.scene_sum_added' => '{{n}} added',
+			'git.scene_sum_changed' => '{{n}} changed',
+			'git.scene_sum_removed' => '{{n}} removed',
+			'git.scene_value_copied' => 'Value copied',
 			'git.branch_in_worktree' => 'Checked out in the worktree at {{path}}',
 			'git.branch_in_main_worktree' => 'Checked out in the main worktree at {{path}}',
 			'git.branch_worktree_missing' => 'Checked out in a worktree whose folder is missing: {{path}}',
@@ -4766,12 +4774,12 @@ extension on TranslationsZhCn {
 			'settings.restore_modal_todos_other' => '包含 {{count}} 个待办事项',
 			'settings.restore_modal_project_scan_dirs' => '将恢复 {{count}} 个项目扫描文件夹',
 			'settings.restore_modal_version_scan_dirs' => '将恢复 {{count}} 个 Godot 版本文件夹',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_workspace_list' => '工作区',
 			'settings.restore_modal_warning' => '这将覆盖你当前的设置和工作区数据。你需要重启应用才能使更改生效。',
 			'settings.restore_modal_apply_btn' => '应用并重启',
 			'settings.restore_modal_done_title' => '备份已恢复',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => '点击下方按钮重启以应用所有更改。',
 			'settings.settings_exported' => '设置已导出。',
 			'settings.settings_imported' => '设置已导入。',

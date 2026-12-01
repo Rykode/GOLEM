@@ -1542,6 +1542,10 @@ class _Translations$git$vi_VN extends Translations$git$en_US {
 	@override String get scene_res_ext => 'External resource';
 	@override String get scene_res_sub => 'Sub resource';
 	@override String get scene_res_main => 'Resource';
+	@override String get scene_sum_added => '{{n}} added';
+	@override String get scene_sum_changed => '{{n}} changed';
+	@override String get scene_sum_removed => '{{n}} removed';
+	@override String get scene_value_copied => 'Value copied';
 	@override String get branch_in_worktree => 'Checked out in the worktree at {{path}}';
 	@override String get branch_in_main_worktree => 'Checked out in the main worktree at {{path}}';
 	@override String get branch_worktree_missing => 'Checked out in a worktree whose folder is missing: {{path}}';
@@ -4379,6 +4383,10 @@ extension on TranslationsViVn {
 			'git.scene_res_ext' => 'External resource',
 			'git.scene_res_sub' => 'Sub resource',
 			'git.scene_res_main' => 'Resource',
+			'git.scene_sum_added' => '{{n}} added',
+			'git.scene_sum_changed' => '{{n}} changed',
+			'git.scene_sum_removed' => '{{n}} removed',
+			'git.scene_value_copied' => 'Value copied',
 			'git.branch_in_worktree' => 'Checked out in the worktree at {{path}}',
 			'git.branch_in_main_worktree' => 'Checked out in the main worktree at {{path}}',
 			'git.branch_worktree_missing' => 'Checked out in a worktree whose folder is missing: {{path}}',
@@ -4768,12 +4776,12 @@ extension on TranslationsViVn {
 			'settings.restore_modal_todos_other' => 'Includes {{count}} to-dos',
 			'settings.restore_modal_project_scan_dirs' => '{{count}} thư mục quét dự án sẽ được khôi phục',
 			'settings.restore_modal_version_scan_dirs' => '{{count}} thư mục phiên bản Godot sẽ được khôi phục',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_workspace_list' => 'Workspace',
 			'settings.restore_modal_warning' => 'Thao tác này sẽ ghi đè cài đặt và dữ liệu workspace hiện tại. Bạn cần khởi động lại ứng dụng để áp dụng thay đổi.',
 			'settings.restore_modal_apply_btn' => 'Áp dụng & Khởi động lại',
 			'settings.restore_modal_done_title' => 'Đã khôi phục sao lưu',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => 'Nhấn nút bên dưới để khởi động lại và áp dụng mọi thay đổi.',
 			'settings.settings_exported' => 'Đã xuất cài đặt.',
 			'settings.settings_imported' => 'Đã nhập cài đặt.',

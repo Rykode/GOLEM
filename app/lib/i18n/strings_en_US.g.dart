@@ -4382,6 +4382,18 @@ class Translations$git$en_US {
 	/// en-US: 'Resource'
 	String get scene_res_main => 'Resource';
 
+	/// en-US: '{{n}} added'
+	String get scene_sum_added => '{{n}} added';
+
+	/// en-US: '{{n}} changed'
+	String get scene_sum_changed => '{{n}} changed';
+
+	/// en-US: '{{n}} removed'
+	String get scene_sum_removed => '{{n}} removed';
+
+	/// en-US: 'Value copied'
+	String get scene_value_copied => 'Value copied';
+
 	/// en-US: 'Checked out in the worktree at {{path}}'
 	String get branch_in_worktree => 'Checked out in the worktree at {{path}}';
 
@@ -9310,6 +9322,10 @@ extension on Translations {
 			'git.scene_res_ext' => 'External resource',
 			'git.scene_res_sub' => 'Sub resource',
 			'git.scene_res_main' => 'Resource',
+			'git.scene_sum_added' => '{{n}} added',
+			'git.scene_sum_changed' => '{{n}} changed',
+			'git.scene_sum_removed' => '{{n}} removed',
+			'git.scene_value_copied' => 'Value copied',
 			'git.branch_in_worktree' => 'Checked out in the worktree at {{path}}',
 			'git.branch_in_main_worktree' => 'Checked out in the main worktree at {{path}}',
 			'git.branch_worktree_missing' => 'Checked out in a worktree whose folder is missing: {{path}}',
@@ -9699,12 +9715,12 @@ extension on Translations {
 			'settings.restore_modal_todos_other' => 'Includes {{count}} to-dos',
 			'settings.restore_modal_project_scan_dirs' => '{{count}} project scan folder(s) will be restored',
 			'settings.restore_modal_version_scan_dirs' => '{{count}} Godot version folder(s) will be restored',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_workspace_list' => 'Workspaces',
 			'settings.restore_modal_warning' => 'This will overwrite your current settings and workspace data. You\'ll need to restart the app to apply changes.',
 			'settings.restore_modal_apply_btn' => 'Apply & Restart',
 			'settings.restore_modal_done_title' => 'Backup restored',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => 'Click the button below to restart and apply all changes.',
 			'settings.settings_exported' => 'Settings exported.',
 			'settings.settings_imported' => 'Settings imported.',

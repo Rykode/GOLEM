@@ -1,12 +1,15 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godothub/git/git_sidebar.dart';
 import 'package:godothub/git/scene_diff_view.dart';
 import 'package:godothub/logic/settings_copy.dart';
+import 'package:godothub/design/design.dart';
 import 'package:godothub/modals/commit_details_modal.dart';
 import 'package:godothub/shell/git_sidebar_overlay.dart';
 import 'package:godothub/src/rust/api/types.dart';
 import 'package:godothub/src/ui_prefs.dart';
 import 'package:godothub/ui/core/i18n.dart';
+import 'package:godothub/ui/core/tooltip.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../projects/project_actions_test.dart' as base;
@@ -135,35 +138,158 @@ void main() {
     SceneDiffMode.scene = true;
   });
 
-  String propText(WidgetTester tester, String key) => tester.widget<Text>(find.byKey(ValueKey(key))).textSpan!.toPlainText();
+  String title(WidgetTester tester, String key) => tester.widget<Text>(find.byKey(ValueKey(key))).textSpan!.toPlainText();
+  String data(WidgetTester tester, String key) => tester.widget<Text>(find.byKey(ValueKey(key))).data!;
+  String tip(WidgetTester tester, String key) => tester.widget<GhTooltip>(find.byKey(ValueKey(key))).message!;
 
   group('SceneDiffView', () {
-    testWidgets('lists Player/Sprite2D with the position old and new', (tester) async {
+    testWidgets('lists Player/Sprite2D by its own name with the position old and new', (tester) async {
       await base.pumpHost(tester, body: view(demoDiff));
-      expect(find.byKey(const ValueKey('scene-node-title:Player/Sprite2D')), findsOneWidget);
-      expect(propText(tester, 'scene-prop:Player/Sprite2D:position'), 'position  Vector2(64, 96) → Vector2(80, 96)');
-      expect(find.text('Sprite2D  ·  ${g('scene_changed')}'), findsNothing, reason: 'kind and type are separate texts');
-      expect(find.text(g('scene_changed')), findsWidgets);
+      expect(title(tester, 'scene-node-title:Player/Sprite2D'), 'Sprite2D   Sprite2D', reason: 'the name, then its type');
+      expect(data(tester, 'scene-prop:Player/Sprite2D:position:old'), 'Vector2(64, 96)');
+      expect(data(tester, 'scene-prop:Player/Sprite2D:position:new'), 'Vector2(80, 96)');
+      expect(find.text(g('scene_changed')), findsNothing, reason: 'no state pill, the marker carries it');
     });
 
-    testWidgets('groups nodes, resources and connections with counts and shows every kind', (tester) async {
+    testWidgets('a summary line and thin section headers carry the counts', (tester) async {
       await base.pumpHost(tester, body: view(demoDiff), size: const Size(1000, 1800));
-      expect(find.text('${g('scene_nodes')} (5)'), findsOneWidget);
-      expect(find.text('${g('scene_resources')} (2)'), findsOneWidget);
-      expect(find.text('${g('scene_connections')} (1)'), findsOneWidget);
-      expect(find.text(g('scene_added')), findsWidgets);
-      expect(find.text(g('scene_removed')), findsOneWidget);
-      expect(find.text(g('scene_renamed')), findsOneWidget);
-      // the root shows its name, a rename says what it was, an added property has no old value
-      expect(find.byKey(const ValueKey('scene-node-title:.')), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(const ValueKey('scene-node-title:.'))).data, 'Level');
-      expect(find.textContaining(g('scene_was', {'path': 'Slime'})), findsOneWidget);
-      expect(propText(tester, 'scene-prop:.:speed'), 'speed  + 120.0');
-      // resources and connections
-      expect(find.text('res://art/hero.png'), findsOneWidget);
-      expect(propText(tester, 'scene-res-prop:res0:size'), 'size  Vector2(32, 48) → Vector2(32, 64)');
-      expect(find.text('body_entered'), findsOneWidget);
-      expect(find.text('Player → .  ·  _on_player_body_entered()'), findsOneWidget);
+      final added = g('scene_sum_added', {'n': 3}).replaceAll(' ', ' ');
+      final changed = g('scene_sum_changed', {'n': 4}).replaceAll(' ', ' ');
+      final removed = g('scene_sum_removed', {'n': 1}).replaceAll(' ', ' ');
+      expect(title(tester, 'scene-summary'), '$added · $changed · $removed');
+      expect(find.text(g('scene_nodes')), findsOneWidget);
+      expect(data(tester, 'scene-section:nodes'), '5');
+      expect(data(tester, 'scene-section:resources'), '2');
+      expect(data(tester, 'scene-section:connections'), '1');
+    });
+
+    testWidgets('nodes form a tree sorted by path: parents first, one indent per level, structure-only parents dimmed', (tester) async {
+      await base.pumpHost(tester, body: view(demoDiff), size: const Size(1000, 1800));
+      final order = [
+        'scene-node:.',
+        'scene-node:Boss',
+        'scene-node:Enemy',
+        'scene-parent:Player',
+        'scene-node:Player/Coin',
+        'scene-node:Player/Sprite2D',
+      ];
+      final ys = [for (final k in order) tester.getTopLeft(find.byKey(ValueKey(k))).dy];
+      expect(ys, orderedEquals([...ys]..sort()), reason: 'sorted by path, parent before children');
+      expect(ys.toSet().length, order.length);
+      // the root is in the diff, so its children sit one level in and Player's children two
+      double x(String k) => tester.getTopLeft(find.descendant(of: find.byKey(ValueKey(k)), matching: find.byType(GhIcon)).first).dx;
+      expect(x('scene-node:Boss') - x('scene-node:.'), closeTo(14, 0.01));
+      expect(x('scene-node:Player/Coin') - x('scene-parent:Player'), closeTo(14, 0.01));
+      expect(title(tester, 'scene-parent-title:Player'), 'Player');
+      expect(
+        find.byKey(const ValueKey('scene-marker:Player')),
+        findsNothing,
+        reason: 'a parent kept for structure is not marked as changed',
+      );
+    });
+
+    testWidgets('the marker says the state in words, as a tooltip and as the row label', (tester) async {
+      final handle = tester.ensureSemantics();
+      await base.pumpHost(tester, body: view(demoDiff), size: const Size(1000, 1800));
+      expect(tip(tester, 'scene-marker:Player/Coin'), g('scene_added'));
+      expect(tip(tester, 'scene-marker:Enemy'), g('scene_removed'));
+      expect(tip(tester, 'scene-marker:Boss'), g('scene_renamed'));
+      expect(tip(tester, 'scene-marker:Player/Sprite2D'), g('scene_changed'));
+      expect(find.bySemanticsLabel(RegExp('^${g('scene_added')}: Coin')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^${g('scene_removed')}: Enemy')), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a renamed node says what it was; a root shows its name', (tester) async {
+      await base.pumpHost(tester, body: view(demoDiff), size: const Size(1000, 1800));
+      expect(title(tester, 'scene-node-title:Boss'), contains(g('scene_was', {'path': 'Slime'})));
+      expect(title(tester, 'scene-node-title:.'), startsWith('Level'));
+      expect(data(tester, 'scene-prop:.:speed:new'), '120.0');
+      expect(find.byKey(const ValueKey('scene-prop:.:speed:old')), findsNothing, reason: 'an added property has no old value');
+    });
+
+    testWidgets('property diffs are open for three or fewer changes, closed above, and the row toggles them', (tester) async {
+      PropChange p(int i) => PropChange(key: 'k$i', old: 'a$i', new_: 'b$i');
+      NodeChange node(String path, int n) =>
+          NodeChange(path: path, name: path, type: 'Node2D', kind: NodeChangeKind.changed, props: [for (var i = 0; i < n; i++) p(i)]);
+      await base.pumpHost(
+        tester,
+        body: view(SceneDiff(nodes: [node('Few', 3), node('Many', 4)], resources: [], connections: [])),
+      );
+      expect(find.byKey(const ValueKey('scene-prop:Few:k2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('scene-prop:Many:k0')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('scene-node-title:Many')));
+      await base.settle(tester);
+      expect(find.byKey(const ValueKey('scene-prop:Many:k3')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('scene-node-title:Few')));
+      await base.settle(tester);
+      expect(find.byKey(const ValueKey('scene-prop:Few:k0')), findsNothing);
+    });
+
+    testWidgets('a long property value ellipsizes and tapping it copies the full value', (tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final diff = longNames();
+      await base.pumpHost(tester, body: view(diff, width: 300));
+      final path = diff.nodes.single.path;
+      final key = ValueKey('scene-prop:$path:a_property_key_that_is_very_long:old');
+      final text = tester.widget<Text>(find.byKey(key));
+      expect(text.overflow, TextOverflow.ellipsis);
+      expect(text.maxLines, 1);
+      await tester.tap(find.byKey(key));
+      await tester.pump();
+      expect(copied, [diff.nodes.single.props.single.old]);
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('a resource path is cut from the start so the file name stays; the kind drops to a second line when it does not fit', (
+      tester,
+    ) async {
+      const path = 'res://addons/gut/gui/UserFileViewerWithALongName.gd';
+      const diff = SceneDiff(
+        nodes: [],
+        resources: [ResChange(kind: ChangeKind.added, resKind: ResKind.ext, id: '1_a', type: 'Script', path: path, props: [])],
+        connections: [],
+      );
+      final kind = '${g('scene_res_ext')}  ·  Script';
+      await base.pumpHost(tester, body: view(diff, width: 460));
+      expect(data(tester, 'scene-res-title:res0'), path);
+      expect(
+        tester.getTopLeft(find.text(kind)).dy,
+        greaterThan(tester.getTopLeft(find.byKey(const ValueKey('scene-res-title:res0'))).dy),
+        reason: 'too long for one line with the kind',
+      );
+
+      await base.pumpHost(tester, body: view(diff, width: 280));
+      final cut = data(tester, 'scene-res-title:res0');
+      expect(cut, endsWith('ALongName.gd'));
+      expect(cut, endsWith('ALongName.gd'));
+      expect(cut.length, lessThan(path.length));
+      expect(tester.takeException(), isNull);
+
+      const short = SceneDiff(
+        nodes: [],
+        resources: [ResChange(kind: ChangeKind.added, resKind: ResKind.ext, id: '1_a', type: 'Script', path: 'res://a.gd', props: [])],
+        connections: [],
+      );
+      await base.pumpHost(tester, body: view(short, width: 460));
+      expect(
+        tester.getTopLeft(find.text(kind)).dy,
+        closeTo(tester.getTopLeft(find.byKey(const ValueKey('scene-res-title:res0'))).dy, 3),
+        reason: 'fits on one line',
+      );
+    });
+
+    testWidgets('resources and connections are single dense rows', (tester) async {
+      await base.pumpHost(tester, body: view(demoDiff), size: const Size(1000, 1800));
+      expect(data(tester, 'scene-res-title:res1'), 'res://art/hero.png');
+      expect(data(tester, 'scene-res-prop:res0:size:new'), 'Vector2(32, 64)');
+      expect(title(tester, 'scene-conn-title:conn0'), 'body_entered   Player → _on_player_body_entered');
+      expect(tip(tester, 'scene-marker:conn0'), g('scene_added'));
     });
 
     for (final c in [
@@ -184,11 +310,11 @@ void main() {
       });
     }
 
-    testWidgets('code stays left to right and keeps one arrow direction in an RTL layout', (tester) async {
+    testWidgets('code stays left to right in an RTL layout', (tester) async {
       await base.pumpHost(tester, body: view(demoDiff, direction: TextDirection.rtl));
-      expect(propText(tester, 'scene-prop:Player/Sprite2D:position'), 'position  Vector2(64, 96) → Vector2(80, 96)');
+      expect(data(tester, 'scene-prop:Player/Sprite2D:position:new'), 'Vector2(80, 96)');
       final directions = tester.widgetList<Directionality>(
-        find.ancestor(of: find.byKey(const ValueKey('scene-prop:Player/Sprite2D:position')), matching: find.byType(Directionality)),
+        find.ancestor(of: find.byKey(const ValueKey('scene-prop:Player/Sprite2D:position:new')), matching: find.byType(Directionality)),
       );
       expect(directions.first.textDirection, TextDirection.ltr);
     });
@@ -350,6 +476,8 @@ void main() {
   });
 
   testWidgets('the node icon follows the node type', (tester) async {
+    expect(sceneNodeIcon('Window'), sceneNodeIcon('FileDialog'));
+    expect(sceneNodeIcon('Button'), isNot(GhIcons.node));
     expect(sceneNodeIcon('Sprite2D'), sceneNodeIcon('TextureRect'));
     expect(sceneNodeIcon(null), isNot(sceneNodeIcon('Camera2D')));
   });

@@ -1,11 +1,16 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/git.dart';
 import '../design/design.dart';
 import '../modals/diff_viewer_modal.dart' show DiffSkeleton;
+import '../motion/motion.dart';
 import '../src/rust/api/types.dart';
-import '../ui/reusables/segmented.dart';
+import '../ui/core/interaction.dart';
+import '../ui/core/tooltip.dart';
 import '../ui/feedback/modal_shell.dart';
+import '../ui/feedback/toast.dart';
+import '../ui/reusables/segmented.dart';
 import 'git_actions.dart' show gitTr;
 
 /// Revision sentinels understood by `git_scene_diff`.
@@ -28,6 +33,7 @@ class SceneDiffMode {
 FaIconData sceneNodeIcon(String? type) {
   final t = (type ?? '').toLowerCase();
   if (t.isEmpty) return GhIcons.node;
+  if (t.contains('window') || t.contains('dialog') || t.contains('popup')) return GhIcons.windowMaximize;
   if (t.contains('sprite') || t.contains('texture') || t.contains('image')) return GhIcons.image;
   if (t.contains('camera')) return GhIcons.camera;
   if (t.contains('audio')) return GhIcons.music;
@@ -36,6 +42,8 @@ FaIconData sceneNodeIcon(String? type) {
   if (t.contains('collision') || t.contains('area') || t.contains('body')) return GhIcons.shield;
   if (t.contains('timer')) return GhIcons.clock;
   if (t.contains('tilemap') || t.contains('gridmap') || t.contains('container')) return GhIcons.layoutGrid;
+  if (t.contains('label') || t.contains('text') || t.contains('edit')) return GhIcons.textDirection;
+  if (t.contains('button') || t.contains('control') || t.contains('rect') || t.contains('range')) return GhIcons.square;
   if (t.contains('mesh') || t.contains('3d') || t.contains('shape')) return GhIcons.cube;
   if (t.contains('script') || t.contains('shader')) return GhIcons.code;
   if (t.contains('particle')) return GhIcons.flame;
@@ -48,12 +56,35 @@ Widget _code(BuildContext context, Widget Function(TextAlign align) build) {
   return Directionality(textDirection: TextDirection.ltr, child: build(align));
 }
 
-Color _kindColor(GhTheme theme, {bool? added, bool? removed, bool accent = false}) {
-  if (accent) return theme.accentBright;
-  if (added == true) return theme.mintText;
-  if (removed == true) return theme.dangerText;
-  return theme.amberText;
-}
+/// What a row is: drives the marker glyph, the colour, the tint and the state word.
+enum _State { added, removed, changed, moved }
+
+_State _nodeState(NodeChangeKind kind) => switch (kind) {
+  NodeChangeKind.added => _State.added,
+  NodeChangeKind.removed => _State.removed,
+  NodeChangeKind.renamed || NodeChangeKind.moved => _State.moved,
+  NodeChangeKind.changed => _State.changed,
+};
+
+_State _changeState(ChangeKind kind) => switch (kind) {
+  ChangeKind.added => _State.added,
+  ChangeKind.removed => _State.removed,
+  ChangeKind.changed => _State.changed,
+};
+
+String _glyph(_State s) => switch (s) {
+  _State.added => '+',
+  _State.removed => '−',
+  _State.changed => '~',
+  _State.moved => '→',
+};
+
+Color _stateColor(GhTheme theme, _State s) => switch (s) {
+  _State.added => theme.mintText,
+  _State.removed => theme.dangerText,
+  _State.changed => theme.amberText,
+  _State.moved => theme.accentBright,
+};
 
 String _nodeKindLabel(NodeChangeKind kind) => gitTr(switch (kind) {
   NodeChangeKind.added => 'scene_added',
@@ -69,52 +100,106 @@ String _changeKindLabel(ChangeKind kind) => gitTr(switch (kind) {
   ChangeKind.changed => 'scene_changed',
 });
 
-Color _nodeKindColor(GhTheme theme, NodeChangeKind kind) => switch (kind) {
-  NodeChangeKind.added => theme.mintText,
-  NodeChangeKind.removed => theme.dangerText,
-  NodeChangeKind.renamed || NodeChangeKind.moved => theme.accentBright,
-  NodeChangeKind.changed => theme.amberText,
-};
+/// One line of the node tree: a changed node, or an unchanged ancestor kept so the hierarchy reads.
+class _TreeNode {
+  _TreeNode(this.path, this.segments, this.change);
 
-Color _changeKindColor(GhTheme theme, ChangeKind kind) =>
-    _kindColor(theme, added: kind == ChangeKind.added, removed: kind == ChangeKind.removed);
+  final String path;
+  final List<String> segments;
+  final NodeChange? change;
+  int depth = 0;
+}
 
-/// The scene-level diff of one file: nodes, resources and signal connections, grouped.
-class SceneDiffView extends StatelessWidget {
+int _comparePaths(_TreeNode a, _TreeNode b) {
+  final n = a.segments.length < b.segments.length ? a.segments.length : b.segments.length;
+  for (var i = 0; i < n; i++) {
+    final x = a.segments[i];
+    final y = b.segments[i];
+    final c = x.toLowerCase().compareTo(y.toLowerCase());
+    if (c != 0) return c;
+    if (x != y) return x.compareTo(y);
+  }
+  return a.segments.length.compareTo(b.segments.length);
+}
+
+/// Changed nodes plus the unchanged ancestors they hang from, sorted by path so a parent precedes its children.
+/// A path of `.` is the scene root; when it is part of the diff every other node sits one level below it.
+List<_TreeNode> _buildTree(List<NodeChange> nodes) {
+  final byPath = {for (final n in nodes) n.path: n};
+  final hasRoot = byPath.containsKey('.');
+  final tree = <String, _TreeNode>{};
+  for (final n in nodes) {
+    tree[n.path] = _TreeNode(n.path, n.path == '.' ? const [] : n.path.split('/'), n);
+  }
+  for (final n in nodes) {
+    if (n.path == '.') continue;
+    final parts = n.path.split('/');
+    for (var i = 1; i < parts.length; i++) {
+      final ancestor = parts.sublist(0, i).join('/');
+      tree.putIfAbsent(ancestor, () => _TreeNode(ancestor, parts.sublist(0, i), null));
+    }
+  }
+  final list = tree.values.toList()..sort(_comparePaths);
+  for (final t in list) {
+    t.depth = hasRoot ? t.segments.length : (t.segments.isEmpty ? 0 : t.segments.length - 1);
+  }
+  return list;
+}
+
+const double _indentStep = 14;
+
+/// The scene-level diff of one file: a node tree, then resources and signal connections.
+class SceneDiffView extends StatefulWidget {
   const SceneDiffView({super.key, required this.diff, this.embedded = false});
 
   final SceneDiff diff;
 
-  /// Lays the cards out in a plain column, for a view inside another scrollable.
+  /// Lays the rows out in a plain column, for a view inside another scrollable.
   final bool embedded;
+
+  @override
+  State<SceneDiffView> createState() => _SceneDiffViewState();
+}
+
+class _SceneDiffViewState extends State<SceneDiffView> {
+  /// Rows whose property list was flipped from its default (open for three or fewer changes, closed above).
+  final Set<String> _flipped = {};
+
+  bool _open(String id, int props) => (props <= 3) != _flipped.contains(id);
+
+  void _toggle(String id) => setState(() => _flipped.contains(id) ? _flipped.remove(id) : _flipped.add(id));
 
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
+    final diff = widget.diff;
     final items = <Widget>[];
-    void section(String key, int count) {
-      items.add(_SectionTitle(title: gitTr(key), count: count));
-    }
-
+    final summary = _Summary(diff: diff);
+    if (summary.total > 0) items.add(summary);
     if (diff.nodes.isNotEmpty) {
-      section('scene_nodes', diff.nodes.length);
-      for (final n in diff.nodes) {
-        items.add(_NodeCard(change: n));
+      items.add(_SectionTitle(id: 'nodes', title: gitTr('scene_nodes'), count: diff.nodes.length));
+      for (final t in _buildTree(diff.nodes)) {
+        final change = t.change;
+        if (change == null) {
+          items.add(_parentRow(t));
+        } else {
+          items.add(_nodeRow(t, change));
+        }
       }
     }
     if (diff.resources.isNotEmpty) {
-      section('scene_resources', diff.resources.length);
+      items.add(_SectionTitle(id: 'resources', title: gitTr('scene_resources'), count: diff.resources.length));
       for (var i = 0; i < diff.resources.length; i++) {
-        items.add(_ResourceCard(change: diff.resources[i], index: i));
+        items.add(_resourceRow(diff.resources[i], i));
       }
     }
     if (diff.connections.isNotEmpty) {
-      section('scene_connections', diff.connections.length);
+      items.add(_SectionTitle(id: 'connections', title: gitTr('scene_connections'), count: diff.connections.length));
       for (var i = 0; i < diff.connections.length; i++) {
-        items.add(_ConnectionCard(change: diff.connections[i], index: i));
+        items.add(_connectionRow(diff.connections[i], i));
       }
     }
-    if (embedded) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: items);
+    if (widget.embedded) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: items);
     return ListView.builder(
       key: const ValueKey('scene-diff-list'),
       padding: EdgeInsetsDirectional.fromSTEB(theme.space(3), theme.space(2), theme.space(3), theme.space(4)),
@@ -122,234 +207,51 @@ class SceneDiffView extends StatelessWidget {
       itemBuilder: (context, i) => items[i],
     );
   }
-}
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title, required this.count});
-
-  final String title;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    return Padding(
-      padding: EdgeInsetsDirectional.only(top: theme.space(2), bottom: theme.space(1.5)),
-      child: Text(
-        '$title ($count)',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: theme.text(size: GhTextSize.x2s, weight: GhWeight.bold, color: theme.mutedText(0.7)),
-      ),
+  Widget _parentRow(_TreeNode t) {
+    final name = t.segments.isEmpty ? '.' : t.segments.last;
+    return _DiffRow(
+      key: ValueKey('scene-parent:${t.path}'),
+      depth: t.depth,
+      glyph: GhIcons.node,
+      dim: true,
+      semanticLabel: name,
+      tooltip: t.path,
+      content: _RichLine(titleKey: 'scene-parent-title:${t.path}', name: name, meta: const [], dim: true),
     );
   }
-}
 
-class _Card extends StatelessWidget {
-  const _Card({super.key, required this.color, required this.children});
-
-  final Color color;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    final radius = BorderRadius.circular(theme.radiusBtn);
-    return Padding(
-      padding: EdgeInsetsDirectional.only(bottom: theme.space(1.5)),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: theme.overlay,
-          borderRadius: radius,
-          border: Border.all(color: theme.line.withValues(alpha: 0.5)),
-        ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Stack(
-            children: [
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: theme.space(3) + 3,
-                  end: theme.space(2.5),
-                  top: theme.space(2),
-                  bottom: theme.space(2),
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: theme.space(1), children: children),
-              ),
-              PositionedDirectional(start: 0, top: 0, bottom: 0, width: 3, child: ColoredBox(color: color)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TitleRow extends StatelessWidget {
-  const _TitleRow({required this.icon, required this.title, required this.label, required this.color, required this.keyName});
-
-  final FaIconData icon;
-  final String title;
-  final String label;
-  final Color color;
-  final String keyName;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    return Row(
-      spacing: theme.space(2),
-      children: [
-        GhIcon(icon, size: theme.space(3.5), color: color),
-        Expanded(
-          child: _code(
-            context,
-            (align) => Text(
-              title,
-              key: ValueKey(keyName),
-              textAlign: align,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, mono: true, color: theme.ink),
-            ),
-          ),
-        ),
-        // The label keeps its natural width (capped), the path takes the rest.
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: theme.space(28)),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: color),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Meta extends StatelessWidget {
-  const _Meta(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    return _code(
-      context,
-      (align) => Text(
-        text,
-        textAlign: align,
-        style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.mutedText(0.6)),
-      ),
-    );
-  }
-}
-
-class _PropLine extends StatelessWidget {
-  const _PropLine({required this.change, required this.keyName});
-
-  final PropChange change;
-  final String keyName;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    final mono = theme.text(size: GhTextSize.x2s, mono: true, color: theme.muted);
-    final old = change.old;
-    final value = change.new_;
-    return _code(
-      context,
-      (align) => Text.rich(
-        key: ValueKey(keyName),
-        textAlign: align,
-        TextSpan(
-          style: mono,
-          children: [
-            TextSpan(
-              text: change.key,
-              style: mono.copyWith(color: theme.mutedText(0.75), fontWeight: FontWeight.w600),
-            ),
-            const TextSpan(text: '  '),
-            if (old != null)
-              TextSpan(
-                text: old,
-                style: mono.copyWith(color: theme.dangerText),
-              ),
-            if (old != null)
-              TextSpan(
-                text: ' → ',
-                style: mono.copyWith(color: theme.mutedText(0.5)),
-              ),
-            if (old == null)
-              TextSpan(
-                text: '+ ',
-                style: mono.copyWith(color: theme.mintText),
-              ),
-            if (value != null)
-              TextSpan(
-                text: value,
-                style: mono.copyWith(color: theme.mintText),
-              ),
-            if (value == null)
-              TextSpan(
-                text: '∅',
-                style: mono.copyWith(color: theme.mutedText(0.5)),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NodeCard extends StatelessWidget {
-  const _NodeCard({required this.change});
-
-  final NodeChange change;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    final color = _nodeKindColor(theme, change.kind);
-    final title = change.path == '.' ? change.name : change.path;
-    final key = change.path;
+  Widget _nodeRow(_TreeNode t, NodeChange change) {
+    final state = _nodeState(change.kind);
+    final word = _nodeKindLabel(change.kind);
+    final name = change.path == '.' ? change.name : t.segments.last;
     final meta = <String>[
       if (change.type != null) change.type!,
       if (change.instance != null) change.instance!,
       if (change.oldPath != null && change.oldPath != change.path)
         gitTr('scene_was', args: {'path': change.oldPath == '.' ? (change.oldName ?? '.') : change.oldPath}),
     ];
-    return _Card(
-      key: ValueKey('scene-node:$key'),
-      color: color,
-      children: [
-        _TitleRow(
-          icon: sceneNodeIcon(change.type),
-          title: title,
-          label: _nodeKindLabel(change.kind),
-          color: color,
-          keyName: 'scene-node-title:$key',
-        ),
-        if (meta.isNotEmpty) _Meta(meta.join('  ·  ')),
-        for (final p in change.props) _PropLine(change: p, keyName: 'scene-prop:$key:${p.key}'),
-      ],
+    final id = 'n:${change.path}';
+    return _DiffRow(
+      key: ValueKey('scene-node:${change.path}'),
+      depth: t.depth,
+      state: state,
+      stateWord: word,
+      markerKey: 'scene-marker:${change.path}',
+      glyph: sceneNodeIcon(change.type),
+      semanticLabel: '$word: $name${meta.isEmpty ? '' : ', ${meta.join(', ')}'}',
+      tooltip: [change.path == '.' ? name : change.path, ...meta].join('  ·  '),
+      content: _RichLine(titleKey: 'scene-node-title:${change.path}', name: name, meta: meta, struck: state == _State.removed),
+      props: change.props,
+      propKey: 'scene-prop:${change.path}',
+      expanded: _open(id, change.props.length),
+      onToggle: change.props.isEmpty ? null : () => _toggle(id),
     );
   }
-}
 
-class _ResourceCard extends StatelessWidget {
-  const _ResourceCard({required this.change, required this.index});
-
-  final ResChange change;
-  final int index;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    final color = _changeKindColor(theme, change.kind);
+  Widget _resourceRow(ResChange change, int index) {
+    final state = _changeState(change.kind);
+    final word = _changeKindLabel(change.kind);
     final kindName = gitTr(switch (change.resKind) {
       ResKind.ext => 'scene_res_ext',
       ResKind.sub => 'scene_res_sub',
@@ -361,43 +263,558 @@ class _ResourceCard extends StatelessWidget {
       if (change.path != null && change.type != null) change.type! else if (change.path == null && change.id.isNotEmpty) change.id,
     ];
     final key = 'res$index';
-    return _Card(
+    final id = 'r:$index';
+    final icon = sceneNodeIcon(change.type);
+    return _DiffRow(
       key: ValueKey('scene-res:$key'),
-      color: color,
+      state: state,
+      stateWord: word,
+      markerKey: 'scene-marker:$key',
+      glyph: icon == GhIcons.node ? GhIcons.cube : icon,
+      semanticLabel: '$word: $title, ${meta.join(', ')}',
+      tooltip: '$title  ·  ${meta.join('  ·  ')}',
+      content: _ResourceLine(titleKey: 'scene-res-title:$key', title: title, meta: meta.join('  ·  ')),
+      props: change.props,
+      propKey: 'scene-res-prop:$key',
+      expanded: _open(id, change.props.length),
+      onToggle: change.props.isEmpty ? null : () => _toggle(id),
+    );
+  }
+
+  Widget _connectionRow(ConnChange change, int index) {
+    final state = _changeState(change.kind);
+    final word = _changeKindLabel(change.kind);
+    final key = 'conn$index';
+    final id = 'c:$index';
+    final target = change.to == '.' ? change.method : '${change.to}.${change.method}';
+    return _DiffRow(
+      key: ValueKey('scene-conn:$key'),
+      state: state,
+      stateWord: word,
+      markerKey: 'scene-marker:$key',
+      glyph: GhIcons.plug,
+      semanticLabel: '$word: ${change.signal}, ${change.from} → ${change.to}, ${change.method}',
+      tooltip: '${change.signal}  ·  ${change.from} → ${change.to}  ·  ${change.method}()',
+      content: _RichLine(titleKey: 'scene-conn-title:$key', name: change.signal, meta: ['${change.from} → $target'], metaMono: true),
+      props: change.props,
+      propKey: 'scene-conn-prop:$key',
+      expanded: _open(id, change.props.length),
+      onToggle: change.props.isEmpty ? null : () => _toggle(id),
+    );
+  }
+}
+
+/// "9 added · 2 changed · 1 removed": plain muted text, only the counts carry a colour.
+class _Summary extends StatelessWidget {
+  const _Summary({required this.diff});
+
+  final SceneDiff diff;
+
+  Map<_State, int> get _counts {
+    final c = {for (final s in _State.values) s: 0};
+    void add(_State s) => c[s] = c[s]! + 1;
+    for (final n in diff.nodes) {
+      add(_nodeState(n.kind));
+    }
+    for (final r in diff.resources) {
+      add(_changeState(r.kind));
+    }
+    for (final r in diff.connections) {
+      add(_changeState(r.kind));
+    }
+    c[_State.changed] = c[_State.changed]! + c.remove(_State.moved)!;
+    return c;
+  }
+
+  int get total => _counts.values.fold(0, (a, b) => a + b);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final counts = _counts;
+    final muted = theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7));
+    final spans = <InlineSpan>[];
+    for (final (state, key) in [
+      (_State.added, 'scene_sum_added'),
+      (_State.changed, 'scene_sum_changed'),
+      (_State.removed, 'scene_sum_removed'),
+    ]) {
+      final n = counts[state]!;
+      if (n == 0) continue;
+      if (spans.isNotEmpty) spans.add(const TextSpan(text: ' · '));
+      final text = gitTr(key, args: {'n': n}).replaceAll(' ', ' ');
+      final at = text.indexOf('$n');
+      if (at < 0) {
+        spans.add(TextSpan(text: text));
+        continue;
+      }
+      spans.add(TextSpan(text: text.substring(0, at)));
+      spans.add(
+        TextSpan(
+          text: '$n',
+          style: TextStyle(color: _stateColor(theme, state), fontWeight: GhWeight.semibold),
+        ),
+      );
+      spans.add(TextSpan(text: text.substring(at + '$n'.length)));
+    }
+    return Padding(
+      padding: EdgeInsetsDirectional.only(top: theme.space(0.5), bottom: theme.space(0.5), start: theme.space(1.5)),
+      child: Text.rich(
+        TextSpan(children: spans),
+        key: const ValueKey('scene-summary'),
+        style: muted,
+      ),
+    );
+  }
+}
+
+/// A thin divider with the section name and its count: "Nodes  9".
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.id, required this.title, required this.count});
+
+  final String id;
+  final String title;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final style = theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: theme.mutedText(0.7));
+    return Padding(
+      padding: EdgeInsetsDirectional.only(top: theme.space(4), bottom: theme.space(2)),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: theme.line.withValues(alpha: 0.6))),
+        ),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(theme.space(1.5), 0, theme.space(1.5), theme.space(1)),
+          child: Row(
+            spacing: theme.space(2),
+            children: [
+              Expanded(
+                child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+              ),
+              Text(
+                '$count',
+                key: ValueKey('scene-section:$id'),
+                style: style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Faint vertical lines under the marker column of every ancestor level.
+class _GuidePainter extends CustomPainter {
+  _GuidePainter({required this.levels, required this.color, required this.rtl, required this.offset});
+
+  final int levels;
+  final Color color;
+  final bool rtl;
+  final double offset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    for (var i = 0; i < levels; i++) {
+      final x = i * _indentStep + offset;
+      final dx = rtl ? size.width - x : x;
+      canvas.drawLine(Offset(dx, 0), Offset(dx, size.height), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GuidePainter old) => old.levels != levels || old.color != color || old.rtl != rtl || old.offset != offset;
+}
+
+/// One dense row: marker, type glyph, content, and (for a changed row with properties) a chevron that opens the
+/// property diffs under it. No card, no border: the state shows in the marker and a faint tint.
+class _DiffRow extends StatefulWidget {
+  const _DiffRow({
+    super.key,
+    this.depth = 0,
+    this.state,
+    this.stateWord = '',
+    this.markerKey,
+    required this.glyph,
+    required this.content,
+    required this.semanticLabel,
+    this.tooltip,
+    this.dim = false,
+    this.props = const [],
+    this.propKey = '',
+    this.expanded = false,
+    this.onToggle,
+  });
+
+  final int depth;
+  final _State? state;
+  final String stateWord;
+  final String? markerKey;
+  final FaIconData glyph;
+  final Widget content;
+  final String semanticLabel;
+  final String? tooltip;
+  final bool dim;
+  final List<PropChange> props;
+  final String propKey;
+  final bool expanded;
+  final VoidCallback? onToggle;
+
+  @override
+  State<_DiffRow> createState() => _DiffRowState();
+}
+
+class _DiffRowState extends State<_DiffRow> {
+  bool _hovered = false;
+
+  Widget _body(BuildContext context, GhTheme theme, bool highlighted) {
+    final radius = BorderRadius.circular(theme.radiusSm);
+    final state = widget.state;
+    final color = state == null ? null : _stateColor(theme, state);
+    final tint = color == null ? theme.raised.withValues(alpha: 0) : color.withValues(alpha: 0.05);
+    final bg = highlighted ? Color.alphaBlend(theme.raised.withValues(alpha: 0.5), tint) : tint;
+    final markerStyle = theme.text(size: GhTextSize.x2s, weight: GhWeight.bold, mono: true, color: color ?? theme.muted);
+    Widget marker = SizedBox(
+      width: theme.space(4),
+      child: Center(child: Text(state == null ? '' : _glyph(state), style: markerStyle)),
+    );
+    if (state != null) {
+      marker = GhTooltip(key: widget.markerKey == null ? null : ValueKey(widget.markerKey!), message: widget.stateWord, child: marker);
+    }
+    final chevron = widget.props.isEmpty
+        ? null
+        : AnimatedRotation(
+            turns: widget.expanded ? 0 : (Directionality.of(context) == TextDirection.rtl ? 0.25 : -0.25),
+            duration: GhMotion.of(context).css(GhDurations.color),
+            curve: GhCurves.outExpo,
+            child: GhIcon(GhIcons.chevronDown, size: theme.space(3), color: theme.mutedText(0.7)),
+          );
+    Widget content = widget.content;
+    if (widget.tooltip != null) content = GhTooltip(message: widget.tooltip, child: content);
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: widget.depth * _indentStep),
+      child: GhAnimatedBox(
+        color: bg,
+        borderRadius: radius,
+        constraints: BoxConstraints(minHeight: theme.space(8)),
+        alignment: AlignmentDirectional.centerStart,
+        padding: EdgeInsetsDirectional.only(end: theme.space(1.5), top: theme.space(1.5), bottom: theme.space(1.5)),
+        child: Row(
+          children: [
+            marker,
+            SizedBox(width: theme.space(1.5)),
+            GhIcon(widget.glyph, size: theme.space(3.5), color: widget.dim ? theme.mutedText(0.4) : theme.mutedText(0.7)),
+            SizedBox(width: theme.space(2)),
+            Expanded(child: content),
+            if (chevron != null) ...[SizedBox(width: theme.space(1)), chevron],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _props(GhTheme theme) {
+    final open = widget.expanded && widget.props.isNotEmpty;
+    final start = widget.depth * _indentStep + theme.space(4) + theme.space(1.5) + theme.space(3.5) + theme.space(2);
+    return AnimatedSize(
+      duration: GhMotion.of(context).css(GhDurations.color),
+      curve: GhCurves.outExpo,
+      alignment: AlignmentDirectional.topStart,
+      child: !open
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              padding: EdgeInsetsDirectional.only(start: start, end: theme.space(1.5), top: theme.space(0.5), bottom: theme.space(1.5)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: theme.space(1.5),
+                children: [for (final p in widget.props) _PropBlock(change: p, keyName: '${widget.propKey}:${p.key}')],
+              ),
+            ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final radius = BorderRadius.circular(theme.radiusSm);
+    final Widget row;
+    if (widget.onToggle != null) {
+      row = GhPressable(
+        onPressed: widget.onToggle,
+        borderRadius: radius,
+        ripple: false,
+        pressMotion: false,
+        semanticLabel: widget.semanticLabel,
+        expanded: widget.expanded,
+        excludeChildSemantics: true,
+        builder: (context, states) => _body(context, theme, states.highlighted || _hovered),
+      );
+    } else {
+      row = Semantics(
+        container: true,
+        label: widget.semanticLabel,
+        child: ExcludeSemantics(child: _body(context, theme, _hovered)),
+      );
+    }
+    final column = Padding(
+      padding: EdgeInsetsDirectional.only(bottom: theme.space(0.75)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [row, _props(theme)]),
+    );
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: widget.depth == 0
+          ? column
+          : CustomPaint(
+              painter: _GuidePainter(
+                levels: widget.depth,
+                color: theme.line.withValues(alpha: 0.55),
+                rtl: Directionality.of(context) == TextDirection.rtl,
+                offset: theme.space(2),
+              ),
+              child: column,
+            ),
+    );
+  }
+}
+
+/// Name in ink, then the type (and instance, and "was ...") muted on the same line. The tail ellipsizes first.
+class _RichLine extends StatelessWidget {
+  const _RichLine({
+    required this.titleKey,
+    required this.name,
+    required this.meta,
+    this.dim = false,
+    this.struck = false,
+    this.metaMono = false,
+  });
+
+  final String titleKey;
+  final String name;
+  final List<String> meta;
+  final bool dim;
+  final bool struck;
+  final bool metaMono;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final nameStyle = theme
+        .text(
+          size: GhTextSize.xs,
+          weight: GhWeight.medium,
+          color: dim ? theme.mutedText(0.55) : (struck ? theme.mutedText(0.9) : theme.ink),
+        )
+        .copyWith(decoration: struck ? TextDecoration.lineThrough : null, decorationColor: theme.mutedText(0.6));
+    final metaStyle = theme.text(size: GhTextSize.x2s, mono: metaMono, color: theme.mutedText(0.7));
+    return _code(
+      context,
+      (align) => Text.rich(
+        key: ValueKey(titleKey),
+        textAlign: align,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        TextSpan(
+          children: [
+            TextSpan(text: name, style: nameStyle),
+            if (meta.isNotEmpty) TextSpan(text: '   ${meta.join('  ·  ')}', style: metaStyle),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+double _textWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
+/// [text] cut from the start so its end stays readable: `res://addons/gut/UserFileViewer.gd` becomes
+/// `.../gut/UserFileViewer.gd`, whole segments first and single characters only for the last one.
+String _cutFromStart(BuildContext context, String text, TextStyle style, double maxWidth) {
+  bool fits(String s) => _textWidth(context, s, style) <= maxWidth - 10;
+  if (fits(text)) return text;
+  final parts = text.split('/');
+  for (var i = 1; i < parts.length; i++) {
+    final candidate = '…/${parts.sublist(i).join('/')}';
+    if (fits(candidate)) return candidate;
+  }
+  final last = parts.last;
+  var lo = 0;
+  var hi = last.length;
+  while (lo < hi) {
+    final mid = (lo + hi + 1) ~/ 2;
+    if (fits('…${last.substring(last.length - mid)}')) {
+      lo = mid;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return '…${last.substring(last.length - lo)}';
+}
+
+class _StartEllipsisText extends StatelessWidget {
+  const _StartEllipsisText({required this.textKey, required this.text, required this.style, required this.width});
+
+  final String textKey;
+  final String text;
+  final TextStyle style;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = _cutFromStart(context, text, style, width);
+    return _code(
+      context,
+      (align) =>
+          Text(shown, key: ValueKey(textKey), textAlign: align, maxLines: 1, softWrap: false, overflow: TextOverflow.clip, style: style),
+    );
+  }
+}
+
+/// A resource path in mono, ellipsized from the start, with "External resource · Script" after it when it fits and
+/// under it when it does not.
+class _ResourceLine extends StatelessWidget {
+  const _ResourceLine({required this.titleKey, required this.title, required this.meta});
+
+  final String titleKey;
+  final String title;
+  final String meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final pathStyle = theme.text(size: GhTextSize.x2s, mono: true, color: theme.ink);
+    final metaStyle = theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7));
+    final gap = theme.space(2);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final pathWidth = _textWidth(context, title, pathStyle);
+        final metaWidth = _textWidth(context, meta, metaStyle);
+        final metaText = Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: metaStyle);
+        if (pathWidth + gap + metaWidth <= box.maxWidth) {
+          return Row(
+            children: [
+              _StartEllipsisText(textKey: titleKey, text: title, style: pathStyle, width: pathWidth + 12),
+              SizedBox(width: gap),
+              Flexible(child: metaText),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _StartEllipsisText(textKey: titleKey, text: title, style: pathStyle, width: box.maxWidth),
+            SizedBox(height: theme.space(0.5)),
+            metaText,
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A property change: the key as a small muted label, then `- old` and `+ new` lines. Long values ellipsize, show in
+/// full in a tooltip and copy on tap.
+class _PropBlock extends StatelessWidget {
+  const _PropBlock({required this.change, required this.keyName});
+
+  final PropChange change;
+  final String keyName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final old = change.old;
+    final value = change.new_;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: theme.space(0.5),
       children: [
-        _TitleRow(icon: GhIcons.cube, title: title, label: _changeKindLabel(change.kind), color: color, keyName: 'scene-res-title:$key'),
-        _Meta(meta.join('  ·  ')),
-        for (final p in change.props) _PropLine(change: p, keyName: 'scene-res-prop:$key:${p.key}'),
+        _code(
+          context,
+          (align) => Text(
+            change.key,
+            key: ValueKey(keyName),
+            textAlign: align,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(0.75)),
+          ),
+        ),
+        if (old != null) _ValueLine(keyName: '$keyName:old', sign: '−', value: old, color: theme.dangerText),
+        if (value != null) _ValueLine(keyName: '$keyName:new', sign: '+', value: value, color: theme.mintText),
       ],
     );
   }
 }
 
-class _ConnectionCard extends StatelessWidget {
-  const _ConnectionCard({required this.change, required this.index});
+class _ValueLine extends StatelessWidget {
+  const _ValueLine({required this.keyName, required this.sign, required this.value, required this.color});
 
-  final ConnChange change;
-  final int index;
+  final String keyName;
+  final String sign;
+  final String value;
+  final Color color;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: value));
+    ghToasts.pushToast(GhToastType.success, gitTr('scene_value_copied'));
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final color = _changeKindColor(theme, change.kind);
-    final key = 'conn$index';
-    return _Card(
-      key: ValueKey('scene-conn:$key'),
-      color: color,
-      children: [
-        _TitleRow(
-          icon: GhIcons.plug,
-          title: change.signal,
-          label: _changeKindLabel(change.kind),
-          color: color,
-          keyName: 'scene-conn-title:$key',
+    final style = theme.text(size: GhTextSize.x2s, mono: true, color: color);
+    return GhTooltip(
+      message: value,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _copy,
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(theme.radiusSm)),
+            child: Padding(
+              padding: EdgeInsetsDirectional.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
+              child: Row(
+                spacing: theme.space(1.5),
+                children: [
+                  SizedBox(
+                    width: theme.space(2.5),
+                    child: Text(
+                      sign,
+                      textAlign: TextAlign.center,
+                      style: style.copyWith(fontWeight: GhWeight.bold),
+                    ),
+                  ),
+                  Expanded(
+                    child: _code(
+                      context,
+                      (align) =>
+                          Text(value, key: ValueKey(keyName), textAlign: align, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        _Meta('${change.from} → ${change.to}  ·  ${change.method}()'),
-        for (final p in change.props) _PropLine(change: p, keyName: 'scene-conn-prop:$key:${p.key}'),
-      ],
+      ),
     );
   }
 }

@@ -1661,6 +1661,10 @@ class _Translations$git$ar_MA extends Translations$git$en_US {
 	@override String get scene_res_ext => 'External resource';
 	@override String get scene_res_sub => 'Sub resource';
 	@override String get scene_res_main => 'Resource';
+	@override String get scene_sum_added => '{{n}} added';
+	@override String get scene_sum_changed => '{{n}} changed';
+	@override String get scene_sum_removed => '{{n}} removed';
+	@override String get scene_value_copied => 'Value copied';
 	@override String get branch_in_worktree => 'Checked out in the worktree at {{path}}';
 	@override String get branch_in_main_worktree => 'Checked out in the main worktree at {{path}}';
 	@override String get branch_worktree_missing => 'Checked out in a worktree whose folder is missing: {{path}}';
@@ -4652,6 +4656,10 @@ extension on TranslationsArMa {
 			'git.scene_res_ext' => 'External resource',
 			'git.scene_res_sub' => 'Sub resource',
 			'git.scene_res_main' => 'Resource',
+			'git.scene_sum_added' => '{{n}} added',
+			'git.scene_sum_changed' => '{{n}} changed',
+			'git.scene_sum_removed' => '{{n}} removed',
+			'git.scene_value_copied' => 'Value copied',
 			'git.branch_in_worktree' => 'Checked out in the worktree at {{path}}',
 			'git.branch_in_main_worktree' => 'Checked out in the main worktree at {{path}}',
 			'git.branch_worktree_missing' => 'Checked out in a worktree whose folder is missing: {{path}}',
@@ -5041,12 +5049,12 @@ extension on TranslationsArMa {
 			'settings.restore_modal_todos_other' => 'Includes {{count}} to-dos',
 			'settings.restore_modal_project_scan_dirs' => '{{count}} project scan folder(s) will be restored',
 			'settings.restore_modal_version_scan_dirs' => '{{count}} Godot version folder(s) will be restored',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_workspace_list' => 'بيئات العمل',
 			'settings.restore_modal_warning' => 'This will overwrite your current settings and workspace data. You\'ll need to restart the app to apply changes.',
 			'settings.restore_modal_apply_btn' => 'طبّق و أعد التشغيل',
 			'settings.restore_modal_done_title' => 'تمت إستعادة النسخة الإحتياطية',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => 'اضغط على الزر أسفله لإعادة التشغيل و تطبيق كل التغييرات.',
 			'settings.settings_exported' => 'تم تصدير الإعدادات.',
 			'settings.settings_imported' => 'تم استوراد الإعدادات.',
