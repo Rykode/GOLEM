@@ -12,6 +12,7 @@ pub async fn start_device_flow(provider: String, base_url: Option<String>, clien
 
 pub async fn get_git_auth_state() -> Result<GitAuthState, CoreError> {
     let app = app()?;
+    godothub_core::git_auth::ensure_gitlab_fresh(&app).await;
     Ok(crate::lane::serial(move || godothub_core::git_auth::get_git_auth_state(app)).await)
 }
 

@@ -115,6 +115,19 @@ const AppSettings defaultSettings = AppSettings(
   useMise: false,
   onyxEnabled: false,
   disabledFeatures: [],
+  gitUndo: true,
+  gitSafeDiscard: true,
+  gitSplitSuggestions: true,
+  gitPrStatus: true,
+  gitHygieneChecks: true,
+  gitAssetPreview: true,
+  gitVersionSnapshot: true,
+  gitPlaytimeLinks: true,
+  gitWorktreeBranches: true,
+  gitPrecommitCheck: false,
+  gitSceneDiff: true,
+  gitSceneMerge: true,
+  gitPrecommitCommand: '',
 );
 
 final settingsProvider = AsyncNotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new, retry: (_, _) => null);

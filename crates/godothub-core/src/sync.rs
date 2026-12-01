@@ -71,17 +71,17 @@ fn gist_error_message(status: reqwest::StatusCode, context: &str) -> String {
     match status.as_u16() {
         401 => format!(
             "{context}: GitHub token is invalid or expired. \
-             Go to Settings → Integrations and re-sign in with GitHub."
+             Go to Settings → Git and re-sign in with GitHub."
         ),
         403 => format!(
             "{context}: Forbidden (HTTP 403). Your token may be rate-limited or \
-             missing the required \"gist\" scope. Go to Settings → Integrations, \
+             missing the required \"gist\" scope. Go to Settings → Git, \
              disconnect GitHub, and re-sign in."
         ),
         404 => format!(
             "{context}: Gist not found (HTTP 404). It may have been deleted on GitHub, \
              or your token lacks the \"gist\" scope. Re-authorize in Settings → \
-             Integrations, then push a new backup."
+             Git, then push a new backup."
         ),
         422 => format!(
             "{context}: GitHub rejected the request (HTTP 422). \
@@ -320,7 +320,7 @@ async fn update_gist(
 
 pub async fn gist_sync_push(app: AppHandle) -> Result<GistSyncResult, String> {
     let token = github_token(&app).ok_or(
-        "No GitHub token found. Add one in Settings → Integrations or sign in with Git auth.",
+        "No GitHub token found. Add one in Settings → Git or sign in with Git auth.",
     )?;
     let backup = crate::backup::build_app_backup(&app)?;
     let content = serde_json::to_string_pretty(&backup).map_err(|e| e.to_string())?;
@@ -397,7 +397,7 @@ pub struct RestorePreview {
 
 pub async fn gist_sync_fetch_backup(app: AppHandle) -> Result<RestorePreview, String> {
     let token = github_token(&app).ok_or(
-        "No GitHub token found. Add one in Settings → Integrations or sign in with Git auth.",
+        "No GitHub token found. Add one in Settings → Git or sign in with Git auth.",
     )?;
     let client = client()?;
     let state = resolve_sync_state(&app, &client, &token).await?;
@@ -458,7 +458,7 @@ pub async fn gist_sync_fetch_backup(app: AppHandle) -> Result<RestorePreview, St
 
 pub async fn gist_sync_pull(app: AppHandle) -> Result<crate::models::AppSettings, String> {
     let token = github_token(&app).ok_or(
-        "No GitHub token found. Add one in Settings → Integrations or sign in with Git auth.",
+        "No GitHub token found. Add one in Settings → Git or sign in with Git auth.",
     )?;
     let client = client()?;
     let state = resolve_sync_state(&app, &client, &token).await?;
@@ -542,7 +542,7 @@ pub async fn gist_sync_pull_by_url(
     gist_url: String,
 ) -> Result<crate::models::AppSettings, String> {
     let token = github_token(&app).ok_or(
-        "No GitHub token found. Add one in Settings → Integrations or sign in with Git auth.",
+        "No GitHub token found. Add one in Settings → Git or sign in with Git auth.",
     )?;
     let gist_id = gist_id_from_input(&gist_url)?;
     let client = client()?;

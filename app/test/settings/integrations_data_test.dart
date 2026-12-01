@@ -32,10 +32,19 @@ String ts(String key, {num? count, Map<String, Object?> args = const {}}) => ghT
 const _releases = 'https://github.com/Rykode/OnyxSteamworks/releases/latest';
 const _onyxMissing = OnyxStatus(supported: true, latest: '1.0.0', upToDate: false, releasesUrl: _releases);
 
-const _cli = CliToolStatus(installed: false, onPath: false, binDir: 'C:/bin', shimPath: 'C:/bin/godothub', platform: 'windows', needsNewTerminal: false);
+const _cli = CliToolStatus(
+  installed: false,
+  onPath: false,
+  binDir: 'C:/bin',
+  shimPath: 'C:/bin/godothub',
+  platform: 'windows',
+  needsNewTerminal: false,
+);
 
-GitAuthState authState({bool github = false, List<GitPatInfo> pats = const []}) =>
-    GitAuthState(github: github ? const GitAccountInfo(username: 'octo') : null, pats: pats);
+GitAuthState authState({bool github = false, List<GitPatInfo> pats = const []}) => GitAuthState(
+  github: github ? const GitAccountInfo(username: 'octo') : null,
+  pats: pats,
+);
 
 void backend({GitAuthState? auth, GistSyncResult? gist, List<Project> projects = const [], OnyxStatus onyx = _onyxMissing}) {
   var current = auth ?? authState();
@@ -43,11 +52,23 @@ void backend({GitAuthState? auth, GistSyncResult? gist, List<Project> projects =
     ..on('crateApiGitAuthGetGitAuthState', () async => current)
     ..on('crateApiGitAuthSaveGitPat', ({required String host, required String username, required String token}) async {
       calls.add('pat:$host:$username:$token');
-      current = authState(github: current.github != null, pats: [...current.pats, GitPatInfo(host: host, username: username)]);
+      current = authState(
+        github: current.github != null,
+        pats: [
+          ...current.pats,
+          GitPatInfo(host: host, username: username),
+        ],
+      );
     })
     ..on('crateApiGitAuthRemoveGitPat', ({required String host}) async {
       calls.add('remove:$host');
-      current = authState(github: current.github != null, pats: [for (final p in current.pats) if (p.host != host) p]);
+      current = authState(
+        github: current.github != null,
+        pats: [
+          for (final p in current.pats)
+            if (p.host != host) p,
+        ],
+      );
     })
     ..on('crateApiGitAuthDisconnectGitAuth', ({required String provider}) async {
       calls.add('disconnect:$provider');
@@ -63,7 +84,14 @@ void backend({GitAuthState? auth, GistSyncResult? gist, List<Project> projects =
     ..on('crateApiCliShimCliToolStatus', () async => _cli)
     ..on('crateApiCliShimInstallCliTool', () async {
       calls.add('cli-install');
-      return const CliToolStatus(installed: true, onPath: true, binDir: 'C:/bin', shimPath: 'C:/bin/godothub', platform: 'windows', needsNewTerminal: false);
+      return const CliToolStatus(
+        installed: true,
+        onPath: true,
+        binDir: 'C:/bin',
+        shimPath: 'C:/bin/godothub',
+        platform: 'windows',
+        needsNewTerminal: false,
+      );
     })
     ..on('crateApiCliShimUninstallCliTool', () async {
       calls.add('cli-uninstall');
@@ -179,34 +207,22 @@ void main() {
   });
 
   group('integrations', () {
-    testWidgets('signed out: token field, personal access tokens and the CLI section', (tester) async {
+    testWidgets('signed out: no sign-in cards or token field here, CLI section stays', (tester) async {
       backend();
       await pumpCategory(tester, const IntegrationsSettings());
-      expect(find.byType(GithubTokenField), findsOneWidget);
+      expect(find.byType(GithubTokenField), findsNothing);
+      expect(find.text(ts('git_sign_in_github')), findsNothing);
+      expect(find.text(ts('git_sign_in_gitlab')), findsNothing);
+      expect(find.text(ts('git_pat_title')), findsNothing);
       expect(find.text(ts('sync_title')), findsNothing);
-      expect(find.text(ts('git_pat_empty')), findsOneWidget);
-      await tester.tap(find.text(ts('git_pat_add')));
-      await base.settle(tester);
-      await tester.enterText(find.bySemanticsLabel(ts('git_pat_host_placeholder')), 'git.example.com');
-      await tester.enterText(find.bySemanticsLabel(ts('git_pat_username')), 'me');
-      await tester.enterText(find.bySemanticsLabel(ts('git_pat_token')), 'secret');
-      await tester.tap(find.text(ts('git_pat_save')));
-      await base.settle(tester);
-      expect(calls, ['pat:git.example.com:me:secret']);
-      expect(find.text('git.example.com'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel(ts('git_pat_remove')));
-      await base.settle(tester);
-      expect(calls.last, 'remove:git.example.com');
-      expect(find.text(ts('git_pat_empty')), findsOneWidget);
-
       expect(find.byType(CliToolSection), findsOneWidget);
     });
 
-    testWidgets('signed in: sync push, gist link, manual pull and disconnect', (tester) async {
+    testWidgets('signed in: sync push, gist link and manual pull', (tester) async {
       backend(auth: authState(github: true));
       await pumpCategory(tester, const IntegrationsSettings());
       expect(find.byType(GithubTokenField), findsNothing);
-      expect(find.text(ts('git_connected_as', args: {'username': 'octo'})), findsOneWidget);
+      expect(find.text(ts('git_connected_as', args: {'username': 'octo'})), findsNothing);
       await tester.tap(find.text(ts('sync_push_btn')));
       await base.settle(tester);
       expect(calls, ['push']);
@@ -223,16 +239,15 @@ void main() {
       expect(find.byType(RestoreProgressModal), findsOneWidget);
       Navigator.of(tester.element(find.byType(RestoreProgressModal))).pop();
       await base.settle(tester);
-
-      await tester.tap(find.text(ts('git_disconnect')));
-      await base.settle(tester);
-      expect(calls.last, 'disconnect:github');
-      expect(find.text(ts('sync_title')), findsNothing);
-      expect(find.byType(GithubTokenField), findsOneWidget);
     });
 
     testWidgets('discord: toggle, exclude a project and custom presence', (tester) async {
-      backend(projects: [project(id: 'a', name: 'Alpha'), project(id: 'b', name: 'Beta')]);
+      backend(
+        projects: [
+          project(id: 'a', name: 'Alpha'),
+          project(id: 'b', name: 'Beta'),
+        ],
+      );
       await pumpCategory(tester, const IntegrationsSettings(), settings: copySettings(baseSettings, setupComplete: true));
       final toggle = find.byType(GhToggle).at(1);
       await tester.ensureVisible(toggle);
@@ -294,14 +309,23 @@ void main() {
       await base.settle(tester);
       expect(opened, [_releases]);
 
-      backend(onyx: const OnyxStatus(supported: true, path: 'C:/Onyx/onyx.exe', latest: '1.0.0', upToDate: false, releasesUrl: _releases));
+      backend(
+        onyx: const OnyxStatus(supported: true, path: 'C:/Onyx/onyx.exe', latest: '1.0.0', upToDate: false, releasesUrl: _releases),
+      );
       await tester.tap(find.text(ts('onyx_check_again')));
       await base.settle(tester);
       expect(find.text(ts('onyx_too_old')), findsOneWidget);
       expect(find.text(ts('onyx_update')), findsOneWidget);
 
       backend(
-        onyx: const OnyxStatus(supported: true, path: 'C:/Onyx/onyx.exe', version: '1.0.0', latest: '1.0.0', upToDate: true, releasesUrl: _releases),
+        onyx: const OnyxStatus(
+          supported: true,
+          path: 'C:/Onyx/onyx.exe',
+          version: '1.0.0',
+          latest: '1.0.0',
+          upToDate: true,
+          releasesUrl: _releases,
+        ),
       );
       await tester.tap(find.text(ts('onyx_check_again')));
       await base.settle(tester);

@@ -73,7 +73,7 @@ class _AccountMenuHostState extends ConsumerState<AccountMenuHost> {
       workspaceItem: workspaceItem,
       onReportBug: () => AppSignals.emit(reportBugSignal),
       onSupport: () => Api.openUrl(ghSupportUrl).ignore(),
-      onManageAccounts: () => AppSignals.emit(openSettingsCategorySignal, 'integrations'),
+      onManageAccounts: () => AppSignals.emit(openSettingsCategorySignal, 'git'),
     );
   }
 }

@@ -343,6 +343,32 @@ pub struct AppSettings {
     pub onyx_enabled: bool,
     #[serde(default)]
     pub disabled_features: Vec<String>,
+    #[serde(default = "default_true")]
+    pub git_undo: bool,
+    #[serde(default = "default_true")]
+    pub git_safe_discard: bool,
+    #[serde(default = "default_true")]
+    pub git_split_suggestions: bool,
+    #[serde(default = "default_true")]
+    pub git_pr_status: bool,
+    #[serde(default = "default_true")]
+    pub git_hygiene_checks: bool,
+    #[serde(default = "default_true")]
+    pub git_asset_preview: bool,
+    #[serde(default = "default_true")]
+    pub git_version_snapshot: bool,
+    #[serde(default = "default_true")]
+    pub git_playtime_links: bool,
+    #[serde(default = "default_true")]
+    pub git_worktree_branches: bool,
+    #[serde(default)]
+    pub git_precommit_check: bool,
+    #[serde(default = "default_true")]
+    pub git_scene_diff: bool,
+    #[serde(default = "default_true")]
+    pub git_scene_merge: bool,
+    #[serde(default)]
+    pub git_precommit_command: String,
 }
 
 impl AppSettings {
@@ -746,6 +772,19 @@ impl Default for AppSettings {
             use_mise: false,
             onyx_enabled: false,
             disabled_features: vec![],
+            git_undo: true,
+            git_safe_discard: true,
+            git_split_suggestions: true,
+            git_pr_status: true,
+            git_hygiene_checks: true,
+            git_asset_preview: true,
+            git_version_snapshot: true,
+            git_playtime_links: true,
+            git_worktree_branches: true,
+            git_precommit_check: false,
+            git_scene_diff: true,
+            git_scene_merge: true,
+            git_precommit_command: String::new(),
         }
     }
 }

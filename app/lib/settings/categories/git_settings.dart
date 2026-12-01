@@ -1,0 +1,129 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../design/design.dart';
+import '../../logic/git_features.dart';
+import '../../logic/settings_copy.dart';
+import '../../state/settings.dart';
+import '../../ui/controls/text_input.dart';
+import '../../ui/controls/toggle.dart';
+import '../settings_parts.dart';
+import 'git_accounts_section.dart';
+import 'look_parts.dart';
+import 'settings_option_controls.dart';
+
+/// Order follows the sidebar: sidebar behaviour, safety, commits, then Godot files.
+const _switches = <(GitFeature, String)>[
+  (GitFeature.autoFetch, 'git_feat_auto_fetch'),
+  (GitFeature.prStatus, 'git_feat_pr_status'),
+  (GitFeature.worktreeBranches, 'git_feat_worktree_branches'),
+  (GitFeature.undo, 'git_feat_undo'),
+  (GitFeature.safeDiscard, 'git_feat_safe_discard'),
+  (GitFeature.versionSnapshot, 'git_feat_version_snapshot'),
+  (GitFeature.hygieneChecks, 'git_feat_hygiene_checks'),
+  (GitFeature.splitSuggestions, 'git_feat_split_suggestions'),
+  (GitFeature.playtimeLinks, 'git_feat_playtime_links'),
+  (GitFeature.precommitCheck, 'git_feat_precommit_check'),
+  (GitFeature.sceneDiff, 'git_feat_scene_diff'),
+  (GitFeature.sceneMerge, 'git_feat_scene_merge'),
+  (GitFeature.assetPreview, 'git_feat_asset_preview'),
+];
+
+class GitSettings extends ConsumerWidget {
+  const GitSettings({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = GhTheme.of(context);
+    final settings = ref.watch(settingsProvider).value ?? defaultSettings;
+    Widget toggle(GitFeature feature, String key) => SettingsSubsection(
+      id: 'git-${feature.name}',
+      inline: true,
+      title: lts(key),
+      searchText: lts(key),
+      child: GhToggle(
+        checked: gitFeatureOn(settings, feature),
+        label: lts(key),
+        onChanged: (value) => saveSettings(ref, (s) => gitFeatureSet(s, feature, value)).ignore(),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: theme.space(3),
+      children: [
+        const GitAccountsSection(),
+        for (final (feature, key) in _switches) ...[
+          toggle(feature, key),
+          if (feature == GitFeature.precommitCheck) _PrecommitCommand(enabled: settings.gitPrecommitCheck),
+        ],
+      ],
+    );
+  }
+}
+
+class _PrecommitCommand extends ConsumerStatefulWidget {
+  const _PrecommitCommand({required this.enabled});
+
+  final bool enabled;
+
+  @override
+  ConsumerState<_PrecommitCommand> createState() => _PrecommitCommandState();
+}
+
+class _PrecommitCommandState extends ConsumerState<_PrecommitCommand> {
+  final _controller = TextEditingController();
+  bool _loaded = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _commit() {
+    final value = _controller.text.trim();
+    if (value != _controller.text) _controller.text = value;
+    saveSettings(ref, (s) => copySettings(s, gitPrecommitCommand: value)).ignore();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final settings = ref.watch(settingsProvider).value;
+    if (!_loaded && settings != null) {
+      _loaded = true;
+      _controller.text = settings.gitPrecommitCommand;
+    }
+    return SettingsSubsection(
+      id: 'git-precommit-command',
+      title: lts('git_precommit_command_label'),
+      searchText: '${lts('git_precommit_command_label')} ${lts('git_precommit_hint')}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: theme.space(2),
+        children: [
+          Text(
+            lts('git_precommit_hint'),
+            style: theme.text(size: GhTextSize.xs, color: theme.mutedText()),
+          ),
+          GhTextInput(
+            key: const ValueKey('git-precommit-command'),
+            controller: _controller,
+            enabled: widget.enabled,
+            placeholder: lts('git_precommit_command_placeholder'),
+            semanticLabel: lts('git_precommit_command_label'),
+            mono: true,
+            size: GhTextSize.xs,
+            onSubmitted: (_) => _commit(),
+            onBlur: _commit,
+            background: theme.overlay,
+            borderColor: theme.outline.withValues(alpha: 0.5),
+            focusBorderColor: theme.accentDim,
+            borderRadius: BorderRadius.circular(theme.radiusBtn),
+            padding: EdgeInsets.symmetric(horizontal: theme.space(3.5), vertical: theme.space(2.5)),
+          ),
+        ],
+      ),
+    );
+  }
+}

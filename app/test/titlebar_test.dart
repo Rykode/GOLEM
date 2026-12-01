@@ -125,6 +125,19 @@ const baseSettings = AppSettings(
   useMise: false,
   onyxEnabled: false,
   disabledFeatures: [],
+  gitUndo: true,
+  gitSafeDiscard: true,
+  gitSplitSuggestions: true,
+  gitPrStatus: true,
+  gitHygieneChecks: true,
+  gitAssetPreview: true,
+  gitVersionSnapshot: true,
+  gitPlaytimeLinks: true,
+  gitWorktreeBranches: true,
+  gitPrecommitCheck: false,
+  gitSceneDiff: true,
+  gitSceneMerge: true,
+  gitPrecommitCommand: '',
 );
 
 AppSettings settingsWith({

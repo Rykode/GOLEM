@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../src/rust/api/types.dart';
+import '../state/app_signals.dart';
+import '../state/shell_signals.dart';
 import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
 import '../ui/feedback/modal_shell.dart';
@@ -52,6 +54,11 @@ class _GitAccountsModalState extends State<_GitAccountsModal> {
         );
       }
     });
+  }
+
+  void _manage() {
+    widget.onClose();
+    AppSignals.emit(openSettingsCategorySignal, 'git');
   }
 
   Widget _account(GhTheme theme, String label, String username, String provider) => Container(
@@ -143,12 +150,17 @@ class _GitAccountsModalState extends State<_GitAccountsModal> {
       onClose: widget.onClose,
       child: Padding(
         padding: EdgeInsets.fromLTRB(theme.space(6), 0, theme.space(6), theme.space(6)),
-        child: empty
-            ? Text(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: theme.space(4),
+          children: [
+            if (empty)
+              Text(
                 gitTr('auth_connect_hint'),
                 style: theme.text(size: GhTextSize.sm, color: theme.mutedText(0.6), lineHeight: 1.625),
               )
-            : Column(
+            else
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: theme.space(2),
                 children: [
@@ -157,6 +169,19 @@ class _GitAccountsModalState extends State<_GitAccountsModal> {
                   for (final pat in pats) _pat(theme, pat),
                 ],
               ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: GhButton(
+                key: const ValueKey('git-accounts-manage'),
+                onPressed: _manage,
+                label: gitTr('auth_manage_in_settings'),
+                size: GhTextSize.x3s,
+                paddingX: 2,
+                paddingY: 1,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
