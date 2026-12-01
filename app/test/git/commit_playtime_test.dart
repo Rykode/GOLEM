@@ -90,6 +90,61 @@ void main() {
     expect(find.textContaining('Approximate'), findsOneWidget);
   });
 
+  testWidgets('a chip that is built again shows its value in the first frame', (tester) async {
+    fake(oldTime, {
+      h('c'): CommitStamp(timeSeconds: sec(day2), parents: [h('p')]),
+      h('p'): CommitStamp(timeSeconds: sec(day1)),
+    });
+    final resolver = CommitPlaytimeResolver('/repo');
+    final commits = [
+      entry('c', ['p']),
+    ];
+    await tester.pumpWidget(app(KeyedSubtree(key: const ValueKey('one'), child: graph(commits, resolver))));
+    await tester.pumpAndSettle();
+    expect(find.text('≈ 1h'), findsOneWidget);
+    // Scrolling a row away and back, or any rebuild that makes new state, must not blank the chip while it asks again.
+    await tester.pumpWidget(app(KeyedSubtree(key: const ValueKey('two'), child: graph(commits, resolver))));
+    expect(find.text('≈ 1h'), findsOneWidget);
+  });
+
+  test('a resolver is kept for the same project and replaced for another', () {
+    final first = CommitPlaytimeResolver('/repo');
+    expect(identical(CommitPlaytimeResolver.keep(first, '/repo'), first), isTrue);
+    expect(identical(CommitPlaytimeResolver.keep(first, '/other'), first), isFalse);
+    expect(CommitPlaytimeResolver.keep(null, '/repo').projectPath, '/repo');
+  });
+
+  testWidgets('a refreshed log keeps the chips that were already shown', (tester) async {
+    fake(oldTime, {
+      h('c'): CommitStamp(timeSeconds: sec(day2), parents: [h('p')]),
+      h('p'): CommitStamp(timeSeconds: sec(day1)),
+    });
+    var resolver = CommitPlaytimeResolver('/repo');
+    await tester.pumpWidget(
+      app(
+        graph([
+          entry('c', ['p']),
+        ], resolver),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('≈ 1h'), findsOneWidget);
+    final lookups = resolver.lookups;
+    // The history tab gets a new list instance on every fetch; the project did not change.
+    resolver = CommitPlaytimeResolver.keep(resolver, '/repo');
+    await tester.pumpWidget(
+      app(
+        graph([
+          entry('c', ['p']),
+        ], resolver),
+      ),
+    );
+    expect(find.text('≈ 1h'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('≈ 1h'), findsOneWidget);
+    expect(resolver.lookups, lookups);
+  });
+
   testWidgets('an exact value has no approximate marker', (tester) async {
     final start = DateTime(2026, 11, 20, 9);
     fake(

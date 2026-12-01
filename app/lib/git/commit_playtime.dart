@@ -59,9 +59,15 @@ class CommitPlaytime {
 class CommitPlaytimeResolver {
   CommitPlaytimeResolver(this.projectPath);
 
+  /// The resolver to use for [projectPath]: [current] when it already serves that project, so a refreshed log does not throw
+  /// away what is known and every chip on screen starts over.
+  static CommitPlaytimeResolver keep(CommitPlaytimeResolver? current, String projectPath) =>
+      current != null && current.projectPath == projectPath ? current : CommitPlaytimeResolver(projectPath);
+
   final String projectPath;
   final Map<String, CommitStamp> _stamps = {};
   final Map<String, Future<CommitPlaytime?>> _results = {};
+  final Map<String, CommitPlaytime?> _answers = {};
   final Set<String> _wanted = {};
   Future<void>? _flushing;
   Future<ProjectTime?>? _time;
@@ -69,7 +75,17 @@ class CommitPlaytimeResolver {
   /// How many git lookups were made, for tests.
   int lookups = 0;
 
-  Future<CommitPlaytime?> resolve(String hash) => _results.putIfAbsent(hash, () => _compute(hash));
+  Future<CommitPlaytime?> resolve(String hash) => _results.putIfAbsent(hash, () async {
+    final answer = await _compute(hash);
+    _answers[hash] = answer;
+    return answer;
+  });
+
+  /// The answer for [hash] when it is already known, so a row built again can show it in its first frame.
+  CommitPlaytime? cached(String hash) => _answers[hash];
+
+  /// Whether [hash] has been answered, with or without a value.
+  bool answered(String hash) => _answers.containsKey(hash);
 
   Future<CommitPlaytime?> _compute(String hash) async {
     final time = await (_time ??= _loadProjectTime(projectPath));
@@ -186,6 +202,7 @@ class CommitPlaytimeChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!_playtimeOn(ref)) return const SizedBox.shrink();
+    if (resolver.answered(hash)) return _ChipLoader(resolver: resolver, hash: hash);
     return _OnScreen(
       builder: (_) => _ChipLoader(resolver: resolver, hash: hash),
     );
@@ -203,7 +220,7 @@ class _ChipLoader extends StatefulWidget {
 }
 
 class _ChipLoaderState extends State<_ChipLoader> {
-  CommitPlaytime? _value;
+  late CommitPlaytime? _value = widget.resolver.cached(widget.hash);
 
   @override
   void initState() {
@@ -215,7 +232,9 @@ class _ChipLoaderState extends State<_ChipLoader> {
   void didUpdateWidget(_ChipLoader old) {
     super.didUpdateWidget(old);
     if (old.hash != widget.hash || !identical(old.resolver, widget.resolver)) {
-      _value = null;
+      // Another commit starts from what is known about it; the same commit under a new resolver keeps its chip until the new
+      // answer arrives, so a refresh never makes it blink.
+      _value = widget.resolver.cached(widget.hash) ?? (old.hash == widget.hash ? _value : null);
       _load();
     }
   }
@@ -223,6 +242,10 @@ class _ChipLoaderState extends State<_ChipLoader> {
   void _load() {
     final resolver = widget.resolver;
     final hash = widget.hash;
+    if (resolver.answered(hash)) {
+      _value = resolver.cached(hash);
+      return;
+    }
     resolver.resolve(hash).then((v) {
       if (mounted && identical(resolver, widget.resolver) && hash == widget.hash) setState(() => _value = v);
     }, onError: (Object _) {});

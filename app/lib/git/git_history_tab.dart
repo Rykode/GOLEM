@@ -33,7 +33,6 @@ class _GitHistoryTabState extends State<GitHistoryTab> {
   List<GitLogEntry> _filtered = const [];
   late String _path = widget.controller.path;
   CommitPlaytimeResolver? _playtime;
-  List<GitLogEntry>? _playtimeSource;
 
   @override
   void initState() {
@@ -97,12 +96,8 @@ class _GitHistoryTabState extends State<GitHistoryTab> {
     final theme = GhTheme.of(context);
     final git = widget.controller;
     final commits = _visible();
-    // A fresh log (or another project) starts a fresh resolver, so new time and new commits are read again.
-    if (_playtime == null || !identical(_playtimeSource, git.commits) || _playtime!.projectPath != git.path) {
-      _playtimeSource = git.commits;
-      _playtime = CommitPlaytimeResolver(git.path);
-    }
-    final playtime = _playtime!;
+    // One resolver per project: a refreshed log hands over a new list on every fetch, and starting over would blank the chips.
+    final playtime = _playtime = CommitPlaytimeResolver.keep(_playtime, git.path);
     if (git.commits.isEmpty) {
       if (git.commitsLoading) return _panel(theme, GhStatePanel.loading(title: ghTr('loading'), compact: true));
       if (git.commitsError) {
