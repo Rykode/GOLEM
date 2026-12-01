@@ -547,10 +547,23 @@ pub(crate) fn log_entries(path: &str) -> Result<Vec<GitLogEntry>, String> {
 }
 
 pub(crate) fn to_web_url(url: &str) -> String {
-    let url = url.trim_end_matches(".git").trim_end_matches('/');
-    if let Some(rest) = url.strip_prefix("git@") {
-        if let Some((host, path)) = rest.split_once(':') {
+    let url = url.trim_end_matches('/').trim_end_matches(".git").trim_end_matches('/');
+    if let Some(rest) = url.strip_prefix("ssh://") {
+        // The port is the ssh port, which means nothing for the web address.
+        if let Some((authority, path)) = rest.split_once('/') {
+            let authority = authority.rsplit_once('@').map(|(_, h)| h).unwrap_or(authority);
+            let host = authority.split(':').next().unwrap_or(authority);
             return format!("https://{}/{}", host, path.trim_start_matches('/'));
+        }
+    }
+    if !url.contains("://") {
+        // scp style: `user@host:path`
+        if let Some((user_host, path)) = url.split_once(':') {
+            if let Some((_, host)) = user_host.rsplit_once('@') {
+                if !host.is_empty() && !host.contains('/') && !host.contains('\\') {
+                    return format!("https://{}/{}", host, path.trim_start_matches('/'));
+                }
+            }
         }
     }
     if url.starts_with("https://") || url.starts_with("http://") {

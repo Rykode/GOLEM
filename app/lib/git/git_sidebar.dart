@@ -97,7 +97,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   final TextEditingController _query = TextEditingController();
   late final GitRepoController _git = GitRepoController(project: widget.project, gitStatus: widget.gitStatus)
     ..onHeadChanged = (() => widget.onRefresh())
-    ..onError = _fail;
+    ..onError = _fail
+    ..onSwitchProject = widget.onSwitchProject;
   ({Offset position, bool visible, int key})? _menu;
   int _menuKey = 0;
   String? _diffPath;
@@ -105,6 +106,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   bool _undoOn = false;
   bool _safeOn = false;
   bool _splitOn = false;
+  bool _sceneOn = false;
 
   String get _path => widget.project.path;
 
@@ -150,6 +152,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     _git.setUndoEnabled(_undoOn);
     _safeOn = gitFeatureOn(ref.read(settingsProvider).value ?? defaultSettings, GitFeature.safeDiscard);
     _git.setSafeDiscardEnabled(_safeOn);
+    _git.setPrStatusEnabled(gitFeatureOn(ref.read(settingsProvider).value ?? defaultSettings, GitFeature.prStatus));
+    _git.setWorktreeBranchesEnabled(gitFeatureOn(ref.read(settingsProvider).value ?? defaultSettings, GitFeature.worktreeBranches));
     _git.start();
   }
 
@@ -157,6 +161,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   void didUpdateWidget(GitSidebar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.project.path != widget.project.path) _resetForProject();
+    _git.onSwitchProject = widget.onSwitchProject;
     _git.switchProject(widget.project, widget.gitStatus);
   }
 
@@ -440,9 +445,18 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       settingsProvider.select((value) => gitFeatureOn(value.value ?? defaultSettings, GitFeature.safeDiscard)),
       (_, on) => _git.setSafeDiscardEnabled(on),
     );
+    ref.listen(
+      settingsProvider.select((value) => gitFeatureOn(value.value ?? defaultSettings, GitFeature.prStatus)),
+      (_, on) => _git.setPrStatusEnabled(on),
+    );
+    ref.listen(
+      settingsProvider.select((value) => gitFeatureOn(value.value ?? defaultSettings, GitFeature.worktreeBranches)),
+      (_, on) => _git.setWorktreeBranchesEnabled(on),
+    );
     _undoOn = GitSidebar.featureOn(ref, GitFeature.undo);
     _safeOn = GitSidebar.featureOn(ref, GitFeature.safeDiscard);
     _splitOn = GitSidebar.featureOn(ref, GitFeature.splitSuggestions);
+    _sceneOn = GitSidebar.featureOn(ref, GitFeature.sceneDiff);
     final settings = ref.watch(settingsProvider).value;
     return AnimatedBuilder(animation: _git, builder: (context, _) => _sidebar(context, settings));
   }
@@ -608,6 +622,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                           staged: _diffSideStaged,
                           revision: _git.filesRevision,
                           enabled: _git.busy == null,
+                          sceneDiff: _sceneOn,
                           onStagePatch: (patch, {required reverse}) => _git.stagePatch(patch, reverse: reverse),
                         ),
                       ),

@@ -12,6 +12,7 @@ import '../ui/overlays/dropdown.dart';
 import '../ui/overlays/menu.dart';
 import 'git_actions.dart';
 import 'git_controller.dart';
+import 'git_pr_status.dart';
 import 'git_sync.dart';
 
 class GitSidebarHeader extends StatelessWidget {
@@ -180,6 +181,7 @@ class GitStatusBlock extends StatelessWidget {
             publish: action == GitSyncAction.publish,
           ),
           remote: remote,
+          ciStatus: controller.currentPrStatus,
           hasRemote: hasRemote,
         ),
       );
@@ -196,6 +198,7 @@ class GitStatusBlock extends StatelessWidget {
     required _SyncControl syncControl,
     required GitRemoteInfo? remote,
     required bool hasRemote,
+    BranchCiStatus? ciStatus,
   }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: theme.space(2),
@@ -215,6 +218,11 @@ class GitStatusBlock extends StatelessWidget {
         branchButton,
         syncControl.copyExpanded(),
       ],
+      if (ciStatus != null && !ciStatus.isEmpty)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: GitPrStatusChip(status: ciStatus),
+        ),
       Row(
         spacing: theme.space(2),
         children: [

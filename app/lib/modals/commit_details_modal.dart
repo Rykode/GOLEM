@@ -1,8 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/git.dart';
 import '../design/design.dart';
 import '../git/diff_body.dart';
+import '../git/scene_diff_view.dart';
+import '../logic/git_features.dart';
+import '../state/settings.dart';
+import '../ui/core/interaction.dart';
 import '../logic/git_graph.dart';
 import '../src/rust/api/types.dart';
 import '../ui/core/i18n.dart';
@@ -71,6 +76,20 @@ class _CommitDetailsModalState extends State<CommitDetailsModal> {
       },
     );
   }
+
+  /// The scene view of one `.tscn` / `.tres` of this commit: its first parent against the commit.
+  void _openScene(String file) => showGhModal<void>(
+    context,
+    (modal) => SceneDiffModal(
+      projectPath: widget.projectPath,
+      file: file,
+      revA: '${widget.hash}^',
+      revB: widget.hash,
+      // An unreadable scene falls back to the text diff of the whole commit.
+      textBuilder: (_) => CustomScrollView(slivers: [DiffBodySliver(rows: _rows)]),
+      onClose: () => Navigator.of(modal).pop(),
+    ),
+  ).ignore();
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +195,29 @@ class _CommitDetailsModalState extends State<CommitDetailsModal> {
                                       style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.muted),
                                     ),
                                   ),
+                                  if (isSceneFile(f.path) && !status.badge.startsWith('D'))
+                                    Consumer(
+                                      builder: (context, ref, _) =>
+                                          gitFeatureOn(ref.watch(settingsProvider).value ?? defaultSettings, GitFeature.sceneDiff)
+                                          ? GhPressable(
+                                              key: ValueKey('commit-scene:${f.path}'),
+                                              onPressed: () => _openScene(f.path),
+                                              borderRadius: BorderRadius.circular(theme.radiusBtn),
+                                              builder: (context, states) => Padding(
+                                                padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
+                                                child: Text(
+                                                  ghTr('git:scene_tab_scene'),
+                                                  maxLines: 1,
+                                                  style: theme.text(
+                                                    size: GhTextSize.x2s,
+                                                    weight: GhWeight.medium,
+                                                    color: theme.accentBright,
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
                                 ],
                               ),
                             );

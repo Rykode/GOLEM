@@ -50,3 +50,15 @@ pub async fn git_open_pull_request(path: String, branch: String, base: String, t
     let app = app()?;
     godothub_core::git_auth::git_open_pull_request(app, path, branch, base, title).await.map_err(CoreError::from)
 }
+
+/// The pull request of `branch`: None when there is none (or no account), an error when it cannot be known right now (offline, rate limit), so the caller keeps what it has.
+pub async fn git_pull_request_for_branch(path: String, branch: String) -> Result<Option<PrInfo>, CoreError> {
+    let app = app()?;
+    godothub_core::git_pr::git_pull_request_for_branch(app, path, branch).await.map_err(CoreError::from)
+}
+
+/// The CI state of `git_ref`: state `None` when there are no checks, an error when it cannot be known right now.
+pub async fn git_checks_for_ref(path: String, git_ref: String) -> Result<ChecksSummary, CoreError> {
+    let app = app()?;
+    godothub_core::git_pr::git_checks_for_ref(app, path, git_ref).await.map_err(CoreError::from)
+}

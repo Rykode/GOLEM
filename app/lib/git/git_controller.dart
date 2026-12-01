@@ -7,12 +7,42 @@ import '../api/git.dart';
 import '../api/git_auth.dart';
 import '../api/opener.dart';
 import '../logic/commit_groups.dart';
+import '../logic/worktree_paths.dart';
 import '../src/rust/api/types.dart';
 import '../state/app_lifecycle.dart';
 import '../state/app_signals.dart';
 import '../state/git_status.dart' show refreshGitStatusSignal;
+import 'git_worktree_branches.dart';
+import 'git_worktrees.dart' show currentWorktreeOf;
 
 const gitAutoFetchInterval = Duration(milliseconds: 180000);
+
+/// How often pull request and CI status is refreshed while it is shown. The core never asks a host about one branch
+/// more often either, and with nothing to show the poller slows down to [gitPrMaxInterval].
+const gitPrPollInterval = Duration(seconds: 60);
+const gitPrMaxInterval = Duration(minutes: 5);
+
+/// The current branch and the first others that have an upstream are polled; a long branch list is not.
+const gitPrMaxOtherBranches = 9;
+
+/// At most this many branches are looked up at once, and a whole round that is still not done after [gitPrPollTimeout]
+/// (a hung network) is given up on and tried again later, so it can never stall the poller for minutes.
+const gitPrConcurrency = 3;
+const gitPrPollTimeout = Duration(seconds: 40);
+
+/// A commit, push or pull asks again after this short wait (the core still answers from its minute cache when it is
+/// too early), instead of waiting out the rest of the normal pause.
+const gitPrNudgeDelay = Duration(seconds: 2);
+
+/// What is known about the pull request and checks of one branch.
+class BranchCiStatus {
+  const BranchCiStatus({this.pr, this.checks});
+
+  final PrInfo? pr;
+  final ChecksSummary? checks;
+
+  bool get isEmpty => pr == null && (checks == null || checks!.state == CheckState.none);
+}
 
 /// How long the Undo bar stays up after an action.
 const gitUndoOfferDuration = Duration(seconds: 30);
@@ -55,12 +85,25 @@ class GitRepoController extends ChangeNotifier {
   bool _disposed = false;
   int _generation = 0;
   String _protectionKey = '';
+  bool _prEnabled = false;
+  int _prRun = 0;
+  int _prMisses = 0;
+  String _prKey = '';
+  Timer? _prTimer;
+  final Map<String, BranchCiStatus> _prStatus = {};
+  bool _worktreesEnabled = false;
+  int _worktreesRun = 0;
+  List<GitWorktree> _worktrees = const [];
+  Set<String> _missingWorktrees = const {};
 
   /// Called when HEAD, the index or the project list may have changed (the sidebar's `onRefresh`).
   VoidCallback? onHeadChanged;
 
   /// Errors from fire-and-forget follow-ups, such as opening the pull request page.
   void Function(Object error)? onError;
+
+  /// Points the app at another worktree of this project (the sidebar's `onSwitchProject`); null when it cannot.
+  Future<void> Function(Project project)? onSwitchProject;
 
   List<GitChangedFile> _files = const [];
   int _filesRevision = 0;
@@ -126,6 +169,33 @@ class GitRepoController extends ChangeNotifier {
   Project get project => _project;
   GitStatus? get gitStatus => _gitStatus;
   String get path => _project.path;
+
+  /// The pull request and checks known for [branch], or null while unknown, when there is none, or when the feature is off.
+  BranchCiStatus? prStatusOf(String branch) => _prEnabled ? _prStatus[branch] : null;
+
+  /// [prStatusOf] for the checked-out branch.
+  BranchCiStatus? get currentPrStatus => detached ? null : prStatusOf(currentBranchName);
+
+  /// Whether branches show where they are checked out (Settings → Git → worktrees as branches).
+  bool get worktreeBranchesOn => _worktreesEnabled;
+
+  /// The worktree the open project lives in, or null while unknown.
+  GitWorktree? get currentWorktree => currentWorktreeOf(path, _worktrees);
+
+  /// The root of the repository checkout the open project is in; the project path itself while worktrees are unknown.
+  String get worktreeRoot => currentWorktree?.path ?? path;
+
+  /// Where [branch] is checked out when that is a worktree other than the open one, or null (also with the feature off).
+  BranchWorktree? worktreeOf(String branch) {
+    if (!_worktreesEnabled || isDetachedLabel(branch)) return null;
+    final current = currentWorktree;
+    for (final wt in _worktrees) {
+      if (wt.branch == branch && !identical(wt, current)) {
+        return BranchWorktree(worktree: wt, missing: _missingWorktrees.contains(normalizeWorktreePath(wt.path)));
+      }
+    }
+    return null;
+  }
 
   GitBranchInfo? get currentBranch => _branches.where((b) => b.isCurrent).firstOrNull;
 
@@ -200,6 +270,8 @@ class GitRepoController extends ChangeNotifier {
     _notify();
     _syncProtection();
     _syncAutoFetch();
+    _syncPrPoll();
+    unawaited(refreshWorktrees());
   }
 
   /// Points the controller at [project]. A different path drops all state and reloads; the same path only
@@ -217,6 +289,11 @@ class GitRepoController extends ChangeNotifier {
     _generation++;
     _autoFetch?.cancel();
     _autoFetch = null;
+    _stopPrPoll();
+    _prStatus.clear();
+    _worktreesRun++;
+    _worktrees = const [];
+    _missingWorktrees = const {};
     _dropUndoOffer();
     _branches = const [];
     _files = const [];
@@ -244,6 +321,7 @@ class GitRepoController extends ChangeNotifier {
     _generation++;
     _changes?.cancel();
     _autoFetch?.cancel();
+    _prTimer?.cancel();
     _undoTimer?.cancel();
     Future.sync(GitApi.stopFsWatcher).catchError((Object _) {});
     super.dispose();
@@ -271,6 +349,7 @@ class GitRepoController extends ChangeNotifier {
   void _emitStatus() => AppSignals.emit(refreshGitStatusSignal);
 
   void _headChanged() {
+    _nudgePr();
     onHeadChanged?.call();
     _emitStatus();
   }
@@ -298,7 +377,55 @@ class GitRepoController extends ChangeNotifier {
       _refreshRemotes(path, generation),
       _refreshTags(path, generation),
       _loadAuth(generation),
+      refreshWorktrees(),
     ]);
+  }
+
+  /// Worktree badges follow the user's setting. Turning it off forgets what was loaded and stops asking git for worktrees.
+  void setWorktreeBranchesEnabled(bool enabled) {
+    if (_worktreesEnabled == enabled) return;
+    _worktreesEnabled = enabled;
+    if (enabled) {
+      // While the first load is running, start() asks for the worktrees itself.
+      if (!_branchesLoading) unawaited(refreshWorktrees());
+    } else {
+      _worktreesRun++;
+      _worktrees = const [];
+      _missingWorktrees = const {};
+      _notify();
+    }
+  }
+
+  /// Reloads the repository's worktrees and which of their folders are gone. Does nothing with the feature off.
+  Future<void> refreshWorktrees() async {
+    if (!_worktreesEnabled || _disposed) return;
+    final run = ++_worktreesRun;
+    final generation = _generation;
+    final path = this.path;
+    List<GitWorktree> list;
+    final missing = <String>{};
+    try {
+      list = await GitApi.worktreeList(path);
+      for (final wt in list) {
+        if (!await worktreeFolderExists(wt.path)) missing.add(normalizeWorktreePath(wt.path));
+      }
+    } catch (_) {
+      list = const [];
+      missing.clear();
+    }
+    if (!_live(generation) || !_worktreesEnabled || run != _worktreesRun) return;
+    if (_sameWorktrees(list, _worktrees) && missing.length == _missingWorktrees.length && missing.containsAll(_missingWorktrees)) return;
+    _worktrees = list;
+    _missingWorktrees = missing;
+    _notify();
+  }
+
+  static bool _sameWorktrees(List<GitWorktree> a, List<GitWorktree> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   Future<void> _refreshTags(String path, int generation) async {
@@ -321,6 +448,7 @@ class GitRepoController extends ChangeNotifier {
       _notify();
       _syncProtection();
       _syncAutoFetch();
+      _syncPrPoll();
     } catch (_) {}
   }
 
@@ -344,7 +472,10 @@ class GitRepoController extends ChangeNotifier {
       if (_disposed || load != _authLoads) return;
       _auth = state;
       _notify();
-      if (_live(generation)) _syncProtection();
+      if (_live(generation)) {
+        _syncProtection();
+        _syncPrPoll();
+      }
     } catch (_) {}
   }
 
@@ -451,6 +582,8 @@ class GitRepoController extends ChangeNotifier {
     _branches = value;
     _notify();
     _syncProtection();
+    _syncPrPoll();
+    unawaited(refreshWorktrees());
   }
 
   void _syncProtection() {
@@ -469,6 +602,146 @@ class GitRepoController extends ChangeNotifier {
       _branchProtected = value;
       _notify();
     }, onError: (Object _) {});
+  }
+
+  /// Pull request and CI status follows the user's setting. Turning it off stops the poller and forgets what it found.
+  void setPrStatusEnabled(bool enabled) {
+    if (_prEnabled == enabled) return;
+    _prEnabled = enabled;
+    if (enabled) {
+      _syncPrPoll();
+    } else {
+      _stopPrPoll();
+      _prStatus.clear();
+      _notify();
+    }
+  }
+
+  /// The branches to poll: the checked-out one first, then up to [gitPrMaxOtherBranches] others that have an upstream.
+  /// Needs a remote.
+  List<String> get _prBranches {
+    if (_remotes.isEmpty) return const [];
+    final current = currentBranch;
+    bool eligible(GitBranchInfo b) => b.hasUpstream && !isDetachedLabel(b.name);
+    return [
+      if (current != null && eligible(current)) current.name,
+      ...[
+        for (final b in _branches)
+          if (b != current && eligible(b)) b.name,
+      ].take(gitPrMaxOtherBranches),
+    ];
+  }
+
+  void _stopPrPoll() {
+    _prRun++;
+    _prTimer?.cancel();
+    _prTimer = null;
+    _prKey = '';
+    _prMisses = 0;
+  }
+
+  /// Starts polling, or restarts it right away when the set of branches changed (a switch, a new branch, a new remote).
+  /// A lookup still in flight for the old set is dropped when it answers.
+  void _syncPrPoll() {
+    if (_disposed) return;
+    final branches = _prEnabled ? _prBranches : const <String>[];
+    if (branches.isEmpty) {
+      _stopPrPoll();
+      if (_prStatus.isNotEmpty) {
+        _prStatus.clear();
+        _notify();
+      }
+      return;
+    }
+    // The accounts are part of the key: signing in or out asks again at once instead of waiting out a long pause.
+    final key = '$path|${_auth?.github?.username ?? ''}|${_auth?.gitlab?.username ?? ''}|${branches.join('|')}';
+    if (key == _prKey) return;
+    _prKey = key;
+    _prMisses = 0;
+    _prRun++;
+    _prTimer?.cancel();
+    if (_prStatus.keys.any((b) => !branches.contains(b))) {
+      _prStatus.removeWhere((b, _) => !branches.contains(b));
+      _notify();
+    }
+    _prTimer = Timer(Duration.zero, _pollPr);
+  }
+
+  /// A push, pull, commit or switch is when a pull request or CI run appears: do not sit out a long pause after one.
+  void _nudgePr() {
+    // No timer means a round is running (it schedules the next one itself) or nothing is polled at all.
+    if (!_prEnabled || _prKey.isEmpty || _prTimer == null) return;
+    _prMisses = 0;
+    _prTimer!.cancel();
+    _prTimer = Timer(gitPrNudgeDelay, _pollPr);
+  }
+
+  Future<void> _pollPr() async {
+    _prTimer = null;
+    if (_disposed || !_prEnabled) return;
+    if (ghAppHidden()) {
+      // Minimised or in the background: no network for a decoration. Look again at the normal pace.
+      _prTimer = Timer(gitPrPollInterval, _pollPr);
+      return;
+    }
+    final run = ++_prRun;
+    final path = this.path;
+    var anyData = false;
+    var anyFailed = false;
+    var givenUp = false;
+    // False once something newer (another branch set, another project, the setting turned off) took over, or this
+    // round was given up on.
+    bool current() => !_disposed && _prEnabled && run == _prRun && !givenUp;
+    final queue = [..._prBranches];
+
+    Future<void> lookup(String branch) async {
+      // What is shown stays when a lookup cannot be answered (offline, rate limited): the core says so by failing, and
+      // only a real "none" (a null or an empty result) takes the chip away. This is decoration, never an error.
+      final before = _prStatus[branch];
+      var pr = before?.pr;
+      var checks = before?.checks;
+      try {
+        pr = await GitAuthApi.pullRequestForBranch(path, branch);
+      } catch (_) {
+        anyFailed = true;
+      }
+      if (!current()) return;
+      try {
+        checks = await GitAuthApi.checksForRef(path, branch);
+      } catch (_) {
+        anyFailed = true;
+      }
+      if (!current()) return;
+      final status = BranchCiStatus(pr: pr, checks: checks);
+      if (status.isEmpty) {
+        _prStatus.remove(branch);
+      } else {
+        _prStatus[branch] = status;
+        anyData = true;
+      }
+      _notify();
+    }
+
+    Future<void> worker() async {
+      while (queue.isNotEmpty && current()) {
+        await lookup(queue.removeAt(0));
+      }
+    }
+
+    await Future.wait([for (var i = 0; i < gitPrConcurrency; i++) worker()]).timeout(
+      gitPrPollTimeout,
+      onTimeout: () {
+        givenUp = true;
+        anyFailed = true;
+        return const [];
+      },
+    );
+    if (_disposed || !_prEnabled || run != _prRun) return;
+    // Nothing to show anywhere (no pull requests, no CI, or the network is down): ask less often, up to every few
+    // minutes. A round that failed backs off even when an older chip is still shown.
+    _prMisses = anyData && !anyFailed ? 0 : _prMisses + 1;
+    final delay = gitPrPollInterval * (1 << _prMisses.clamp(0, 4));
+    _prTimer = Timer(delay > gitPrMaxInterval ? gitPrMaxInterval : delay, _pollPr);
   }
 
   /// Auto-fetch follows the user's setting; it also needs a remote.
@@ -696,12 +969,35 @@ class GitRepoController extends ChangeNotifier {
     await _afterHeadChange(path, generation, merge: true);
   });
 
+  /// Refuses [action] on a branch another worktree has checked out, without asking git. The worktree list may have gone
+  /// stale (another tool moved that worktree), so the refusal is made on a fresh list, never on the cached one alone.
+  Future<void> _refuseWorktreeBranch(String name, WorktreeRefusedAction action) async {
+    if (worktreeOf(name) == null) return;
+    await refreshWorktrees();
+    if (worktreeOf(name) case final other?) throw worktreeRefusal(action, name, other.path);
+  }
+
+  /// What to throw for a git error from [action] on [name]. With the feature on, a fresh worktree list tells whether another
+  /// worktree holds the branch (whatever language git speaks); otherwise git's English message is read; otherwise it is as is.
+  Future<Object> _explainGitRefusal(Object error, String name, WorktreeRefusedAction action) async {
+    if (!_worktreesEnabled) return error;
+    await refreshWorktrees();
+    if (worktreeOf(name) case final other?) return worktreeRefusal(action, name, other.path);
+    return worktreeRefusalFromGitError(error, action, name) ?? error;
+  }
+
   Future<void> switchBranch(String name) async {
     if (_branches.any((b) => b.name == name && b.isCurrent)) return;
+    // git refuses a branch that another worktree has checked out; say so without asking it.
+    await _refuseWorktreeBranch(name, WorktreeRefusedAction.switchTo);
     await run('switch:$name', () async {
       final generation = _generation;
       final path = this.path;
-      await GitApi.switchBranch(path, name);
+      try {
+        await GitApi.switchBranch(path, name);
+      } catch (e) {
+        throw await _explainGitRefusal(e, name, WorktreeRefusedAction.switchTo);
+      }
       await _refreshBranches(path, generation);
       await _afterHeadChange(path, generation);
     });
@@ -716,12 +1012,19 @@ class GitRepoController extends ChangeNotifier {
     await _afterHeadChange(path, generation);
   });
 
-  Future<void> deleteBranch(String name) => run('delete:$name', () async {
-    final generation = _generation;
-    final path = this.path;
-    await GitApi.deleteBranch(path, name);
-    await _refreshBranches(path, generation);
-  });
+  Future<void> deleteBranch(String name) async {
+    await _refuseWorktreeBranch(name, WorktreeRefusedAction.delete);
+    await run('delete:$name', () async {
+      final generation = _generation;
+      final path = this.path;
+      try {
+        await GitApi.deleteBranch(path, name);
+      } catch (e) {
+        throw await _explainGitRefusal(e, name, WorktreeRefusedAction.delete);
+      }
+      await _refreshBranches(path, generation);
+    });
+  }
 
   Future<void> publishBranch(String name) => run('publish:$name', () async {
     final generation = _generation;

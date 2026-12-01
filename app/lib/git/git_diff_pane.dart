@@ -11,6 +11,7 @@ import '../ui/reusables/state_panel.dart';
 import 'diff_body.dart';
 import 'git_actions.dart';
 import 'git_partial_stage.dart';
+import 'scene_diff_view.dart';
 
 /// The expanded sidebar's inline diff of one changed file. It shows one side of the file: the changes not staged yet,
 /// or (with [staged]) what is staged. Hunks and lines can be ticked and moved to the other side.
@@ -23,6 +24,7 @@ class GitDiffPane extends StatefulWidget {
     this.revision = 0,
     this.onStagePatch,
     this.enabled = true,
+    this.sceneDiff = false,
   });
 
   final String projectPath;
@@ -39,6 +41,9 @@ class GitDiffPane extends StatefulWidget {
 
   /// False while another git operation runs.
   final bool enabled;
+
+  /// Shows `.tscn` / `.tres` files as a scene diff (nodes, resources, connections) with a Scene | Text switch.
+  final bool sceneDiff;
 
   @override
   State<GitDiffPane> createState() => _GitDiffPaneState();
@@ -173,46 +178,30 @@ class _GitDiffPaneState extends State<GitDiffPane> {
         child: GhStatePanel.empty(title: ghTr('git:diff_select_file'), icon: GhIcons.code),
       );
     }
-    final refusal = _loading || _error != null ? null : partialRefusal(file, _rows, staged: widget.staged);
-    final canPick = refusal == null && widget.onStagePatch != null && !_loading && _error == null && _rows.isNotEmpty;
+    final scene = widget.sceneDiff && isSceneFile(file.path);
+    final showScene = scene && SceneDiffMode.scene;
+    final refusal = _loading || _error != null || showScene ? null : partialRefusal(file, _rows, staged: widget.staged);
+    final canPick = refusal == null && widget.onStagePatch != null && !_loading && _error == null && _rows.isNotEmpty && !showScene;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _header(theme, file),
-        if (_selectionDropped) GitPartialNote(text: gitTr('partial_stale')),
+        if (scene) SceneModeBar(scene: showScene, onChanged: (v) => setState(() => SceneDiffMode.scene = v)),
+        if (_selectionDropped && !showScene) GitPartialNote(text: gitTr('partial_stale')),
         if (refusal != null && _rows.isNotEmpty) GitPartialNote(text: partialRefusalText(refusal)),
         Expanded(
-          child: _error != null
-              ? Center(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.all(theme.space(5)),
-                    child: GhStatePanel.error(
-                      compact: true,
-                      title: ghTr('view_error_title'),
-                      message: _error,
-                      onRetry: () => setState(_load),
-                    ),
-                  ),
+          child: showScene
+              ? SceneDiffBody(
+                  projectPath: widget.projectPath,
+                  file: file.path,
+                  // The staged side is the index against HEAD; the unstaged side is the working tree against the index.
+                  revA: widget.staged ? 'HEAD' : sceneRevIndex,
+                  revB: widget.staged ? sceneRevIndex : sceneRevWorktree,
+                  revision: widget.revision,
+                  // An unreadable scene falls back to the plain text diff, in whatever state that is in.
+                  textBuilder: (context) => _textBody(theme, null, false),
                 )
-              : _loading
-              ? const SingleChildScrollView(child: DiffSkeleton())
-              : _rows.isEmpty
-              ? SingleChildScrollView(child: refusal == null ? const DiffEmpty() : GitPartialNote(text: partialRefusalText(refusal)))
-              : CustomScrollView(
-                  slivers: [
-                    canPick
-                        ? GitPartialDiffSliver(
-                            rows: _rows,
-                            selection: _selection,
-                            enabled: widget.enabled && !_stale,
-                            onChanged: (next) => setState(() {
-                              _selection = closeSelection(_rows, next, staged: widget.staged);
-                              _selectionDropped = false;
-                            }),
-                          )
-                        : DiffBodySliver(rows: _rows),
-                  ],
-                ),
+              : _textBody(theme, refusal, canPick),
         ),
         if (canPick)
           GitPartialBar(
@@ -224,6 +213,35 @@ class _GitDiffPaneState extends State<GitDiffPane> {
           ),
       ],
     );
+  }
+
+  Widget _textBody(GhTheme theme, PatchRefusal? refusal, bool canPick) {
+    return _error != null
+        ? Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(theme.space(5)),
+              child: GhStatePanel.error(compact: true, title: ghTr('view_error_title'), message: _error, onRetry: () => setState(_load)),
+            ),
+          )
+        : _loading
+        ? const SingleChildScrollView(child: DiffSkeleton())
+        : _rows.isEmpty
+        ? SingleChildScrollView(child: refusal == null ? const DiffEmpty() : GitPartialNote(text: partialRefusalText(refusal)))
+        : CustomScrollView(
+            slivers: [
+              canPick
+                  ? GitPartialDiffSliver(
+                      rows: _rows,
+                      selection: _selection,
+                      enabled: widget.enabled && !_stale,
+                      onChanged: (next) => setState(() {
+                        _selection = closeSelection(_rows, next, staged: widget.staged);
+                        _selectionDropped = false;
+                      }),
+                    )
+                  : DiffBodySliver(rows: _rows),
+            ],
+          );
   }
 
   Widget _header(GhTheme theme, GitChangedFile file) {

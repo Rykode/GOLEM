@@ -226,6 +226,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_box_autoadd_i_32(dynamic raw);
 
   @protected
+  PrInfo dco_decode_box_autoadd_pr_info(dynamic raw);
+
+  @protected
   ProjectExited dco_decode_box_autoadd_project_exited(dynamic raw);
 
   @protected
@@ -268,6 +271,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Category dco_decode_category(dynamic raw);
 
   @protected
+  ChangeKind dco_decode_change_kind(dynamic raw);
+
+  @protected
   ChangelogDraft dco_decode_changelog_draft(dynamic raw);
 
   @protected
@@ -283,7 +289,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ChangelogNote dco_decode_changelog_note(dynamic raw);
 
   @protected
+  CheckState dco_decode_check_state(dynamic raw);
+
+  @protected
+  ChecksSummary dco_decode_checks_summary(dynamic raw);
+
+  @protected
   CliToolStatus dco_decode_cli_tool_status(dynamic raw);
+
+  @protected
+  ConnChange dco_decode_conn_change(dynamic raw);
 
   @protected
   ConsoleExit dco_decode_console_exit(dynamic raw);
@@ -537,6 +552,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ChangelogNote> dco_decode_list_changelog_note(dynamic raw);
 
   @protected
+  List<ConnChange> dco_decode_list_conn_change(dynamic raw);
+
+  @protected
   List<ConsoleLine> dco_decode_list_console_line(dynamic raw);
 
   @protected
@@ -627,6 +645,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NewsItem> dco_decode_list_news_item(dynamic raw);
 
   @protected
+  List<NodeChange> dco_decode_list_node_change(dynamic raw);
+
+  @protected
   List<OpenTodo> dco_decode_list_open_todo(dynamic raw);
 
   @protected
@@ -649,6 +670,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ProjectTool> dco_decode_list_project_tool(dynamic raw);
+
+  @protected
+  List<PropChange> dco_decode_list_prop_change(dynamic raw);
 
   @protected
   List<RecentProject> dco_decode_list_recent_project(dynamic raw);
@@ -679,6 +703,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<RemoteDetail> dco_decode_list_remote_detail(dynamic raw);
+
+  @protected
+  List<ResChange> dco_decode_list_res_change(dynamic raw);
 
   @protected
   List<RunningProjectInfo> dco_decode_list_running_project_info(dynamic raw);
@@ -761,6 +788,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewsResponse dco_decode_news_response(dynamic raw);
+
+  @protected
+  NodeChange dco_decode_node_change(dynamic raw);
+
+  @protected
+  NodeChangeKind dco_decode_node_change_kind(dynamic raw);
 
   @protected
   OnyxStatus dco_decode_onyx_status(dynamic raw);
@@ -850,6 +883,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? dco_decode_opt_box_autoadd_i_32(dynamic raw);
 
   @protected
+  PrInfo? dco_decode_opt_box_autoadd_pr_info(dynamic raw);
+
+  @protected
   ProjectExited? dco_decode_opt_box_autoadd_project_exited(dynamic raw);
 
   @protected
@@ -886,6 +922,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String>? dco_decode_opt_list_String(dynamic raw);
 
   @protected
+  PrInfo dco_decode_pr_info(dynamic raw);
+
+  @protected
+  PrReview dco_decode_pr_review(dynamic raw);
+
+  @protected
+  PrState dco_decode_pr_state(dynamic raw);
+
+  @protected
   Project dco_decode_project(dynamic raw);
 
   @protected
@@ -914,6 +959,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ProjectUpdate dco_decode_project_update(dynamic raw);
+
+  @protected
+  PropChange dco_decode_prop_change(dynamic raw);
 
   @protected
   RateLimitInfo dco_decode_rate_limit_info(dynamic raw);
@@ -957,6 +1005,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteDetail dco_decode_remote_detail(dynamic raw);
 
   @protected
+  ResChange dco_decode_res_change(dynamic raw);
+
+  @protected
+  ResKind dco_decode_res_kind(dynamic raw);
+
+  @protected
   ResetMode dco_decode_reset_mode(dynamic raw);
 
   @protected
@@ -976,6 +1030,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ScanProjectsResult dco_decode_scan_projects_result(dynamic raw);
+
+  @protected
+  SceneDiff dco_decode_scene_diff(dynamic raw);
 
   @protected
   StorageExportTemplates dco_decode_storage_export_templates(dynamic raw);
@@ -1307,6 +1364,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_box_autoadd_i_32(SseDeserializer deserializer);
 
   @protected
+  PrInfo sse_decode_box_autoadd_pr_info(SseDeserializer deserializer);
+
+  @protected
   ProjectExited sse_decode_box_autoadd_project_exited(
     SseDeserializer deserializer,
   );
@@ -1359,6 +1419,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Category sse_decode_category(SseDeserializer deserializer);
 
   @protected
+  ChangeKind sse_decode_change_kind(SseDeserializer deserializer);
+
+  @protected
   ChangelogDraft sse_decode_changelog_draft(SseDeserializer deserializer);
 
   @protected
@@ -1378,7 +1441,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ChangelogNote sse_decode_changelog_note(SseDeserializer deserializer);
 
   @protected
+  CheckState sse_decode_check_state(SseDeserializer deserializer);
+
+  @protected
+  ChecksSummary sse_decode_checks_summary(SseDeserializer deserializer);
+
+  @protected
   CliToolStatus sse_decode_cli_tool_status(SseDeserializer deserializer);
+
+  @protected
+  ConnChange sse_decode_conn_change(SseDeserializer deserializer);
 
   @protected
   ConsoleExit sse_decode_console_exit(SseDeserializer deserializer);
@@ -1672,6 +1744,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ConnChange> sse_decode_list_conn_change(SseDeserializer deserializer);
+
+  @protected
   List<ConsoleLine> sse_decode_list_console_line(SseDeserializer deserializer);
 
   @protected
@@ -1786,6 +1861,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NewsItem> sse_decode_list_news_item(SseDeserializer deserializer);
 
   @protected
+  List<NodeChange> sse_decode_list_node_change(SseDeserializer deserializer);
+
+  @protected
   List<OpenTodo> sse_decode_list_open_todo(SseDeserializer deserializer);
 
   @protected
@@ -1814,6 +1892,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ProjectTool> sse_decode_list_project_tool(SseDeserializer deserializer);
+
+  @protected
+  List<PropChange> sse_decode_list_prop_change(SseDeserializer deserializer);
 
   @protected
   List<RecentProject> sse_decode_list_recent_project(
@@ -1856,6 +1937,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RemoteDetail> sse_decode_list_remote_detail(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<ResChange> sse_decode_list_res_change(SseDeserializer deserializer);
 
   @protected
   List<RunningProjectInfo> sse_decode_list_running_project_info(
@@ -1964,6 +2048,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewsResponse sse_decode_news_response(SseDeserializer deserializer);
+
+  @protected
+  NodeChange sse_decode_node_change(SseDeserializer deserializer);
+
+  @protected
+  NodeChangeKind sse_decode_node_change_kind(SseDeserializer deserializer);
 
   @protected
   OnyxStatus sse_decode_onyx_status(SseDeserializer deserializer);
@@ -2075,6 +2165,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer);
 
   @protected
+  PrInfo? sse_decode_opt_box_autoadd_pr_info(SseDeserializer deserializer);
+
+  @protected
   ProjectExited? sse_decode_opt_box_autoadd_project_exited(
     SseDeserializer deserializer,
   );
@@ -2127,6 +2220,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
 
   @protected
+  PrInfo sse_decode_pr_info(SseDeserializer deserializer);
+
+  @protected
+  PrReview sse_decode_pr_review(SseDeserializer deserializer);
+
+  @protected
+  PrState sse_decode_pr_state(SseDeserializer deserializer);
+
+  @protected
   Project sse_decode_project(SseDeserializer deserializer);
 
   @protected
@@ -2155,6 +2257,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ProjectUpdate sse_decode_project_update(SseDeserializer deserializer);
+
+  @protected
+  PropChange sse_decode_prop_change(SseDeserializer deserializer);
 
   @protected
   RateLimitInfo sse_decode_rate_limit_info(SseDeserializer deserializer);
@@ -2202,6 +2307,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RemoteDetail sse_decode_remote_detail(SseDeserializer deserializer);
 
   @protected
+  ResChange sse_decode_res_change(SseDeserializer deserializer);
+
+  @protected
+  ResKind sse_decode_res_kind(SseDeserializer deserializer);
+
+  @protected
   ResetMode sse_decode_reset_mode(SseDeserializer deserializer);
 
   @protected
@@ -2227,6 +2338,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanProjectsResult sse_decode_scan_projects_result(
     SseDeserializer deserializer,
   );
+
+  @protected
+  SceneDiff sse_decode_scene_diff(SseDeserializer deserializer);
 
   @protected
   StorageExportTemplates sse_decode_storage_export_templates(
@@ -2622,6 +2736,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_pr_info(PrInfo self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_project_exited(
     ProjectExited self,
     SseSerializer serializer,
@@ -2697,6 +2814,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_category(Category self, SseSerializer serializer);
 
   @protected
+  void sse_encode_change_kind(ChangeKind self, SseSerializer serializer);
+
+  @protected
   void sse_encode_changelog_draft(
     ChangelogDraft self,
     SseSerializer serializer,
@@ -2724,7 +2844,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_changelog_note(ChangelogNote self, SseSerializer serializer);
 
   @protected
+  void sse_encode_check_state(CheckState self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_checks_summary(ChecksSummary self, SseSerializer serializer);
+
+  @protected
   void sse_encode_cli_tool_status(CliToolStatus self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_conn_change(ConnChange self, SseSerializer serializer);
 
   @protected
   void sse_encode_console_exit(ConsoleExit self, SseSerializer serializer);
@@ -3108,6 +3237,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_conn_change(
+    List<ConnChange> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_console_line(
     List<ConsoleLine> self,
     SseSerializer serializer,
@@ -3267,6 +3402,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_news_item(List<NewsItem> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_node_change(
+    List<NodeChange> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_open_todo(List<OpenTodo> self, SseSerializer serializer);
 
   @protected
@@ -3305,6 +3446,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_project_tool(
     List<ProjectTool> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prop_change(
+    List<PropChange> self,
     SseSerializer serializer,
   );
 
@@ -3359,6 +3506,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_remote_detail(
     List<RemoteDetail> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_res_change(
+    List<ResChange> self,
     SseSerializer serializer,
   );
 
@@ -3495,6 +3648,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_news_response(NewsResponse self, SseSerializer serializer);
 
   @protected
+  void sse_encode_node_change(NodeChange self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_node_change_kind(
+    NodeChangeKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_onyx_status(OnyxStatus self, SseSerializer serializer);
 
   @protected
@@ -3624,6 +3786,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_pr_info(
+    PrInfo? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_project_exited(
     ProjectExited? self,
     SseSerializer serializer,
@@ -3687,6 +3855,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_pr_info(PrInfo self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_pr_review(PrReview self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_pr_state(PrState self, SseSerializer serializer);
+
+  @protected
   void sse_encode_project(Project self, SseSerializer serializer);
 
   @protected
@@ -3727,6 +3904,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_project_update(ProjectUpdate self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_prop_change(PropChange self, SseSerializer serializer);
 
   @protected
   void sse_encode_rate_limit_info(RateLimitInfo self, SseSerializer serializer);
@@ -3783,6 +3963,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_remote_detail(RemoteDetail self, SseSerializer serializer);
 
   @protected
+  void sse_encode_res_change(ResChange self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_res_kind(ResKind self, SseSerializer serializer);
+
+  @protected
   void sse_encode_reset_mode(ResetMode self, SseSerializer serializer);
 
   @protected
@@ -3814,6 +4000,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ScanProjectsResult self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_scene_diff(SceneDiff self, SseSerializer serializer);
 
   @protected
   void sse_encode_storage_export_templates(

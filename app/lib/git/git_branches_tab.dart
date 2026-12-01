@@ -266,7 +266,10 @@ class _GitBranchesTabState extends State<GitBranchesTab> {
                 key: ValueKey(_git.path),
                 project: widget.project,
                 onSwitchProject: widget.onSwitchProject,
-                onChanged: widget.onChanged,
+                onChanged: () {
+                  widget.onChanged();
+                  _git.refreshWorktrees();
+                },
               ),
               _stashesSection(theme),
             ],

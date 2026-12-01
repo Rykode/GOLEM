@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../design/design.dart';
+import '../modals/create_worktree_modal.dart';
+import '../logic/worktree_paths.dart';
 import '../src/rust/api/types.dart';
+import '../ui/feedback/modal_shell.dart';
 import '../ui/controls/text_input.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
@@ -15,6 +18,8 @@ import '../ui/shell/smooth_scroll.dart';
 import 'git_actions.dart';
 import 'git_controller.dart';
 import 'git_merge_dialog.dart';
+import 'git_pr_status.dart';
+import 'git_worktree_branches.dart';
 
 class GitBranchMenuButton extends StatefulWidget {
   const GitBranchMenuButton({super.key, required this.controller});
@@ -356,6 +361,49 @@ class _GitBranchRowState extends State<GitBranchRow> {
     await gitMergeInto(context, _git, widget.branch.name);
   }
 
+  /// Whether a worktree can be made for this branch: it is not checked out anywhere, and its name can be a folder name,
+  /// which is how git picks an existing branch for a new worktree.
+  bool get _canCreateWorktree =>
+      _git.worktreeBranchesOn &&
+      !widget.branch.isCurrent &&
+      !GitRepoController.isDetachedLabel(widget.branch.name) &&
+      branchFitsWorktreeFolder(widget.branch.name) &&
+      normalizeWorktreePath(branchWorktreePath(_git.worktreeRoot, widget.branch.name)) != normalizeWorktreePath(_git.worktreeRoot) &&
+      _git.worktreeOf(widget.branch.name) == null;
+
+  Future<void> _createWorktree() async {
+    if (_git.busy != null || !_canCreateWorktree) return;
+    final branch = widget.branch.name;
+    final root = _git.worktreeRoot;
+    widget.onBeforeSwitch?.call();
+    await showGhModal<void>(
+      context,
+      (modal) => CreateWorktreeModal(
+        repositoryPath: root,
+        existingBranch: branch,
+        onClose: () => Navigator.of(modal).pop(),
+        onCreated: () {
+          Navigator.of(modal).pop();
+          _git.refreshWorktrees();
+          _git.onHeadChanged?.call();
+          ghToasts.pushToast(GhToastType.success, gitTr('worktree_created_ok'));
+        },
+      ),
+    );
+  }
+
+  Future<void> _openInGodot() async {
+    final other = _git.worktreeOf(widget.branch.name);
+    final switchTo = _git.onSwitchProject;
+    if (other == null || other.missing || switchTo == null || _git.busy != null) return;
+    widget.onBeforeSwitch?.call();
+    try {
+      await openWorktreeInGodot(_git.project, _git.worktreeRoot, other.worktree, switchTo);
+    } catch (e) {
+      ghToasts.pushToast(GhToastType.error, '$e');
+    }
+  }
+
   Future<void> _publish() async {
     if (_git.busy != null) return;
     await gitAct(() => _git.publishBranch(widget.branch.name), gitTr('branch_published'));
@@ -381,6 +429,7 @@ class _GitBranchRowState extends State<GitBranchRow> {
               style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: current || highlighted ? theme.ink : theme.muted),
             ),
           ),
+          if (_git.worktreeOf(name) case final other?) GitWorktreeBadge(key: const ValueKey('git-worktree-badge'), entry: other),
           if (switching)
             Text(
               ghTr('git:switching'),
@@ -403,7 +452,22 @@ class _GitBranchRowState extends State<GitBranchRow> {
     final publishing = gitBusyArg(_git.busy, 'publish:') == name;
     final deleting = gitBusyArg(_git.busy, 'delete:') == name;
     final merging = gitBusyArg(_git.busy, 'merge:') == name;
+    final inWorktree = _git.worktreeOf(name);
     final trailing = <Widget>[
+      if (inWorktree != null && _git.onSwitchProject != null)
+        GitIconAction(
+          tooltip: inWorktree.missing ? gitTr('worktree_folder_missing') : ghTr('open_editor'),
+          icon: GhIcons.externalLink,
+          hover: theme.accent,
+          onPressed: inWorktree.missing ? null : _openInGodot,
+        ),
+      if (_canCreateWorktree)
+        GitIconAction(
+          tooltip: gitTr('create_worktree_from_branch'),
+          icon: GhIcons.clone,
+          hover: theme.accent,
+          onPressed: idle ? _createWorktree : null,
+        ),
       if (_canMerge)
         GitIconAction(
           tooltip: gitTr('merge_into_current'),
@@ -431,11 +495,28 @@ class _GitBranchRowState extends State<GitBranchRow> {
     ];
     final reveal = !current && branch.hasUpstream;
     return GhContextMenuArea(
-      enabled: _canMerge,
+      enabled: _canMerge || (inWorktree != null && _git.onSwitchProject != null) || _canCreateWorktree,
       compact: true,
       dropBelow: true,
       items: () => [
-        GhMenuItem(id: 'merge', label: gitTr('merge_into_current'), icon: GhIcons.node, disabled: _git.busy != null, onSelected: _merge),
+        if (_canMerge)
+          GhMenuItem(id: 'merge', label: gitTr('merge_into_current'), icon: GhIcons.node, disabled: _git.busy != null, onSelected: _merge),
+        if (_git.worktreeOf(name) case final other?)
+          GhMenuItem(
+            id: 'open-worktree',
+            label: ghTr('open_editor'),
+            icon: GhIcons.externalLink,
+            disabled: other.missing,
+            onSelected: _openInGodot,
+          ),
+        if (_canCreateWorktree)
+          GhMenuItem(
+            id: 'create-worktree',
+            label: gitTr('create_worktree_from_branch'),
+            icon: GhIcons.clone,
+            disabled: _git.busy != null,
+            onSelected: _createWorktree,
+          ),
       ],
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
@@ -457,6 +538,11 @@ class _GitBranchRowState extends State<GitBranchRow> {
                         builder: (context, states) => content(theme, name, states.highlighted, switching),
                       ),
               ),
+              if (_git.prStatusOf(name) case final ci? when !ci.isEmpty)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: theme.space(1)),
+                  child: GitPrStatusChip(status: ci),
+                ),
               if (trailing.isNotEmpty)
                 Padding(
                   padding: EdgeInsetsDirectional.only(end: theme.space(1)),

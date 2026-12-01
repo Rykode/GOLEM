@@ -399,3 +399,17 @@ Future<void> gitIdentitySet({
   name: name,
   email: email,
 );
+
+/// Scene diff of a `.tscn`/`.tres` between two revisions (commit-ish, `:0` for the index, `WORKTREE` for disk, empty
+/// for "absent"). Problems come back as `fallback_reason`, never as an error.
+Future<SceneDiff> gitSceneDiff({
+  required String path,
+  required String file,
+  required String revA,
+  required String revB,
+}) => RustLib.instance.api.crateApiGitGitSceneDiff(
+  path: path,
+  file: file,
+  revA: revA,
+  revB: revB,
+);

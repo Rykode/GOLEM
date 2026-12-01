@@ -104,11 +104,29 @@ class FakeGitRepo {
   Completer<void>? diffSideGate;
   final List<String> calls = [];
 
+  /// Every `worktreeAdd` as (folder, branch); a null branch asks git to check out the branch named like the folder.
+  final List<(String, String?)> worktreeAdds = [];
+
+  /// Pull requests by branch and checks by ref, as `gitPullRequestForBranch` and `gitChecksForRef` answer them. A branch or
+  /// ref that is absent has none.
+  final Map<String, PrInfo> pullRequests = {};
+  final Map<String, ChecksSummary> checksByRef = {};
+
+  /// While true both lookups throw, like a bridge that cannot answer.
+  bool prLookupFails = false;
+
+  /// While a branch has a gate here, its pull request lookup waits for it, so a test can answer late.
+  final Map<String, Completer<void>> prGates = {};
+
   /// How many of the next changed-files loads fail.
   int changedFilesFailures = 0;
 
   /// How many of the next file diff loads fail.
   int fileDiffFailures = 0;
+
+  /// What `sceneDiff` answers per file (default: an empty diff), and the calls it got as `<file>:<revA>..<revB>`.
+  Map<String, SceneDiff> sceneDiffs = {};
+  List<String> sceneCalls = [];
 
   /// How many of the next log loads fail.
   int logFailures = 0;
@@ -208,6 +226,18 @@ class FakeGitRepo {
       ..on('crateApiGitAuthGetGitAuthState', () async => auth)
       ..on('crateApiGitAuthDisconnectGitAuth', ({required String provider}) => record('disconnect:$provider'))
       ..on('crateApiGitAuthGitBranchProtection', ({required String path}) async => protectedBranch)
+      ..on('crateApiGitAuthGitPullRequestForBranch', ({required String path, required String branch}) async {
+        calls.add('pr:$branch');
+        final found = pullRequests[branch];
+        await prGates[branch]?.future;
+        if (prLookupFails) throw 'offline';
+        return found;
+      })
+      ..on('crateApiGitAuthGitChecksForRef', ({required String path, required String gitRef}) async {
+        calls.add('checks:$gitRef');
+        if (prLookupFails) throw 'offline';
+        return checksByRef[gitRef] ?? const ChecksSummary(state: CheckState.none, passed: 0, failed: 0, pending: 0, url: '');
+      })
       ..on('crateApiGitGitChangedFiles', ({required String path}) async {
         if (changedFilesFailures > 0) {
           changedFilesFailures--;
@@ -327,6 +357,10 @@ class FakeGitRepo {
           throw 'cannot read the diff';
         }
         return diff;
+      })
+      ..on('crateApiGitGitSceneDiff', ({required String path, required String file, required String revA, required String revB}) async {
+        sceneCalls.add('$file:$revA..$revB');
+        return sceneDiffs[file] ?? const SceneDiff(nodes: [], resources: [], connections: []);
       })
       ..on('crateApiGitGitFileDiffSide', ({required String path, required String filePath, required bool staged}) async {
         calls.add('diff:$filePath');
@@ -512,10 +546,10 @@ class FakeGitRepo {
       ..on('crateApiGitGitResolveConflictOurs', ({required String path, required String filePath}) => record('ours:$filePath'))
       ..on('crateApiGitGitResolveConflictTheirs', ({required String path, required String filePath}) => record('theirs:$filePath'))
       ..on('crateApiGitGitResolveConflictManual', ({required String path, required String filePath}) => record('manual:$filePath'))
-      ..on(
-        'crateApiGitGitWorktreeAdd',
-        ({required String path, required String worktreePath, String? branch}) => record('wt-add:$worktreePath'),
-      )
+      ..on('crateApiGitGitWorktreeAdd', ({required String path, required String worktreePath, String? branch}) {
+        worktreeAdds.add((worktreePath, branch));
+        return record('wt-add:$worktreePath');
+      })
       ..on(
         'crateApiGitGitWorktreeRemove',
         ({required String path, required String worktreePath, bool? force}) => record('wt-remove:$worktreePath'),

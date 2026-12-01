@@ -76,6 +76,11 @@ abstract final class GitApi {
   static Future<GitDiffResult> fileDiffSide(String path, String filePath, {required bool staged}) =>
       rust.gitFileDiffSide(path: path, filePath: filePath, staged: staged);
 
+  /// Scene-level diff of a `.tscn`/`.tres` between two revisions: a commit-ish, `:0` (index), `WORKTREE` (disk) or an
+  /// empty string for a missing file. A file that cannot be parsed comes back with `fallbackReason`, not as an error.
+  static Future<SceneDiff> sceneDiff(String path, String file, String revA, String revB) =>
+      rust.gitSceneDiff(path: path, file: file, revA: revA, revB: revB);
+
   /// Stages the hunks and lines in a unified diff of one file, or with [reverse] unstages them.
   static Future<void> stagePatch(String path, String patch, {required bool reverse}) =>
       rust.gitStagePatch(path: path, patch: patch, reverse: reverse);

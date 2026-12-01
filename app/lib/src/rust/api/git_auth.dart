@@ -73,3 +73,21 @@ Future<String> gitOpenPullRequest({
   base: base,
   title: title,
 );
+
+/// The pull request of `branch`: None when there is none (or no account), an error when it cannot be known right now (offline, rate limit), so the caller keeps what it has.
+Future<PrInfo?> gitPullRequestForBranch({
+  required String path,
+  required String branch,
+}) => RustLib.instance.api.crateApiGitAuthGitPullRequestForBranch(
+  path: path,
+  branch: branch,
+);
+
+/// The CI state of `git_ref`: state `None` when there are no checks, an error when it cannot be known right now.
+Future<ChecksSummary> gitChecksForRef({
+  required String path,
+  required String gitRef,
+}) => RustLib.instance.api.crateApiGitAuthGitChecksForRef(
+  path: path,
+  gitRef: gitRef,
+);

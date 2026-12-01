@@ -1525,6 +1525,44 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get split_left_unstaged => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.';
 	@override String get split_stopped => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.';
 	@override String get split_stopped_none => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.';
+	@override String get pr_state_open => 'Open';
+	@override String get pr_state_draft => 'Draft';
+	@override String get pr_state_merged => 'Merged';
+	@override String get pr_state_closed => 'Closed';
+	@override String get pr_review_approved => 'approved';
+	@override String get pr_review_changes => 'changes requested';
+	@override String get pr_review_pending => 'review pending';
+	@override String get pr_tooltip => 'Pull request #{{number}} ({{state}}): {{title}}';
+	@override String get pr_tooltip_reviewed => 'Pull request #{{number}} ({{state}}, {{review}}): {{title}}';
+	@override String get checks_success => 'Checks passed: {{passed}} of {{total}}';
+	@override String get checks_failure => 'Checks failed: {{failed}} of {{total}}';
+	@override String get checks_pending => 'Checks still running: {{pending}} of {{total}}';
+	@override String get scene_tab_scene => 'Scene';
+	@override String get scene_tab_text => 'Text';
+	@override String get scene_nodes => 'Nodes';
+	@override String get scene_resources => 'Resources';
+	@override String get scene_connections => 'Connections';
+	@override String get scene_added => 'Added';
+	@override String get scene_removed => 'Removed';
+	@override String get scene_changed => 'Changed';
+	@override String get scene_renamed => 'Renamed';
+	@override String get scene_moved => 'Moved';
+	@override String get scene_was => 'was {{path}}';
+	@override String get scene_no_changes => 'No scene changes. Only formatting or ids differ.';
+	@override String get scene_fallback => 'This file could not be read as a scene, so the text diff is shown.';
+	@override String get scene_res_ext => 'External resource';
+	@override String get scene_res_sub => 'Sub resource';
+	@override String get scene_res_main => 'Resource';
+	@override String get branch_in_worktree => 'Checked out in the worktree at {{path}}';
+	@override String get branch_in_main_worktree => 'Checked out in the main worktree at {{path}}';
+	@override String get branch_worktree_missing => 'Checked out in a worktree whose folder is missing: {{path}}';
+	@override String get worktree_folder_missing => 'The worktree folder is missing';
+	@override String get create_worktree_from_branch => 'Create worktree from this branch';
+	@override String get worktree_checkout_branch => 'Checks out the existing branch {{branch}} in the new worktree.';
+	@override String get worktree_folder_must_match => 'The folder must be named {{branch}} so git checks out that branch.';
+	@override String get switch_refused_worktree => 'Can\'t switch to {{branch}}: it is checked out in the worktree at {{path}}. Switch to that worktree instead, or remove it first.';
+	@override String get delete_refused_worktree => 'Can\'t delete {{branch}}: it is checked out in the worktree at {{path}}. Remove that worktree first.';
+	@override String get worktree_unknown_folder => 'another folder';
 }
 
 // Path: nav
@@ -4242,6 +4280,44 @@ extension on TranslationsZhCn {
 			'git.split_left_unstaged' => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.',
 			'git.split_stopped' => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.',
 			'git.split_stopped_none' => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.',
+			'git.pr_state_open' => 'Open',
+			'git.pr_state_draft' => 'Draft',
+			'git.pr_state_merged' => 'Merged',
+			'git.pr_state_closed' => 'Closed',
+			'git.pr_review_approved' => 'approved',
+			'git.pr_review_changes' => 'changes requested',
+			'git.pr_review_pending' => 'review pending',
+			'git.pr_tooltip' => 'Pull request #{{number}} ({{state}}): {{title}}',
+			'git.pr_tooltip_reviewed' => 'Pull request #{{number}} ({{state}}, {{review}}): {{title}}',
+			'git.checks_success' => 'Checks passed: {{passed}} of {{total}}',
+			'git.checks_failure' => 'Checks failed: {{failed}} of {{total}}',
+			'git.checks_pending' => 'Checks still running: {{pending}} of {{total}}',
+			'git.scene_tab_scene' => 'Scene',
+			'git.scene_tab_text' => 'Text',
+			'git.scene_nodes' => 'Nodes',
+			'git.scene_resources' => 'Resources',
+			'git.scene_connections' => 'Connections',
+			'git.scene_added' => 'Added',
+			'git.scene_removed' => 'Removed',
+			'git.scene_changed' => 'Changed',
+			'git.scene_renamed' => 'Renamed',
+			'git.scene_moved' => 'Moved',
+			'git.scene_was' => 'was {{path}}',
+			'git.scene_no_changes' => 'No scene changes. Only formatting or ids differ.',
+			'git.scene_fallback' => 'This file could not be read as a scene, so the text diff is shown.',
+			'git.scene_res_ext' => 'External resource',
+			'git.scene_res_sub' => 'Sub resource',
+			'git.scene_res_main' => 'Resource',
+			'git.branch_in_worktree' => 'Checked out in the worktree at {{path}}',
+			'git.branch_in_main_worktree' => 'Checked out in the main worktree at {{path}}',
+			'git.branch_worktree_missing' => 'Checked out in a worktree whose folder is missing: {{path}}',
+			'git.worktree_folder_missing' => 'The worktree folder is missing',
+			'git.create_worktree_from_branch' => 'Create worktree from this branch',
+			'git.worktree_checkout_branch' => 'Checks out the existing branch {{branch}} in the new worktree.',
+			'git.worktree_folder_must_match' => 'The folder must be named {{branch}} so git checks out that branch.',
+			'git.switch_refused_worktree' => 'Can\'t switch to {{branch}}: it is checked out in the worktree at {{path}}. Switch to that worktree instead, or remove it first.',
+			'git.delete_refused_worktree' => 'Can\'t delete {{branch}}: it is checked out in the worktree at {{path}}. Remove that worktree first.',
+			'git.worktree_unknown_folder' => 'another folder',
 			'nav.dashboard' => '仪表盘',
 			'nav.projects' => '项目',
 			'nav.projects_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '项目', ), 
@@ -4613,6 +4689,8 @@ extension on TranslationsZhCn {
 			'settings.setup_profile_minimal_desc' => '仅包含项目和 Godot 版本。最轻量、最快速的配置。',
 			'settings.setup_profile_essentials' => '基础',
 			'settings.setup_profile_essentials_desc' => '增加资源商店、模板和分类。',
+			_ => null,
+		} ?? switch (path) {
 			'settings.setup_profile_studio' => '工作室',
 			'settings.setup_profile_studio_desc' => '在基础之上增加仪表盘、资源库、存储和工作区。',
 			'settings.setup_profile_complete' => '全部',
@@ -4651,8 +4729,6 @@ extension on TranslationsZhCn {
 			'settings.git_feat_scene_merge' => 'Scene merge',
 			'settings.git_feat_asset_preview' => 'Asset preview',
 			'settings.git_accounts_title' => 'Accounts',
-			_ => null,
-		} ?? switch (path) {
 			'todos.next_steps' => '事项列表',
 			'todos.saving_tasks' => '正在保存事项',
 			'todos.pending_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '${count} 个待处理', ), 

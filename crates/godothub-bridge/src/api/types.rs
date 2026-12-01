@@ -68,6 +68,9 @@ pub use godothub_core::git_ops::DiscardSnapshot;
 pub use godothub_core::git_ops::MergeResult;
 pub use godothub_core::git_ops::MergeState;
 pub use godothub_core::git_ops::MergeStrategy;
+pub use godothub_core::scene_diff::{
+    ChangeKind, ConnChange, NodeChange, NodeChangeKind, PropChange, ResChange, ResKind, SceneDiff,
+};
 pub use godothub_core::git_ops::RemoteDetail;
 pub use godothub_core::git_ops::TagInfo;
 pub use godothub_core::models::GodotRelease;
@@ -1381,6 +1384,11 @@ pub use godothub_core::git_ops::IdentityScope;
 pub use godothub_core::git_ops::IgnoreResult;
 pub use godothub_core::git_ops::IgnoreScope;
 pub use godothub_core::git_ops::OperationState;
+pub use godothub_core::git_pr::CheckState;
+pub use godothub_core::git_pr::ChecksSummary;
+pub use godothub_core::git_pr::PrInfo;
+pub use godothub_core::git_pr::PrReview;
+pub use godothub_core::git_pr::PrState;
 pub use godothub_core::git_ops::ResetMode;
 pub use godothub_core::git_ops::ResetResult;
 
@@ -1430,4 +1438,116 @@ pub enum _IdentityScope {
 pub struct _GitIdentity {
     pub name: String,
     pub email: String,
+}
+
+#[frb(mirror(PrState))]
+pub enum _PrState {
+    Open,
+    Merged,
+    Closed,
+    Draft,
+}
+
+#[frb(mirror(PrReview))]
+pub enum _PrReview {
+    Approved,
+    ChangesRequested,
+    Pending,
+    None,
+}
+
+#[frb(mirror(CheckState))]
+pub enum _CheckState {
+    Success,
+    Failure,
+    Pending,
+    None,
+}
+
+#[frb(mirror(PrInfo))]
+pub struct _PrInfo {
+    pub number: u32,
+    pub title: String,
+    pub url: String,
+    pub state: PrState,
+    pub review: PrReview,
+}
+
+#[frb(mirror(ChecksSummary))]
+pub struct _ChecksSummary {
+    pub state: CheckState,
+    pub passed: u32,
+    pub failed: u32,
+    pub pending: u32,
+    pub url: String,
+}
+
+#[frb(mirror(NodeChangeKind))]
+pub enum _NodeChangeKind {
+    Added,
+    Removed,
+    Renamed,
+    Moved,
+    Changed,
+}
+
+#[frb(mirror(ChangeKind))]
+pub enum _ChangeKind {
+    Added,
+    Removed,
+    Changed,
+}
+
+#[frb(mirror(ResKind))]
+pub enum _ResKind {
+    Ext,
+    Sub,
+    Main,
+}
+
+#[frb(mirror(PropChange))]
+pub struct _PropChange {
+    pub key: String,
+    pub old: Option<String>,
+    pub new: Option<String>,
+}
+
+#[frb(mirror(NodeChange))]
+pub struct _NodeChange {
+    pub path: String,
+    pub name: String,
+    pub old_path: Option<String>,
+    pub old_name: Option<String>,
+    pub type_: Option<String>,
+    pub instance: Option<String>,
+    pub kind: NodeChangeKind,
+    pub props: Vec<PropChange>,
+}
+
+#[frb(mirror(ResChange))]
+pub struct _ResChange {
+    pub kind: ChangeKind,
+    pub res_kind: ResKind,
+    pub id: String,
+    pub type_: Option<String>,
+    pub path: Option<String>,
+    pub props: Vec<PropChange>,
+}
+
+#[frb(mirror(ConnChange))]
+pub struct _ConnChange {
+    pub kind: ChangeKind,
+    pub signal: String,
+    pub from: String,
+    pub to: String,
+    pub method: String,
+    pub props: Vec<PropChange>,
+}
+
+#[frb(mirror(SceneDiff))]
+pub struct _SceneDiff {
+    pub nodes: Vec<NodeChange>,
+    pub resources: Vec<ResChange>,
+    pub connections: Vec<ConnChange>,
+    pub fallback_reason: Option<String>,
 }

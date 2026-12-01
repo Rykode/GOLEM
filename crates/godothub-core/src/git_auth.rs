@@ -3,6 +3,10 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use crate::AppHandle;
 
+/// Pull request and CI status; also reachable as `crate::git_pr`.
+#[path = "git_pr.rs"]
+pub mod pr;
+
 const GITHUB_DEV_CLIENT_ID: &str = "Ov23liu8vbSyRFgs0Ka0";
 const GITLAB_DEV_CLIENT_ID: &str =
     "e80ad1fc408f647d60484286a65ae370bb7b06fdfd7fc5dc36478542f76529ee";
@@ -1114,23 +1118,23 @@ pub async fn create_remote_repo(
     })
 }
 
-enum RemoteHost {
+pub(crate) enum RemoteHost {
     GitHub,
     GitLab { api_base: String, token: Option<String> },
     Other,
 }
 
-struct RemoteRepo {
-    web_url: String,
-    repo_path: String,
-    branch: String,
+pub(crate) struct RemoteRepo {
+    pub(crate) web_url: String,
+    pub(crate) repo_path: String,
+    pub(crate) branch: String,
 }
 
-fn encode_component(s: &str) -> String {
+pub(crate) fn encode_component(s: &str) -> String {
     url::form_urlencoded::byte_serialize(s.as_bytes()).collect()
 }
 
-fn resolve_remote_repo(path: &str, local_branch: Option<&str>) -> Option<RemoteRepo> {
+pub(crate) fn resolve_remote_repo(path: &str, local_branch: Option<&str>) -> Option<RemoteRepo> {
     let git = |args: &[&str]| {
         crate::git_helpers::git_cmd(path, args)
             .ok()
@@ -1166,7 +1170,7 @@ fn resolve_remote_repo(path: &str, local_branch: Option<&str>) -> Option<RemoteR
     })
 }
 
-async fn remote_host(app: &AppHandle, web_url: &str) -> RemoteHost {
+pub(crate) async fn remote_host(app: &AppHandle, web_url: &str) -> RemoteHost {
     let host = host_from_base_url(web_url).to_ascii_lowercase();
     if host == "github.com" {
         return RemoteHost::GitHub;

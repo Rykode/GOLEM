@@ -1128,6 +1128,8 @@ class Category {
           folders == other.folders;
 }
 
+enum ChangeKind { added, removed, changed }
+
 class ChangelogDraft {
   final String from;
   final String to;
@@ -1276,6 +1278,43 @@ class ChangelogNote {
           text == other.text;
 }
 
+enum CheckState { success, failure, pending, none }
+
+class ChecksSummary {
+  final CheckState state;
+  final int passed;
+  final int failed;
+  final int pending;
+  final String url;
+
+  const ChecksSummary({
+    required this.state,
+    required this.passed,
+    required this.failed,
+    required this.pending,
+    required this.url,
+  });
+
+  @override
+  int get hashCode =>
+      state.hashCode ^
+      passed.hashCode ^
+      failed.hashCode ^
+      pending.hashCode ^
+      url.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChecksSummary &&
+          runtimeType == other.runtimeType &&
+          state == other.state &&
+          passed == other.passed &&
+          failed == other.failed &&
+          pending == other.pending &&
+          url == other.url;
+}
+
 class CliToolStatus {
   final bool installed;
   final bool onPath;
@@ -1313,6 +1352,45 @@ class CliToolStatus {
           shimPath == other.shimPath &&
           platform == other.platform &&
           needsNewTerminal == other.needsNewTerminal;
+}
+
+class ConnChange {
+  final ChangeKind kind;
+  final String signal;
+  final String from;
+  final String to;
+  final String method;
+  final List<PropChange> props;
+
+  const ConnChange({
+    required this.kind,
+    required this.signal,
+    required this.from,
+    required this.to,
+    required this.method,
+    required this.props,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      signal.hashCode ^
+      from.hashCode ^
+      to.hashCode ^
+      method.hashCode ^
+      props.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ConnChange &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          signal == other.signal &&
+          from == other.from &&
+          to == other.to &&
+          method == other.method &&
+          props == other.props;
 }
 
 class ConsoleLine {
@@ -2751,6 +2829,55 @@ class NewsResponse {
           fromCache == other.fromCache;
 }
 
+class NodeChange {
+  final String path;
+  final String name;
+  final String? oldPath;
+  final String? oldName;
+  final String? type;
+  final String? instance;
+  final NodeChangeKind kind;
+  final List<PropChange> props;
+
+  const NodeChange({
+    required this.path,
+    required this.name,
+    this.oldPath,
+    this.oldName,
+    this.type,
+    this.instance,
+    required this.kind,
+    required this.props,
+  });
+
+  @override
+  int get hashCode =>
+      path.hashCode ^
+      name.hashCode ^
+      oldPath.hashCode ^
+      oldName.hashCode ^
+      type.hashCode ^
+      instance.hashCode ^
+      kind.hashCode ^
+      props.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NodeChange &&
+          runtimeType == other.runtimeType &&
+          path == other.path &&
+          name == other.name &&
+          oldPath == other.oldPath &&
+          oldName == other.oldName &&
+          type == other.type &&
+          instance == other.instance &&
+          kind == other.kind &&
+          props == other.props;
+}
+
+enum NodeChangeKind { added, removed, renamed, moved, changed }
+
 class OnyxStatus {
   final bool supported;
   final String? path;
@@ -2815,6 +2942,45 @@ class OpenTodo {
 }
 
 enum OperationState { idle, merging, rebasing, cherryPicking, reverting }
+
+class PrInfo {
+  final int number;
+  final String title;
+  final String url;
+  final PrState state;
+  final PrReview review;
+
+  const PrInfo({
+    required this.number,
+    required this.title,
+    required this.url,
+    required this.state,
+    required this.review,
+  });
+
+  @override
+  int get hashCode =>
+      number.hashCode ^
+      title.hashCode ^
+      url.hashCode ^
+      state.hashCode ^
+      review.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PrInfo &&
+          runtimeType == other.runtimeType &&
+          number == other.number &&
+          title == other.title &&
+          url == other.url &&
+          state == other.state &&
+          review == other.review;
+}
+
+enum PrReview { approved, changesRequested, pending, none }
+
+enum PrState { open, merged, closed, draft }
 
 class Project {
   final String id;
@@ -3203,6 +3369,26 @@ class ProjectUpdate {
           path == other.path;
 }
 
+class PropChange {
+  final String key;
+  final String? old;
+  final String? new_;
+
+  const PropChange({required this.key, this.old, this.new_});
+
+  @override
+  int get hashCode => key.hashCode ^ old.hashCode ^ new_.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PropChange &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          old == other.old &&
+          new_ == other.new_;
+}
+
 class RateLimitInfo {
   final BigInt remaining;
   final BigInt limit;
@@ -3352,6 +3538,47 @@ class RemoteDetail {
           pushUrl == other.pushUrl;
 }
 
+class ResChange {
+  final ChangeKind kind;
+  final ResKind resKind;
+  final String id;
+  final String? type;
+  final String? path;
+  final List<PropChange> props;
+
+  const ResChange({
+    required this.kind,
+    required this.resKind,
+    required this.id,
+    this.type,
+    this.path,
+    required this.props,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      resKind.hashCode ^
+      id.hashCode ^
+      type.hashCode ^
+      path.hashCode ^
+      props.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ResChange &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          resKind == other.resKind &&
+          id == other.id &&
+          type == other.type &&
+          path == other.path &&
+          props == other.props;
+}
+
+enum ResKind { ext, sub, main }
+
 enum ResetMode { soft, mixed, hard }
 
 class ResetResult {
@@ -3492,6 +3719,37 @@ class ScanProjectsResult {
           runtimeType == other.runtimeType &&
           added == other.added &&
           foundDismissed == other.foundDismissed;
+}
+
+class SceneDiff {
+  final List<NodeChange> nodes;
+  final List<ResChange> resources;
+  final List<ConnChange> connections;
+  final String? fallbackReason;
+
+  const SceneDiff({
+    required this.nodes,
+    required this.resources,
+    required this.connections,
+    this.fallbackReason,
+  });
+
+  @override
+  int get hashCode =>
+      nodes.hashCode ^
+      resources.hashCode ^
+      connections.hashCode ^
+      fallbackReason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SceneDiff &&
+          runtimeType == other.runtimeType &&
+          nodes == other.nodes &&
+          resources == other.resources &&
+          connections == other.connections &&
+          fallbackReason == other.fallbackReason;
 }
 
 class StorageExportTemplates {

@@ -297,3 +297,9 @@ pub async fn git_identity_get(path: String, scope: IdentityScope) -> Result<GitI
 pub async fn git_identity_set(path: String, scope: IdentityScope, name: String, email: String) -> Result<(), CoreError> {
     godothub_core::git_ops::git_identity_set(path, scope, name, email).await.map_err(CoreError::from)
 }
+
+/// Scene diff of a `.tscn`/`.tres` between two revisions (commit-ish, `:0` for the index, `WORKTREE` for disk, empty
+/// for "absent"). Problems come back as `fallback_reason`, never as an error.
+pub async fn git_scene_diff(path: String, file: String, rev_a: String, rev_b: String) -> SceneDiff {
+    godothub_core::scene_diff::git_scene_diff(path, file, rev_a, rev_b).await
+}
