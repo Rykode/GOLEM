@@ -414,7 +414,7 @@ class _VersionButton extends StatelessWidget {
           style: theme.text(
             size: GhTextSize.x3s,
             mono: true,
-            color: theme.muted.withValues(alpha: states.highlighted ? 1 : 0.6),
+            color: theme.mutedText(states.highlighted ? 1 : 0.6),
           ),
         ),
       ),
@@ -446,7 +446,7 @@ class _CategoryHeader extends StatelessWidget {
               label.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.text(size: GhTextSize.x3l, weight: FontWeight.w900, color: theme.ink.withValues(alpha: 0.4), lineHeight: 1.25),
+              style: theme.text(size: GhTextSize.x3l, weight: FontWeight.w900, color: theme.mutedText(), lineHeight: 1.25),
             ),
           ),
         ],

@@ -154,7 +154,7 @@ class _SurveyModalState extends State<SurveyModal> {
           border: Border.all(color: theme.accent.withValues(alpha: 0.4)),
         ),
         child: Text(
-          'SURVEY · $count ${count == 1 ? 'question' : 'questions'} · optional',
+          'Survey · $count ${count == 1 ? 'question' : 'questions'} · optional',
           style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.accentBright),
         ),
       ),
@@ -172,10 +172,9 @@ class _SurveyModalState extends State<SurveyModal> {
       dismissOnBackdrop: false,
       onClose: _sending ? null : widget.onClose,
       error: _error,
-      footer: [
-        const Spacer(),
-        GhButton(onPressed: _ready && !_sending ? _send : null, label: _sending ? 'Sending…' : 'Send', variant: GhButtonVariant.primary),
-      ],
+      footer: ghModalActions(
+        primary: GhButton(onPressed: _ready && !_sending ? _send : null, label: _sending ? 'Sending…' : 'Send', variant: GhButtonVariant.primary),
+      ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(theme.space(6), 0, theme.space(6), theme.space(4)),
         child: Column(

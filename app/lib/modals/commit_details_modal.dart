@@ -5,17 +5,19 @@ import '../design/design.dart';
 import '../git/diff_body.dart';
 import '../logic/git_graph.dart';
 import '../src/rust/api/types.dart';
+import '../ui/core/i18n.dart';
 import '../ui/feedback/modal_shell.dart';
+import '../ui/reusables/state_panel.dart';
 import 'diff_viewer_modal.dart';
 
 ({String badge, Color color}) commitFileStatus(GhTheme theme, String status) {
   final s = status.isEmpty ? '' : status[0];
   return switch (s) {
-    'A' => (badge: 'A', color: theme.mint),
-    'D' => (badge: 'D', color: theme.danger),
-    'M' || 'T' => (badge: 'M', color: theme.amber),
-    'R' => (badge: 'R', color: theme.muted.withValues(alpha: 0.5)),
-    _ => (badge: s, color: theme.muted.withValues(alpha: 0.5)),
+    'A' => (badge: 'A', color: theme.mintText),
+    'D' => (badge: 'D', color: theme.dangerText),
+    'M' || 'T' => (badge: 'M', color: theme.amberText),
+    'R' => (badge: 'R', color: theme.mutedText(0.5)),
+    _ => (badge: s, color: theme.mutedText(0.5)),
   };
 }
 
@@ -34,10 +36,21 @@ class _CommitDetailsModalState extends State<CommitDetailsModal> {
   GitCommitDetails? _details;
   List<DiffRow> _rows = const [];
   bool _loading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
+    _load();
+  }
+
+  void _load() {
+    if (_error != null) {
+      setState(() {
+        _error = null;
+        _loading = true;
+      });
+    }
     GitApi.showCommit(widget.projectPath, widget.hash).then(
       (details) {
         if (mounted) {
@@ -48,8 +61,13 @@ class _CommitDetailsModalState extends State<CommitDetailsModal> {
           });
         }
       },
-      onError: (Object _) {
-        if (mounted) setState(() => _loading = false);
+      onError: (Object e) {
+        if (mounted) {
+          setState(() {
+            _error = '$e';
+            _loading = false;
+          });
+        }
       },
     );
   }
@@ -60,9 +78,11 @@ class _CommitDetailsModalState extends State<CommitDetailsModal> {
     final details = _details;
     final meta = theme.space(3) + theme.space(2.5) + 18;
     final files = details == null || details.files.isEmpty ? 0.0 : theme.space(4) + details.files.length * 26.0;
-    final content = _loading || details == null
+    final content = _error != null
+        ? 220.0
+        : _loading || details == null
         ? DiffSkeleton.height
-        : files + (_rows.isEmpty ? 100 : _rows.fold<double>(16, (sum, row) => sum + row.height));
+        : files + (_rows.isEmpty ? 100 : _rows.fold<double>(16, (sum, row) => sum + row.heightFor(theme)));
     final title = details != null && details.message.isNotEmpty ? details.message : shortHash(widget.hash);
     return GhModalShell(
       icon: GhIcon(GhIcons.gitBranch, size: theme.space(5), color: theme.accentBright),
@@ -111,7 +131,14 @@ class _CommitDetailsModalState extends State<CommitDetailsModal> {
                 ),
               ),
             ),
-          if (_loading || details == null)
+          if (_error != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(theme.space(5)),
+                child: GhStatePanel.error(compact: true, title: ghTr('view_error_title'), message: _error, onRetry: _load),
+              ),
+            )
+          else if (_loading || details == null)
             const SliverToBoxAdapter(child: DiffSkeleton())
           else ...[
             if (details.files.isNotEmpty)

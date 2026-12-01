@@ -96,10 +96,10 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
                       children: [
                         Text(
                           context.tr.common.task_tray_title,
-                          style: TextStyle(fontSize: TbFontSize.xs, fontWeight: FontWeight.w600, color: tokens.muted),
+                          style: TextStyle(fontSize: tokens.font(TbFontSize.xs), fontWeight: FontWeight.w600, color: tokens.muted),
                         ),
                         const SizedBox(height: 2),
-                        Text(_subtitle(context, tasks, count), style: TextStyle(fontSize: TbFontSize.x3s, color: tokens.muted.withValues(alpha: 0.5))),
+                        Text(_subtitle(context, tasks, count), style: TextStyle(fontSize: tokens.font(TbFontSize.x3s), color: tokens.mutedText(0.5))),
                       ],
                     ),
                   ),
@@ -128,7 +128,7 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
                           Expanded(
                             child: Text(
                               context.tr.common.task_tray_auto_dismiss,
-                              style: TextStyle(fontSize: TbFontSize.x4s, color: tokens.muted.withValues(alpha: 0.4)),
+                              style: TextStyle(fontSize: tokens.font(TbFontSize.x4s), color: tokens.mutedText(0.4)),
                             ),
                           ),
                           if (dismissible > 0)
@@ -149,7 +149,7 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
                                     Text(
                                       context.tr.common.task_tray_dismiss.args({'count': dismissible}),
                                       style: TextStyle(
-                                        fontSize: TbFontSize.x3s,
+                                        fontSize: tokens.font(TbFontSize.x3s),
                                         fontWeight: FontWeight.w500,
                                         color: hovered ? tokens.ink : tokens.muted,
                                       ),
@@ -183,7 +183,7 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                GhIcon(GhIcons.bell, size: 16, color: hovered ? tokens.ink : tokens.muted),
+                GhIcon(GhIcons.bell, size: 16 * tokens.uiScale, color: hovered ? tokens.ink : tokens.muted),
                 if (count > 0)
                   PositionedDirectional(
                     top: -6,
@@ -195,7 +195,7 @@ class _TaskTrayState extends ConsumerState<TaskTray> {
                       decoration: BoxDecoration(color: tokens.amber, shape: BoxShape.circle),
                       child: Text(
                         count > 9 ? '9+' : '$count',
-                        style: TextStyle(fontSize: TbFontSize.x4s, fontWeight: FontWeight.w700, height: 1, color: ghOnColor(tokens.amber)),
+                        style: TextStyle(fontSize: tokens.font(TbFontSize.x4s), fontWeight: FontWeight.w700, height: 1, color: ghOnColor(tokens.amber)),
                       ),
                     ),
                   ),
@@ -219,12 +219,12 @@ class _TaskTrayEmpty extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          GhIcon(GhIcons.bell, size: 20, color: tokens.muted.withValues(alpha: 0.5)),
+          GhIcon(GhIcons.bell, size: 20 * tokens.uiScale, color: tokens.mutedText(0.5)),
           const SizedBox(height: 10),
           Text(
             context.tr.common.no_tasks_running,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: TbFontSize.xs, fontWeight: FontWeight.w500, color: tokens.muted),
+            style: TextStyle(fontSize: tokens.font(TbFontSize.xs), fontWeight: FontWeight.w500, color: tokens.muted),
           ),
         ],
       ),
@@ -314,7 +314,7 @@ class _TaskItem extends ConsumerWidget {
                         task.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: TbFontSize.xs, fontWeight: FontWeight.w500, color: tokens.ink),
+                        style: TextStyle(fontSize: tokens.font(TbFontSize.xs), fontWeight: FontWeight.w500, color: tokens.ink),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -385,7 +385,7 @@ class _TaskItem extends ConsumerWidget {
                       description,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: TbFontSize.x2s, color: tokens.muted),
+                      style: TextStyle(fontSize: tokens.font(TbFontSize.x2s), color: tokens.muted),
                     ),
                   ),
                 if (error != null && error.isNotEmpty)
@@ -395,7 +395,7 @@ class _TaskItem extends ConsumerWidget {
                       error,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: TbFontSize.x2s, color: tokens.danger),
+                      style: TextStyle(fontSize: tokens.font(TbFontSize.x2s), color: tokens.danger),
                     ),
                   ),
                 if (fraction != null)
@@ -463,7 +463,7 @@ class _StatusBadge extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: TbFontSize.x4s,
+              fontSize: tokens.font(TbFontSize.x4s),
               fontWeight: FontWeight.w500,
               color: status == TaskStatus.queued ? color.withValues(alpha: 0.7) : color,
             ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../design/design.dart';
+import '../../motion/motion.dart';
 import '../../motion/presence.dart';
 import '../core/interaction.dart';
 import '../core/bidi.dart';
@@ -229,7 +230,7 @@ class _GhMenuButtonState extends State<GhMenuButton> {
     final Color iconBox;
     if (item.danger) {
       background = theme.danger.withValues(alpha: hovered ? 0.1 : 0);
-      foreground = theme.danger;
+      foreground = theme.dangerText;
       iconBox = theme.danger.withValues(alpha: 0.1);
     } else if (item.active) {
       background = widget.activeStyle.background(theme);
@@ -356,7 +357,7 @@ class GhLiftBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(end: lift ? 1 : 0),
-      duration: GhDurations.interactive,
+      duration: GhMotion.of(context).css(GhDurations.interactive),
       curve: GhCurves.outExpo,
       builder: (context, t, child) => CustomPaint(
         painter: _OuterShadowPainter(progress: t, borderRadius: borderRadius),

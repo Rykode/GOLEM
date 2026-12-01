@@ -126,7 +126,7 @@ class AdvancedSettings extends ConsumerWidget {
         ),
         SettingsActionCard(
           title: _ts('reset_settings'),
-          action: SettingsOutlineButton(label: ghTr('reset'), tone: SettingsButtonTone.subtleDanger, onPressed: () => _reset(context, ref)),
+          action: SettingsOutlineButton(label: ghTr('reset'), tone: SettingsActionTone.subtleDanger, onPressed: () => _reset(context, ref)),
         ),
         SettingsActionCard(
           title: _ts('delete_app_data'),
@@ -134,7 +134,7 @@ class AdvancedSettings extends ConsumerWidget {
           action: SettingsOutlineButton(
             label: _ts('delete_all'),
             icon: GhIcons.bomb,
-            tone: SettingsButtonTone.danger,
+            tone: SettingsActionTone.danger,
             onPressed: () => _wipe(context, ref),
           ),
         ),

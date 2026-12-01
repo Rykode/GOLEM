@@ -128,7 +128,7 @@ class _TemplatePreviewModalState extends State<TemplatePreviewModal> {
             if (_loading)
               centered(ghTr('loading'), theme.muted)
             else if (error != null)
-              centered(error, theme.danger)
+              centered(error, theme.dangerText)
             else if (_entries.isEmpty)
               centered(ghTr('template_empty'), theme.muted)
             else ...[

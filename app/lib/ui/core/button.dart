@@ -97,14 +97,14 @@ class GhButton extends StatelessWidget {
   }
 
   (Color, Color, double, bool) _colors(GhTheme theme, GhStates states) {
-    final hover = states.active;
+    final hover = states.highlighted;
     return switch (variant) {
       GhButtonVariant.primary => (hover ? theme.accentHover : theme.accent, theme.onAccent, 1.0, hover),
-      GhButtonVariant.danger => (theme.danger, theme.onDanger, hover ? 1.1 : 1.0, false),
+      GhButtonVariant.danger => (hover ? theme.dangerHover : theme.danger, theme.onDanger, 1.0, false),
       GhButtonVariant.ghost => (hover ? theme.raised : theme.raised.withValues(alpha: 0), hover ? theme.ink : theme.muted, 1.0, hover),
       GhButtonVariant.subtle => (
         hover ? theme.raised : theme.raised.withValues(alpha: 0),
-        hover ? theme.ink : theme.muted.withValues(alpha: 0.5),
+        hover ? theme.ink : theme.mutedText(0.5),
         1.0,
         hover,
       ),

@@ -16,6 +16,8 @@ class TitleBarTokens {
     required this.amber,
     required this.danger,
     required this.cornerRadius,
+    this.fontScale = 1,
+    this.gh,
   });
 
   factory TitleBarTokens.from(ThemeData theme, {double cornerRadius = 7}) {
@@ -33,6 +35,8 @@ class TitleBarTokens {
         amber: gh.amber,
         danger: gh.danger,
         cornerRadius: gh.cornerRadius,
+        fontScale: gh.fontScale,
+        gh: gh,
       );
     }
     final scheme = theme.colorScheme;
@@ -62,6 +66,14 @@ class TitleBarTokens {
   final Color amber;
   final Color danger;
   final double cornerRadius;
+  final double fontScale;
+  final GhTheme? gh;
+
+  Color mutedText([double alpha = 1]) => gh?.mutedText(alpha) ?? muted.withValues(alpha: alpha);
+
+  double get uiScale => fontScale.clamp(0.85, 1.3);
+  double font(double base) => base * uiScale;
+  double size(double base) => base * uiScale;
 
   double get tagRadius => cornerRadius;
   double get smRadius => cornerRadius * 0.8;

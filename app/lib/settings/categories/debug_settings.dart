@@ -551,7 +551,7 @@ class _DebugButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(1.5)),
           child: Text(
             label,
-            style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: danger ? theme.danger : theme.ink),
+            style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: danger ? theme.dangerText : theme.ink),
           ),
         ),
       ),

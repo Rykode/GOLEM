@@ -18,6 +18,7 @@ import '../state/app_lifecycle.dart';
 import '../state/export_template_downloads.dart';
 import '../state/settings.dart';
 import '../ui/core/i18n.dart';
+import '../ui/core/tooltip.dart';
 import '../ui/core/ui_settings.dart' show GhSide;
 import '../ui/feedback/confirm_dialog.dart';
 import '../ui/feedback/modal_shell.dart';
@@ -110,7 +111,7 @@ class _ProjectToolsPanelState extends State<ProjectToolsPanel> {
                           _t('tool_${tool.id}'),
                           style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.ink),
                         ),
-                        Tooltip(
+                        GhTooltip(
                           message: tool.detail ?? '',
                           child: Text(
                             tool.available
@@ -518,9 +519,9 @@ class _ProjectBuildModalState extends ConsumerState<ProjectBuildModal> {
                   size: GhTextSize.sm,
                   weight: GhWeight.medium,
                   color: run.status == 'failed'
-                      ? theme.danger
+                      ? theme.dangerText
                       : run.status == 'succeeded'
-                      ? theme.mint
+                      ? theme.mintText
                       : theme.ink,
                 ),
               ),

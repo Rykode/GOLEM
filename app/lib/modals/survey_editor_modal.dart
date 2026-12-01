@@ -180,12 +180,13 @@ class _SurveyEditorModalState extends State<SurveyEditorModal> {
       maxWidth: GhModalWidth.xl,
       onClose: widget.onClose,
       error: _error,
-      footer: [
-        if (connected) GhButton(onPressed: _disconnect, label: 'Forget admin token'),
-        const Spacer(),
-        GhButton(onPressed: widget.onClose, label: 'Close'),
-        if (connected) GhButton(onPressed: _loading ? null : () => _edit(null).ignore(), label: 'New survey', variant: GhButtonVariant.primary),
-      ],
+      footer: ghModalActions(
+        leading: [if (connected) GhButton(onPressed: _disconnect, label: 'Forget admin token')],
+        trailing: [if (connected) GhButton(onPressed: widget.onClose, label: 'Close')],
+        primary: connected
+            ? GhButton(onPressed: _loading ? null : () => _edit(null).ignore(), label: 'New survey', variant: GhButtonVariant.primary)
+            : GhButton(onPressed: widget.onClose, label: 'Close'),
+      ),
       child: Padding(
         padding: EdgeInsets.all(theme.space(6)),
         child: Column(

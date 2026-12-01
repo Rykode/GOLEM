@@ -404,9 +404,9 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
             ? theme.accent.withValues(alpha: 0.1)
             : (states.active ? theme.raised.withValues(alpha: 0.7) : theme.raised.withValues(alpha: 0)),
         // A solid bar on the leading edge marks the chosen repository.
-        border: Border(
+        border: BorderDirectional(
           top: divider ? BorderSide(color: theme.line.withValues(alpha: 0.7)) : BorderSide.none,
-          left: BorderSide(color: selected ? theme.accent : theme.accent.withValues(alpha: 0), width: 3),
+          start: BorderSide(color: selected ? theme.accent : theme.accent.withValues(alpha: 0), width: 3),
         ),
         padding: EdgeInsetsDirectional.fromSTEB(theme.space(3.5), theme.space(3), theme.space(4), theme.space(3)),
         child: Row(
@@ -472,7 +472,7 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
           child: GhIcon(
             error ? GhIcons.alertTriangle : (icon ?? GhIcons.folder),
             size: theme.space(3),
-            color: error ? theme.danger : theme.accentBright.withValues(alpha: 0.7),
+            color: error ? theme.dangerText : theme.accentBright.withValues(alpha: 0.7),
           ),
         ),
         Expanded(
@@ -480,7 +480,7 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
             text,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: theme.text(size: GhTextSize.x2s, mono: !error, color: error ? theme.danger : theme.muted, lineHeight: 1.5),
+            style: theme.text(size: GhTextSize.x2s, mono: !error, color: error ? theme.dangerText : theme.muted, lineHeight: 1.5),
           ),
         ),
       ],
@@ -614,7 +614,7 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
       title: ghTr('clone_repo_title'),
       maxWidth: GhModalWidth.x2l,
       showClose: false,
-      onClose: widget.onClose,
+      onClose: _busy ? null : widget.onClose,
       error: _error,
       footer: ghModalActions(
         trailing: [GhButton(onPressed: _busy ? null : widget.onClose, label: ghTr('cancel'), disabledOpacity: 0.4)],

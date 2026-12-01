@@ -373,7 +373,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
             onPressed: preview ? null : () => openTagManager(context, project, cb.onTagsSaved),
             reveal: grid,
             iconSize: 3,
-            muted: theme.muted.withValues(alpha: 0.6),
+            muted: theme.mutedText(0.6),
           ),
       ],
     );

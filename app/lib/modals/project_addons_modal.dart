@@ -89,7 +89,7 @@ class _ProjectAddonsModalState extends State<ProjectAddonsModal> {
     }
   }
 
-  Widget _badge(GhTheme theme, String label, {Color? color}) => Container(
+  Widget _badge(GhTheme theme, String label, {Color? color, Color? textColor}) => Container(
     height: theme.space(5),
     padding: EdgeInsets.symmetric(horizontal: theme.space(2)),
     decoration: BoxDecoration(
@@ -101,7 +101,7 @@ class _ProjectAddonsModalState extends State<ProjectAddonsModal> {
       widthFactor: 1,
       child: Text(
         label,
-        style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: color ?? theme.muted),
+        style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: textColor ?? color ?? theme.muted),
       ),
     ),
   );
@@ -142,7 +142,7 @@ class _ProjectAddonsModalState extends State<ProjectAddonsModal> {
                     if (!addon.hasPlugin)
                       _badge(theme, _t('library'))
                     else if (addon.enabled)
-                      _badge(theme, _t('enabled'), color: theme.mint)
+                      _badge(theme, _t('enabled'), color: theme.mint, textColor: theme.mintText)
                     else
                       _badge(theme, _t('disabled')),
                     if (addon.assetId != null && addon.assetId!.isNotEmpty) _badge(theme, _t('from_library'), color: theme.accentBright),
@@ -183,7 +183,7 @@ class _ProjectAddonsModalState extends State<ProjectAddonsModal> {
                             ),
                         ],
                       ),
-                      style: theme.text(size: GhTextSize.xs, color: available ? theme.amber : theme.muted),
+                      style: theme.text(size: GhTextSize.xs, color: available ? theme.amberText : theme.muted),
                     ),
                   ),
               ],

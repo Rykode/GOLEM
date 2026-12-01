@@ -427,6 +427,12 @@ void main() {
       expect(find.text(ghTr('time_tracking_now')), findsOneWidget);
     });
 
+    testWidgets('time tracker shows a retryable error without overflowing when the load fails', (tester) async {
+      await openModal(tester, (close) => TimeTrackerModal(project: demo, onClose: close, loadActivity: (_) async => throw 'boom'));
+      expect(find.text(ghTr('view_error_title')), findsOneWidget);
+      expect(find.text(ghTr('retry')), findsOneWidget);
+    });
+
     testWidgets('addons lists installed addons and offers updates after a check', (tester) async {
       rust
         ..on(

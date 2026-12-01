@@ -107,26 +107,28 @@ class _RestoreProgressModalState extends State<RestoreProgressModal> {
     };
     final cancel = GhButton(onPressed: widget.onClose, label: ghTr('cancel'));
     final footer = switch (_phase) {
-      RestorePhase.preview => [
-        const Spacer(),
-        cancel,
-        GhButton(onPressed: _apply, label: _ts('restore_modal_apply_btn'), variant: GhButtonVariant.primary, weight: GhWeight.medium),
-      ],
-      RestorePhase.error => [
-        const Spacer(),
-        cancel,
-        GhButton(onPressed: _retry, label: ghTr('retry'), variant: GhButtonVariant.outline, weight: GhWeight.medium),
-      ],
-      RestorePhase.done => [
-        const Spacer(),
-        GhButton(
+      RestorePhase.preview => ghModalActions(
+        trailing: [cancel],
+        primary: GhButton(
+          onPressed: _apply,
+          label: _ts('restore_modal_apply_btn'),
+          variant: GhButtonVariant.primary,
+          weight: GhWeight.medium,
+        ),
+      ),
+      RestorePhase.error => ghModalActions(
+        trailing: [cancel],
+        primary: GhButton(onPressed: _retry, label: ghTr('retry'), variant: GhButtonVariant.primary, weight: GhWeight.medium),
+      ),
+      RestorePhase.done => ghModalActions(
+        primary: GhButton(
           onPressed: _relaunch,
           label: _ts('restart_app'),
           icon: GhIcons.refresh,
           variant: GhButtonVariant.primary,
           weight: GhWeight.medium,
         ),
-      ],
+      ),
       _ => null,
     };
     return GhModalShell(

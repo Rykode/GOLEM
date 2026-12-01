@@ -155,7 +155,7 @@ class _GhTextInputState extends State<GhTextInput> {
       field = Semantics(label: widget.semanticLabel, hint: widget.semanticHint, textField: true, child: field);
     }
     final border = widget.borderColor ?? theme.outline.withValues(alpha: 0.5);
-    final focusBorder = widget.focusBorderColor ?? theme.accent.withValues(alpha: 0.6);
+    final focusBorder = widget.focusBorderColor ?? theme.accentDim;
     final radius = widget.borderRadius ?? BorderRadius.circular(theme.radiusItem);
     final dashed = widget.dashed && !focused;
     Widget box = GhAnimatedBox(
@@ -169,7 +169,7 @@ class _GhTextInputState extends State<GhTextInput> {
       child: field,
     );
     if (dashed) box = GhDashedBox(color: border, radius: radius, child: box);
-    if (!widget.enabled) box = Opacity(opacity: 0.5, child: box);
+    if (!widget.enabled) box = Opacity(opacity: 0.4, child: box);
     if (widget.tooltip != null && widget.tooltip!.isNotEmpty) {
       box = Tooltip(message: widget.tooltip, child: box);
     }

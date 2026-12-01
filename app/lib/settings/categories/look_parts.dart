@@ -70,7 +70,7 @@ class LookSolidButton extends StatelessWidget {
         height: theme.space(8),
         alignment: Alignment.center,
         padding: EdgeInsets.symmetric(horizontal: theme.space(4)),
-        color: states.highlighted ? theme.accentDim : theme.accent,
+        color: states.highlighted ? theme.accentHover : theme.accent,
         borderRadius: radius,
         child: Text(
           label,

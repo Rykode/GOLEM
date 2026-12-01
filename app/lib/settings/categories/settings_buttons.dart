@@ -56,7 +56,7 @@ class SettingsButton extends StatelessWidget {
           SettingsButtonTone.dangerQuiet => (
             hover ? theme.danger.withValues(alpha: 0.05) : theme.danger.withValues(alpha: 0),
             hover ? theme.danger.withValues(alpha: 0.4) : theme.outline.withValues(alpha: 0.5),
-            hover ? theme.danger : theme.muted,
+            hover ? theme.dangerText : theme.mutedText(),
           ),
         };
         return Opacity(

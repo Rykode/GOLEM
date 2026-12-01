@@ -207,6 +207,7 @@ Future<void> pumpTitleBar(
   bool isMac = false,
   bool minimal = false,
   void Function(TitleBarAction action)? onAction,
+  ThemeData? theme,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -216,6 +217,7 @@ Future<void> pumpTitleBar(
         runningProjectsSourceProvider.overrideWithValue(FakeRunningSource().source),
       ],
       child: MaterialApp(
+        theme: theme,
         home: Scaffold(
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,6 +255,25 @@ void main() {
     installFakeRust().on('crateApiChangelogListChangelogEntries', () async => <ChangelogEntry>[]);
     UiPrefsStore.instance = UiPrefsStore(MemoryUiPrefsBackend());
   });
+  group('text size', () {
+    for (final scale in [0.85, 1.3]) {
+      testWidgets('the bar lays out without overflow at ${(scale * 100).round()}% text size', (tester) async {
+        tester.view.physicalSize = const Size(1180, 720);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pumpTitleBar(
+          tester,
+          settingsWith(support: true, star: true, bug: true, tray: true, language: true, changelog: true),
+          window: FakeWindow(),
+          theme: GhTheme.defaults().copyWith(fontScale: scale).toThemeData(),
+        );
+        expect(tester.takeException(), isNull);
+        final height = tester.getSize(find.byKey(const ValueKey('titlebar'))).height;
+        expect(height, closeTo(38 * scale, 0.01));
+      });
+    }
+  });
+
   group('visibility rules', () {
     test('custom window controls only off macOS without OS decorations', () {
       expect(showsCustomWindowControls(settingsWith(), isMac: false), isTrue);

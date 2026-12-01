@@ -6,6 +6,9 @@ import '../src/rust/api/types.dart';
 const double diffLineHeight = 20;
 const double diffHeaderHeight = 28;
 
+double diffLineHeightFor(GhTheme theme) => theme.rem(1.25);
+double diffHeaderHeightFor(GhTheme theme) => theme.rem(1.75);
+
 @immutable
 class DiffRow {
   const DiffRow.header(String this.text) : kind = null, content = null, oldNum = null, newNum = null;
@@ -21,6 +24,8 @@ class DiffRow {
   bool get isHeader => text != null;
 
   double get height => isHeader ? diffHeaderHeight : diffLineHeight;
+
+  double heightFor(GhTheme theme) => isHeader ? diffHeaderHeightFor(theme) : diffLineHeightFor(theme);
 }
 
 List<DiffRow> buildDiffRows(GitDiffResult diff) {
@@ -68,7 +73,7 @@ class DiffRowView extends StatelessWidget {
     final theme = GhTheme.of(context);
     if (row.isHeader) {
       return Container(
-        height: diffHeaderHeight,
+        height: diffHeaderHeightFor(theme),
         alignment: AlignmentDirectional.centerStart,
         padding: EdgeInsets.symmetric(horizontal: theme.space(4)),
         decoration: BoxDecoration(
@@ -88,14 +93,14 @@ class DiffRowView extends StatelessWidget {
     final isDel = row.kind == 'delete';
     final gutter = theme.text(size: GhTextSize.xs, mono: true, color: theme.mutedText(0.4), lineHeight: 20 / 12);
     Widget number(int? value) => SizedBox(
-      width: 40,
+      width: theme.rem(2.5),
       child: Padding(
         padding: EdgeInsetsDirectional.only(end: theme.space(3)),
         child: Text(value?.toString() ?? '', textAlign: TextAlign.end, maxLines: 1, style: gutter),
       ),
     );
     return Container(
-      height: diffLineHeight,
+      height: diffLineHeightFor(theme),
       color: isAdd
           ? theme.mint.withValues(alpha: 0.05)
           : isDel
@@ -108,7 +113,7 @@ class DiffRowView extends StatelessWidget {
           ExcludeSemantics(child: number(row.oldNum)),
           ExcludeSemantics(child: number(row.newNum)),
           SizedBox(
-            width: 16,
+            width: theme.rem(1),
             child: Text(
               isAdd
                   ? '+'
@@ -117,9 +122,9 @@ class DiffRowView extends StatelessWidget {
                   : ' ',
               style: gutter.copyWith(
                 color: isAdd
-                    ? theme.mint
+                    ? theme.mintText
                     : isDel
-                    ? theme.danger
+                    ? theme.dangerText
                     : theme.muted.withValues(alpha: 0.3),
               ),
             ),
@@ -146,11 +151,12 @@ class DiffBodySliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
     return SliverPadding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       sliver: SliverVariedExtentList.builder(
         itemCount: rows.length,
-        itemExtentBuilder: (index, _) => index < rows.length ? rows[index].height : null,
+        itemExtentBuilder: (index, _) => index < rows.length ? rows[index].heightFor(theme) : null,
         itemBuilder: (context, index) => DiffRowView(row: rows[index]),
       ),
     );

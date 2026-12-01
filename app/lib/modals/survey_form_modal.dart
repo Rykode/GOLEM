@@ -286,12 +286,13 @@ class _SurveyFormModalState extends State<SurveyFormModal> {
       maxWidth: GhModalWidth.x2l,
       onClose: _busy ? null : widget.onClose,
       error: _error,
-      footer: [
-        GhCheckbox(checked: _activate, onChanged: _busy ? null : (v) => setState(() => _activate = v), label: 'Make active after saving'),
-        const Spacer(),
-        GhButton(onPressed: _busy ? null : widget.onClose, label: 'Cancel'),
-        GhButton(onPressed: _busy ? null : _save, label: _busy ? 'Saving…' : 'Save', variant: GhButtonVariant.primary),
-      ],
+      footer: ghModalActions(
+        leading: [
+          GhCheckbox(checked: _activate, onChanged: _busy ? null : (v) => setState(() => _activate = v), label: 'Make active after saving'),
+        ],
+        trailing: [GhButton(onPressed: _busy ? null : widget.onClose, label: 'Cancel')],
+        primary: GhButton(onPressed: _busy ? null : _save, label: _busy ? 'Saving…' : 'Save', variant: GhButtonVariant.primary),
+      ),
       child: Padding(
         padding: EdgeInsets.all(theme.space(6)),
         child: Column(

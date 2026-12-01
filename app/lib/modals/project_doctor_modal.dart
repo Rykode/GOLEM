@@ -297,9 +297,9 @@ class _ProjectDoctorModalState extends State<ProjectDoctorModal> {
         ? GhIcons.info
         : GhIcons.alertTriangle;
     final tone = switch (severity) {
-      'error' => theme.danger,
-      'warning' => theme.amber,
-      'ok' => theme.mint,
+      'error' => theme.dangerText,
+      'warning' => theme.amberText,
+      'ok' => theme.mintText,
       _ => theme.muted,
     };
     final values = <String, Object?>{...finding.values, 'size': formatBytes(num.tryParse(finding.values['bytes'] ?? '') ?? 0)};

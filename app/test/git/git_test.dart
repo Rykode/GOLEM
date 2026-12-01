@@ -293,6 +293,33 @@ void main() {
       expect(find.text(g('diff_no_diff')), findsOneWidget);
     });
 
+    testWidgets('diff viewer shows a retryable error and recovers', (tester) async {
+      var calls = 0;
+      await base.openModal(
+        tester,
+        (close) => DiffViewerModal(
+          title: 'x',
+          fetchDiff: () async {
+            if (++calls == 1) throw 'boom';
+            return sampleDiff();
+          },
+          onClose: close,
+        ),
+      );
+      expect(find.text(ghTr('view_error_title')), findsOneWidget);
+      await tester.tap(find.text(ghTr('retry')));
+      await base.settle(tester);
+      expect(find.text('var jump = 4'), findsOneWidget);
+    });
+
+    testWidgets('commit details shows a retryable error instead of a skeleton', (tester) async {
+      rust.on('crateApiGitGitShowCommit', ({required String path, required String hash}) async => throw 'boom');
+      await base.openModal(tester, (close) => CommitDetailsModal(projectPath: 'C:/games/demo', hash: 'abcdef1234', onClose: close));
+      expect(find.text(ghTr('view_error_title')), findsOneWidget);
+      expect(find.text(ghTr('retry')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('commit details lists files with status badges', (tester) async {
       rust.on(
         'crateApiGitGitShowCommit',

@@ -32,6 +32,7 @@ import '../state/settings.dart';
 import '../state/shell_signals.dart';
 import '../ui/controls/toggle.dart';
 import '../ui/core/i18n.dart';
+import '../ui/core/button.dart';
 import '../ui/core/interaction.dart';
 import '../ui/core/tooltip.dart';
 import '../ui/feedback/confirm_dialog.dart';
@@ -759,7 +760,13 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
                   style: theme.text(size: GhTextSize.sm, color: theme.muted),
                 ),
               ),
-              _AccentButton(label: tr.common.retry, onPressed: () => _projects.refresh().ignore()),
+              GhButton(
+                label: tr.common.retry,
+                variant: GhButtonVariant.primary,
+                weight: GhWeight.normal,
+                paddingY: 2,
+                onPressed: () => _projects.refresh().ignore(),
+              ),
             ],
           ),
         ),
@@ -1473,32 +1480,6 @@ class _SquareToolButton extends StatelessWidget {
         width: theme.space(10),
         borderRadius: radius,
         child: GhIcon(icon, size: theme.space(4), color: states.active ? theme.ink : theme.muted),
-      ),
-    );
-  }
-}
-
-class _AccentButton extends StatelessWidget {
-  const _AccentButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    final radius = BorderRadius.circular(theme.radiusBtn);
-    return GhPressable(
-      onPressed: onPressed,
-      borderRadius: radius,
-      builder: (context, states) => GhAnimatedBox(
-        color: states.active ? theme.accentHover : theme.accent,
-        borderRadius: radius,
-        padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2)),
-        child: Text(
-          label,
-          style: theme.text(size: GhTextSize.sm, color: theme.onAccent),
-        ),
       ),
     );
   }

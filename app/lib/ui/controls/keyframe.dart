@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../motion/motion.dart';
+
 class GhKeyframe extends StatefulWidget {
   const GhKeyframe({super.key, required this.active, required this.duration, required this.builder, this.token, this.child});
 
@@ -16,20 +18,29 @@ class GhKeyframe extends StatefulWidget {
 class _GhKeyframeState extends State<GhKeyframe> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(vsync: this, duration: widget.duration, value: 1);
 
+  bool _started = false;
+
+  void _play() {
+    _controller.duration = GhMotion.of(context).css(widget.duration);
+    _controller.forward(from: 0);
+  }
+
   @override
-  void initState() {
-    super.initState();
-    if (widget.active) {
-      _controller.forward(from: 0);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started) {
+      _started = true;
+      if (widget.active) {
+        _play();
+      }
     }
   }
 
   @override
   void didUpdateWidget(GhKeyframe oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _controller.duration = widget.duration;
     if (widget.active && (!oldWidget.active || oldWidget.token != widget.token)) {
-      _controller.forward(from: 0);
+      _play();
     }
   }
 

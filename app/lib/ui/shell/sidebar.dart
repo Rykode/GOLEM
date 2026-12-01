@@ -822,7 +822,7 @@ class _MenuTitle extends StatelessWidget {
         'The Menu',
         maxLines: 1,
         style: theme
-            .text(size: GhTextSize.sm, weight: FontWeight.w800, color: theme.ink.withValues(alpha: 0.5), lineHeight: 1)
+            .text(size: GhTextSize.sm, weight: FontWeight.w800, color: theme.mutedText(), lineHeight: 1)
             .copyWith(letterSpacing: -0.3),
       ),
     );

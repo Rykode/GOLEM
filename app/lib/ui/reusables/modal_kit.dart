@@ -174,7 +174,7 @@ class GhChoiceChip extends StatelessWidget {
       checked: active,
       borderRadius: radius,
       builder: (context, states) {
-        final hover = states.active && !active;
+        final hover = states.highlighted && !active;
         final (border, background, foreground) = !active
             ? (
                 hover ? theme.accentDim : theme.outline.withValues(alpha: 0.5),
@@ -183,7 +183,7 @@ class GhChoiceChip extends StatelessWidget {
               )
             : switch (tone) {
                 GhChoiceTone.accent => (theme.accent, theme.accent.withValues(alpha: 0.1), theme.accentBright),
-                GhChoiceTone.mint => (theme.mint, theme.mint.withValues(alpha: 0.1), theme.mint),
+                GhChoiceTone.mint => (theme.mint, theme.mint.withValues(alpha: 0.1), theme.mintText),
                 GhChoiceTone.muted => (theme.outline.withValues(alpha: 0.6), theme.raised.withValues(alpha: 0), theme.muted),
               };
         return GhAnimatedBox(
@@ -241,6 +241,11 @@ class GhAlertBox extends StatelessWidget {
       GhAlertTone.amber => theme.amber,
       GhAlertTone.mint => theme.mint,
     };
+    final textColor = switch (tone) {
+      GhAlertTone.danger => theme.dangerText,
+      GhAlertTone.amber => theme.amberText,
+      GhAlertTone.mint => theme.mintText,
+    };
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -248,14 +253,14 @@ class GhAlertBox extends StatelessWidget {
         if (title != null)
           Text(
             title!,
-            style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: color),
+            style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: textColor),
           ),
         if (text != null)
           Padding(
             padding: EdgeInsets.only(top: title != null ? theme.space(1) : 0),
             child: Text(
               text!,
-              style: theme.text(size: GhTextSize.xs, color: title != null ? theme.muted : color, lineHeight: 1.625),
+              style: theme.text(size: GhTextSize.xs, color: title != null ? theme.muted : textColor, lineHeight: 1.625),
             ),
           ),
         ?child,
@@ -278,7 +283,7 @@ class GhAlertBox extends StatelessWidget {
                 children: [
                   Padding(
                     padding: EdgeInsets.only(top: theme.space(0.5)),
-                    child: GhIcon(icon!, size: theme.space(4), color: color),
+                    child: GhIcon(icon!, size: theme.space(4), color: textColor),
                   ),
                   Expanded(child: body),
                 ],

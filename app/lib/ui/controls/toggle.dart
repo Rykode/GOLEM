@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
+import '../../motion/motion.dart';
 import '../core/interaction.dart';
 
 class GhToggle extends StatelessWidget {
@@ -40,9 +41,10 @@ class GhToggle extends StatelessWidget {
       button: false,
       toggled: checked,
       builder: (context, states) {
+        final motion = GhMotion.of(context);
         return TweenAnimationBuilder<double>(
           tween: Tween(end: states.hovered && !states.disabled ? 1.1 : 1.0),
-          duration: GhDurations.interactive,
+          duration: motion.css(GhDurations.interactive),
           curve: GhCurves.outExpo,
           builder: (context, brightness, child) => GhBrightness(amount: brightness, child: child!),
           child: Transform.flip(
@@ -57,14 +59,14 @@ class GhToggle extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   AnimatedPositioned(
-                    duration: GhDurations.iconTransform,
+                    duration: motion.css(GhDurations.iconTransform),
                     curve: GhCurves.spring,
                     left: checked ? width - 2 - thumb - 3 : 3,
                     top: (height - 2 - thumb) / 2,
                     width: thumb,
                     height: thumb,
                     child: AnimatedContainer(
-                      duration: GhDurations.iconTransform,
+                      duration: motion.css(GhDurations.iconTransform),
                       curve: GhCurves.spring,
                       transform: states.pressed ? Matrix4.diagonal3Values(1.25, 0.9, 1) : Matrix4.identity(),
                       transformAlignment: Alignment.center,

@@ -22,6 +22,8 @@ import '../ui/core/tooltip.dart';
 import '../ui/core/ui_settings.dart' show GhSide;
 import '../ui/feedback/modal_shell.dart';
 import '../ui/feedback/toast.dart';
+import '../ui/reusables/card_kit.dart';
+import '../ui/reusables/modal_kit.dart';
 import '../ui/reusables/unlocalized_badge.dart';
 import '../ui/reusables/state_panel.dart';
 import '../ui/reusables/view_header.dart';
@@ -103,8 +105,6 @@ StorageTotals storageTotals(StorageReport? report) {
   final partials = _sum(report.partials.map((p) => p.sizeBytes.toDouble()));
   return (versions: versions, templates: templates, exports: exports, partials: partials, all: versions + templates + exports + partials);
 }
-
-enum _BadgeTone { accent, mint, amber, muted }
 
 class StorageView extends ConsumerStatefulWidget {
   const StorageView({super.key, this.connected = false, this.prefs, this.active = true});
@@ -226,26 +226,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
     ).ignore();
   }
 
-  Widget _badge(GhTheme theme, _BadgeTone tone, String text) {
-    final (bg, fg, border) = switch (tone) {
-      _BadgeTone.accent => (theme.accent.withValues(alpha: 0.1), theme.accentBright, theme.accentDim.withValues(alpha: 0.3)),
-      _BadgeTone.mint => (theme.mint.withValues(alpha: 0.1), theme.mint, theme.mint.withValues(alpha: 0.3)),
-      _BadgeTone.amber => (theme.amber.withValues(alpha: 0.1), theme.amber, theme.amber.withValues(alpha: 0.3)),
-      _BadgeTone.muted => (theme.raised, theme.muted, theme.outline.withValues(alpha: 0.5)),
-    };
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(theme.radiusMd),
-        border: Border.all(color: border),
-      ),
-      child: Text(
-        text,
-        style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: fg),
-      ),
-    );
-  }
+  Widget _badge(GhTheme theme, GhTone tone, String text) => GhBadge(label: text, tone: tone);
 
   Widget _section(
     GhTheme theme, {
@@ -445,33 +426,12 @@ class _StorageViewState extends ConsumerState<StorageView> {
             ),
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: GhPressable(
+              child: GhBusyButton(
+                danger: true,
+                busy: _reclaiming,
+                icon: GhIcons.trash,
+                label: ghTr('cleanup_reclaim_btn', args: {'size': formatBytes(chosenSize)}),
                 onPressed: disabled ? null : () => _confirm(chosen, chosenSize),
-                borderRadius: BorderRadius.circular(theme.radiusItem),
-                builder: (context, states) => Opacity(
-                  opacity: disabled ? 0.4 : 1,
-                  child: GhAnimatedBox(
-                    height: theme.space(9),
-                    padding: EdgeInsets.symmetric(horizontal: theme.space(5)),
-                    color: states.active ? theme.dangerHover : theme.danger,
-                    borderRadius: BorderRadius.circular(theme.radiusItem),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: theme.space(2),
-                      children: [
-                        _reclaiming
-                            ? GhSpinning(
-                                child: GhIcon(GhIcons.spinner, size: theme.space(4), color: theme.onDanger),
-                              )
-                            : GhIcon(GhIcons.trash, size: theme.space(4), color: theme.onDanger),
-                        Text(
-                          ghTr('cleanup_reclaim_btn', args: {'size': formatBytes(chosenSize)}),
-                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.onDanger),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ),
             ),
           ),
@@ -526,21 +486,21 @@ class _StorageViewState extends ConsumerState<StorageView> {
                                 v.tag,
                                 style: theme.text(size: GhTextSize.x2s, mono: true, color: theme.muted),
                               ),
-                            if (v.isCurrent) _badge(theme, _BadgeTone.accent, ghTr('cleanup_current_badge')),
-                            if (v.aliases.isNotEmpty) _badge(theme, _BadgeTone.accent, ghTr('cleanup_alias_badge')),
+                            if (v.isCurrent) _badge(theme, GhTone.accent, ghTr('cleanup_current_badge')),
+                            if (v.aliases.isNotEmpty) _badge(theme, GhTone.accent, ghTr('cleanup_alias_badge')),
                             if (v.projects.isNotEmpty)
                               GhTooltip(
                                 message: v.projects.join(', '),
-                                child: _badge(theme, _BadgeTone.mint, ghTr('n_projects', count: v.projects.length)),
+                                child: _badge(theme, GhTone.mint, ghTr('n_projects', count: v.projects.length)),
                               ),
                             if (v.templates.isNotEmpty)
                               GhTooltip(
                                 message: v.templates.join(', '),
-                                child: _badge(theme, _BadgeTone.mint, ghTr('cleanup_used_by_templates', count: v.templates.length)),
+                                child: _badge(theme, GhTone.mint, ghTr('cleanup_used_by_templates', count: v.templates.length)),
                               ),
-                            if (v.unused) _badge(theme, _BadgeTone.amber, ghTr('cleanup_unused_badge')),
-                            if (v.managedBy != null) _badge(theme, _BadgeTone.muted, ghTr('cleanup_mise_badge')),
-                            if (v.external_ && v.managedBy == null) _badge(theme, _BadgeTone.muted, ghTr('cleanup_external_badge')),
+                            if (v.unused) _badge(theme, GhTone.amber, ghTr('cleanup_unused_badge')),
+                            if (v.managedBy != null) _badge(theme, GhTone.muted, ghTr('cleanup_mise_badge')),
+                            if (v.external_ && v.managedBy == null) _badge(theme, GhTone.muted, ghTr('cleanup_external_badge')),
                           ],
                         ),
                       ),
@@ -615,7 +575,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
                                   style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.ink),
                                 ),
                               ),
-                              if (e.orphan) _badge(theme, _BadgeTone.amber, ghTr('cleanup_orphan_badge')),
+                              if (e.orphan) _badge(theme, GhTone.amber, ghTr('cleanup_orphan_badge')),
                             ],
                           ),
                         ),

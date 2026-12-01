@@ -102,16 +102,15 @@ class _CreateWorktreeModalState extends State<CreateWorktreeModal> {
       maxWidth: GhModalWidth.lg,
       onClose: _busy ? null : widget.onClose,
       initialFocus: _pathNode,
-      footer: [
-        const Spacer(),
-        GhButton(onPressed: _busy ? null : widget.onClose, label: ghTr('cancel')),
-        GhBusyButton(
+      footer: ghModalActions(
+        trailing: [GhButton(onPressed: _busy ? null : widget.onClose, label: ghTr('cancel'))],
+        primary: GhBusyButton(
           onPressed: _path.text.trim().isEmpty || _busy ? null : _create,
           busy: _busy,
           paddingX: 4,
           label: _busy ? ghTr('creating') : ghTr('git:add_worktree_btn'),
         ),
-      ],
+      ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(theme.space(6), 0, theme.space(6), theme.space(6)),
         child: Column(

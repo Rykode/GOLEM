@@ -10,10 +10,11 @@ import '../ui/feedback/toast.dart';
 import '../ui/shell/smooth_scroll.dart';
 
 class RowGraphPainter extends CustomPainter {
-  RowGraphPainter({required this.row, required this.surface});
+  RowGraphPainter({required this.row, required this.surface, this.height = rowH});
 
   final GraphRow row;
   final Color surface;
+  final double height;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -26,11 +27,11 @@ class RowGraphPainter extends CustomPainter {
       final x = i * laneW + laneW / 2;
       final color = colorFromHex(colorFor(cell.lane!));
       final isDot = cell.type == LaneCellType.dot;
-      canvas.drawLine(Offset(x, 0), Offset(x, rowH), line..color = color.withValues(alpha: isDot ? 0.9 : 0.45));
+      canvas.drawLine(Offset(x, 0), Offset(x, height), line..color = color.withValues(alpha: isDot ? 0.9 : 0.45));
       if (isDot) {
-        canvas.drawCircle(Offset(x, rowH / 2), dotR, Paint()..color = color);
+        canvas.drawCircle(Offset(x, height / 2), dotR, Paint()..color = color);
         canvas.drawCircle(
-          Offset(x, rowH / 2),
+          Offset(x, height / 2),
           dotR,
           Paint()
             ..color = surface
@@ -42,12 +43,13 @@ class RowGraphPainter extends CustomPainter {
     for (final j in row.joins) {
       final x1 = row.lane * laneW + laneW / 2;
       final x2 = j * laneW + laneW / 2;
-      canvas.drawLine(Offset(x1, rowH / 2), Offset(x2, rowH / 2), line..color = colorFromHex(colorFor(j)).withValues(alpha: 0.45));
+      canvas.drawLine(Offset(x1, height / 2), Offset(x2, height / 2), line..color = colorFromHex(colorFor(j)).withValues(alpha: 0.45));
     }
   }
 
   @override
-  bool shouldRepaint(RowGraphPainter oldDelegate) => oldDelegate.row != row || oldDelegate.surface != surface;
+  bool shouldRepaint(RowGraphPainter oldDelegate) =>
+      oldDelegate.row != row || oldDelegate.surface != surface || oldDelegate.height != height;
 }
 
 class CommitGraph extends StatefulWidget {
@@ -95,6 +97,7 @@ class _CommitGraphState extends State<CommitGraph> {
     final url = base != null ? '$base/commit/${c.hash}' : null;
     final open = widget.onOpenDetails;
     final clickable = open != null || url != null;
+    final rowHeight = rowH * theme.fontScale.clamp(1.0, 1.5);
     final meta = [c.author, c.date].where((part) => part.isNotEmpty).join(' · ');
     return Row(
       key: ValueKey(c.hash),
@@ -102,8 +105,8 @@ class _CommitGraphState extends State<CommitGraph> {
       spacing: theme.space(1.5),
       children: [
         CustomPaint(
-          size: Size((row.cells.isEmpty ? 1 : row.cells.length) * laneW, rowH),
-          painter: RowGraphPainter(row: row, surface: theme.surface),
+          size: Size((row.cells.isEmpty ? 1 : row.cells.length) * laneW, rowHeight),
+          painter: RowGraphPainter(row: row, surface: theme.surface, height: rowHeight),
         ),
         GhPressable(
           onPressed: !clickable
@@ -120,7 +123,7 @@ class _CommitGraphState extends State<CommitGraph> {
           borderRadius: BorderRadius.circular(theme.radiusMd),
           semanticLabel: c.message,
           builder: (context, states) => GhAnimatedBox(
-            height: rowH,
+            height: rowHeight,
             color: states.active && clickable ? theme.raised.withValues(alpha: 0.6) : theme.raised.withValues(alpha: 0),
             borderRadius: BorderRadius.circular(theme.radiusMd),
             padding: EdgeInsetsDirectional.only(end: theme.space(2)),

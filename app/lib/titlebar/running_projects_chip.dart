@@ -209,12 +209,12 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
                   children: [
                     Text(
                       context.tr.common.running,
-                      style: TextStyle(fontSize: TbFontSize.xs, fontWeight: FontWeight.w600, color: tokens.muted),
+                      style: TextStyle(fontSize: tokens.font(TbFontSize.xs), fontWeight: FontWeight.w600, color: tokens.muted),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       runningProjectsDescription(_running.length, context.tr),
-                      style: TextStyle(fontSize: TbFontSize.x3s, color: tokens.muted.withValues(alpha: 0.5)),
+                      style: TextStyle(fontSize: tokens.font(TbFontSize.x3s), color: tokens.mutedText(0.5)),
                     ),
                   ],
                 ),
@@ -249,7 +249,7 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
         expanded: _open,
         onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         builder: (context, hovered) => Container(
-          height: 24,
+          height: 24 * tokens.uiScale,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: tokens.overlay,
@@ -268,7 +268,7 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
               Text(
                 '${_running.length}',
                 style: TextStyle(
-                  fontSize: TbFontSize.sm,
+                  fontSize: tokens.font(TbFontSize.sm),
                   fontWeight: FontWeight.w600,
                   fontFeatures: const [FontFeature.tabularFigures()],
                   color: hovered ? tokens.ink : tokens.muted,
@@ -329,7 +329,7 @@ class _RunningProjectRowState extends State<_RunningProjectRow> {
                           color: tokens.mint.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(tokens.btnRadius),
                         ),
-                        child: GhIcon(GhIcons.terminal, size: 14, color: tokens.mint),
+                        child: GhIcon(GhIcons.terminal, size: 14 * tokens.uiScale, color: tokens.mint),
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -340,13 +340,13 @@ class _RunningProjectRowState extends State<_RunningProjectRow> {
                               project.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: TbFontSize.xs, fontWeight: FontWeight.w500, color: tokens.ink),
+                              style: TextStyle(fontSize: tokens.font(TbFontSize.xs), fontWeight: FontWeight.w500, color: tokens.ink),
                             ),
                             Text(
                               subtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: TbFontSize.x3s, fontFamily: 'monospace', color: tokens.muted.withValues(alpha: 0.6)),
+                              style: TextStyle(fontSize: tokens.font(TbFontSize.x3s), fontFamily: 'monospace', color: tokens.mutedText(0.6)),
                             ),
                           ],
                         ),
@@ -361,7 +361,7 @@ class _RunningProjectRowState extends State<_RunningProjectRow> {
               key: ValueKey('stop-${project.id}'),
               icon: GhIcons.x,
               width: 24,
-              height: 24,
+              height: 24 * tokens.uiScale,
               radius: tokens.btnRadius,
               color: tokens.muted.withValues(alpha: 0.5),
               hoverColor: tokens.danger,

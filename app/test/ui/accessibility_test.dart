@@ -17,6 +17,34 @@ SemanticsData labelled(String label) => find.semantics.byLabel(label).evaluate()
 void main() {
   setUp(setUpTestI18n);
 
+  testWidgets('a pressable only reports focus after keyboard navigation, not after a pointer press', (tester) async {
+    bool? focused;
+    await tester.pumpWidget(
+      host(
+        GhPressable(
+          autofocus: true,
+          onPressed: () {},
+          builder: (context, states) {
+            focused = states.focused;
+            return const Text('Go');
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(focused, isFalse);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(focused, isTrue);
+
+    await tester.tap(find.text('Go'));
+    await tester.pump();
+    expect(focused, isFalse);
+  });
+
   testWidgets('a label that replaces visible text keeps the tap action and focus state', (tester) async {
     final handle = tester.ensureSemantics();
     var taps = 0;

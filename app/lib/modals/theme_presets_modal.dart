@@ -12,6 +12,7 @@ class ThemePresetPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
     Color c(String hex) => colorFromHex(hex);
     final line = c(preset.line);
     final surface = c(preset.surface);
@@ -21,7 +22,7 @@ class ThemePresetPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: c(hex),
         shape: BoxShape.circle,
-        border: ring ? Border.all(color: Colors.black.withValues(alpha: 0.2)) : null,
+        border: ring ? Border.all(color: theme.outline) : null,
       ),
     );
     Widget bar(String hex, {double? width, double height = 4}) => Container(
@@ -33,7 +34,7 @@ class ThemePresetPreview extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: c(preset.base),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(theme.radiusMd),
         border: Border.all(color: line),
       ),
       child: Column(
@@ -58,7 +59,7 @@ class ThemePresetPreview extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(3)),
+                  decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(theme.radiusSm)),
                   child: Column(
                     spacing: 4,
                     children: [bar(preset.accent, width: 8), bar(preset.line, width: 8), bar(preset.line, width: 8)],
@@ -73,7 +74,7 @@ class ThemePresetPreview extends StatelessWidget {
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           color: c(preset.raised),
-                          borderRadius: BorderRadius.circular(3),
+                          borderRadius: BorderRadius.circular(theme.radiusSm),
                           border: Border.all(color: line),
                         ),
                         child: LayoutBuilder(

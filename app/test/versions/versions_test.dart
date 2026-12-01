@@ -619,6 +619,8 @@ void main() {
       await base.settle(tester, 6);
       await tester.tap(find.bySemanticsLabel(tv('export_templates_uninstall_named', args: {'name': 'Windows'})).first);
       await base.settle(tester);
+      await tester.tap(find.text(tv('export_templates_remove_confirm')));
+      await base.settle(tester);
       expect(removed, ['windows_release_x86_64.exe']);
       await tester.tap(find.text(tv('export_templates_download_selected')));
       await base.settle(tester, 3);

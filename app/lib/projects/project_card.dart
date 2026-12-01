@@ -841,7 +841,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                           ),
                         ),
                         Text(
-                          tr.play_project.toUpperCase(),
+                          tr.play_project,
                           style: theme.text(
                             size: GhTextSize.x3s,
                             weight: GhWeight.semibold,
@@ -1315,7 +1315,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
         if (_cover) return text;
         return Container(
           padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(1)),
-          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.15), borderRadius: radius),
+          decoration: BoxDecoration(color: theme.raised.withValues(alpha: 0.5), borderRadius: radius),
           child: text,
         );
       },
@@ -1477,7 +1477,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
           _hoverIcon(icon, theme.space(3), theme.muted.withValues(alpha: 0.6)),
           Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
         ],
-        background: states.active ? theme.raised : Colors.black.withValues(alpha: 0.1),
+        background: states.active ? theme.raised : theme.raised.withValues(alpha: 0.5),
         border: theme.outline.withValues(alpha: 0.5),
       ),
     );

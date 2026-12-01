@@ -7,6 +7,7 @@ import '../git/diff_body.dart';
 import '../src/rust/api/types.dart';
 import '../ui/core/i18n.dart';
 import '../ui/feedback/modal_shell.dart';
+import '../ui/reusables/state_panel.dart';
 
 double diffModalBodyHeight(BuildContext context, double content) {
   final limit = math.max(160.0, MediaQuery.sizeOf(context).height * 0.88 - 96);
@@ -85,10 +86,21 @@ class _DiffViewerModalState extends State<DiffViewerModal> {
   GitDiffResult? _diff;
   List<DiffRow> _rows = const [];
   bool _loading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
+    _load();
+  }
+
+  void _load() {
+    if (_error != null) {
+      setState(() {
+        _error = null;
+        _loading = true;
+      });
+    }
     widget.fetchDiff().then(
       (diff) {
         if (mounted) {
@@ -99,8 +111,13 @@ class _DiffViewerModalState extends State<DiffViewerModal> {
           });
         }
       },
-      onError: (Object _) {
-        if (mounted) setState(() => _loading = false);
+      onError: (Object e) {
+        if (mounted) {
+          setState(() {
+            _error = '$e';
+            _loading = false;
+          });
+        }
       },
     );
   }
@@ -112,11 +129,13 @@ class _DiffViewerModalState extends State<DiffViewerModal> {
     final empty = diff == null || diff.hunks.isEmpty;
     final counts = diff == null ? (adds: 0, dels: 0) : diffCounts(diff);
     final bar = theme.space(3) + theme.space(2.5) + 18;
-    final content = _loading
+    final content = _error != null
+        ? 220.0
+        : _loading
         ? DiffSkeleton.height
         : empty
         ? 140.0
-        : _rows.fold<double>(16, (sum, row) => sum + row.height);
+        : _rows.fold<double>(16, (sum, row) => sum + row.heightFor(theme));
     return GhModalShell(
       icon: GhIcon(GhIcons.code, size: theme.space(5), color: theme.accentBright),
       title: widget.title,
@@ -135,7 +154,7 @@ class _DiffViewerModalState extends State<DiffViewerModal> {
               child: Row(
                 spacing: theme.space(2),
                 children: [
-                  if (!_loading && !empty) ...[
+                  if (!_loading && _error == null && !empty) ...[
                     Text(
                       '+${counts.adds}',
                       style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, mono: true, color: theme.mintText),
@@ -149,7 +168,14 @@ class _DiffViewerModalState extends State<DiffViewerModal> {
               ),
             ),
           ),
-          if (_loading)
+          if (_error != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(theme.space(5)),
+                child: GhStatePanel.error(compact: true, title: ghTr('view_error_title'), message: _error, onRetry: _load),
+              ),
+            )
+          else if (_loading)
             const SliverToBoxAdapter(child: DiffSkeleton())
           else if (empty)
             const SliverToBoxAdapter(child: DiffEmpty())

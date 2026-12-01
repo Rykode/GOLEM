@@ -33,6 +33,7 @@ import '../ui/feedback/toast.dart';
 import '../ui/overlays/context_menu.dart';
 import '../ui/overlays/menu.dart';
 import '../ui/reusables/modal_kit.dart';
+import '../ui/reusables/state_panel.dart';
 import 'commit_graph.dart';
 import 'git_section.dart';
 import 'git_worktrees.dart';
@@ -95,6 +96,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   GitAuthState? _auth;
   bool _committing = false;
   List<GitChangedFile> _files = const [];
+  bool _changesError = false;
   bool _changesLoading = true;
   List<GitRemoteInfo> _remotes = const [];
   bool _remotesLoading = true;
@@ -241,7 +243,12 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     ]);
     if (!mounted || generation != _generation) return;
     setState(() {
-      if (results[0] case final List<GitChangedFile> v) _files = v;
+      if (results[0] case final List<GitChangedFile> v) {
+        _files = v;
+        _changesError = false;
+      } else {
+        _changesError = true;
+      }
       if (results[1] case final List<GitRemoteInfo> v) _remotes = v;
       if (results[2] case final List<GitBranchInfo> v) _branches = v;
       if (results[3] case final List<GitLogEntry> v) _commits = v;
@@ -282,11 +289,25 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   }
 
   Future<void> _refreshChanges() async {
+    final path = _path;
     try {
-      final path = _path;
       final files = await GitApi.changedFiles(path);
-      if (mounted && path == _path) setState(() => _files = files);
-    } catch (_) {}
+      if (mounted && path == _path) {
+        setState(() {
+          _files = files;
+          _changesError = false;
+        });
+      }
+    } catch (_) {
+      if (mounted && path == _path) setState(() => _changesError = true);
+    }
+  }
+
+  Future<void> _retryChanges() async {
+    final path = _path;
+    setState(() => _changesLoading = true);
+    await _refreshChanges();
+    if (mounted && path == _path) setState(() => _changesLoading = false);
   }
 
   Future<void> _refreshLog() async {
@@ -897,25 +918,26 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     );
   }
 
-  Widget _tinted(GhTheme theme, {required String label, required Color color, required VoidCallback? onPressed}) => Expanded(
-    child: GhPressable(
-      onPressed: onPressed,
-      disabledOpacity: 0.4,
-      disabledCursor: SystemMouseCursors.wait,
-      borderRadius: BorderRadius.circular(theme.radiusMd),
-      builder: (context, states) => GhAnimatedBox(
-        color: color.withValues(alpha: states.active ? 0.2 : 0.1),
-        borderRadius: BorderRadius.circular(theme.radiusMd),
-        padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(1)),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          maxLines: 1,
-          style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: color),
+  Widget _tinted(GhTheme theme, {required String label, required Color color, Color? textColor, required VoidCallback? onPressed}) =>
+      Expanded(
+        child: GhPressable(
+          onPressed: onPressed,
+          disabledOpacity: 0.4,
+          disabledCursor: SystemMouseCursors.wait,
+          borderRadius: BorderRadius.circular(theme.radiusMd),
+          builder: (context, states) => GhAnimatedBox(
+            color: color.withValues(alpha: states.active ? 0.2 : 0.1),
+            borderRadius: BorderRadius.circular(theme.radiusMd),
+            padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(1)),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, color: textColor ?? color),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   Widget _merge(GhTheme theme) {
     final busy = _mergeBusy != null;
@@ -947,8 +969,20 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                   Row(
                     spacing: theme.space(1),
                     children: [
-                      _tinted(theme, label: _g('use_ours'), color: theme.mint, onPressed: busy ? null : () => _resolve('ours', f)),
-                      _tinted(theme, label: _g('use_theirs'), color: theme.amber, onPressed: busy ? null : () => _resolve('theirs', f)),
+                      _tinted(
+                        theme,
+                        label: _g('use_ours'),
+                        color: theme.mint,
+                        textColor: theme.mintText,
+                        onPressed: busy ? null : () => _resolve('ours', f),
+                      ),
+                      _tinted(
+                        theme,
+                        label: _g('use_theirs'),
+                        color: theme.amber,
+                        textColor: theme.amberText,
+                        onPressed: busy ? null : () => _resolve('theirs', f),
+                      ),
                       _tinted(
                         theme,
                         label: _g('i_resolved'),
@@ -1018,9 +1052,9 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       _Remote.fetch => GhIcons.download,
     };
     final (background, foreground) = switch (phase) {
-      _Phase.running => (theme.accent, theme.overlay),
-      _Phase.done => (theme.mint, theme.overlay),
-      _Phase.error => (theme.danger, theme.overlay),
+      _Phase.running => (theme.accent, theme.onAccent),
+      _Phase.done => (theme.mint, ghOnColor(theme.mint)),
+      _Phase.error => (theme.danger, theme.onDanger),
       null => (theme.overlay, theme.muted),
     };
     return Expanded(
@@ -1095,7 +1129,11 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                         ),
                         child: Text(
                           pending > 99 ? '99+' : '$pending',
-                          style: theme.text(size: GhTextSize.x4s, weight: GhWeight.bold, color: theme.overlay),
+                          style: theme.text(
+                            size: GhTextSize.x4s,
+                            weight: GhWeight.bold,
+                            color: ghOnColor(key == _Remote.push ? theme.mint : theme.danger),
+                          ),
                         ),
                       ),
                     ),
@@ -1262,12 +1300,12 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     final current = _switchingBranch ?? _currentBranchInfo?.name ?? widget.gitStatus?.branch ?? '…';
     final ahead = _aheadBehind?.ahead.toInt() ?? 0;
     final behind = _aheadBehind?.behind.toInt() ?? 0;
-    Widget chip(String text, Color color) => Container(
+    Widget chip(String text, Color color, Color textColor) => Container(
       padding: EdgeInsets.symmetric(horizontal: theme.space(1), vertical: theme.space(0.5)),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(theme.radiusMd)),
       child: Text(
         text,
-        style: theme.text(size: GhTextSize.x4s, weight: GhWeight.semibold, mono: true, color: color),
+        style: theme.text(size: GhTextSize.x4s, weight: GhWeight.semibold, mono: true, color: textColor),
       ),
     );
     return OverlayPortal.overlayChildLayoutBuilder(
@@ -1302,8 +1340,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                     style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.ink),
                   ),
                 ),
-                if (behind > 0) chip('↓$behind', theme.danger),
-                if (ahead > 0) chip('↑$ahead', theme.mint),
+                if (behind > 0) chip('↓$behind', theme.danger, theme.dangerText),
+                if (ahead > 0) chip('↑$ahead', theme.mint, theme.mintText),
                 AnimatedRotation(
                   turns: open ? 0.5 : 0,
                   duration: GhDurations.iconTransform,
@@ -1534,9 +1572,9 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     final raw = f.status.length > (staged ? 0 : 1) ? f.status[staged ? 0 : 1] : ' ';
     final ch = raw == '?' ? 'U' : raw;
     final color = switch (ch) {
-      'A' => theme.mint,
-      'D' => theme.danger,
-      'M' => theme.amber,
+      'A' => theme.mintText,
+      'D' => theme.dangerText,
+      'M' => theme.amberText,
       _ => theme.muted.withValues(alpha: 0.5),
     };
     return _HoverRow(
@@ -1600,13 +1638,14 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
 
   Widget _groupHeader(GhTheme theme, String label, int count) {
     final style = theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, color: theme.mutedText(0.7));
+    final countStyle = theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, mono: true, color: theme.mutedText(0.7));
     return Padding(
       padding: EdgeInsets.fromLTRB(theme.space(2.5), theme.space(1.5), theme.space(2.5), theme.space(0.5)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: style),
-          Text('$count', style: style.copyWith(fontFamily: GhFonts.mono)),
+          Text('$count', style: countStyle),
         ],
       ),
     );
@@ -1620,6 +1659,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     final Widget body;
     if (_changesLoading) {
       body = _hint(theme, ghTr('checking_changes'));
+    } else if (_changesError && _files.isEmpty) {
+      body = GhStatePanel.error(title: ghTr('app_error_title'), compact: true, onRetry: _retryChanges);
     } else if (_files.isEmpty) {
       body = _hint(theme, _g('working_tree_clean'));
     } else if (_query.text.trim().isNotEmpty && staged.isEmpty && unstaged.isEmpty) {
@@ -1818,7 +1859,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: theme.space(1)),
                           child: Text(
-                            r.name.toUpperCase(),
+                            r.name,
                             style: theme.text(
                               size: GhTextSize.x4s,
                               weight: GhWeight.semibold,
@@ -2088,6 +2129,7 @@ class _BranchRow extends StatefulWidget {
 
 class _BranchRowState extends State<_BranchRow> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
@@ -2096,54 +2138,61 @@ class _BranchRowState extends State<_BranchRow> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: Row(
-        children: [
-          Expanded(
-            child: GhPressable(
-              onPressed: widget.enabled ? widget.onSwitch : null,
-              disabledOpacity: 0.4,
-              disabledCursor: SystemMouseCursors.forbidden,
-              borderRadius: BorderRadius.circular(theme.radiusItem),
-              builder: (context, states) => GhAnimatedBox(
-                color: current ? theme.accent.withValues(alpha: 0.1) : (states.active ? theme.raised : theme.raised.withValues(alpha: 0)),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (value) => setState(() => _focused = value),
+        child: Row(
+          children: [
+            Expanded(
+              child: GhPressable(
+                onPressed: widget.enabled ? widget.onSwitch : null,
+                disabledOpacity: 0.4,
+                disabledCursor: SystemMouseCursors.forbidden,
                 borderRadius: BorderRadius.circular(theme.radiusItem),
-                padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1.5), theme.space(1), theme.space(1.5)),
-                child: Row(
-                  spacing: theme.space(1.5),
-                  children: [
-                    GhIcon(GhIcons.gitBranch, size: theme.space(3), color: current ? theme.accent : theme.muted.withValues(alpha: 0.4)),
-                    Expanded(
-                      child: Text(
-                        widget.branch.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.text(
-                          size: GhTextSize.x2s,
-                          weight: GhWeight.medium,
-                          color: current || states.active ? theme.ink : theme.muted,
+                builder: (context, states) => GhAnimatedBox(
+                  color: current
+                      ? theme.accent.withValues(alpha: 0.1)
+                      : (states.active ? theme.raised.withValues(alpha: 0.6) : theme.raised.withValues(alpha: 0)),
+                  borderRadius: BorderRadius.circular(theme.radiusItem),
+                  padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1.5), theme.space(1), theme.space(1.5)),
+                  child: Row(
+                    spacing: theme.space(1.5),
+                    children: [
+                      GhIcon(GhIcons.gitBranch, size: theme.space(3), color: current ? theme.accent : theme.muted.withValues(alpha: 0.4)),
+                      Expanded(
+                        child: Text(
+                          widget.branch.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.text(
+                            size: GhTextSize.x2s,
+                            weight: GhWeight.medium,
+                            color: current || states.active ? theme.ink : theme.muted,
+                          ),
                         ),
                       ),
-                    ),
-                    if (widget.switching)
-                      Text(
-                        ghTr('git:switching'),
-                        style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.5)),
-                      ),
-                    if (current) GhIcon(GhIcons.check, size: theme.space(3), color: theme.accent),
-                  ],
+                      if (widget.switching)
+                        Text(
+                          ghTr('git:switching'),
+                          style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.5)),
+                        ),
+                      if (current) GhIcon(GhIcons.check, size: theme.space(3), color: theme.accent),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          if (widget.trailing.isNotEmpty)
-            Padding(
-              padding: EdgeInsetsDirectional.only(end: theme.space(1)),
-              child: Opacity(
-                opacity: !widget.revealTrailing || _hovered ? 1 : 0,
-                child: Row(mainAxisSize: MainAxisSize.min, children: widget.trailing),
+            if (widget.trailing.isNotEmpty)
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: theme.space(1)),
+                child: Opacity(
+                  opacity: !widget.revealTrailing || _hovered || _focused ? 1 : 0,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: widget.trailing),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
