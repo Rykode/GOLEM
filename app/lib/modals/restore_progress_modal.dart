@@ -135,7 +135,7 @@ class _RestoreProgressModalState extends State<RestoreProgressModal> {
       icon: icon,
       title: _phase == RestorePhase.done ? _ts('restore_modal_done_title') : _ts('restore_modal_title'),
       maxWidth: GhModalWidth.md,
-      onClose: widget.onClose,
+      onClose: _phase == RestorePhase.fetching || _phase == RestorePhase.applying ? null : widget.onClose,
       showClose: _phase == RestorePhase.preview || _phase == RestorePhase.error,
       footer: footer,
       child: Padding(padding: EdgeInsets.fromLTRB(theme.space(6), 0, theme.space(6), theme.space(6)), child: _body(theme)),
