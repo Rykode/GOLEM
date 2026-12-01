@@ -25,6 +25,7 @@ pub mod export_templates;
 pub mod git;
 pub mod git_auth;
 pub mod git_helpers;
+pub mod git_ops;
 pub mod godot_versions;
 pub mod godotenv;
 pub mod http;

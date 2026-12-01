@@ -17,16 +17,93 @@ String? gitBusyArg(String? busy, String prefix) => busy != null && busy.startsWi
 
 /// Runs a controller operation and toasts [success] or the git error. Returns whether it succeeded;
 /// a call refused because another operation is running is dropped silently.
-Future<bool> gitAct(Future<void> Function() action, [String? success]) async {
+/// [errorAction] may offer a button on the error toast (a failed discard offers Restore).
+Future<bool> gitAct(Future<void> Function() action, [String? success, GhToastAction? Function(Object error)? errorAction]) async {
   try {
     await action();
   } catch (e) {
-    if (!isBusyError(e)) ghToasts.pushToast(GhToastType.error, '$e');
+    if (!isBusyError(e)) {
+      final button = errorAction?.call(e);
+      ghToasts.pushToast(GhToastType.error, '$e', ttlMs: button == null ? GhToastStore.defaultTtlMs : gitRestoreToastMs, action: button);
+    }
     return false;
   }
   if (success != null) ghToasts.pushToast(GhToastType.success, success);
   return true;
 }
+
+/// Like [gitAct], but for an action the user asked for explicitly and cannot repeat (a Restore button on a toast that
+/// has already closed). While another operation holds the controller it waits and tries again every [poll], up to
+/// [wait]. Returns whether it ran and succeeded; false when it gave up waiting, in which case [onGaveUp] runs.
+Future<bool> gitActWhenFree(
+  Future<void> Function() action, {
+  String? success,
+  Duration poll = const Duration(milliseconds: 200),
+  Duration wait = const Duration(seconds: 60),
+  void Function()? onGaveUp,
+}) async {
+  final deadline = DateTime.now().add(wait);
+  while (true) {
+    try {
+      await action();
+    } catch (e) {
+      if (isBusyError(e)) {
+        if (DateTime.now().isAfter(deadline)) {
+          onGaveUp?.call();
+          return false;
+        }
+        await Future<void>.delayed(poll);
+        continue;
+      }
+      ghToasts.pushToast(GhToastType.error, '$e');
+      return false;
+    }
+    if (success != null) ghToasts.pushToast(GhToastType.success, success);
+    return true;
+  }
+}
+
+/// How long the Restore toast stays after a discard.
+const gitRestoreToastMs = 10000;
+
+/// Runs a discard that returns the snapshot it saved. With a snapshot, the success toast stays 10 seconds and has a
+/// Restore button that calls [restore]. Returns whether the discard succeeded.
+Future<bool> gitDiscardAct(Future<String?> Function() discard, Future<void> Function(String id) restore, String success) async {
+  GhToastAction restoreAction(String id) => GhToastAction(label: gitTr('restore'), onClick: () => _restoreFromToast(id, restore));
+  String? snapshot;
+  final ok = await gitAct(() async => snapshot = await discard(), null, (e) {
+    final id = snapshotIdInError('$e');
+    return id == null ? null : restoreAction(id);
+  });
+  if (!ok) return false;
+  final id = snapshot;
+  if (id == null) {
+    ghToasts.pushToast(GhToastType.success, success);
+  } else {
+    ghToasts.pushToast(GhToastType.success, success, ttlMs: gitRestoreToastMs, action: restoreAction(id));
+  }
+  return true;
+}
+
+/// How long a Restore pressed on the toast waits for the controller to free up. Tests shorten it.
+Duration gitRestoreWait = const Duration(seconds: 60);
+
+/// The toast closes when its button is pressed, so a Restore that finds the controller busy waits for it instead of
+/// doing nothing. If the wait runs out the toast comes back with the same button.
+Future<void> _restoreFromToast(String id, Future<void> Function(String id) restore) {
+  late GhToastAction again;
+  again = GhToastAction(label: gitTr('restore'), onClick: () => _restoreFromToast(id, restore));
+  return gitActWhenFree(
+    () => restore(id),
+    success: gitTr('restored_ok'),
+    wait: gitRestoreWait,
+    onGaveUp: () => ghToasts.pushToast(GhToastType.error, gitTr('restore_busy'), ttlMs: gitRestoreToastMs, action: again),
+  );
+}
+
+/// The id of the snapshot a failed discard saved first. Rust ends such an error with
+/// `(your changes are saved as snapshot <id> and can be restored)`; this reads it back (null for any other error).
+String? snapshotIdInError(String message) => RegExp(r'saved as snapshot (\d+(?:-\d+)?) and can be restored').firstMatch(message)?.group(1);
 
 /// A small icon button for row actions; [hover] tints the glyph on hover or keyboard focus.
 class GitIconAction extends StatelessWidget {

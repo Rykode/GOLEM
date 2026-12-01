@@ -16,13 +16,16 @@ import 'git_controller.dart';
 
 /// The commit composer pinned under the Changes list: the primary remote, the message and the Commit button.
 class GitCommitBar extends StatefulWidget {
-  const GitCommitBar({super.key, required this.controller, required this.message, required this.onCommit});
+  const GitCommitBar({super.key, required this.controller, required this.message, required this.onCommit, this.onEditIdentity});
 
   final GitRepoController controller;
   final TextEditingController message;
 
   /// Commits [message], or offers a pull request on a protected branch.
   final VoidCallback onCommit;
+
+  /// Opens the identity form (the author line in the bar is its entry point).
+  final VoidCallback? onEditIdentity;
 
   @override
   State<GitCommitBar> createState() => _GitCommitBarState();
@@ -101,6 +104,7 @@ class _GitCommitBarState extends State<GitCommitBar> {
               alignment: AlignmentDirectional.centerStart,
               child: GitRemoteLink(remote: remote),
             ),
+          if (git.identity != null) _AuthorLine(identity: git.identity!, missing: git.identityMissing, onTap: widget.onEditIdentity),
           GhTextInput(
             key: const ValueKey('git-commit-message'),
             controller: widget.message,
@@ -138,6 +142,49 @@ class _GitCommitBarState extends State<GitCommitBar> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Who the next commit is by, or a prompt to say so. Tapping it opens the identity form.
+class _AuthorLine extends StatelessWidget {
+  const _AuthorLine({required this.identity, required this.missing, required this.onTap});
+
+  final GitIdentity identity;
+  final bool missing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final label = missing ? gitTr('identity_set_prompt') : gitTr('commit_as', args: {'name': identity.name});
+    return GhTooltip(
+      message: missing ? label : '${identity.name} <${identity.email}>',
+      child: GhPressable(
+        key: const ValueKey('git-author-line'),
+        onPressed: onTap,
+        semanticLabel: gitTr('identity_edit'),
+        borderRadius: BorderRadius.circular(theme.radiusItem),
+        builder: (context, states) => GhAnimatedBox(
+          color: states.highlighted ? theme.base.withValues(alpha: 0.6) : theme.base.withValues(alpha: 0),
+          borderRadius: BorderRadius.circular(theme.radiusItem),
+          padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(1)),
+          child: Row(
+            spacing: theme.space(1.5),
+            children: [
+              GhIcon(GhIcons.user, size: theme.space(3), color: missing ? theme.amberText : theme.mutedText(0.6)),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.text(size: GhTextSize.x2s, color: missing ? theme.amberText : theme.mutedText(0.8)),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

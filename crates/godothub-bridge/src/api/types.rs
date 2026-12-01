@@ -60,6 +60,16 @@ pub use godothub_core::git::GitRemoteInfo;
 pub use godothub_core::git::GitStashEntry;
 pub use godothub_core::git::GitStatus;
 pub use godothub_core::git::GitWorktree;
+pub use godothub_core::git_ops::ReflogAction;
+pub use godothub_core::git_ops::ReflogEntry;
+pub use godothub_core::git_ops::UndoResult;
+pub use godothub_core::git_ops::SafeDiscardResult;
+pub use godothub_core::git_ops::DiscardSnapshot;
+pub use godothub_core::git_ops::MergeResult;
+pub use godothub_core::git_ops::MergeState;
+pub use godothub_core::git_ops::MergeStrategy;
+pub use godothub_core::git_ops::RemoteDetail;
+pub use godothub_core::git_ops::TagInfo;
 pub use godothub_core::models::GodotRelease;
 pub use godothub_core::models::GodotReleaseAsset;
 pub use godothub_core::project_health::HealthAction;
@@ -257,6 +267,19 @@ pub struct _AppSettings {
     pub use_mise: bool,
     pub onyx_enabled: bool,
     pub disabled_features: Vec<String>,
+    pub git_undo: bool,
+    pub git_safe_discard: bool,
+    pub git_split_suggestions: bool,
+    pub git_pr_status: bool,
+    pub git_hygiene_checks: bool,
+    pub git_asset_preview: bool,
+    pub git_version_snapshot: bool,
+    pub git_playtime_links: bool,
+    pub git_worktree_branches: bool,
+    pub git_precommit_check: bool,
+    pub git_scene_diff: bool,
+    pub git_scene_merge: bool,
+    pub git_precommit_command: String,
 }
 
 #[frb(mirror(AssetDownloadError))]
@@ -687,6 +710,87 @@ pub struct _GitWorktree {
     pub head: String,
     pub has_uncommitted: bool,
     pub is_main: bool,
+}
+
+#[frb(mirror(ReflogAction))]
+pub enum _ReflogAction {
+    Commit,
+    Amend,
+    Merge,
+    Pull,
+    Reset,
+    Checkout,
+    Rebase,
+    CherryPick,
+    Revert,
+    Other,
+}
+
+#[frb(mirror(ReflogEntry))]
+pub struct _ReflogEntry {
+    pub id: String,
+    pub hash: String,
+    pub action: ReflogAction,
+    pub message: String,
+    pub timestamp: i64,
+    pub reversible: bool,
+}
+
+#[frb(mirror(UndoResult))]
+pub struct _UndoResult {
+    pub hash: String,
+    pub action: ReflogAction,
+}
+
+#[frb(mirror(SafeDiscardResult))]
+pub struct _SafeDiscardResult {
+    pub snapshot_id: String,
+    pub discarded: Vec<String>,
+}
+
+#[frb(mirror(DiscardSnapshot))]
+pub struct _DiscardSnapshot {
+    pub id: String,
+    pub label: String,
+    pub timestamp: i64,
+    pub file_count: u32,
+}
+
+#[frb(mirror(MergeStrategy))]
+pub enum _MergeStrategy {
+    Ff,
+    NoFf,
+    Squash,
+}
+
+#[frb(mirror(MergeState))]
+pub enum _MergeState {
+    Clean,
+    Conflicts,
+    UpToDate,
+    Stopped,
+}
+
+#[frb(mirror(MergeResult))]
+pub struct _MergeResult {
+    pub state: MergeState,
+    pub conflicts: Vec<String>,
+}
+
+#[frb(mirror(TagInfo))]
+pub struct _TagInfo {
+    pub name: String,
+    pub target: String,
+    pub annotated: bool,
+    pub message: String,
+    pub timestamp: i64,
+}
+
+#[frb(mirror(RemoteDetail))]
+pub struct _RemoteDetail {
+    pub name: String,
+    pub url: String,
+    pub push_url: String,
 }
 
 #[frb(mirror(GodotRelease))]
@@ -1270,4 +1374,60 @@ pub struct _TemplateUpdate {
     pub asset_id: String,
     pub installed_version: String,
     pub latest_version: String,
+}
+
+pub use godothub_core::git_ops::GitIdentity;
+pub use godothub_core::git_ops::IdentityScope;
+pub use godothub_core::git_ops::IgnoreResult;
+pub use godothub_core::git_ops::IgnoreScope;
+pub use godothub_core::git_ops::OperationState;
+pub use godothub_core::git_ops::ResetMode;
+pub use godothub_core::git_ops::ResetResult;
+
+#[frb(mirror(ResetMode))]
+pub enum _ResetMode {
+    Soft,
+    Mixed,
+    Hard,
+}
+
+#[frb(mirror(ResetResult))]
+pub struct _ResetResult {
+    pub hash: String,
+    pub snapshot_id: String,
+}
+
+#[frb(mirror(OperationState))]
+pub enum _OperationState {
+    Idle,
+    Merging,
+    Rebasing,
+    CherryPicking,
+    Reverting,
+}
+
+#[frb(mirror(IgnoreScope))]
+pub enum _IgnoreScope {
+    Repo,
+    Global,
+}
+
+#[frb(mirror(IgnoreResult))]
+pub struct _IgnoreResult {
+    pub added: bool,
+    pub pattern: String,
+    pub file: String,
+}
+
+#[frb(mirror(IdentityScope))]
+pub enum _IdentityScope {
+    Effective,
+    Repo,
+    Global,
+}
+
+#[frb(mirror(GitIdentity))]
+pub struct _GitIdentity {
+    pub name: String,
+    pub email: String,
 }

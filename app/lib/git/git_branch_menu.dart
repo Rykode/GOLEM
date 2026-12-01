@@ -7,9 +7,12 @@ import '../ui/controls/text_input.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
 import '../ui/feedback/toast.dart';
+import '../ui/overlays/context_menu.dart';
+import '../ui/overlays/menu.dart';
 import '../ui/shell/smooth_scroll.dart';
 import 'git_actions.dart';
 import 'git_controller.dart';
+import 'git_merge_dialog.dart';
 
 class GitBranchMenuButton extends StatefulWidget {
   const GitBranchMenuButton({super.key, required this.controller});
@@ -328,6 +331,15 @@ class _GitBranchRowState extends State<GitBranchRow> {
     await gitAct(() => _git.deleteBranch(widget.branch.name), gitTr('branch_deleted'));
   }
 
+  bool get _canMerge =>
+      !widget.branch.isCurrent && !GitRepoController.isDetachedLabel(widget.branch.name) && !_git.merging && !_git.detached;
+
+  Future<void> _merge() async {
+    if (_git.busy != null || !_canMerge) return;
+    widget.onBeforeSwitch?.call();
+    await gitMergeInto(context, _git, widget.branch.name);
+  }
+
   Future<void> _publish() async {
     if (_git.busy != null) return;
     await gitAct(() => _git.publishBranch(widget.branch.name), gitTr('branch_published'));
@@ -374,7 +386,16 @@ class _GitBranchRowState extends State<GitBranchRow> {
     final switching = gitBusyArg(_git.busy, 'switch:') == name;
     final publishing = gitBusyArg(_git.busy, 'publish:') == name;
     final deleting = gitBusyArg(_git.busy, 'delete:') == name;
+    final merging = gitBusyArg(_git.busy, 'merge:') == name;
     final trailing = <Widget>[
+      if (_canMerge)
+        GitIconAction(
+          tooltip: gitTr('merge_into_current'),
+          icon: GhIcons.node,
+          hover: theme.accent,
+          spin: merging,
+          onPressed: idle ? _merge : null,
+        ),
       if (!branch.hasUpstream && !GitRepoController.isDetachedLabel(name) && _git.remotes.isNotEmpty)
         GitIconAction(
           tooltip: gitTr('publish_branch'),
@@ -393,35 +414,42 @@ class _GitBranchRowState extends State<GitBranchRow> {
         ),
     ];
     final reveal = !current && branch.hasUpstream;
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onFocusChange: (value) => setState(() => _focused = value),
-        child: Row(
-          children: [
-            Expanded(
-              child: current
-                  ? content(theme, name, true, switching)
-                  : GhPressable(
-                      onPressed: idle ? _switch : null,
-                      disabledOpacity: 0.4,
-                      disabledCursor: SystemMouseCursors.forbidden,
-                      borderRadius: BorderRadius.circular(theme.radiusItem),
-                      builder: (context, states) => content(theme, name, states.highlighted, switching),
-                    ),
-            ),
-            if (trailing.isNotEmpty)
-              Padding(
-                padding: EdgeInsetsDirectional.only(end: theme.space(1)),
-                child: Opacity(
-                  opacity: !reveal || _hovered || _focused ? 1 : 0,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: trailing),
-                ),
+    return GhContextMenuArea(
+      enabled: _canMerge,
+      compact: true,
+      items: () => [
+        GhMenuItem(id: 'merge', label: gitTr('merge_into_current'), icon: GhIcons.node, disabled: _git.busy != null, onSelected: _merge),
+      ],
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (value) => setState(() => _focused = value),
+          child: Row(
+            children: [
+              Expanded(
+                child: current
+                    ? content(theme, name, true, switching)
+                    : GhPressable(
+                        onPressed: idle ? _switch : null,
+                        disabledOpacity: 0.4,
+                        disabledCursor: SystemMouseCursors.forbidden,
+                        borderRadius: BorderRadius.circular(theme.radiusItem),
+                        builder: (context, states) => content(theme, name, states.highlighted, switching),
+                      ),
               ),
-          ],
+              if (trailing.isNotEmpty)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: theme.space(1)),
+                  child: Opacity(
+                    opacity: !reveal || _hovered || _focused ? 1 : 0,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: trailing),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -34,6 +34,7 @@ abstract final class Api {
     if (window == null) throw StateError('Relaunching needs the app window');
     await window.relaunch();
   }
+
   static const getProjectExportPresets = ExportsApi.presets;
   static const startProjectExport = ExportsApi.start;
   static const getProjectExport = ExportsApi.get;

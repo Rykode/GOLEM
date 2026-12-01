@@ -7,10 +7,13 @@ import '../ui/controls/text_input.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/tooltip.dart';
 import '../ui/feedback/confirm_dialog.dart';
+import '../ui/overlays/context_menu.dart';
+import '../ui/overlays/menu.dart';
 import '../ui/reusables/state_panel.dart';
 import '../ui/shell/smooth_scroll.dart';
 import 'git_actions.dart';
 import 'git_controller.dart';
+import 'git_ignore_dialog.dart';
 
 typedef _Item = ({GitChangedFile? file, bool staged, int count});
 
@@ -210,15 +213,18 @@ class GitChangeRow extends StatelessWidget {
   final bool selected;
 
   Future<void> _discard(BuildContext context) async {
-    final ok = await showGhConfirmDialog(
-      context,
-      title: gitTr('discard_dialog_title'),
-      description: file.path,
-      confirmLabel: gitTr('discard_file'),
-      variant: GhConfirmVariant.danger,
-    );
-    if (!ok) return;
-    await gitAct(() => controller.discardFile(file.path), gitTr('discarded_ok'));
+    // With Safe discard on, the Restore toast is the safety net, so there is no confirm step.
+    if (!controller.safeDiscardEnabled) {
+      final ok = await showGhConfirmDialog(
+        context,
+        title: gitTr('discard_dialog_title'),
+        description: file.path,
+        confirmLabel: gitTr('discard_file'),
+        variant: GhConfirmVariant.danger,
+      );
+      if (!ok) return;
+    }
+    await gitDiscardAct(() => controller.discardFile(file.path), controller.restoreSnapshot, gitTr('discarded_ok'));
   }
 
   @override
@@ -233,6 +239,24 @@ class GitChangeRow extends StatelessWidget {
       'M' => theme.amberText,
       _ => theme.mutedText(0.6),
     };
+    // Ignoring only does something for a file git does not track yet.
+    return GhContextMenuArea(
+      enabled: file.status == '??',
+      compact: true,
+      items: () => [
+        GhMenuItem(
+          id: 'ignore',
+          label: gitTr('ignore_menu'),
+          icon: GhIcons.eyeSlash,
+          disabled: controller.busy != null,
+          onSelected: () => gitIgnorePath(context, controller, file.path),
+        ),
+      ],
+      child: _row(context, theme, idle, ch, color),
+    );
+  }
+
+  Widget _row(BuildContext context, GhTheme theme, bool idle, String ch, Color color) {
     return GitHoverRow(
       onPressed: () => onOpenDiff(file),
       selected: selected,

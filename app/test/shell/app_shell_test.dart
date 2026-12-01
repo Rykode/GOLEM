@@ -605,6 +605,17 @@ void main() {
       expect(gitSidebar('Space Game'), findsNothing);
     });
 
+    testWidgets('opening a settings category closes the git sidebar', (tester) async {
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      AppSignals.emit(showGitSidebarSignal, GitSidebarTarget(project: testProject('p1', 'Space Game')));
+      await settle(tester);
+      expect(gitSidebar('Space Game'), findsOneWidget);
+      AppSignals.emit(openSettingsCategorySignal, 'git');
+      await settle(tester);
+      expect(gitSidebar('Space Game'), findsNothing);
+    });
+
     testWidgets('a corrupt project registry offers to restore the backup', (tester) async {
       fakeBackend(health: LoadStatus.corrupt);
       await pumpShell(tester, shellSettings());

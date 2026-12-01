@@ -7,6 +7,7 @@ use crate::host::app;
 
 pub async fn clone_repo(url: String, dest: String) -> Result<String, CoreError> {
     let app = app()?;
+    godothub_core::git_auth::ensure_gitlab_fresh(&app).await;
     godothub_core::git::clone_repo(app, url, dest).await.map_err(CoreError::from)
 }
 
@@ -24,14 +25,17 @@ pub async fn open_terminal(path: String) -> Result<(), CoreError> {
 }
 
 pub async fn git_pull(path: String) -> Result<String, CoreError> {
+    godothub_core::git_auth::ensure_gitlab_fresh(&app()?).await;
     godothub_core::git::git_pull(path).await.map_err(CoreError::from)
 }
 
 pub async fn git_fetch(path: String) -> Result<String, CoreError> {
+    godothub_core::git_auth::ensure_gitlab_fresh(&app()?).await;
     godothub_core::git::git_fetch(path).await.map_err(CoreError::from)
 }
 
 pub async fn git_push(path: String, force: Option<bool>) -> Result<String, CoreError> {
+    godothub_core::git_auth::ensure_gitlab_fresh(&app()?).await;
     godothub_core::git::git_push(path, force).await.map_err(CoreError::from)
 }
 
@@ -56,6 +60,7 @@ pub async fn git_list_branches(path: String) -> Result<Vec<GitBranchInfo>, CoreE
 }
 
 pub async fn git_branch_publish(path: String, name: String) -> Result<(), CoreError> {
+    godothub_core::git_auth::ensure_gitlab_fresh(&app()?).await;
     godothub_core::git::git_branch_publish(path, name).await.map_err(CoreError::from)
 }
 
@@ -177,4 +182,110 @@ pub async fn git_worktree_add(path: String, worktree_path: String, branch: Optio
 
 pub async fn git_worktree_remove(path: String, worktree_path: String, force: Option<bool>) -> Result<(), CoreError> {
     godothub_core::git::git_worktree_remove(path, worktree_path, force).await.map_err(CoreError::from)
+}
+
+pub async fn git_reflog(path: String, limit: u32) -> Result<Vec<ReflogEntry>, CoreError> {
+    godothub_core::git_ops::git_reflog(path, limit).await.map_err(CoreError::from)
+}
+
+pub async fn git_undo(path: String, entry_id: String, expected_hash: String) -> Result<UndoResult, CoreError> {
+    godothub_core::git_ops::git_undo(path, entry_id, expected_hash).await.map_err(CoreError::from)
+}
+
+pub async fn git_discard_safe(path: String, files: Vec<String>) -> Result<SafeDiscardResult, CoreError> {
+    godothub_core::git_ops::git_discard_safe(path, files).await.map_err(CoreError::from)
+}
+
+pub async fn git_restore_snapshot(path: String, id: String) -> Result<Vec<String>, CoreError> {
+    godothub_core::git_ops::git_restore_snapshot(path, id).await.map_err(CoreError::from)
+}
+
+pub async fn git_discard_snapshots(path: String) -> Result<Vec<DiscardSnapshot>, CoreError> {
+    godothub_core::git_ops::git_discard_snapshots(path).await.map_err(CoreError::from)
+}
+
+pub async fn git_merge(path: String, branch: String, strategy: MergeStrategy) -> Result<MergeResult, CoreError> {
+    godothub_core::git_ops::git_merge(path, branch, strategy).await.map_err(CoreError::from)
+}
+
+pub async fn git_list_tags(path: String) -> Result<Vec<TagInfo>, CoreError> {
+    godothub_core::git_ops::git_list_tags(path).await.map_err(CoreError::from)
+}
+
+pub async fn git_create_tag(path: String, name: String, target: String, message: Option<String>) -> Result<(), CoreError> {
+    godothub_core::git_ops::git_create_tag(path, name, target, message).await.map_err(CoreError::from)
+}
+
+pub async fn git_delete_tag(path: String, name: String) -> Result<(), CoreError> {
+    godothub_core::git_ops::git_delete_tag(path, name).await.map_err(CoreError::from)
+}
+
+pub async fn git_push_tag(path: String, remote: String, name: String) -> Result<(), CoreError> {
+    godothub_core::git_auth::ensure_gitlab_fresh(&app()?).await;
+    godothub_core::git_ops::git_push_tag(path, remote, name).await.map_err(CoreError::from)
+}
+
+pub async fn git_delete_remote_tag(path: String, remote: String, name: String) -> Result<(), CoreError> {
+    godothub_core::git_auth::ensure_gitlab_fresh(&app()?).await;
+    godothub_core::git_ops::git_delete_remote_tag(path, remote, name).await.map_err(CoreError::from)
+}
+
+pub async fn git_remote_details(path: String) -> Result<Vec<RemoteDetail>, CoreError> {
+    godothub_core::git_ops::git_remote_details(path).await.map_err(CoreError::from)
+}
+
+pub async fn git_remote_add(path: String, name: String, url: String) -> Result<(), CoreError> {
+    godothub_core::git_ops::git_remote_add(path, name, url).await.map_err(CoreError::from)
+}
+
+pub async fn git_remote_remove(path: String, name: String) -> Result<(), CoreError> {
+    godothub_core::git_ops::git_remote_remove(path, name).await.map_err(CoreError::from)
+}
+
+pub async fn git_remote_rename(path: String, old: String, new: String) -> Result<(), CoreError> {
+    godothub_core::git_ops::git_remote_rename(path, old, new).await.map_err(CoreError::from)
+}
+
+pub async fn git_remote_set_url(path: String, name: String, url: String) -> Result<(), CoreError> {
+    godothub_core::git_ops::git_remote_set_url(path, name, url).await.map_err(CoreError::from)
+}
+
+pub async fn git_reset(path: String, target: String, mode: ResetMode) -> Result<ResetResult, CoreError> {
+    godothub_core::git_ops::git_reset(path, target, mode).await.map_err(CoreError::from)
+}
+
+pub async fn git_reset_target_is_ancestor(path: String, target: String) -> Result<bool, CoreError> {
+    godothub_core::git_ops::git_reset_target_is_ancestor(path, target).await.map_err(CoreError::from)
+}
+
+pub async fn git_revert(path: String, hash: String) -> Result<MergeResult, CoreError> {
+    godothub_core::git_ops::git_revert(path, hash).await.map_err(CoreError::from)
+}
+
+pub async fn git_cherry_pick(path: String, hashes: Vec<String>) -> Result<MergeResult, CoreError> {
+    godothub_core::git_ops::git_cherry_pick(path, hashes).await.map_err(CoreError::from)
+}
+
+pub async fn git_operation_state(path: String) -> Result<OperationState, CoreError> {
+    godothub_core::git_ops::git_operation_state(path).await.map_err(CoreError::from)
+}
+
+pub async fn git_operation_continue(path: String) -> Result<MergeResult, CoreError> {
+    godothub_core::git_ops::git_operation_continue(path).await.map_err(CoreError::from)
+}
+
+pub async fn git_operation_abort(path: String) -> Result<(), CoreError> {
+    godothub_core::git_ops::git_operation_abort(path).await.map_err(CoreError::from)
+}
+
+pub async fn git_ignore_add(path: String, pattern: String, scope: IgnoreScope) -> Result<IgnoreResult, CoreError> {
+    godothub_core::git_ops::git_ignore_add(path, pattern, scope).await.map_err(CoreError::from)
+}
+
+pub async fn git_identity_get(path: String, scope: IdentityScope) -> Result<GitIdentity, CoreError> {
+    godothub_core::git_ops::git_identity_get(path, scope).await.map_err(CoreError::from)
+}
+
+pub async fn git_identity_set(path: String, scope: IdentityScope, name: String, email: String) -> Result<(), CoreError> {
+    godothub_core::git_ops::git_identity_set(path, scope, name, email).await.map_err(CoreError::from)
 }

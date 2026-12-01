@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api.dart';
 import '../api/git.dart';
 import '../design/design.dart';
+import '../logic/git_features.dart';
 import '../logic/settings_copy.dart';
 import '../shell/git_sidebar_overlay.dart' show GitSidebarLayout;
 import '../modals/commit_details_modal.dart';
@@ -26,15 +27,18 @@ import '../ui/reusables/card_kit.dart';
 import 'git_accounts_modal.dart';
 import 'git_actions.dart';
 import 'git_branch_menu.dart';
+import 'git_remotes_modal.dart';
 import 'git_branches_tab.dart';
 import 'git_changes_tab.dart';
 import 'git_commit_bar.dart';
+import 'git_identity_modal.dart';
 import 'git_controller.dart';
 import 'git_diff_pane.dart';
 import 'git_header.dart';
 import 'git_history_tab.dart';
 import 'git_merge_banner.dart';
 import 'git_sync.dart';
+import 'git_undo.dart';
 import '../ui/shell/smooth_scroll.dart';
 
 export 'git_controller.dart' show gitAutoFetchInterval, isStagedChange, isUnstagedChange;
@@ -73,6 +77,11 @@ class GitSidebar extends ConsumerStatefulWidget {
   /// The open tab, kept for the rest of the app run.
   static GitTab lastTab = GitTab.changes;
 
+  /// Whether [feature] is switched on in Settings → Git. Watches the setting, so a UI that calls this from `build`
+  /// disappears when the switch is turned off. Falls back to the defaults while settings load.
+  static bool featureOn(WidgetRef ref, GitFeature feature) =>
+      ref.watch(settingsProvider.select((s) => gitFeatureOn(s.value ?? defaultSettings, feature)));
+
   @override
   ConsumerState<GitSidebar> createState() => _GitSidebarState();
 }
@@ -90,6 +99,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   ({Offset position, bool visible, int key})? _menu;
   int _menuKey = 0;
   String? _diffPath;
+  bool _undoOn = false;
+  bool _safeOn = false;
 
   String get _path => widget.project.path;
 
@@ -121,6 +132,10 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     _message.addListener(_saveDraft);
     _git.addListener(_dropGoneSelection);
     _git.setAutoFetch(ref.read(settingsProvider).value?.gitAutoFetch ?? false);
+    _undoOn = gitFeatureOn(ref.read(settingsProvider).value ?? defaultSettings, GitFeature.undo);
+    _git.setUndoEnabled(_undoOn);
+    _safeOn = gitFeatureOn(ref.read(settingsProvider).value ?? defaultSettings, GitFeature.safeDiscard);
+    _git.setSafeDiscardEnabled(_safeOn);
     _git.start();
   }
 
@@ -198,9 +213,27 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
 
   Future<void> _fileAction(Future<void> Function() action, String success) => _act(action, gitTr(success));
 
-  Future<void> _discardAll() => _act(_git.discardAll, gitTr('discard_all_ok'));
+  Future<void> _discardAll() => gitDiscardAct(_git.discardAll, _git.restoreSnapshot, gitTr('discard_all_ok'));
 
   Future<void> _undo(Future<void> Function() action, String success) => _act(action, gitTr(success));
+
+  /// Takes back [entry]. Returns the reason it failed, or null when it worked (or another action was running).
+  Future<String?> _runUndo(ReflogEntry entry) async {
+    try {
+      await _git.undo(entry);
+    } on GitUndoStale {
+      return gitTr('undo_stale');
+    } catch (e) {
+      return isBusyError(e) ? null : '$e';
+    }
+    _ok(gitTr('undo_action_done'));
+    return null;
+  }
+
+  Future<void> _undoEntry(ReflogEntry entry) async {
+    final error = await _runUndo(entry);
+    if (error != null) _fail(error);
+  }
 
   Future<void> _syncAction(GitSyncAction action) async {
     if (_git.busy != null || action == GitSyncAction.none) return;
@@ -239,6 +272,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   Future<void> _commit({bool force = false}) async {
     final msg = _message.text.trim();
     if (msg.isEmpty || _committing) return;
+    // The identity may have been set outside the app (the core's own error message suggests `git config`).
+    if (!await gitEnsureIdentity(context, _git) || !mounted) return;
     if (_branchProtected && !force) {
       _openProtectedPrompt();
       return;
@@ -253,6 +288,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     _clearDraft(path);
     _ok(gitTr('committed_ok'));
   }
+
+  void _editIdentity() => showGitIdentityModal(context, controller: _git).ignore();
 
   Future<void> _commitToPullRequest(String branch) async {
     final msg = _message.text.trim();
@@ -356,12 +393,36 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       dividerAfter: true,
       onSelected: () => GitApi.openTerminal(_path).catchError(_fail),
     ),
+    GhMenuItem(id: 'identity', label: gitTr('identity_menu'), icon: GhIcons.user, onSelected: _editIdentity),
+    GhMenuItem(
+      id: 'remotes',
+      label: gitTr('manage_remotes'),
+      icon: GhIcons.cloud,
+      onSelected: () => showGitRemotesModal(context, controller: _git).ignore(),
+    ),
     ..._menuItems(),
+    if (_undoOn || _safeOn)
+      GhMenuItem(
+        id: 'history-of-actions',
+        label: gitTr('history_of_actions'),
+        icon: GhIcons.history,
+        onSelected: () => showGitHistorySheet(context, controller: _git, onUndo: _runUndo).ignore(),
+      ),
   ];
 
   @override
   Widget build(BuildContext context) {
     ref.listen(settingsProvider.select((value) => value.value?.gitAutoFetch ?? false), (_, enabled) => _git.setAutoFetch(enabled));
+    ref.listen(
+      settingsProvider.select((value) => gitFeatureOn(value.value ?? defaultSettings, GitFeature.undo)),
+      (_, on) => _git.setUndoEnabled(on),
+    );
+    ref.listen(
+      settingsProvider.select((value) => gitFeatureOn(value.value ?? defaultSettings, GitFeature.safeDiscard)),
+      (_, on) => _git.setSafeDiscardEnabled(on),
+    );
+    _undoOn = GitSidebar.featureOn(ref, GitFeature.undo);
+    _safeOn = GitSidebar.featureOn(ref, GitFeature.safeDiscard);
     final settings = ref.watch(settingsProvider).value;
     return AnimatedBuilder(animation: _git, builder: (context, _) => _sidebar(context, settings));
   }
@@ -440,10 +501,11 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
             selectedPath: widget.layout.expanded ? _diffFile?.path : null,
           ),
         ),
-        GitCommitBar(controller: _git, message: _message, onCommit: _commit),
+        if (_undoOn) GitUndoBar(controller: _git, onUndo: _undoEntry),
+        GitCommitBar(controller: _git, message: _message, onCommit: _commit, onEditIdentity: _editIdentity),
       ],
     ),
-    GitTab.history => GitHistoryTab(controller: _git, onOpenCommit: _openCommit),
+    GitTab.history => GitHistoryTab(controller: _git, onOpenCommit: _openCommit, historyReachable: _safeOn),
     GitTab.branches => GitBranchesTab(
       controller: _git,
       project: widget.project,

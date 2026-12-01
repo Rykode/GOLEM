@@ -144,7 +144,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     on(openSettingsCategorySignal, (detail) {
       if (detail is! String) return;
       setPendingSettingsCategory(detail);
-      _setTab('settings');
+      _setTab('settings', closeGit: true);
     });
     on(showProjectTodosSignal, (_) => _setTab('projects', closeGit: true));
     on(newProjectRequestSignal, (_) => _openCreateProject());

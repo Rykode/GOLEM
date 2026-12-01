@@ -205,3 +205,177 @@ Future<void> gitWorktreeRemove({
   worktreePath: worktreePath,
   force: force,
 );
+
+Future<List<ReflogEntry>> gitReflog({
+  required String path,
+  required int limit,
+}) => RustLib.instance.api.crateApiGitGitReflog(path: path, limit: limit);
+
+Future<UndoResult> gitUndo({
+  required String path,
+  required String entryId,
+  required String expectedHash,
+}) => RustLib.instance.api.crateApiGitGitUndo(
+  path: path,
+  entryId: entryId,
+  expectedHash: expectedHash,
+);
+
+Future<SafeDiscardResult> gitDiscardSafe({
+  required String path,
+  required List<String> files,
+}) => RustLib.instance.api.crateApiGitGitDiscardSafe(path: path, files: files);
+
+Future<List<String>> gitRestoreSnapshot({
+  required String path,
+  required String id,
+}) => RustLib.instance.api.crateApiGitGitRestoreSnapshot(path: path, id: id);
+
+Future<List<DiscardSnapshot>> gitDiscardSnapshots({required String path}) =>
+    RustLib.instance.api.crateApiGitGitDiscardSnapshots(path: path);
+
+Future<MergeResult> gitMerge({
+  required String path,
+  required String branch,
+  required MergeStrategy strategy,
+}) => RustLib.instance.api.crateApiGitGitMerge(
+  path: path,
+  branch: branch,
+  strategy: strategy,
+);
+
+Future<List<TagInfo>> gitListTags({required String path}) =>
+    RustLib.instance.api.crateApiGitGitListTags(path: path);
+
+Future<void> gitCreateTag({
+  required String path,
+  required String name,
+  required String target,
+  String? message,
+}) => RustLib.instance.api.crateApiGitGitCreateTag(
+  path: path,
+  name: name,
+  target: target,
+  message: message,
+);
+
+Future<void> gitDeleteTag({required String path, required String name}) =>
+    RustLib.instance.api.crateApiGitGitDeleteTag(path: path, name: name);
+
+Future<void> gitPushTag({
+  required String path,
+  required String remote,
+  required String name,
+}) => RustLib.instance.api.crateApiGitGitPushTag(
+  path: path,
+  remote: remote,
+  name: name,
+);
+
+Future<void> gitDeleteRemoteTag({
+  required String path,
+  required String remote,
+  required String name,
+}) => RustLib.instance.api.crateApiGitGitDeleteRemoteTag(
+  path: path,
+  remote: remote,
+  name: name,
+);
+
+Future<List<RemoteDetail>> gitRemoteDetails({required String path}) =>
+    RustLib.instance.api.crateApiGitGitRemoteDetails(path: path);
+
+Future<void> gitRemoteAdd({
+  required String path,
+  required String name,
+  required String url,
+}) => RustLib.instance.api.crateApiGitGitRemoteAdd(
+  path: path,
+  name: name,
+  url: url,
+);
+
+Future<void> gitRemoteRemove({required String path, required String name}) =>
+    RustLib.instance.api.crateApiGitGitRemoteRemove(path: path, name: name);
+
+Future<void> gitRemoteRename({
+  required String path,
+  required String old,
+  required String new_,
+}) => RustLib.instance.api.crateApiGitGitRemoteRename(
+  path: path,
+  old: old,
+  new_: new_,
+);
+
+Future<void> gitRemoteSetUrl({
+  required String path,
+  required String name,
+  required String url,
+}) => RustLib.instance.api.crateApiGitGitRemoteSetUrl(
+  path: path,
+  name: name,
+  url: url,
+);
+
+Future<ResetResult> gitReset({
+  required String path,
+  required String target,
+  required ResetMode mode,
+}) => RustLib.instance.api.crateApiGitGitReset(
+  path: path,
+  target: target,
+  mode: mode,
+);
+
+Future<bool> gitResetTargetIsAncestor({
+  required String path,
+  required String target,
+}) => RustLib.instance.api.crateApiGitGitResetTargetIsAncestor(
+  path: path,
+  target: target,
+);
+
+Future<MergeResult> gitRevert({required String path, required String hash}) =>
+    RustLib.instance.api.crateApiGitGitRevert(path: path, hash: hash);
+
+Future<MergeResult> gitCherryPick({
+  required String path,
+  required List<String> hashes,
+}) => RustLib.instance.api.crateApiGitGitCherryPick(path: path, hashes: hashes);
+
+Future<OperationState> gitOperationState({required String path}) =>
+    RustLib.instance.api.crateApiGitGitOperationState(path: path);
+
+Future<MergeResult> gitOperationContinue({required String path}) =>
+    RustLib.instance.api.crateApiGitGitOperationContinue(path: path);
+
+Future<void> gitOperationAbort({required String path}) =>
+    RustLib.instance.api.crateApiGitGitOperationAbort(path: path);
+
+Future<IgnoreResult> gitIgnoreAdd({
+  required String path,
+  required String pattern,
+  required IgnoreScope scope,
+}) => RustLib.instance.api.crateApiGitGitIgnoreAdd(
+  path: path,
+  pattern: pattern,
+  scope: scope,
+);
+
+Future<GitIdentity> gitIdentityGet({
+  required String path,
+  required IdentityScope scope,
+}) => RustLib.instance.api.crateApiGitGitIdentityGet(path: path, scope: scope);
+
+Future<void> gitIdentitySet({
+  required String path,
+  required IdentityScope scope,
+  required String name,
+  required String email,
+}) => RustLib.instance.api.crateApiGitGitIdentitySet(
+  path: path,
+  scope: scope,
+  name: name,
+  email: email,
+);

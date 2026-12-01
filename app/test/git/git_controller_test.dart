@@ -123,6 +123,63 @@ void main() {
     expect(controller.busy, isNull);
   });
 
+  test('a slow account reload that started before sign-out cannot bring back the connected state', () async {
+    final repo = FakeGitRepo(
+      remotes: const [origin],
+      auth: const GitAuthState(
+        github: GitAccountInfo(username: 'ryko'),
+        pats: [],
+      ),
+    )..install(rust);
+    final controller = controllerFor(base.demo);
+    await controller.start();
+    expect(controller.auth?.github?.username, 'ryko');
+
+    final stale = Completer<GitAuthState>();
+    var first = true;
+    rust.on('crateApiGitAuthGetGitAuthState', () {
+      if (first) {
+        first = false;
+        return stale.future;
+      }
+      return Future.value(repo.auth);
+    });
+    final reload = controller.refreshAuth();
+    repo.auth = const GitAuthState(pats: []);
+    await controller.disconnect('github');
+    expect(controller.auth?.github, isNull);
+
+    stale.complete(
+      const GitAuthState(
+        github: GitAccountInfo(username: 'ryko'),
+        pats: [],
+      ),
+    );
+    await reload;
+    expect(controller.auth?.github, isNull);
+  });
+
+  test('sign-out while an operation runs fails clearly and keeps the real account state', () async {
+    final repo = FakeGitRepo(
+      remotes: const [origin],
+      auth: const GitAuthState(
+        github: GitAccountInfo(username: 'ryko'),
+        pats: [],
+      ),
+    )..install(rust);
+    final slow = Completer<String>();
+    rust.on('crateApiGitGitPush', ({required String path, bool? force}) => slow.future);
+    final controller = controllerFor(base.demo);
+    await controller.start();
+    final push = controller.push();
+    await expectLater(controller.disconnect('github'), throwsStateError);
+    expect(repo.calls, isNot(contains('disconnect:github')));
+    expect(controller.auth?.github?.username, 'ryko');
+    slow.complete('');
+    await push;
+    expect(controller.busy, isNull);
+  });
+
   testWidgets('auto-fetch skips while an operation runs and never throws', (tester) async {
     final repo = FakeGitRepo(remotes: const [origin])..install(rust);
     final slow = Completer<String>();
@@ -195,6 +252,62 @@ void main() {
     await pumpEventQueue();
     expect(controller.path, other.path);
     expect([for (final f in controller.files) f.path], ['b.gd']);
+  });
+
+  test('switchProject forgets the half-done operation and the identity of the old project', () async {
+    FakeGitRepo(
+      merging: true,
+      conflicts: const ['a.gd'],
+      identity: const GitIdentity(name: '', email: ''),
+    ).install(rust);
+    final controller = controllerFor(base.demo);
+    await controller.start();
+    await pumpEventQueue();
+    expect(controller.merging, isTrue);
+    expect(controller.identityMissing, isTrue);
+    // The new project answers slowly, so what the controller shows in the meantime is only what was reset.
+    final slow = Completer<OperationState>();
+    rust.on('crateApiGitGitOperationState', ({required String path}) => slow.future);
+    final identity = Completer<GitIdentity>();
+    rust.on('crateApiGitGitIdentityGet', ({required String path, required IdentityScope scope}) => identity.future);
+    controller.switchProject(other, null);
+    expect(controller.operation, OperationState.idle);
+    expect(controller.merging, isFalse);
+    expect(controller.identity, isNull);
+    expect(controller.identityMissing, isFalse);
+    slow.complete(OperationState.idle);
+    identity.complete(const GitIdentity(name: 'Ryko', email: 'r@e.x'));
+    await pumpEventQueue();
+  });
+
+  test('a failed abort still reads the state again, so a stale banner clears', () async {
+    final repo = FakeGitRepo(merging: true, conflicts: const ['a.gd'])
+      ..operation = OperationState.cherryPicking
+      ..abortError = 'Nothing is in progress.'
+      ..failureClearsOperation = true
+      ..install(rust);
+    final controller = controllerFor(base.demo);
+    await controller.start();
+    expect(controller.operation, OperationState.cherryPicking);
+    await expectLater(controller.abortOperation(), throwsA('Nothing is in progress.'));
+    expect(controller.operation, OperationState.idle);
+    expect(controller.merging, isFalse);
+    expect(controller.conflicts, isEmpty);
+    expect(controller.busy, isNull);
+    expect(repo.calls, contains('operation-abort'));
+  });
+
+  test('a continue that fails leaves the operation and conflicts as they are', () async {
+    final repo = FakeGitRepo(merging: true)
+      ..operation = OperationState.cherryPicking
+      ..continueError = 'The cherry-pick could not finish: hook said no'
+      ..install(rust);
+    final controller = controllerFor(base.demo);
+    await controller.start();
+    await expectLater(controller.continueOperation(), throwsA(contains('hook said no')));
+    expect(controller.operation, OperationState.cherryPicking);
+    expect(controller.busy, isNull);
+    expect(repo.calls, contains('operation-continue'));
   });
 
   test('switchProject releases the lock held by the old project', () async {

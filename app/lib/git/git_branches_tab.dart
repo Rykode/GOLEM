@@ -15,6 +15,7 @@ import 'git_branch_menu.dart';
 import 'git_commit_bar.dart';
 import 'git_controller.dart';
 import 'git_section.dart';
+import 'git_tags_section.dart';
 import 'git_worktrees.dart';
 
 /// Branches, worktrees and stashes of the open repository in one scrolling list.
@@ -260,6 +261,7 @@ class _GitBranchesTabState extends State<GitBranchesTab> {
             children: [
               ?remotes,
               _branchesSection(theme),
+              GitTagsSection(controller: _git),
               GitWorktrees(
                 key: ValueKey(_git.path),
                 project: widget.project,

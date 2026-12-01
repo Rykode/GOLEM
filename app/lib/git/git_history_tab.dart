@@ -8,13 +8,18 @@ import '../ui/reusables/state_panel.dart';
 import '../ui/shell/smooth_scroll.dart';
 import 'commit_graph.dart';
 import 'git_controller.dart';
+import 'git_history_actions.dart';
 
 /// The History tab: a search field, then the commit graph in one scrolling list.
 class GitHistoryTab extends StatefulWidget {
-  const GitHistoryTab({super.key, required this.controller, required this.onOpenCommit});
+  const GitHistoryTab({super.key, required this.controller, required this.onOpenCommit, this.historyReachable = true});
 
   final GitRepoController controller;
   final ValueChanged<String> onOpenCommit;
+
+  /// Whether the History of actions sheet lists saved snapshots (it does when Safe discard is on). A hard reset's
+  /// confirm points at the sheet only then; otherwise it says the Restore button appears right after.
+  final bool historyReachable;
 
   @override
   State<GitHistoryTab> createState() => _GitHistoryTabState();
@@ -119,7 +124,12 @@ class _GitHistoryTabState extends State<GitHistoryTab> {
               ? _panel(theme, GhStatePanel.empty(title: ghTr('git:no_commits_found'), icon: GhIcons.search, compact: true))
               : GhScrollView(
                   padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1), theme.space(2), theme.space(2)),
-                  child: CommitGraph(commits: commits, remoteUrl: git.remotes.firstOrNull?.webUrl, onOpenDetails: widget.onOpenCommit),
+                  child: CommitGraph(
+                    commits: commits,
+                    remoteUrl: git.remotes.firstOrNull?.webUrl,
+                    onOpenDetails: widget.onOpenCommit,
+                    menuItems: (commit) => gitCommitMenuItems(context, git, commit, historyReachable: widget.historyReachable),
+                  ),
                 ),
         ),
       ],

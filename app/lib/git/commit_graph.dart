@@ -11,6 +11,8 @@ import '../ui/core/interaction.dart';
 import '../ui/core/tooltip.dart';
 import '../ui/core/ui_settings.dart';
 import '../ui/feedback/toast.dart';
+import '../ui/overlays/context_menu.dart';
+import '../ui/overlays/menu.dart';
 
 class RowGraphPainter extends CustomPainter {
   RowGraphPainter({required this.row, required this.surface, this.height = rowH, this.highlighted = false, this.rtl = false});
@@ -105,11 +107,14 @@ class RowGraphPainter extends CustomPainter {
 }
 
 class CommitGraph extends StatefulWidget {
-  const CommitGraph({super.key, required this.commits, this.remoteUrl, this.onOpenDetails});
+  const CommitGraph({super.key, required this.commits, this.remoteUrl, this.onOpenDetails, this.menuItems});
 
   final List<GitLogEntry> commits;
   final String? remoteUrl;
   final ValueChanged<String>? onOpenDetails;
+
+  /// The right-click menu of a commit row; null means rows have no menu.
+  final List<GhMenuItem> Function(GitLogEntry commit)? menuItems;
 
   @override
   State<CommitGraph> createState() => _CommitGraphState();
@@ -167,63 +172,75 @@ class _CommitGraphState extends State<CommitGraph> {
       }
     }
 
-    return GhTooltip(
+    final menu = widget.menuItems;
+    return GhContextMenuArea(
       key: ValueKey(c.hash),
-      content: _card(theme, row),
-      side: GhSide.left,
-      maxWidth: 320,
-      delay: const Duration(milliseconds: 120),
-      child: GhPressable(
-        onPressed: !clickable ? null : activate,
-        disabledOpacity: null,
-        cursor: clickable ? SystemMouseCursors.click : SystemMouseCursors.basic,
-        borderRadius: BorderRadius.circular(theme.radiusMd),
-        excludeChildSemantics: true,
-        semanticLabel: [c.message, c.author, c.date, shortHash(c.hash)].where((part) => part.isNotEmpty).join(', '),
-        builder: (context, states) => GhAnimatedBox(
-          height: rowHeight,
-          color: states.highlighted && clickable ? theme.raised.withValues(alpha: 0.6) : theme.raised.withValues(alpha: 0),
+      enabled: menu != null,
+      compact: true,
+      items: () => menu!(c),
+      child: GhTooltip(
+        content: _card(theme, row),
+        side: GhSide.left,
+        maxWidth: 320,
+        delay: const Duration(milliseconds: 120),
+        child: GhPressable(
+          onPressed: !clickable ? null : activate,
+          disabledOpacity: null,
+          cursor: clickable ? SystemMouseCursors.click : SystemMouseCursors.basic,
           borderRadius: BorderRadius.circular(theme.radiusMd),
-          padding: EdgeInsetsDirectional.only(end: theme.space(2)),
-          child: Row(
-            spacing: theme.space(1.5),
-            children: [
-              ClipRect(
-                child: CustomPaint(
-                  size: Size(graphWidth, rowHeight),
-                  painter: RowGraphPainter(row: row, surface: theme.surface, height: rowHeight, highlighted: states.highlighted, rtl: rtl),
-                ),
-              ),
-              Text(
-                shortHash(c.hash),
-                style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, mono: true, color: theme.accentBright),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      c.message,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.text(size: GhTextSize.xs, color: theme.ink, lineHeight: 1.375),
+          excludeChildSemantics: true,
+          semanticLabel: [c.message, c.author, c.date, shortHash(c.hash)].where((part) => part.isNotEmpty).join(', '),
+          builder: (context, states) => GhAnimatedBox(
+            height: rowHeight,
+            color: states.highlighted && clickable ? theme.raised.withValues(alpha: 0.6) : theme.raised.withValues(alpha: 0),
+            borderRadius: BorderRadius.circular(theme.radiusMd),
+            padding: EdgeInsetsDirectional.only(end: theme.space(2)),
+            child: Row(
+              spacing: theme.space(1.5),
+              children: [
+                ClipRect(
+                  child: CustomPaint(
+                    size: Size(graphWidth, rowHeight),
+                    painter: RowGraphPainter(
+                      row: row,
+                      surface: theme.surface,
+                      height: rowHeight,
+                      highlighted: states.highlighted,
+                      rtl: rtl,
                     ),
-                    if (meta.isNotEmpty)
-                      Padding(
-                        padding: EdgeInsets.only(top: theme.space(0.5)),
-                        child: Text(
-                          meta,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.text(size: GhTextSize.x3s, color: theme.muted),
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+                Text(
+                  shortHash(c.hash),
+                  style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, mono: true, color: theme.accentBright),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        c.message,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.text(size: GhTextSize.xs, color: theme.ink, lineHeight: 1.375),
+                      ),
+                      if (meta.isNotEmpty)
+                        Padding(
+                          padding: EdgeInsets.only(top: theme.space(0.5)),
+                          child: Text(
+                            meta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.text(size: GhTextSize.x3s, color: theme.muted),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

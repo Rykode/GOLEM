@@ -98,4 +98,69 @@ abstract final class GitApi {
 
   static Future<void> worktreeRemove(String path, String worktreePath, [bool force = false]) =>
       rust.gitWorktreeRemove(path: path, worktreePath: worktreePath, force: force);
+
+  static Future<List<ReflogEntry>> reflog(String path, [int limit = 30]) => rust.gitReflog(path: path, limit: limit);
+
+  /// [expectedHash] is the HEAD the caller saw; the core refuses when HEAD is anywhere else.
+  static Future<UndoResult> undo(String path, String entryId, String expectedHash) =>
+      rust.gitUndo(path: path, entryId: entryId, expectedHash: expectedHash);
+
+  /// Saves the files as a snapshot, then discards them. An empty [files] list means every change in the project.
+  static Future<SafeDiscardResult> discardSafe(String path, List<String> files) => rust.gitDiscardSafe(path: path, files: files);
+
+  static Future<List<String>> restoreSnapshot(String path, String id) => rust.gitRestoreSnapshot(path: path, id: id);
+
+  static Future<List<DiscardSnapshot>> discardSnapshots(String path) => rust.gitDiscardSnapshots(path: path);
+
+  static Future<MergeResult> merge(String path, String branch, MergeStrategy strategy) =>
+      rust.gitMerge(path: path, branch: branch, strategy: strategy);
+
+  static Future<List<TagInfo>> listTags(String path) => rust.gitListTags(path: path);
+
+  /// An empty [target] means the current commit; a non-blank [message] makes the tag annotated.
+  static Future<void> createTag(String path, String name, String target, String? message) =>
+      rust.gitCreateTag(path: path, name: name, target: target, message: message);
+
+  static Future<void> deleteTag(String path, String name) => rust.gitDeleteTag(path: path, name: name);
+
+  static Future<void> pushTag(String path, String remote, String name) => rust.gitPushTag(path: path, remote: remote, name: name);
+
+  static Future<void> deleteRemoteTag(String path, String remote, String name) =>
+      rust.gitDeleteRemoteTag(path: path, remote: remote, name: name);
+
+  static Future<List<RemoteDetail>> remoteDetails(String path) => rust.gitRemoteDetails(path: path);
+
+  static Future<void> remoteAdd(String path, String name, String url) => rust.gitRemoteAdd(path: path, name: name, url: url);
+
+  static Future<void> remoteRemove(String path, String name) => rust.gitRemoteRemove(path: path, name: name);
+
+  static Future<void> remoteRename(String path, String name, String to) => rust.gitRemoteRename(path: path, old: name, new_: to);
+
+  static Future<void> remoteSetUrl(String path, String name, String url) => rust.gitRemoteSetUrl(path: path, name: name, url: url);
+
+  /// A hard reset saves the uncommitted tracked work, and untracked or ignored files the target overwrites, first;
+  /// [ResetResult.snapshotId] is empty when there was none.
+  static Future<ResetResult> reset(String path, String target, ResetMode mode) => rust.gitReset(path: path, target: target, mode: mode);
+
+  /// Whether [target] is in the current branch's history (false: a reset would leave this branch's commits behind).
+  static Future<bool> resetTargetIsAncestor(String path, String target) => rust.gitResetTargetIsAncestor(path: path, target: target);
+
+  static Future<MergeResult> revert(String path, String hash) => rust.gitRevert(path: path, hash: hash);
+
+  /// [hashes] are applied in the given order (oldest first).
+  static Future<MergeResult> cherryPick(String path, List<String> hashes) => rust.gitCherryPick(path: path, hashes: hashes);
+
+  static Future<OperationState> operationState(String path) => rust.gitOperationState(path: path);
+
+  static Future<MergeResult> operationContinue(String path) => rust.gitOperationContinue(path: path);
+
+  static Future<void> operationAbort(String path) => rust.gitOperationAbort(path: path);
+
+  static Future<IgnoreResult> ignoreAdd(String path, String pattern, IgnoreScope scope) =>
+      rust.gitIgnoreAdd(path: path, pattern: pattern, scope: scope);
+
+  static Future<GitIdentity> identityGet(String path, IdentityScope scope) => rust.gitIdentityGet(path: path, scope: scope);
+
+  static Future<void> identitySet(String path, IdentityScope scope, String name, String email) =>
+      rust.gitIdentitySet(path: path, scope: scope, name: name, email: email);
 }

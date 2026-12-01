@@ -3805,6 +3805,444 @@ class Translations$git$en_US {
 
 	/// en-US: 'This bypasses the protection on {{branch}}. The commit is made locally, and the remote may reject it when you push.'
 	String get protected_branch_confirm_desc => 'This bypasses the protection on {{branch}}. The commit is made locally, and the remote may reject it when you push.';
+
+	/// en-US: 'Manage in Settings'
+	String get auth_manage_in_settings => 'Manage in Settings';
+
+	/// en-US: 'Undo commit'
+	String get undo_action_commit => 'Undo commit';
+
+	/// en-US: 'Undo amend'
+	String get undo_action_amend => 'Undo amend';
+
+	/// en-US: 'Undo merge'
+	String get undo_action_merge => 'Undo merge';
+
+	/// en-US: 'Undo pull'
+	String get undo_action_pull => 'Undo pull';
+
+	/// en-US: 'Undo reset'
+	String get undo_action_reset => 'Undo reset';
+
+	/// en-US: 'Undo cherry-pick'
+	String get undo_action_cherry_pick => 'Undo cherry-pick';
+
+	/// en-US: 'Undo'
+	String get undo_action_other => 'Undo';
+
+	/// en-US: 'Undone.'
+	String get undo_action_done => 'Undone.';
+
+	/// en-US: 'The history changed since then, so there is nothing to undo any more.'
+	String get undo_stale => 'The history changed since then, so there is nothing to undo any more.';
+
+	/// en-US: 'Can't undo this: it's already on a remote branch, or there is nothing earlier to go back to.'
+	String get undo_blocked_hint => 'Can\'t undo this: it\'s already on a remote branch, or there is nothing earlier to go back to.';
+
+	/// en-US: 'History of actions'
+	String get history_of_actions => 'History of actions';
+
+	/// en-US: 'Commit'
+	String get history_action_commit => 'Commit';
+
+	/// en-US: 'Amend'
+	String get history_action_amend => 'Amend';
+
+	/// en-US: 'Merge'
+	String get history_action_merge => 'Merge';
+
+	/// en-US: 'Pull'
+	String get history_action_pull => 'Pull';
+
+	/// en-US: 'Reset'
+	String get history_action_reset => 'Reset';
+
+	/// en-US: 'Checkout'
+	String get history_action_checkout => 'Checkout';
+
+	/// en-US: 'Rebase'
+	String get history_action_rebase => 'Rebase';
+
+	/// en-US: 'Cherry-pick'
+	String get history_action_cherry_pick => 'Cherry-pick';
+
+	/// en-US: 'Other'
+	String get history_action_other => 'Other';
+
+	/// en-US: 'Nothing here yet.'
+	String get history_empty => 'Nothing here yet.';
+
+	/// en-US: 'Couldn't read the history of actions.'
+	String get history_load_failed => 'Couldn\'t read the history of actions.';
+
+	/// en-US: 'Restore'
+	String get restore => 'Restore';
+
+	/// en-US: 'Restored.'
+	String get restored_ok => 'Restored.';
+
+	/// en-US: 'Discarded changes'
+	String get history_discarded => 'Discarded changes';
+
+	/// en-US: '{{n}} files'
+	String get history_discarded_files => '{{n}} files';
+
+	/// en-US: 'Couldn't restore yet because another Git operation is still running. Try again in a moment.'
+	String get restore_busy => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.';
+
+	/// en-US: 'Merge into current'
+	String get merge_into_current => 'Merge into current';
+
+	/// en-US: 'Merge {{branch}} into {{current}}'
+	String get merge_dialog_title => 'Merge {{branch}} into {{current}}';
+
+	/// en-US: 'Choose how {{branch}} is combined into {{current}}.'
+	String get merge_dialog_desc => 'Choose how {{branch}} is combined into {{current}}.';
+
+	/// en-US: 'Fast-forward if possible'
+	String get merge_strategy_ff => 'Fast-forward if possible';
+
+	/// en-US: 'Moves {{current}} forward without a new commit when it can. Otherwise it creates a merge commit.'
+	String get merge_strategy_ff_desc => 'Moves {{current}} forward without a new commit when it can. Otherwise it creates a merge commit.';
+
+	/// en-US: 'Always create a merge commit'
+	String get merge_strategy_no_ff => 'Always create a merge commit';
+
+	/// en-US: 'Keeps a visible record that the branch was merged.'
+	String get merge_strategy_no_ff_desc => 'Keeps a visible record that the branch was merged.';
+
+	/// en-US: 'Squash into one change'
+	String get merge_strategy_squash => 'Squash into one change';
+
+	/// en-US: 'Stages everything from {{branch}} as one change. You commit it yourself, and no merge is recorded.'
+	String get merge_strategy_squash_desc => 'Stages everything from {{branch}} as one change. You commit it yourself, and no merge is recorded.';
+
+	/// en-US: 'Merge'
+	String get merge_confirm => 'Merge';
+
+	/// en-US: 'Merging'
+	String get merging => 'Merging';
+
+	/// en-US: 'Merged {{branch}}.'
+	String get merged_ok => 'Merged {{branch}}.';
+
+	/// en-US: 'Already up to date. Nothing to merge.'
+	String get merge_up_to_date => 'Already up to date. Nothing to merge.';
+
+	/// en-US: 'The changes from {{branch}} are staged. Review them and commit.'
+	String get merge_squash_staged => 'The changes from {{branch}} are staged. Review them and commit.';
+
+	/// en-US: 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.'
+	String get merge_conflicts_found => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.';
+
+	/// en-US: 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.'
+	String get merge_squash_conflicts => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.';
+
+	/// en-US: 'Tags'
+	String get tags_title => 'Tags';
+
+	/// en-US: 'No tags yet'
+	String get no_tags => 'No tags yet';
+
+	/// en-US: 'New tag'
+	String get new_tag => 'New tag';
+
+	/// en-US: 'Tag name'
+	String get tag_name_placeholder => 'Tag name';
+
+	/// en-US: 'Message (optional, makes it an annotated tag)'
+	String get tag_message_placeholder => 'Message (optional, makes it an annotated tag)';
+
+	/// en-US: 'Create tag'
+	String get create_tag => 'Create tag';
+
+	/// en-US: 'Tag created.'
+	String get tag_created => 'Tag created.';
+
+	/// en-US: 'Tag deleted.'
+	String get tag_deleted => 'Tag deleted.';
+
+	/// en-US: 'Tag pushed to {{remote}}.'
+	String get tag_pushed => 'Tag pushed to {{remote}}.';
+
+	/// en-US: 'Tag deleted on {{remote}}.'
+	String get tag_remote_deleted => 'Tag deleted on {{remote}}.';
+
+	/// en-US: 'Annotated'
+	String get tag_annotated => 'Annotated';
+
+	/// en-US: 'On {{hash}}'
+	String get tag_on_commit => 'On {{hash}}';
+
+	/// en-US: 'Make a commit before adding a tag.'
+	String get tag_no_commits => 'Make a commit before adding a tag.';
+
+	/// en-US: 'Push tag'
+	String get push_tag => 'Push tag';
+
+	/// en-US: 'Delete tag'
+	String get delete_tag => 'Delete tag';
+
+	/// en-US: 'Delete tag on remote'
+	String get delete_remote_tag => 'Delete tag on remote';
+
+	/// en-US: 'Delete {{tag}} from {{remote}}?'
+	String get delete_remote_tag_title => 'Delete {{tag}} from {{remote}}?';
+
+	/// en-US: 'This removes the tag from the remote for everyone who uses it. The tag stays in this repository.'
+	String get delete_remote_tag_desc => 'This removes the tag from the remote for everyone who uses it. The tag stays in this repository.';
+
+	/// en-US: 'Manage remotes'
+	String get manage_remotes => 'Manage remotes';
+
+	/// en-US: 'Remotes'
+	String get remotes_title => 'Remotes';
+
+	/// en-US: 'No remotes yet. Add one below.'
+	String get remotes_empty => 'No remotes yet. Add one below.';
+
+	/// en-US: 'Name'
+	String get remote_name => 'Name';
+
+	/// en-US: 'URL'
+	String get remote_url => 'URL';
+
+	/// en-US: 'Add remote'
+	String get remote_add => 'Add remote';
+
+	/// en-US: 'Remote added.'
+	String get remote_added => 'Remote added.';
+
+	/// en-US: 'Remote updated.'
+	String get remote_updated => 'Remote updated.';
+
+	/// en-US: 'Remote removed.'
+	String get remote_removed => 'Remote removed.';
+
+	/// en-US: 'Remove remote'
+	String get remote_remove => 'Remove remote';
+
+	/// en-US: 'Remove {{remote}}?'
+	String get remote_remove_title => 'Remove {{remote}}?';
+
+	/// en-US: 'Its remote-tracking branches and settings are removed from this repository. Your local branches and commits stay.'
+	String get remote_remove_desc => 'Its remote-tracking branches and settings are removed from this repository. Your local branches and commits stay.';
+
+	/// en-US: 'Save changes'
+	String get remote_save => 'Save changes';
+
+	/// en-US: 'origin'
+	String get remote_name_placeholder => 'origin';
+
+	/// en-US: 'https://github.com/user/repo.git'
+	String get remote_url_placeholder => 'https://github.com/user/repo.git';
+
+	/// en-US: 'Undo revert'
+	String get undo_action_revert => 'Undo revert';
+
+	/// en-US: 'Revert'
+	String get history_action_revert => 'Revert';
+
+	/// en-US: 'Revert this commit'
+	String get commit_revert => 'Revert this commit';
+
+	/// en-US: 'Cherry-pick this commit'
+	String get commit_cherry_pick => 'Cherry-pick this commit';
+
+	/// en-US: 'Reset to here (soft)'
+	String get commit_reset_soft => 'Reset to here (soft)';
+
+	/// en-US: 'Reset to here (mixed)'
+	String get commit_reset_mixed => 'Reset to here (mixed)';
+
+	/// en-US: 'Reset to here (hard)'
+	String get commit_reset_hard => 'Reset to here (hard)';
+
+	/// en-US: 'Copy hash'
+	String get commit_copy_hash => 'Copy hash';
+
+	/// en-US: 'Hash copied.'
+	String get hash_copied => 'Hash copied.';
+
+	/// en-US: 'Commit reverted.'
+	String get reverted_ok => 'Commit reverted.';
+
+	/// en-US: 'Commit cherry-picked.'
+	String get cherry_picked_ok => 'Commit cherry-picked.';
+
+	/// en-US: 'That commit is already in this branch, so there was nothing to apply.'
+	String get cherry_pick_nothing => 'That commit is already in this branch, so there was nothing to apply.';
+
+	/// en-US: 'The revert stopped on conflicts in {{count}} file(s). Resolve them in the banner above, or abort.'
+	String get revert_conflicts_found => 'The revert stopped on conflicts in {{count}} file(s). Resolve them in the banner above, or abort.';
+
+	/// en-US: 'The cherry-pick stopped on conflicts in {{count}} file(s). Resolve them in the banner above, or abort.'
+	String get cherry_pick_conflicts_found => 'The cherry-pick stopped on conflicts in {{count}} file(s). Resolve them in the banner above, or abort.';
+
+	/// en-US: 'Branch moved to {{hash}}.'
+	String get reset_done => 'Branch moved to {{hash}}.';
+
+	/// en-US: 'Hard reset to {{hash}}?'
+	String get reset_hard_title => 'Hard reset to {{hash}}?';
+
+	/// en-US: 'Commits after it leave this branch and your uncommitted changes are discarded. Nothing is lost for good: Undo takes the branch back, and your changes can be restored from History of actions.'
+	String get reset_hard_desc_history => 'Commits after it leave this branch and your uncommitted changes are discarded. Nothing is lost for good: Undo takes the branch back, and your changes can be restored from History of actions.';
+
+	/// en-US: 'Commits after it leave this branch and your uncommitted changes are discarded. Your changes are saved first, and a Restore button appears right after.'
+	String get reset_hard_desc_toast => 'Commits after it leave this branch and your uncommitted changes are discarded. Your changes are saved first, and a Restore button appears right after.';
+
+	/// en-US: 'Reset and discard'
+	String get reset_hard_confirm => 'Reset and discard';
+
+	/// en-US: 'Cherry-pick in progress'
+	String get cherry_pick_in_progress => 'Cherry-pick in progress';
+
+	/// en-US: 'Revert in progress'
+	String get revert_in_progress => 'Revert in progress';
+
+	/// en-US: 'Abort cherry-pick'
+	String get abort_cherry_pick => 'Abort cherry-pick';
+
+	/// en-US: 'Abort revert'
+	String get abort_revert => 'Abort revert';
+
+	/// en-US: 'Continue cherry-pick'
+	String get continue_cherry_pick => 'Continue cherry-pick';
+
+	/// en-US: 'Continue revert'
+	String get continue_revert => 'Continue revert';
+
+	/// en-US: 'Cherry-pick aborted. Working directory restored.'
+	String get cherry_pick_aborted => 'Cherry-pick aborted. Working directory restored.';
+
+	/// en-US: 'Revert aborted. Working directory restored.'
+	String get revert_aborted => 'Revert aborted. Working directory restored.';
+
+	/// en-US: 'Cherry-pick finished.'
+	String get cherry_pick_continued => 'Cherry-pick finished.';
+
+	/// en-US: 'Revert finished.'
+	String get revert_continued => 'Revert finished.';
+
+	/// en-US: 'Resolve every conflict first, then continue.'
+	String get operation_continue_hint => 'Resolve every conflict first, then continue.';
+
+	/// en-US: 'Ignore…'
+	String get ignore_menu => 'Ignore…';
+
+	/// en-US: 'Ignore {{name}}'
+	String get ignore_title => 'Ignore {{name}}';
+
+	/// en-US: 'Git stops listing matching files as changes. Files that are already tracked are not affected.'
+	String get ignore_desc => 'Git stops listing matching files as changes. Files that are already tracked are not affected.';
+
+	/// en-US: 'Just this file'
+	String get ignore_this_file => 'Just this file';
+
+	/// en-US: 'Everything in this folder'
+	String get ignore_this_folder => 'Everything in this folder';
+
+	/// en-US: 'All {{ext}} files'
+	String get ignore_this_extension => 'All {{ext}} files';
+
+	/// en-US: 'This project (.gitignore)'
+	String get ignore_scope_repo => 'This project (.gitignore)';
+
+	/// en-US: 'All my projects (global)'
+	String get ignore_scope_global => 'All my projects (global)';
+
+	/// en-US: 'Add to ignore list'
+	String get ignore_confirm => 'Add to ignore list';
+
+	/// en-US: 'Now ignoring {{pattern}}.'
+	String get ignore_added => 'Now ignoring {{pattern}}.';
+
+	/// en-US: '{{pattern}} is already on the ignore list.'
+	String get ignore_already => '{{pattern}} is already on the ignore list.';
+
+	/// en-US: 'Git identity'
+	String get identity_menu => 'Git identity';
+
+	/// en-US: 'Git identity'
+	String get identity_title => 'Git identity';
+
+	/// en-US: 'Your name and email are attached to every commit you make.'
+	String get identity_desc => 'Your name and email are attached to every commit you make.';
+
+	/// en-US: 'Git needs your name and email before it can make a commit.'
+	String get identity_prompt_desc => 'Git needs your name and email before it can make a commit.';
+
+	/// en-US: 'Name'
+	String get identity_name => 'Name';
+
+	/// en-US: 'Email'
+	String get identity_email => 'Email';
+
+	/// en-US: 'Your name'
+	String get identity_name_placeholder => 'Your name';
+
+	/// en-US: 'you@example.com'
+	String get identity_email_placeholder => 'you@example.com';
+
+	/// en-US: 'All repositories'
+	String get identity_scope_global => 'All repositories';
+
+	/// en-US: 'This repository only'
+	String get identity_scope_repo => 'This repository only';
+
+	/// en-US: 'Save'
+	String get identity_save => 'Save';
+
+	/// en-US: 'Identity saved.'
+	String get identity_saved => 'Identity saved.';
+
+	/// en-US: 'Committing as {{name}}'
+	String get commit_as => 'Committing as {{name}}';
+
+	/// en-US: 'Set your name and email to commit'
+	String get identity_set_prompt => 'Set your name and email to commit';
+
+	/// en-US: 'Change identity'
+	String get identity_edit => 'Change identity';
+
+	/// en-US: 'That change is already undone in this branch, so there was nothing to revert.'
+	String get revert_nothing => 'That change is already undone in this branch, so there was nothing to revert.';
+
+	/// en-US: 'Rebase in progress'
+	String get rebase_in_progress => 'Rebase in progress';
+
+	/// en-US: 'Abort rebase'
+	String get abort_rebase => 'Abort rebase';
+
+	/// en-US: 'Rebase aborted. Working directory restored.'
+	String get rebase_aborted => 'Rebase aborted. Working directory restored.';
+
+	/// en-US: 'The merge is ready but git stopped before finishing it, and nothing conflicts. Commit to finish it, or abort in the banner above.'
+	String get merge_stopped => 'The merge is ready but git stopped before finishing it, and nothing conflicts. Commit to finish it, or abort in the banner above.';
+
+	/// en-US: '{{hash}} isn't part of {{branch}}'s history, so the commits that are only on {{branch}} are left behind. They aren't deleted: git reflog still lists them, so you can get back to them.'
+	String get reset_left_behind_desc => '{{hash}} isn\'t part of {{branch}}\'s history, so the commits that are only on {{branch}} are left behind. They aren\'t deleted: git reflog still lists them, so you can get back to them.';
+
+	/// en-US: 'Reset to {{hash}}?'
+	String get reset_title => 'Reset to {{hash}}?';
+
+	/// en-US: 'Reset anyway'
+	String get reset_anyway_confirm => 'Reset anyway';
+
+	/// en-US: 'Abort and discard your progress?'
+	String get abort_confirm_title => 'Abort and discard your progress?';
+
+	/// en-US: 'Everything you've resolved so far is thrown away, and your files go back to how they were before this started.'
+	String get abort_confirm_desc => 'Everything you\'ve resolved so far is thrown away, and your files go back to how they were before this started.';
+
+	/// en-US: 'Delete {{tag}}?'
+	String get delete_tag_title => 'Delete {{tag}}?';
+
+	/// en-US: 'The tag is removed from this repository. The commit it points at stays.'
+	String get delete_tag_desc => 'The tag is removed from this repository. The commit it points at stays.';
+
+	/// en-US: 'The tag is removed from this repository, and its message goes with it: "{{message}}". The commit it points at stays.'
+	String get delete_tag_desc_annotated => 'The tag is removed from this repository, and its message goes with it: "{{message}}". The commit it points at stays.';
 }
 
 // Path: nav
@@ -5038,6 +5476,60 @@ class Translations$settings$en_US {
 
 	/// en-US: 'No other contributors yet.'
 	String get credits_contributors_none => 'No other contributors yet.';
+
+	/// en-US: 'Git'
+	String get git => 'Git';
+
+	/// en-US: 'Fetch in the background'
+	String get git_feat_auto_fetch => 'Fetch in the background';
+
+	/// en-US: 'Pull request status'
+	String get git_feat_pr_status => 'Pull request status';
+
+	/// en-US: 'Worktree branches'
+	String get git_feat_worktree_branches => 'Worktree branches';
+
+	/// en-US: 'Undo git actions'
+	String get git_feat_undo => 'Undo git actions';
+
+	/// en-US: 'Safe discard'
+	String get git_feat_safe_discard => 'Safe discard';
+
+	/// en-US: 'Version snapshots'
+	String get git_feat_version_snapshot => 'Version snapshots';
+
+	/// en-US: 'Repository hygiene checks'
+	String get git_feat_hygiene_checks => 'Repository hygiene checks';
+
+	/// en-US: 'Split commit suggestions'
+	String get git_feat_split_suggestions => 'Split commit suggestions';
+
+	/// en-US: 'Playtime links in commits'
+	String get git_feat_playtime_links => 'Playtime links in commits';
+
+	/// en-US: 'Pre-commit check'
+	String get git_feat_precommit_check => 'Pre-commit check';
+
+	/// en-US: 'Pre-commit command'
+	String get git_precommit_command_label => 'Pre-commit command';
+
+	/// en-US: 'e.g. dart analyze'
+	String get git_precommit_command_placeholder => 'e.g. dart analyze';
+
+	/// en-US: 'Runs before every commit; a failure blocks it.'
+	String get git_precommit_hint => 'Runs before every commit; a failure blocks it.';
+
+	/// en-US: 'Scene diff'
+	String get git_feat_scene_diff => 'Scene diff';
+
+	/// en-US: 'Scene merge'
+	String get git_feat_scene_merge => 'Scene merge';
+
+	/// en-US: 'Asset preview'
+	String get git_feat_asset_preview => 'Asset preview';
+
+	/// en-US: 'Accounts'
+	String get git_accounts_title => 'Accounts';
 }
 
 // Path: todos
@@ -8177,6 +8669,154 @@ extension on Translations {
 			'git.branch_name_exists' => 'A branch with this name already exists.',
 			'git.protected_branch_confirm_title' => 'Commit to {{branch}} anyway?',
 			'git.protected_branch_confirm_desc' => 'This bypasses the protection on {{branch}}. The commit is made locally, and the remote may reject it when you push.',
+			'git.auth_manage_in_settings' => 'Manage in Settings',
+			'git.undo_action_commit' => 'Undo commit',
+			'git.undo_action_amend' => 'Undo amend',
+			'git.undo_action_merge' => 'Undo merge',
+			'git.undo_action_pull' => 'Undo pull',
+			'git.undo_action_reset' => 'Undo reset',
+			'git.undo_action_cherry_pick' => 'Undo cherry-pick',
+			'git.undo_action_other' => 'Undo',
+			'git.undo_action_done' => 'Undone.',
+			'git.undo_stale' => 'The history changed since then, so there is nothing to undo any more.',
+			'git.undo_blocked_hint' => 'Can\'t undo this: it\'s already on a remote branch, or there is nothing earlier to go back to.',
+			'git.history_of_actions' => 'History of actions',
+			'git.history_action_commit' => 'Commit',
+			'git.history_action_amend' => 'Amend',
+			'git.history_action_merge' => 'Merge',
+			'git.history_action_pull' => 'Pull',
+			'git.history_action_reset' => 'Reset',
+			'git.history_action_checkout' => 'Checkout',
+			'git.history_action_rebase' => 'Rebase',
+			'git.history_action_cherry_pick' => 'Cherry-pick',
+			'git.history_action_other' => 'Other',
+			'git.history_empty' => 'Nothing here yet.',
+			'git.history_load_failed' => 'Couldn\'t read the history of actions.',
+			'git.restore' => 'Restore',
+			'git.restored_ok' => 'Restored.',
+			'git.history_discarded' => 'Discarded changes',
+			'git.history_discarded_files' => '{{n}} files',
+			'git.restore_busy' => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.',
+			'git.merge_into_current' => 'Merge into current',
+			'git.merge_dialog_title' => 'Merge {{branch}} into {{current}}',
+			'git.merge_dialog_desc' => 'Choose how {{branch}} is combined into {{current}}.',
+			'git.merge_strategy_ff' => 'Fast-forward if possible',
+			'git.merge_strategy_ff_desc' => 'Moves {{current}} forward without a new commit when it can. Otherwise it creates a merge commit.',
+			'git.merge_strategy_no_ff' => 'Always create a merge commit',
+			'git.merge_strategy_no_ff_desc' => 'Keeps a visible record that the branch was merged.',
+			'git.merge_strategy_squash' => 'Squash into one change',
+			'git.merge_strategy_squash_desc' => 'Stages everything from {{branch}} as one change. You commit it yourself, and no merge is recorded.',
+			'git.merge_confirm' => 'Merge',
+			'git.merging' => 'Merging',
+			'git.merged_ok' => 'Merged {{branch}}.',
+			'git.merge_up_to_date' => 'Already up to date. Nothing to merge.',
+			'git.merge_squash_staged' => 'The changes from {{branch}} are staged. Review them and commit.',
+			'git.merge_conflicts_found' => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.',
+			'git.merge_squash_conflicts' => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.',
+			'git.tags_title' => 'Tags',
+			'git.no_tags' => 'No tags yet',
+			'git.new_tag' => 'New tag',
+			'git.tag_name_placeholder' => 'Tag name',
+			'git.tag_message_placeholder' => 'Message (optional, makes it an annotated tag)',
+			'git.create_tag' => 'Create tag',
+			'git.tag_created' => 'Tag created.',
+			'git.tag_deleted' => 'Tag deleted.',
+			'git.tag_pushed' => 'Tag pushed to {{remote}}.',
+			'git.tag_remote_deleted' => 'Tag deleted on {{remote}}.',
+			'git.tag_annotated' => 'Annotated',
+			'git.tag_on_commit' => 'On {{hash}}',
+			'git.tag_no_commits' => 'Make a commit before adding a tag.',
+			'git.push_tag' => 'Push tag',
+			'git.delete_tag' => 'Delete tag',
+			'git.delete_remote_tag' => 'Delete tag on remote',
+			'git.delete_remote_tag_title' => 'Delete {{tag}} from {{remote}}?',
+			'git.delete_remote_tag_desc' => 'This removes the tag from the remote for everyone who uses it. The tag stays in this repository.',
+			'git.manage_remotes' => 'Manage remotes',
+			'git.remotes_title' => 'Remotes',
+			'git.remotes_empty' => 'No remotes yet. Add one below.',
+			'git.remote_name' => 'Name',
+			'git.remote_url' => 'URL',
+			'git.remote_add' => 'Add remote',
+			'git.remote_added' => 'Remote added.',
+			'git.remote_updated' => 'Remote updated.',
+			'git.remote_removed' => 'Remote removed.',
+			'git.remote_remove' => 'Remove remote',
+			'git.remote_remove_title' => 'Remove {{remote}}?',
+			_ => null,
+		} ?? switch (path) {
+			'git.remote_remove_desc' => 'Its remote-tracking branches and settings are removed from this repository. Your local branches and commits stay.',
+			'git.remote_save' => 'Save changes',
+			'git.remote_name_placeholder' => 'origin',
+			'git.remote_url_placeholder' => 'https://github.com/user/repo.git',
+			'git.undo_action_revert' => 'Undo revert',
+			'git.history_action_revert' => 'Revert',
+			'git.commit_revert' => 'Revert this commit',
+			'git.commit_cherry_pick' => 'Cherry-pick this commit',
+			'git.commit_reset_soft' => 'Reset to here (soft)',
+			'git.commit_reset_mixed' => 'Reset to here (mixed)',
+			'git.commit_reset_hard' => 'Reset to here (hard)',
+			'git.commit_copy_hash' => 'Copy hash',
+			'git.hash_copied' => 'Hash copied.',
+			'git.reverted_ok' => 'Commit reverted.',
+			'git.cherry_picked_ok' => 'Commit cherry-picked.',
+			'git.cherry_pick_nothing' => 'That commit is already in this branch, so there was nothing to apply.',
+			'git.revert_conflicts_found' => 'The revert stopped on conflicts in {{count}} file(s). Resolve them in the banner above, or abort.',
+			'git.cherry_pick_conflicts_found' => 'The cherry-pick stopped on conflicts in {{count}} file(s). Resolve them in the banner above, or abort.',
+			'git.reset_done' => 'Branch moved to {{hash}}.',
+			'git.reset_hard_title' => 'Hard reset to {{hash}}?',
+			'git.reset_hard_desc_history' => 'Commits after it leave this branch and your uncommitted changes are discarded. Nothing is lost for good: Undo takes the branch back, and your changes can be restored from History of actions.',
+			'git.reset_hard_desc_toast' => 'Commits after it leave this branch and your uncommitted changes are discarded. Your changes are saved first, and a Restore button appears right after.',
+			'git.reset_hard_confirm' => 'Reset and discard',
+			'git.cherry_pick_in_progress' => 'Cherry-pick in progress',
+			'git.revert_in_progress' => 'Revert in progress',
+			'git.abort_cherry_pick' => 'Abort cherry-pick',
+			'git.abort_revert' => 'Abort revert',
+			'git.continue_cherry_pick' => 'Continue cherry-pick',
+			'git.continue_revert' => 'Continue revert',
+			'git.cherry_pick_aborted' => 'Cherry-pick aborted. Working directory restored.',
+			'git.revert_aborted' => 'Revert aborted. Working directory restored.',
+			'git.cherry_pick_continued' => 'Cherry-pick finished.',
+			'git.revert_continued' => 'Revert finished.',
+			'git.operation_continue_hint' => 'Resolve every conflict first, then continue.',
+			'git.ignore_menu' => 'Ignore…',
+			'git.ignore_title' => 'Ignore {{name}}',
+			'git.ignore_desc' => 'Git stops listing matching files as changes. Files that are already tracked are not affected.',
+			'git.ignore_this_file' => 'Just this file',
+			'git.ignore_this_folder' => 'Everything in this folder',
+			'git.ignore_this_extension' => 'All {{ext}} files',
+			'git.ignore_scope_repo' => 'This project (.gitignore)',
+			'git.ignore_scope_global' => 'All my projects (global)',
+			'git.ignore_confirm' => 'Add to ignore list',
+			'git.ignore_added' => 'Now ignoring {{pattern}}.',
+			'git.ignore_already' => '{{pattern}} is already on the ignore list.',
+			'git.identity_menu' => 'Git identity',
+			'git.identity_title' => 'Git identity',
+			'git.identity_desc' => 'Your name and email are attached to every commit you make.',
+			'git.identity_prompt_desc' => 'Git needs your name and email before it can make a commit.',
+			'git.identity_name' => 'Name',
+			'git.identity_email' => 'Email',
+			'git.identity_name_placeholder' => 'Your name',
+			'git.identity_email_placeholder' => 'you@example.com',
+			'git.identity_scope_global' => 'All repositories',
+			'git.identity_scope_repo' => 'This repository only',
+			'git.identity_save' => 'Save',
+			'git.identity_saved' => 'Identity saved.',
+			'git.commit_as' => 'Committing as {{name}}',
+			'git.identity_set_prompt' => 'Set your name and email to commit',
+			'git.identity_edit' => 'Change identity',
+			'git.revert_nothing' => 'That change is already undone in this branch, so there was nothing to revert.',
+			'git.rebase_in_progress' => 'Rebase in progress',
+			'git.abort_rebase' => 'Abort rebase',
+			'git.rebase_aborted' => 'Rebase aborted. Working directory restored.',
+			'git.merge_stopped' => 'The merge is ready but git stopped before finishing it, and nothing conflicts. Commit to finish it, or abort in the banner above.',
+			'git.reset_left_behind_desc' => '{{hash}} isn\'t part of {{branch}}\'s history, so the commits that are only on {{branch}} are left behind. They aren\'t deleted: git reflog still lists them, so you can get back to them.',
+			'git.reset_title' => 'Reset to {{hash}}?',
+			'git.reset_anyway_confirm' => 'Reset anyway',
+			'git.abort_confirm_title' => 'Abort and discard your progress?',
+			'git.abort_confirm_desc' => 'Everything you\'ve resolved so far is thrown away, and your files go back to how they were before this started.',
+			'git.delete_tag_title' => 'Delete {{tag}}?',
+			'git.delete_tag_desc' => 'The tag is removed from this repository. The commit it points at stays.',
+			'git.delete_tag_desc_annotated' => 'The tag is removed from this repository, and its message goes with it: "{{message}}". The commit it points at stays.',
 			'nav.dashboard' => 'Dashboard',
 			'nav.projects' => 'Projects',
 			'nav.projects_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Project', other: 'Projects', ), 
@@ -8250,8 +8890,6 @@ extension on Translations {
 			'settings.app_version_label' => 'GodotHub v{{version}}',
 			'settings.landing_dashboard' => 'Dashboard',
 			'settings.landing_projects' => 'Projects',
-			_ => null,
-		} ?? switch (path) {
 			'settings.landing_versions' => 'Versions',
 			'settings.landing_news' => 'Godot News',
 			'settings.screen_reader_label' => 'Screen reader announcements',
@@ -8570,6 +9208,24 @@ extension on Translations {
 			'settings.credits_contributors_unavailable' => 'Contributors aren\'t available',
 			'settings.credits_contributors_unavailable_desc' => 'They load from GitHub. Check your connection and try again.',
 			'settings.credits_contributors_none' => 'No other contributors yet.',
+			'settings.git' => 'Git',
+			'settings.git_feat_auto_fetch' => 'Fetch in the background',
+			'settings.git_feat_pr_status' => 'Pull request status',
+			'settings.git_feat_worktree_branches' => 'Worktree branches',
+			'settings.git_feat_undo' => 'Undo git actions',
+			'settings.git_feat_safe_discard' => 'Safe discard',
+			'settings.git_feat_version_snapshot' => 'Version snapshots',
+			'settings.git_feat_hygiene_checks' => 'Repository hygiene checks',
+			'settings.git_feat_split_suggestions' => 'Split commit suggestions',
+			'settings.git_feat_playtime_links' => 'Playtime links in commits',
+			'settings.git_feat_precommit_check' => 'Pre-commit check',
+			'settings.git_precommit_command_label' => 'Pre-commit command',
+			'settings.git_precommit_command_placeholder' => 'e.g. dart analyze',
+			'settings.git_precommit_hint' => 'Runs before every commit; a failure blocks it.',
+			'settings.git_feat_scene_diff' => 'Scene diff',
+			'settings.git_feat_scene_merge' => 'Scene merge',
+			'settings.git_feat_asset_preview' => 'Asset preview',
+			'settings.git_accounts_title' => 'Accounts',
 			'todos.next_steps' => 'Next steps',
 			'todos.saving_tasks' => 'Saving tasks',
 			'todos.pending_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} pending', other: '${count} pending', ), 
@@ -8600,6 +9256,8 @@ extension on Translations {
 			'todos.sort_by_status' => 'Sort by status',
 			'todos.sort_by_due_date' => 'Sort by due date',
 			'todos.change_status' => 'Change status: {{status}}',
+			_ => null,
+		} ?? switch (path) {
 			'todos.overdue' => 'Overdue',
 			'todos.mark_completed' => 'Mark task as completed',
 			'todos.mark_not_completed' => 'Mark task as not completed',
@@ -8764,8 +9422,6 @@ extension on Translations {
 			'versions.mise_sync' => 'Sync',
 			'versions.mise_sync_title' => 'Import the Godot versions mise has installed so they show up here.',
 			'versions.mise_missing' => 'mise not found',
-			_ => null,
-		} ?? switch (path) {
 			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
 			'versions.export_templates_installed' => 'Templates',
 			'versions.export_templates_missing' => 'No templates',

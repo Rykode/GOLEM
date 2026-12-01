@@ -1,17 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
+import '../src/rust/api/types.dart';
 import '../ui/core/button.dart';
+import '../ui/core/tooltip.dart';
+import '../ui/feedback/confirm_dialog.dart';
+import '../ui/feedback/toast.dart';
 import '../ui/reusables/card_kit.dart';
 import '../ui/reusables/modal_kit.dart';
 import '../ui/shell/smooth_scroll.dart';
 import 'git_actions.dart';
 import 'git_controller.dart';
+import 'git_identity_modal.dart';
 
+/// Shown while a merge, rebase, cherry-pick or revert is half done. It names the operation, lists the conflicts and
+/// offers to abort it (and to continue a cherry-pick or revert once nothing conflicts any more).
 class GitMergeBanner extends StatelessWidget {
   const GitMergeBanner({super.key, required this.controller});
 
   final GitRepoController controller;
+
+  /// Aborting throws away what has been resolved so far, so it asks first. Which abort to run is decided after the
+  /// answer, from the live state: the banner may have been showing a state that changed while the dialog was open.
+  Future<void> abort(BuildContext context, String suffix) async {
+    final ok = await showGhConfirmDialog(
+      context,
+      title: gitTr('abort_confirm_title'),
+      description: gitTr('abort_confirm_desc'),
+      confirmLabel: gitTr('abort_$suffix'),
+      variant: GhConfirmVariant.danger,
+    );
+    if (!ok) return;
+    await controller.reloadMergeState();
+    await gitAct(
+      () => controller.operation == OperationState.merging ? controller.abortMerge() : controller.abortOperation(),
+      gitTr('${suffix}_aborted'),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -20,6 +45,40 @@ class GitMergeBanner extends StatelessWidget {
       if (!controller.merging) return const SizedBox.shrink();
       final theme = GhTheme.of(context);
       final locked = controller.busy != null;
+      final operation = controller.operation;
+      final sequence = operation == OperationState.cherryPicking || operation == OperationState.reverting;
+      Future<void> gitContinue(BuildContext context, String suffix) async {
+        MergeResult? result;
+        if (!await gitEnsureIdentity(context, controller)) return;
+        final ok = await gitAct(() async => result = await controller.continueOperation());
+        if (!ok) return;
+        final done = result;
+        if (done != null && done.state == MergeState.conflicts) {
+          ghToasts.pushToast(GhToastType.error, gitTr('${suffix}_conflicts_found', args: {'count': done.conflicts.length}));
+        } else {
+          ghToasts.pushToast(GhToastType.success, gitTr('${suffix}_continued'));
+        }
+      }
+
+      final suffix = switch (operation) {
+        OperationState.cherryPicking => 'cherry_pick',
+        OperationState.reverting => 'revert',
+        OperationState.rebasing => 'rebase',
+        _ => 'merge',
+      };
+      Widget continueButton(BuildContext context) {
+        final button = GhButton(
+          key: const ValueKey('git-operation-continue'),
+          onPressed: locked || controller.conflicts.isNotEmpty ? null : () => gitContinue(context, suffix),
+          label: gitTr('continue_$suffix'),
+          variant: GhButtonVariant.primary,
+          size: GhTextSize.x3s,
+          paddingX: 2.5,
+          paddingY: 1.5,
+        );
+        return controller.conflicts.isEmpty ? button : GhTooltip(message: gitTr('operation_continue_hint'), child: button);
+      }
+
       Widget resolve(String kind, String file, String label) => GhButton(
         onPressed: locked ? null : () => gitAct(() => controller.resolve(kind, file), gitTr('resolved_$kind')),
         label: label,
@@ -41,7 +100,7 @@ class GitMergeBanner extends StatelessWidget {
                 GhIcon(GhIcons.alertTriangle, size: theme.space(3.5), color: theme.amberText),
                 Expanded(
                   child: Text(
-                    gitTr('merge_in_progress'),
+                    gitTr('${suffix}_in_progress'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.amberText),
@@ -83,16 +142,21 @@ class GitMergeBanner extends StatelessWidget {
                 ),
               ),
             ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: GhButton(
-                onPressed: locked ? null : () => gitAct(controller.abortMerge, gitTr('merge_aborted')),
-                label: gitTr('abort_merge'),
-                variant: GhButtonVariant.danger,
-                size: GhTextSize.x3s,
-                paddingX: 2.5,
-                paddingY: 1.5,
-              ),
+            Wrap(
+              spacing: theme.space(2),
+              runSpacing: theme.space(1.5),
+              children: [
+                if (sequence) continueButton(context),
+                GhButton(
+                  key: const ValueKey('git-operation-abort'),
+                  onPressed: locked ? null : () => abort(context, suffix),
+                  label: gitTr('abort_$suffix'),
+                  variant: GhButtonVariant.danger,
+                  size: GhTextSize.x3s,
+                  paddingX: 2.5,
+                  paddingY: 1.5,
+                ),
+              ],
             ),
           ],
         ),

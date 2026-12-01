@@ -499,7 +499,14 @@ pub async fn git_push(path: String, force: Option<bool>) -> Result<String, Strin
 }
 
 pub async fn git_log_entries(path: String) -> Result<Vec<GitLogEntry>, String> {
-    tokio::task::spawn_blocking(move || {
+    tokio::task::spawn_blocking(move || log_entries(&path))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+pub(crate) fn log_entries(path: &str) -> Result<Vec<GitLogEntry>, String> {
+    {
+        let path = path.to_string();
         if !check_is_repo(&path) {
             return Err("Not a git repository".into());
         }
@@ -510,6 +517,8 @@ pub async fn git_log_entries(path: String) -> Result<Vec<GitLogEntry>, String> {
                 "--max-count=100",
                 "--topo-order",
                 "--format=%H|||%P|||%an|||%ar|||%s",
+                // GodotHub's own snapshot refs are not history.
+                "--exclude=refs/godothub/*",
                 "--all",
             ],
         )
@@ -534,9 +543,7 @@ pub async fn git_log_entries(path: String) -> Result<Vec<GitLogEntry>, String> {
             .collect();
 
         Ok(entries)
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    }
 }
 
 pub(crate) fn to_web_url(url: &str) -> String {
@@ -1027,9 +1034,8 @@ pub async fn git_discard_file(path: String, file_path: String) -> Result<(), Str
         if !check_is_repo(&path) {
             return Err("Not a git repository".into());
         }
-        git_helpers::git_cmd(&path, ["restore", "--staged", "--worktree", &file_path])
-            .map_err(|e| e.to_string())?;
-        Ok(())
+        // Untracked, staged-new and renamed files have nothing in HEAD to restore from, so they are removed instead.
+        crate::git_ops::discard_without_snapshot(&path, &file_path)
     })
     .await
     .map_err(|e| e.to_string())?

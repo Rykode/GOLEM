@@ -245,7 +245,7 @@ void main() {
       final repo = FakeGitRepo(
         files: const [GitChangedFile(path: 'a.gd', status: ' M')],
       )..install(rust);
-      await base.pumpHost(tester, body: sidebar());
+      await base.pumpHost(tester, settings: copySettings(baseSettings, setupComplete: true, gitSafeDiscard: false), body: sidebar());
       await base.settle(tester);
       await tester.tap(find.byKey(const ValueKey('git-tab-changes')), buttons: kSecondaryButton);
       await base.settle(tester, 4);

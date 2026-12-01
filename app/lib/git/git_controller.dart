@@ -13,9 +13,20 @@ import '../state/git_status.dart' show refreshGitStatusSignal;
 
 const gitAutoFetchInterval = Duration(milliseconds: 180000);
 
+/// How long the Undo bar stays up after an action.
+const gitUndoOfferDuration = Duration(seconds: 30);
+
 bool isStagedChange(GitChangedFile f) => f.status.isNotEmpty && f.status[0] != ' ' && f.status[0] != '?';
 
 bool isUnstagedChange(GitChangedFile f) => f.status == '??' || (f.status.length > 1 && f.status[1] != ' ' && f.status[1] != '?');
+
+/// The newest history entry is not the one the user chose to undo, so nothing was changed.
+class GitUndoStale implements Exception {
+  const GitUndoStale();
+
+  @override
+  String toString() => 'The history changed, nothing was undone.';
+}
 
 /// Repository state and git operations for one project. Never touches UI: operations throw the git error
 /// on failure and callers show it.
@@ -23,7 +34,9 @@ bool isUnstagedChange(GitChangedFile f) => f.status == '??' || (f.status.length 
 /// [busy] keys: `stage:<file>`, `unstage:<file>`, `stage-all`, `unstage-all`, `discard:<file>`, `discard-all`,
 /// `stash`, `stash:apply:<i>`, `stash:pop:<i>`, `stash:drop:<i>`, `commit`, `commit-pr`, `push`, `pull`, `fetch`,
 /// `sync`, `switch:<name>`, `create-branch`, `delete:<name>`, `publish:<name>`, `resolve:<kind>`, `abort-merge`,
-/// `undo-commit`, `undo-pull`, `disconnect`.
+/// `undo-commit`, `undo-pull`, `undo`, `restore`, `disconnect`, `merge:<branch>`, `tag:create`, `tag:delete:<name>`, `tag:push:<name>`,
+/// `tag:delete-remote:<name>`, `remote:add`, `remote:remove:<name>`, `remote:rename:<name>`, `remote:url:<name>`, `reset`, `revert`,
+/// `cherry-pick`, `continue-operation`, `abort-operation`, `ignore`, `identity`.
 class GitRepoController extends ChangeNotifier {
   GitRepoController({required this._project, this._gitStatus}) {
     _changes = AppEvents.of(AppEventKind.gitProjectChanged).listen((_) => _onRepoChanged());
@@ -33,7 +46,11 @@ class GitRepoController extends ChangeNotifier {
   GitStatus? _gitStatus;
   StreamSubscription<AppEvent>? _changes;
   Timer? _autoFetch;
+  Timer? _undoTimer;
   bool _autoFetchEnabled = false;
+  bool _undoEnabled = false;
+  bool _safeDiscardEnabled = false;
+  ReflogEntry? _undoOffer;
   bool _disposed = false;
   int _generation = 0;
   String _protectionKey = '';
@@ -56,8 +73,12 @@ class GitRepoController extends ChangeNotifier {
   bool _commitsLoading = true;
   bool _commitsError = false;
   List<GitStashEntry> _stashes = const [];
+  List<TagInfo> _tags = const [];
+  bool _tagsLoading = true;
   GitAheadBehind? _aheadBehind;
   bool _merging = false;
+  OperationState _operation = OperationState.idle;
+  GitIdentity? _identity;
   List<String> _conflicts = const [];
   bool _branchProtected = false;
   GitAuthState? _auth;
@@ -78,12 +99,28 @@ class GitRepoController extends ChangeNotifier {
   bool get commitsLoading => _commitsLoading;
   bool get commitsError => _commitsError;
   List<GitStashEntry> get stashes => _stashes;
+
+  /// The repository's tags, newest first.
+  List<TagInfo> get tags => _tags;
+  bool get tagsLoading => _tagsLoading;
   GitAheadBehind? get aheadBehind => _aheadBehind;
   bool get merging => _merging;
+
+  /// What is half done: a merge, rebase, cherry-pick or revert. [merging] is true for any of them.
+  OperationState get operation => _operation;
+
+  /// The identity git would commit with, or null while unknown (a failed lookup never blocks a commit).
+  GitIdentity? get identity => _identity;
+
+  /// Known to be missing a name or an email, so a commit would fail.
+  bool get identityMissing => _identity != null && (_identity!.name.trim().isEmpty || _identity!.email.trim().isEmpty);
   List<String> get conflicts => _conflicts;
   bool get branchProtected => _branchProtected;
   GitAuthState? get auth => _auth;
   String? get busy => _busy;
+
+  /// The action the Undo bar offers to take back, or null. Set only right after an action made in this sidebar.
+  ReflogEntry? get undoOffer => _undoOffer;
 
   Project get project => _project;
   GitStatus? get gitStatus => _gitStatus;
@@ -121,6 +158,7 @@ class GitRepoController extends ChangeNotifier {
     _notify();
     Future.sync(() => GitApi.startFsWatcher(path)).catchError((Object _) {});
     _loadAuth(generation);
+    _loadIdentity(generation);
     final results = await Future.wait<Object?>([
       _quiet(GitApi.changedFiles(path)),
       _quiet(GitApi.listRemotes(path)),
@@ -128,8 +166,9 @@ class GitRepoController extends ChangeNotifier {
       _quiet(GitApi.logEntries(path)),
       _quiet(GitApi.stashList(path)),
       _quiet<GitAheadBehind?>(GitApi.aheadBehind(path)),
-      _quiet(GitApi.isMerging(path)),
+      _quiet(GitApi.operationState(path)),
       _quiet(GitApi.mergeConflictFiles(path)),
+      _quiet(GitApi.listTags(path)),
     ]);
     if (!_live(generation)) return;
     if (results[0] case final List<GitChangedFile> v) {
@@ -149,8 +188,10 @@ class GitRepoController extends ChangeNotifier {
     }
     if (results[4] case final List<GitStashEntry> v) _stashes = v;
     if (results[5] case final GitAheadBehind v) _aheadBehind = v;
-    if (results[6] case final bool v) _merging = v;
+    if (results[6] case final OperationState v) _setOperation(v);
     if (results[7] case final List<String> v) _conflicts = v;
+    if (results[8] case final List<TagInfo> v) _tags = v;
+    _tagsLoading = false;
     _changesLoading = false;
     _remotesLoading = false;
     _branchesLoading = false;
@@ -175,14 +216,19 @@ class GitRepoController extends ChangeNotifier {
     _generation++;
     _autoFetch?.cancel();
     _autoFetch = null;
+    _dropUndoOffer();
     _branches = const [];
     _files = const [];
     _commits = const [];
     _commitsError = false;
     _remotes = const [];
     _stashes = const [];
+    _tags = const [];
+    _tagsLoading = true;
     _aheadBehind = null;
     _merging = false;
+    _operation = OperationState.idle;
+    _identity = null;
     _conflicts = const [];
     _protectionKey = '';
     _branchProtected = false;
@@ -197,6 +243,7 @@ class GitRepoController extends ChangeNotifier {
     _generation++;
     _changes?.cancel();
     _autoFetch?.cancel();
+    _undoTimer?.cancel();
     Future.sync(GitApi.stopFsWatcher).catchError((Object _) {});
     super.dispose();
   }
@@ -207,6 +254,7 @@ class GitRepoController extends ChangeNotifier {
     final token = Object();
     _busyToken = token;
     _busy = key;
+    _dropUndoOffer(notify: false);
     _notify();
     try {
       return await action();
@@ -229,6 +277,7 @@ class GitRepoController extends ChangeNotifier {
   void _onRepoChanged() {
     final generation = _generation;
     final path = this.path;
+    _dropOfferIfHeadMoved(path, generation);
     _refreshChanges(path, generation);
     _refreshLog(path, generation);
     _refreshAheadBehind(path, generation, emitOnChange: true);
@@ -246,8 +295,20 @@ class GitRepoController extends ChangeNotifier {
       _refreshStashes(path, generation),
       _refreshBranches(path, generation).catchError((Object _) {}),
       _refreshRemotes(path, generation),
+      _refreshTags(path, generation),
       _loadAuth(generation),
     ]);
+  }
+
+  Future<void> _refreshTags(String path, int generation) async {
+    if (!_live(generation)) return;
+    try {
+      final value = await GitApi.listTags(path);
+      if (!_live(generation)) return;
+      _tags = value;
+      _tagsLoading = false;
+      _notify();
+    } catch (_) {}
   }
 
   Future<void> _refreshRemotes(String path, int generation) async {
@@ -272,10 +333,14 @@ class GitRepoController extends ChangeNotifier {
     _notify();
   }
 
+  int _authLoads = 0;
+
   Future<void> _loadAuth(int generation) async {
+    final load = ++_authLoads;
     try {
       final state = await GitAuthApi.getState();
-      if (_disposed) return;
+      // A newer reload (after sign-out, say) already answered: this older reply must not bring back a stale account.
+      if (_disposed || load != _authLoads) return;
       _auth = state;
       _notify();
       if (_live(generation)) _syncProtection();
@@ -346,12 +411,32 @@ class GitRepoController extends ChangeNotifier {
     } catch (_) {}
   }
 
+  void _setOperation(OperationState state) {
+    _operation = state;
+    _merging = state != OperationState.idle;
+  }
+
+  /// Reads the identity again. A read: it never takes the operation lock and never throws.
+  Future<void> reloadIdentity() => _loadIdentity(_generation);
+
+  Future<void> _loadIdentity(int generation) async {
+    final path = this.path;
+    final value = await _quiet(GitApi.identityGet(path, IdentityScope.effective));
+    if (!_live(generation)) return;
+    _identity = value;
+    _notify();
+  }
+
+  /// Reads the merge/operation state and the conflicts again. A read: it never takes the operation lock and never
+  /// throws. The banner calls it before it decides which abort to run.
+  Future<void> reloadMergeState() => _refreshMergeState(path, _generation);
+
   Future<void> _refreshMergeState(String path, int generation) async {
     if (!_live(generation)) return;
     try {
-      final results = await Future.wait<Object>([GitApi.isMerging(path), GitApi.mergeConflictFiles(path)]);
+      final results = await Future.wait<Object>([GitApi.operationState(path), GitApi.mergeConflictFiles(path)]);
       if (!_live(generation)) return;
-      _merging = results[0] as bool;
+      _setOperation(results[0] as OperationState);
       _conflicts = results[1] as List<String>;
       _notify();
     } catch (_) {}
@@ -439,18 +524,44 @@ class GitRepoController extends ChangeNotifier {
 
   Future<void> unstageAll() => _fileOp('unstage-all', (path) => GitApi.unstageFile(path, '.'));
 
-  Future<void> discardFile(String file) => _fileOp('discard:$file', (path) => GitApi.discardFile(path, file));
+  /// Safe discard follows the Settings switch. Off keeps the old behaviour (a stash for discard all, nothing for one file).
+  bool get safeDiscardEnabled => _safeDiscardEnabled;
 
-  /// Stashes everything first so the discarded work can still be recovered.
-  Future<void> discardAll() => run('discard-all', () async {
+  void setSafeDiscardEnabled(bool enabled) => _safeDiscardEnabled = enabled;
+
+  /// Returns the snapshot id that [restoreSnapshot] takes, or null when nothing was saved (Safe discard off, or nothing to discard).
+  Future<String?> discardFile(String file) => _discard('discard:$file', [file]);
+
+  /// With Safe discard off, stashes everything first so the discarded work can still be recovered.
+  Future<String?> discardAll() => _discard('discard-all', const []);
+
+  Future<String?> _discard(String key, List<String> files) => run(key, () async {
     final generation = _generation;
     final path = this.path;
-    await GitApi.stashPush(path);
-    await GitApi.discardChanges(path, false);
-    await _refreshStashes(path, generation);
+    String? snapshot;
+    if (_safeDiscardEnabled) {
+      final result = await GitApi.discardSafe(path, files);
+      if (result.snapshotId.isNotEmpty) snapshot = result.snapshotId;
+    } else if (files.isEmpty) {
+      await GitApi.stashPush(path);
+      await GitApi.discardChanges(path, false);
+      await _refreshStashes(path, generation);
+    } else {
+      await GitApi.discardFile(path, files.single);
+    }
     await _refreshChanges(path, generation);
     _emitStatus();
-    _refreshLog(path, generation);
+    if (files.isEmpty) _refreshLog(path, generation);
+    return snapshot;
+  });
+
+  /// Puts a discard snapshot back: the files and what was staged.
+  Future<void> restoreSnapshot(String id) => run('restore', () async {
+    final generation = _generation;
+    final path = this.path;
+    await GitApi.restoreSnapshot(path, id);
+    await _refreshChanges(path, generation);
+    _emitStatus();
   });
 
   Future<void> _stashOp(String key, Future<void> Function(String path) action, {bool refreshChanges = true}) => run(key, () async {
@@ -484,6 +595,7 @@ class GitRepoController extends ChangeNotifier {
     _refreshChanges(path, generation);
     _refreshLog(path, generation);
     _refreshAheadBehind(path, generation);
+    await _offerUndo(path, generation);
   });
 
   /// Commits on a new [branch], publishes it and opens a pull request against the current branch.
@@ -537,6 +649,7 @@ class GitRepoController extends ChangeNotifier {
     final path = this.path;
     await GitApi.pull(path);
     await _afterHeadChange(path, generation, merge: true);
+    await _offerUndo(path, generation);
   });
 
   Future<void> fetch() => run('fetch', () async {
@@ -590,6 +703,74 @@ class GitRepoController extends ChangeNotifier {
     _refreshLog(path, generation);
   });
 
+  /// Merges [branch] into the current branch. A merge that stops on conflicts leaves the repository merging, so the
+  /// merge banner takes over; a squash that conflicts is rolled back by the core and reported only in the result.
+  Future<MergeResult> merge(String branch, MergeStrategy strategy) => run('merge:$branch', () async {
+    final generation = _generation;
+    final path = this.path;
+    final MergeResult result;
+    try {
+      result = await GitApi.merge(path, branch, strategy);
+    } catch (_) {
+      await _refreshMergeState(path, generation);
+      rethrow;
+    }
+    await _afterHeadChange(path, generation);
+    await _refreshMergeState(path, generation);
+    if (result.state == MergeState.clean && strategy != MergeStrategy.squash) await _offerUndo(path, generation);
+    return result;
+  });
+
+  /// The remote tags are pushed to: `origin`, else the first one.
+  String? get tagRemote => _remotes.any((r) => r.name == 'origin') ? 'origin' : _remotes.firstOrNull?.name;
+
+  /// Tags the current commit. A non-blank [message] makes the tag annotated.
+  Future<void> createTag(String name, {String? message}) => run('tag:create', () async {
+    final generation = _generation;
+    final path = this.path;
+    await GitApi.createTag(path, name, '', message);
+    await _refreshTags(path, generation);
+  });
+
+  Future<void> deleteTag(String name) => run('tag:delete:$name', () async {
+    final generation = _generation;
+    final path = this.path;
+    await GitApi.deleteTag(path, name);
+    await _refreshTags(path, generation);
+  });
+
+  Future<void> pushTag(String name) => run('tag:push:$name', () async {
+    final remote = tagRemote;
+    if (remote == null) throw 'No git remote is configured for this project';
+    await GitApi.pushTag(path, remote, name);
+  });
+
+  Future<void> deleteRemoteTag(String name) => run('tag:delete-remote:$name', () async {
+    final remote = tagRemote;
+    if (remote == null) throw 'No git remote is configured for this project';
+    await GitApi.deleteRemoteTag(path, remote, name);
+  });
+
+  /// The remotes with their raw URLs, for the remotes modal. A read: it never takes the operation lock.
+  Future<List<RemoteDetail>> remoteDetails() => GitApi.remoteDetails(path);
+
+  Future<void> _remoteOp(String key, Future<void> Function(String path) action) => run(key, () async {
+    final generation = _generation;
+    final path = this.path;
+    await action(path);
+    await _refreshRemotes(path, generation);
+    await _refreshBranches(path, generation).catchError((Object _) {});
+    _refreshAheadBehind(path, generation, emitOnChange: true);
+  });
+
+  Future<void> addRemote(String name, String url) => _remoteOp('remote:add', (path) => GitApi.remoteAdd(path, name, url));
+
+  Future<void> removeRemote(String name) => _remoteOp('remote:remove:$name', (path) => GitApi.remoteRemove(path, name));
+
+  Future<void> renameRemote(String name, String to) => _remoteOp('remote:rename:$name', (path) => GitApi.remoteRename(path, name, to));
+
+  Future<void> setRemoteUrl(String name, String url) => _remoteOp('remote:url:$name', (path) => GitApi.remoteSetUrl(path, name, url));
+
   /// [kind] is `ours`, `theirs` or `manual`.
   Future<void> resolve(String kind, String file) => run('resolve:$kind', () async {
     final generation = _generation;
@@ -603,14 +784,127 @@ class GitRepoController extends ChangeNotifier {
     await _refreshChanges(path, generation);
   });
 
+  /// Throws when there is nothing to abort. The merge state and the file list are read again either way, so a banner
+  /// that was showing a state that is already gone clears itself.
   Future<void> abortMerge() => run('abort-merge', () async {
     final generation = _generation;
     final path = this.path;
-    await GitApi.abortMerge(path);
+    try {
+      await GitApi.abortMerge(path);
+    } finally {
+      await _refreshAfterOperation(path, generation);
+    }
+  });
+
+  /// Reads everything an abort or a continue can change, whether or not it worked.
+  Future<void> _refreshAfterOperation(String path, int generation) async {
     await _refreshMergeState(path, generation);
     await _refreshChanges(path, generation);
     _refreshLog(path, generation);
     _headChanged();
+  }
+
+  /// The merge state after a cherry-pick, revert or continue that failed: the core leaves the operation as it was,
+  /// and the banner has to show what is really there.
+  Future<void> _failedSequence(String path, int generation) async {
+    await _refreshMergeState(path, generation);
+    await _refreshChanges(path, generation);
+  }
+
+  /// Moves the branch to [target]. A hard reset saves the uncommitted work first; the returned result carries the
+  /// snapshot id for a Restore button. The move is in the reflog, so Undo is offered afterwards.
+  Future<ResetResult> reset(String target, ResetMode mode) => run('reset', () async {
+    final generation = _generation;
+    final path = this.path;
+    final result = await GitApi.reset(path, target, mode);
+    await _afterHeadChange(path, generation);
+    await _offerUndo(path, generation);
+    return result;
+  });
+
+  /// Whether [target] is already in this branch's history. False means a reset would leave this branch's own commits
+  /// behind. A read: it never takes the operation lock; a failed lookup counts as false so the user is asked.
+  Future<bool> resetTargetIsAncestor(String target) async => await _quiet(GitApi.resetTargetIsAncestor(path, target)) ?? false;
+
+  /// Reverts [hash] with a new commit. Conflicts leave the repository reverting, so the banner takes over.
+  Future<MergeResult> revert(String hash) => run('revert', () async {
+    final generation = _generation;
+    final path = this.path;
+    final MergeResult result;
+    try {
+      result = await GitApi.revert(path, hash);
+    } catch (_) {
+      await _failedSequence(path, generation);
+      rethrow;
+    }
+    await _afterSequence(path, generation, result);
+    return result;
+  });
+
+  /// Cherry-picks [hash] onto the current branch. Conflicts leave the repository cherry-picking.
+  Future<MergeResult> cherryPick(String hash) => run('cherry-pick', () async {
+    final generation = _generation;
+    final path = this.path;
+    final MergeResult result;
+    try {
+      result = await GitApi.cherryPick(path, [hash]);
+    } catch (_) {
+      await _failedSequence(path, generation);
+      rethrow;
+    }
+    await _afterSequence(path, generation, result);
+    return result;
+  });
+
+  /// Continues a cherry-pick or revert once its conflicts are resolved.
+  Future<MergeResult> continueOperation() => run('continue-operation', () async {
+    final generation = _generation;
+    final path = this.path;
+    final MergeResult result;
+    try {
+      result = await GitApi.operationContinue(path);
+    } catch (_) {
+      await _failedSequence(path, generation);
+      rethrow;
+    }
+    await _afterSequence(path, generation, result);
+    return result;
+  });
+
+  /// Abandons a cherry-pick or revert (or a rebase) and restores the work tree.
+  Future<void> abortOperation() => run('abort-operation', () async {
+    final generation = _generation;
+    final path = this.path;
+    try {
+      await GitApi.operationAbort(path);
+    } finally {
+      await _refreshAfterOperation(path, generation);
+    }
+  });
+
+  Future<void> _afterSequence(String path, int generation, MergeResult result) async {
+    await _afterHeadChange(path, generation);
+    await _refreshMergeState(path, generation);
+    if (result.state == MergeState.clean) await _offerUndo(path, generation);
+  }
+
+  /// Adds [pattern] to the ignore list. The file list is reloaded because ignored files stop being listed.
+  Future<IgnoreResult> ignore(String pattern, IgnoreScope scope) => run('ignore', () async {
+    final generation = _generation;
+    final path = this.path;
+    final result = await GitApi.ignoreAdd(path, pattern, scope);
+    await _refreshChanges(path, generation);
+    _emitStatus();
+    return result;
+  });
+
+  /// Reads one scope's identity for the identity modal. A read: it never takes the operation lock.
+  Future<GitIdentity> readIdentity(IdentityScope scope) => GitApi.identityGet(path, scope);
+
+  Future<void> setIdentity(IdentityScope scope, String name, String email) => run('identity', () async {
+    final generation = _generation;
+    await GitApi.identitySet(path, scope, name, email);
+    await _loadIdentity(generation);
   });
 
   Future<void> undoCommit() => run('undo-commit', () async {
@@ -630,6 +924,66 @@ class GitRepoController extends ChangeNotifier {
     _refreshLog(path, generation);
     _refreshAheadBehind(path, generation);
     _headChanged();
+  });
+
+  bool get undoEnabled => _undoEnabled;
+
+  /// Undo follows the Settings switch. Off means no reflog reads at all and no bar.
+  void setUndoEnabled(bool enabled) {
+    if (_undoEnabled == enabled) return;
+    _undoEnabled = enabled;
+    if (!enabled) _dropUndoOffer();
+  }
+
+  void _dropUndoOffer({bool notify = true}) {
+    _undoTimer?.cancel();
+    _undoTimer = null;
+    if (_undoOffer == null) return;
+    _undoOffer = null;
+    if (notify) _notify();
+  }
+
+  /// After an action: reads the history and, when its newest entry can be taken back, offers it for
+  /// [gitUndoOfferDuration]. Never throws; a failed read just means no offer.
+  Future<void> _offerUndo(String path, int generation) async {
+    if (!_undoEnabled) return;
+    List<ReflogEntry>? entries;
+    try {
+      entries = await GitApi.reflog(path, 2);
+    } catch (_) {}
+    if (!_live(generation) || !_undoEnabled) return;
+    final newest = entries?.firstOrNull;
+    if (newest == null || !newest.reversible) {
+      _dropUndoOffer();
+      return;
+    }
+    _undoOffer = newest;
+    _undoTimer?.cancel();
+    _undoTimer = Timer(gitUndoOfferDuration, _dropUndoOffer);
+    _notify();
+  }
+
+  /// The Undo offer is only valid while HEAD is still where the action left it. A change made by another tool drops it.
+  Future<void> _dropOfferIfHeadMoved(String path, int generation) async {
+    final offer = _undoOffer;
+    if (offer == null) return;
+    String? head;
+    try {
+      head = (await GitApi.reflog(path, 1)).firstOrNull?.hash;
+    } catch (_) {}
+    if (!_live(generation) || !identical(_undoOffer, offer)) return;
+    if (head != offer.hash) _dropUndoOffer();
+  }
+
+  /// Takes back [entry], the newest history entry. The history is read again inside the lock: when its newest
+  /// entry is no longer [entry], nothing is touched and [GitUndoStale] is thrown.
+  Future<void> undo(ReflogEntry entry) => run('undo', () async {
+    final generation = _generation;
+    final path = this.path;
+    final now = await GitApi.reflog(path, 2);
+    if (now.firstOrNull?.hash != entry.hash) throw const GitUndoStale();
+    await GitApi.undo(path, now.first.id, entry.hash);
+    await _afterHeadChange(path, generation, merge: true);
   });
 
   /// Background reload of the connected accounts; never takes the operation lock and never throws.

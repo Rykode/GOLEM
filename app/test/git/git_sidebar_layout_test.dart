@@ -3,11 +3,15 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godothub/api/events.dart';
 import 'package:godothub/design/design.dart';
 import 'package:godothub/git/commit_graph.dart';
+import 'package:godothub/logic/git_features.dart';
+import 'package:godothub/logic/settings_copy.dart';
+import 'package:godothub/state/settings.dart';
 import 'package:godothub/git/git_branch_menu.dart';
 import 'package:godothub/git/git_branches_tab.dart';
 import 'package:godothub/git/git_changes_tab.dart';
@@ -23,6 +27,7 @@ import 'package:godothub/shell/git_sidebar_overlay.dart';
 import 'package:godothub/src/rust/api/types.dart';
 import 'package:godothub/src/ui_prefs.dart';
 import 'package:godothub/ui/controls/checkbox.dart';
+import 'package:godothub/ui/feedback/confirm_dialog.dart';
 import 'package:godothub/ui/core/interaction.dart';
 import 'package:godothub/ui/core/i18n.dart';
 import 'package:godothub/ui/reusables/card_kit.dart';
@@ -32,6 +37,7 @@ import 'package:godothub/ui/reusables/state_panel.dart';
 import '../projects/project_actions_test.dart' as base;
 import '../support/fake_git.dart';
 import '../support/fake_rust.dart';
+import '../titlebar_test.dart' show baseSettings;
 import '../ui/i18n_setup.dart';
 
 const origin = [GitRemoteInfo(name: 'origin', webUrl: 'https://github.com/me/game', repoName: 'me/game')];
@@ -137,11 +143,13 @@ void main() {
     double scale = 1,
     TextDirection direction = TextDirection.ltr,
     GitSidebarLayout layout = const GitSidebarLayout(),
+    bool safeDiscard = true,
   }) async {
     repo.install(rust);
     await tester.pumpWidget(const SizedBox());
     await base.pumpHost(
       tester,
+      settings: copySettings(baseSettings, setupComplete: true, projectTodosEnabled: true, gitSafeDiscard: safeDiscard),
       body: sidebar(width: width, scale: scale, direction: direction, layout: layout),
     );
     await base.settle(tester);
@@ -359,6 +367,8 @@ void main() {
       expect(repo.calls, contains('theirs:scene.tscn'));
       await base.drainToasts(tester);
       await tester.tap(find.text(g('abort_merge')));
+      await base.settle(tester, 4);
+      await tester.tap(find.descendant(of: find.byType(GhConfirmDialog), matching: find.text(g('abort_merge'))));
       await base.settle(tester);
       expect(repo.calls, contains('abort-merge'));
       await base.drainToasts(tester);
@@ -401,6 +411,96 @@ void main() {
       await base.settle(tester);
       expect(tester.widget<GhCheckbox>(toggle).checked, isFalse);
       await base.drainToasts(tester);
+    });
+
+    group('the Git settings switches drive the sidebar', () {
+      AppSettings withAutoFetch(bool on) => copySettings(baseSettings, setupComplete: true, gitAutoFetch: on);
+
+      Future<ProviderContainer> pumpWith(WidgetTester tester, FakeGitRepo repo, AppSettings settings, {Widget? extra}) async {
+        repo.install(rust);
+        await tester.pumpWidget(const SizedBox());
+        await base.pumpHost(
+          tester,
+          settings: settings,
+          body: Column(
+            children: [
+              ?extra,
+              Expanded(child: sidebar()),
+            ],
+          ),
+        );
+        await base.settle(tester);
+        return ProviderScope.containerOf(tester.element(find.byType(GitSidebar)));
+      }
+
+      int fetches(FakeGitRepo repo) => repo.calls.where((c) => c == 'fetch').length;
+
+      testWidgets('auto-fetch on in settings fetches at once and shows the toggle checked', (tester) async {
+        final repo = FakeGitRepo(remotes: origin);
+        await pumpWith(tester, repo, withAutoFetch(true));
+        expect(fetches(repo), 1);
+        expect(tester.widget<GhCheckbox>(find.byKey(const ValueKey('git-auto-fetch'))).checked, isTrue);
+        await tester.pump(gitAutoFetchInterval);
+        expect(fetches(repo), 2);
+        await base.drainToasts(tester);
+      });
+
+      testWidgets('turning auto-fetch off in settings stops the background fetch and unchecks the toggle', (tester) async {
+        final repo = FakeGitRepo(remotes: origin);
+        final container = await pumpWith(tester, repo, withAutoFetch(true));
+        expect(fetches(repo), 1);
+        final toggle = find.byKey(const ValueKey('git-auto-fetch'));
+        expect(tester.widget<GhCheckbox>(toggle).checked, isTrue);
+
+        await container.read(settingsProvider.notifier).save(withAutoFetch(false));
+        await base.settle(tester);
+        expect(tester.widget<GhCheckbox>(toggle).checked, isFalse);
+        await tester.pump(gitAutoFetchInterval * 3);
+        expect(fetches(repo), 1);
+        expect(tester.takeException(), isNull);
+
+        await container.read(settingsProvider.notifier).save(withAutoFetch(true));
+        await base.settle(tester);
+        expect(tester.widget<GhCheckbox>(toggle).checked, isTrue);
+        expect(fetches(repo), 2);
+        await base.drainToasts(tester);
+      });
+
+      testWidgets('the sidebar toggle writes the same setting the Git category edits', (tester) async {
+        final repo = FakeGitRepo(remotes: origin);
+        final container = await pumpWith(tester, repo, withAutoFetch(false));
+        expect(fetches(repo), 0);
+        await tester.tap(find.byKey(const ValueKey('git-auto-fetch')));
+        await base.settle(tester);
+        expect(container.read(settingsProvider).value!.gitAutoFetch, isTrue);
+        expect(fetches(repo), 1);
+        await base.drainToasts(tester);
+      });
+
+      testWidgets('GitSidebar.featureOn follows the setting and a switch flipped while the sidebar is open does not throw', (tester) async {
+        final repo = FakeGitRepo(remotes: origin);
+        final seen = <bool>[];
+        final container = await pumpWith(
+          tester,
+          repo,
+          copySettings(baseSettings, setupComplete: true, gitUndo: true),
+          extra: Consumer(
+            builder: (context, ref, _) {
+              final on = GitSidebar.featureOn(ref, GitFeature.undo);
+              seen.add(on);
+              return on ? const Text('undo-ui') : const SizedBox();
+            },
+          ),
+        );
+        expect(find.text('undo-ui'), findsOneWidget);
+        final s = container.read(settingsProvider).value!;
+        await container.read(settingsProvider.notifier).save(gitFeatureSet(s, GitFeature.undo, false));
+        await base.settle(tester);
+        expect(find.text('undo-ui'), findsNothing);
+        expect(tester.takeException(), isNull);
+        expect(seen.last, isFalse);
+        await base.drainToasts(tester);
+      });
     });
 
     testWidgets('the status block names the repository', (tester) async {
@@ -486,12 +586,13 @@ void main() {
       await base.drainToasts(tester);
     });
 
-    testWidgets('discarding a file asks first', (tester) async {
+    testWidgets('discarding a file asks first (Safe discard off)', (tester) async {
       final repo = await pump(
         tester,
         FakeGitRepo(
           files: const [GitChangedFile(path: 'enemy.gd', status: ' M')],
         ),
+        safeDiscard: false,
       );
       await hover(tester, find.text('enemy.gd'));
       await tester.tap(labeled(g('discard_file')));
@@ -649,7 +750,7 @@ void main() {
     testWidgets('the merge banner does not push the commit bar off the bottom', (tester) async {
       await pump(tester, FakeGitRepo(merging: true, conflicts: const ['scene.tscn'], files: FakeGitRepo.manyFiles(3)));
       expect(find.text(g('merge_in_progress')), findsOneWidget);
-      expect(tester.getBottomLeft(find.byType(GitCommitBar)).dy, tester.getBottomLeft(find.byType(GitSidebar)).dy);
+      expect(tester.getBottomLeft(find.byType(GitCommitBar)).dy, moreOrLessEquals(tester.getBottomLeft(find.byType(GitSidebar)).dy));
     });
 
     testWidgets('the merge banner keeps Abort visible with many conflicts and scrolls only the file list', (tester) async {
@@ -663,7 +764,7 @@ void main() {
       final abort = find.text(g('abort_merge'));
       expect(abort, findsOneWidget);
       expect(tester.getBottomLeft(abort).dy, lessThan(tester.getTopLeft(find.byType(GitCommitBar)).dy));
-      expect(tester.getBottomLeft(find.byType(GitCommitBar)).dy, tester.getBottomLeft(find.byType(GitSidebar)).dy);
+      expect(tester.getBottomLeft(find.byType(GitCommitBar)).dy, moreOrLessEquals(tester.getBottomLeft(find.byType(GitSidebar)).dy));
     });
 
     testWidgets('tabs fit a narrow right-to-left sidebar with large text', (tester) async {
