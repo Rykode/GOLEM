@@ -9,6 +9,7 @@ import '../ui/controls/dashed_box.dart';
 import '../ui/controls/text_input.dart';
 import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
+import '../ui/core/tooltip.dart';
 import '../ui/core/interaction.dart';
 import '../ui/dnd/sortable.dart';
 import '../ui/feedback/confirm_dialog.dart';
@@ -184,7 +185,7 @@ class _CategoryManagerModalState extends State<CategoryManagerModal> {
                                     decoration: BoxDecoration(
                                       color: colorFromHex(_color),
                                       shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.black.withValues(alpha: 0.2)),
+                                      border: Border.all(color: theme.outline),
                                     ),
                                   ),
                                 ),
@@ -752,7 +753,7 @@ class _CategoryRowState extends State<_CategoryRow> {
                           decoration: BoxDecoration(
                             color: color,
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.black.withValues(alpha: 0.1), width: 2),
+                            border: Border.all(color: theme.outline, width: 2),
                             boxShadow: GhShadows.sm(),
                           ),
                         ),
@@ -887,7 +888,7 @@ class _CategoryRowState extends State<_CategoryRow> {
           children: [
             GhIcon(GhIcons.folder, size: theme.space(3), color: theme.muted.withValues(alpha: 0.6)),
             Flexible(
-              child: Tooltip(
+              child: GhTooltip(
                 message: folder,
                 child: Text(
                   folder,

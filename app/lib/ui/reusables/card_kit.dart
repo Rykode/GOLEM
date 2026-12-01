@@ -11,9 +11,9 @@ enum GhTone { accent, mint, amber, danger, muted }
 
 ({Color bg, Color fg, Color border}) ghToneColors(GhTheme theme, GhTone tone) => switch (tone) {
   GhTone.accent => (bg: theme.accent.withValues(alpha: 0.1), fg: theme.accentBright, border: theme.accentDim.withValues(alpha: 0.4)),
-  GhTone.mint => (bg: theme.mint.withValues(alpha: 0.1), fg: theme.mint, border: theme.mint.withValues(alpha: 0.25)),
-  GhTone.amber => (bg: theme.amber.withValues(alpha: 0.1), fg: theme.amber, border: theme.amber.withValues(alpha: 0.25)),
-  GhTone.danger => (bg: theme.danger.withValues(alpha: 0.1), fg: theme.danger, border: theme.danger.withValues(alpha: 0.3)),
+  GhTone.mint => (bg: theme.mint.withValues(alpha: 0.1), fg: theme.mintText, border: theme.mint.withValues(alpha: 0.25)),
+  GhTone.amber => (bg: theme.amber.withValues(alpha: 0.1), fg: theme.amberText, border: theme.amber.withValues(alpha: 0.25)),
+  GhTone.danger => (bg: theme.danger.withValues(alpha: 0.1), fg: theme.dangerText, border: theme.danger.withValues(alpha: 0.3)),
   GhTone.muted => (bg: theme.raised, fg: theme.muted, border: theme.outline.withValues(alpha: 0.5)),
 };
 

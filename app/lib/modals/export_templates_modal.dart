@@ -12,6 +12,7 @@ import '../ui/controls/spin.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
 import '../ui/core/tooltip.dart';
+import '../ui/feedback/confirm_dialog.dart';
 import '../ui/feedback/modal_shell.dart';
 import '../ui/feedback/toast.dart';
 import '../ui/reusables/modal_kit.dart';
@@ -107,12 +108,20 @@ class _ExportTemplatesModalState extends State<ExportTemplatesModal> {
 
   void _toggle(List<TemplateFile> files, bool checked) => setState(() => _selected = toggleTemplateFiles(_selected, files, checked));
 
-  Future<void> _uninstall(List<TemplateFile> files) async {
+  Future<void> _uninstall(List<TemplateFile> files, String label) async {
     final names = [
       for (final f in files)
         if (f.installed) f.name,
     ];
     if (_mutation || names.isEmpty) return;
+    final confirmed = await showGhConfirmDialog(
+      context,
+      title: _tv('export_templates_remove_title'),
+      description: _tv('export_templates_remove_desc', args: {'tag': '${widget.tag} ($label)'}),
+      confirmLabel: _tv('export_templates_remove_confirm'),
+      variant: GhConfirmVariant.danger,
+    );
+    if (!confirmed || !mounted || _mutation) return;
     _mutation = true;
     setState(() => _removing = names);
     try {
@@ -201,7 +210,7 @@ class _ExportTemplatesModalState extends State<ExportTemplatesModal> {
     return GhTooltip(
       message: name,
       child: GhPressable(
-        onPressed: _busy ? null : () => _uninstall(files),
+        onPressed: _busy ? null : () => _uninstall(files, label),
         semanticLabel: name,
         disabledOpacity: 0.4,
         disabledCursor: SystemMouseCursors.forbidden,

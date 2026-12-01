@@ -34,6 +34,7 @@ abstract final class Api {
     if (window == null) throw StateError('Relaunching needs the app window');
     await window.relaunch();
   }
+
   static const getProjectExportPresets = ExportsApi.presets;
   static const startProjectExport = ExportsApi.start;
   static const getProjectExport = ExportsApi.get;
@@ -87,6 +88,8 @@ abstract final class Api {
   static const clearTimeStats = ProjectsApi.clearTimeStats;
   static Future<List<(String, BigInt)>> getActivity(String range) => time_stats_rust.getActivity(range: range);
   static Future<List<(String, BigInt)>> getProjectActivity(String projectId) => time_stats_rust.getProjectActivity(projectId: projectId);
+  static Future<ProjectTimeSessions> getProjectTimeSessions(String projectPath) =>
+      time_stats_rust.getProjectTimeSessions(projectPath: projectPath);
   static const readImageFile = ProjectsApi.readImageFile;
   static const getProjectIcon = ProjectsApi.getIcon;
   static const getProjectName = ProjectsApi.getName;
@@ -145,6 +148,7 @@ abstract final class Api {
   static const gitPush = GitApi.push;
   static const gitPushForce = GitApi.pushForce;
   static const gitLogEntries = GitApi.logEntries;
+  static const gitCommitTimes = GitApi.commitTimes;
   static const gitListRemotes = GitApi.listRemotes;
   static const gitAheadBehind = GitApi.aheadBehind;
   static const gitShowCommit = GitApi.showCommit;

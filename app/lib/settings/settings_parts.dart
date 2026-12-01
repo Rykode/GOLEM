@@ -165,7 +165,7 @@ class SettingsDividerLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
-      child: Container(height: 1, color: theme.outline.withValues(alpha: 0.4)),
+      child: Container(height: 1, color: theme.line),
     );
   }
 }

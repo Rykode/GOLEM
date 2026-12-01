@@ -15,6 +15,11 @@ pub async fn get_project_activity(project_id: String) -> Result<Vec<(String, u64
     Ok(crate::lane::serial(move || godothub_core::time_stats::get_project_activity(app, project_id)).await)
 }
 
+pub async fn get_project_time_sessions(project_path: String) -> Result<ProjectTimeSessions, CoreError> {
+    let app = app()?;
+    Ok(crate::lane::serial(move || godothub_core::time_stats::get_project_time_sessions(app, project_path)).await)
+}
+
 pub async fn get_time_insights() -> Result<TimeInsights, CoreError> {
     let app = app()?;
     Ok(godothub_core::time_stats::get_time_insights(app).await)

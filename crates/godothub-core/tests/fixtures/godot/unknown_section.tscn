@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[node name="Root" type="Node"]
+
+[future_section thing="a]b" count=2]
+whatever = 1
+   odd indentation line
+list = [
+	1,
+	2
+]
+
+[node name="After" type="Node" parent="."]

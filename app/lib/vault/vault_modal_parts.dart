@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/design.dart';
 import '../ui/controls/text_input.dart';
+import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
 import '../ui/reusables/modal_kit.dart';
@@ -39,27 +40,13 @@ class VaultPrimaryButton extends StatelessWidget {
   final bool danger;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    final radius = BorderRadius.circular(theme.radiusItem);
-    return GhPressable(
-      onPressed: onPressed,
-      disabledOpacity: 0.4,
-      disabledCursor: SystemMouseCursors.forbidden,
-      borderRadius: radius,
-      rippleColor: danger ? theme.onDanger : theme.onAccent,
-      builder: (context, states) => GhAnimatedBox(
-        alignment: Alignment.center,
-        color: danger ? theme.danger.withValues(alpha: states.active ? 0.9 : 1) : (states.active ? theme.accentHover : theme.accent),
-        borderRadius: radius,
-        padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2.5)),
-        child: Text(
-          label,
-          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: danger ? theme.onDanger : theme.onAccent),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GhButton(
+    onPressed: onPressed,
+    label: label,
+    variant: danger ? GhButtonVariant.danger : GhButtonVariant.primary,
+    size: GhTextSize.xs,
+    weight: GhWeight.semibold,
+  );
 }
 
 class VaultField extends StatelessWidget {

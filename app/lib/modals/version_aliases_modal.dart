@@ -141,7 +141,7 @@ class _VersionAliasesModalState extends State<VersionAliasesModal> {
   Widget _tagChip(GhTheme theme, String text) => Container(
     padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
     decoration: BoxDecoration(
-      color: Colors.black.withValues(alpha: 0.15),
+      color: theme.overlay.withValues(alpha: 0.6),
       borderRadius: BorderRadius.circular(theme.radiusMd),
       border: Border.all(color: theme.outline.withValues(alpha: 0.4)),
     ),

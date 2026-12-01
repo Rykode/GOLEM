@@ -34,6 +34,12 @@ Future<String> gitPush({required String path, bool? force}) =>
 Future<List<GitLogEntry>> gitLogEntries({required String path}) =>
     RustLib.instance.api.crateApiGitGitLogEntries(path: path);
 
+Future<List<CommitTime>> gitCommitTimes({
+  required String path,
+  required List<String> hashes,
+}) =>
+    RustLib.instance.api.crateApiGitGitCommitTimes(path: path, hashes: hashes);
+
 Future<List<GitRemoteInfo>> gitListRemotes({required String path}) =>
     RustLib.instance.api.crateApiGitGitListRemotes(path: path);
 
@@ -205,3 +211,334 @@ Future<void> gitWorktreeRemove({
   worktreePath: worktreePath,
   force: force,
 );
+
+Future<List<ReflogEntry>> gitReflog({
+  required String path,
+  required int limit,
+}) => RustLib.instance.api.crateApiGitGitReflog(path: path, limit: limit);
+
+Future<UndoResult> gitUndo({
+  required String path,
+  required String entryId,
+  required String expectedHash,
+}) => RustLib.instance.api.crateApiGitGitUndo(
+  path: path,
+  entryId: entryId,
+  expectedHash: expectedHash,
+);
+
+Future<SafeDiscardResult> gitDiscardSafe({
+  required String path,
+  required List<String> files,
+}) => RustLib.instance.api.crateApiGitGitDiscardSafe(path: path, files: files);
+
+Future<List<String>> gitRestoreSnapshot({
+  required String path,
+  required String id,
+}) => RustLib.instance.api.crateApiGitGitRestoreSnapshot(path: path, id: id);
+
+Future<List<DiscardSnapshot>> gitDiscardSnapshots({required String path}) =>
+    RustLib.instance.api.crateApiGitGitDiscardSnapshots(path: path);
+
+Future<MergeResult> gitMerge({
+  required String path,
+  required String branch,
+  required MergeStrategy strategy,
+}) => RustLib.instance.api.crateApiGitGitMerge(
+  path: path,
+  branch: branch,
+  strategy: strategy,
+);
+
+Future<List<TagInfo>> gitListTags({required String path}) =>
+    RustLib.instance.api.crateApiGitGitListTags(path: path);
+
+Future<void> gitCreateTag({
+  required String path,
+  required String name,
+  required String target,
+  String? message,
+}) => RustLib.instance.api.crateApiGitGitCreateTag(
+  path: path,
+  name: name,
+  target: target,
+  message: message,
+);
+
+Future<void> gitDeleteTag({required String path, required String name}) =>
+    RustLib.instance.api.crateApiGitGitDeleteTag(path: path, name: name);
+
+Future<void> gitPushTag({
+  required String path,
+  required String remote,
+  required String name,
+}) => RustLib.instance.api.crateApiGitGitPushTag(
+  path: path,
+  remote: remote,
+  name: name,
+);
+
+Future<void> gitDeleteRemoteTag({
+  required String path,
+  required String remote,
+  required String name,
+}) => RustLib.instance.api.crateApiGitGitDeleteRemoteTag(
+  path: path,
+  remote: remote,
+  name: name,
+);
+
+Future<List<RemoteDetail>> gitRemoteDetails({required String path}) =>
+    RustLib.instance.api.crateApiGitGitRemoteDetails(path: path);
+
+Future<void> gitRemoteAdd({
+  required String path,
+  required String name,
+  required String url,
+}) => RustLib.instance.api.crateApiGitGitRemoteAdd(
+  path: path,
+  name: name,
+  url: url,
+);
+
+Future<void> gitRemoteRemove({required String path, required String name}) =>
+    RustLib.instance.api.crateApiGitGitRemoteRemove(path: path, name: name);
+
+Future<void> gitRemoteRename({
+  required String path,
+  required String old,
+  required String new_,
+}) => RustLib.instance.api.crateApiGitGitRemoteRename(
+  path: path,
+  old: old,
+  new_: new_,
+);
+
+Future<void> gitRemoteSetUrl({
+  required String path,
+  required String name,
+  required String url,
+}) => RustLib.instance.api.crateApiGitGitRemoteSetUrl(
+  path: path,
+  name: name,
+  url: url,
+);
+
+Future<GitDiffResult> gitFileDiffSide({
+  required String path,
+  required String filePath,
+  required bool staged,
+}) => RustLib.instance.api.crateApiGitGitFileDiffSide(
+  path: path,
+  filePath: filePath,
+  staged: staged,
+);
+
+Future<void> gitStagePatch({
+  required String path,
+  required String patch,
+  required bool reverse,
+}) => RustLib.instance.api.crateApiGitGitStagePatch(
+  path: path,
+  patch: patch,
+  reverse: reverse,
+);
+
+Future<ResetResult> gitReset({
+  required String path,
+  required String target,
+  required ResetMode mode,
+}) => RustLib.instance.api.crateApiGitGitReset(
+  path: path,
+  target: target,
+  mode: mode,
+);
+
+Future<bool> gitResetTargetIsAncestor({
+  required String path,
+  required String target,
+}) => RustLib.instance.api.crateApiGitGitResetTargetIsAncestor(
+  path: path,
+  target: target,
+);
+
+Future<MergeResult> gitRevert({required String path, required String hash}) =>
+    RustLib.instance.api.crateApiGitGitRevert(path: path, hash: hash);
+
+Future<MergeResult> gitCherryPick({
+  required String path,
+  required List<String> hashes,
+}) => RustLib.instance.api.crateApiGitGitCherryPick(path: path, hashes: hashes);
+
+Future<OperationState> gitOperationState({required String path}) =>
+    RustLib.instance.api.crateApiGitGitOperationState(path: path);
+
+Future<MergeResult> gitOperationContinue({required String path}) =>
+    RustLib.instance.api.crateApiGitGitOperationContinue(path: path);
+
+Future<void> gitOperationAbort({required String path}) =>
+    RustLib.instance.api.crateApiGitGitOperationAbort(path: path);
+
+Future<IgnoreResult> gitIgnoreAdd({
+  required String path,
+  required String pattern,
+  required IgnoreScope scope,
+}) => RustLib.instance.api.crateApiGitGitIgnoreAdd(
+  path: path,
+  pattern: pattern,
+  scope: scope,
+);
+
+Future<GitIdentity> gitIdentityGet({
+  required String path,
+  required IdentityScope scope,
+}) => RustLib.instance.api.crateApiGitGitIdentityGet(path: path, scope: scope);
+
+Future<void> gitIdentitySet({
+  required String path,
+  required IdentityScope scope,
+  required String name,
+  required String email,
+}) => RustLib.instance.api.crateApiGitGitIdentitySet(
+  path: path,
+  scope: scope,
+  name: name,
+  email: email,
+);
+
+/// Scene diff of a `.tscn`/`.tres` between two revisions (commit-ish, `:0` for the index, `WORKTREE` for disk, empty
+/// for "absent"). Problems come back as `fallback_reason`, never as an error.
+Future<SceneDiff> gitSceneDiff({
+  required String path,
+  required String file,
+  required String revA,
+  required String revB,
+}) => RustLib.instance.api.crateApiGitGitSceneDiff(
+  path: path,
+  file: file,
+  revA: revA,
+  revB: revB,
+);
+
+/// One version of a file for the asset preview: a commit-ish, `:0` (index), `WORKTREE` (disk) or empty for "absent".
+/// Files above 25 MB come back without bytes, and a Git LFS pointer is reported instead of shown.
+Future<BlobInfo> gitBlobAt({
+  required String path,
+  required String file,
+  required String rev,
+}) =>
+    RustLib.instance.api.crateApiGitGitBlobAt(path: path, file: file, rev: rev);
+
+/// Staged files of at least `threshold` bytes (Git LFS pointers are small, so tracked files never show up).
+Future<List<LargeStagedFile>> gitLargeStaged({
+  required String path,
+  required BigInt threshold,
+}) => RustLib.instance.api.crateApiGitGitLargeStaged(
+  path: path,
+  threshold: threshold,
+);
+
+/// Changed files of at least `threshold` bytes that a commit of everything would add (for when nothing is staged and Commit
+/// stages it all). Files Git LFS filters are left out.
+Future<List<LargeStagedFile>> gitLargePending({
+  required String path,
+  required BigInt threshold,
+}) => RustLib.instance.api.crateApiGitGitLargePending(
+  path: path,
+  threshold: threshold,
+);
+
+/// Three-way merge preview of a conflicted `.tscn`/`.tres` (base, ours and theirs come from the index stages).
+/// A file that cannot be merged by node comes back with `fallback_reason`, never as an error.
+Future<SceneMerge> gitSceneMergePreview({
+  required String path,
+  required String file,
+}) => RustLib.instance.api.crateApiGitGitSceneMergePreview(
+  path: path,
+  file: file,
+);
+
+/// Writes the merged file for the given resolutions (backing up the conflict-marker file first) and stages it.
+Future<void> gitSceneMergeApply({
+  required String path,
+  required String file,
+  required List<Resolution> resolutions,
+}) => RustLib.instance.api.crateApiGitGitSceneMergeApply(
+  path: path,
+  file: file,
+  resolutions: resolutions,
+);
+
+/// Tags HEAD (`godothub/pre-<to>-<yyyymmdd-hhmm>`) and saves uncommitted changes before a Godot version change. A project
+/// that is not a git repository comes back with `skipped` set, never as an error.
+Future<SnapshotInfo> gitSnapshotForUpgrade({
+  required String path,
+  required String from,
+  required String to,
+}) => RustLib.instance.api.crateApiGitGitSnapshotForUpgrade(
+  path: path,
+  from: from,
+  to: to,
+);
+
+/// The version snapshots of the project, newest first.
+Future<List<SnapshotInfo>> gitListUpgradeSnapshots({required String path}) =>
+    RustLib.instance.api.crateApiGitGitListUpgradeSnapshots(path: path);
+
+/// Puts the project back to a version snapshot (`SnapshotInfo.id`). What is in the tree now is saved first.
+Future<RollbackResult> gitRollbackUpgrade({
+  required String path,
+  required String snapshotId,
+}) => RustLib.instance.api.crateApiGitGitRollbackUpgrade(
+  path: path,
+  snapshotId: snapshotId,
+);
+
+/// Runs the pre-commit check command in the project folder (0 seconds means the 60 second default). The command is only
+/// ever the argument. A command that cannot run comes back as a result with `error` set.
+Future<PrecommitResult> runPrecommit({
+  required String path,
+  required String command,
+  required int timeoutSecs,
+}) => RustLib.instance.api.crateApiGitRunPrecommit(
+  path: path,
+  command: command,
+  timeoutSecs: timeoutSecs,
+);
+
+/// Who last changed each line of `file` as of `rev` (empty or `WORKTREE` blames the working tree).
+Future<List<BlameRange>> gitBlame({
+  required String path,
+  required String file,
+  required String rev,
+}) =>
+    RustLib.instance.api.crateApiGitGitBlame(path: path, file: file, rev: rev);
+
+/// Rebases the current branch onto `onto`. Refused with uncommitted tracked changes unless `autostash`. A conflict leaves
+/// the repository `Rebasing` (see `git_operation_state`).
+Future<MergeResult> gitRebase({
+  required String path,
+  required String onto,
+  required bool autostash,
+}) => RustLib.instance.api.crateApiGitGitRebase(
+  path: path,
+  onto: onto,
+  autostash: autostash,
+);
+
+Future<MergeResult> gitRebaseContinue({required String path}) =>
+    RustLib.instance.api.crateApiGitGitRebaseContinue(path: path);
+
+Future<MergeResult> gitRebaseSkip({required String path}) =>
+    RustLib.instance.api.crateApiGitGitRebaseSkip(path: path);
+
+Future<void> gitRebaseAbort({required String path}) =>
+    RustLib.instance.api.crateApiGitGitRebaseAbort(path: path);
+
+/// The step a rebase in progress is on, or none.
+Future<RebaseProgress?> gitRebaseProgress({required String path}) =>
+    RustLib.instance.api.crateApiGitGitRebaseProgress(path: path);
+
+/// HEAD, branch, remote branch and tag labels for the commit graph.
+Future<List<RefLabel>> gitLogRefs({required String path}) =>
+    RustLib.instance.api.crateApiGitGitLogRefs(path: path);

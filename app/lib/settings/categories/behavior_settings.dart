@@ -79,13 +79,6 @@ class BehaviorSettings extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: EdgeInsets.only(bottom: theme.space(1)),
-                child: Text(
-                  _ts('features_desc'),
-                  style: theme.text(size: GhTextSize.x2s, color: theme.muted, lineHeight: 1.625),
-                ),
-              ),
               FeatureSetupPicker(
                 value: settings,
                 onChanged: (next) => ignoreAll(() async {

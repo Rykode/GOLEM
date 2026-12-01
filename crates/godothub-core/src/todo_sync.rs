@@ -448,10 +448,12 @@ pub(crate) fn parse_git_log(output: &str) -> Vec<CommitInfo> {
         .collect()
 }
 
-fn git_log(project_path: &str, all: bool, limit: u32) -> Option<Vec<CommitInfo>> {
+pub(crate) fn git_log(project_path: &str, all: bool, limit: u32) -> Option<Vec<CommitInfo>> {
     let limit = format!("-n{limit}");
     let mut args = vec!["log", limit.as_str(), "--format=%H%x1f%ct%x1f%an%x1f%s%x1f%b%x1e"];
     if all {
+        // GodotHub's own snapshot refs are not history.
+        args.push("--exclude=refs/godothub/*");
         args.push("--all");
     }
     crate::git_helpers::git_cmd(project_path, args)

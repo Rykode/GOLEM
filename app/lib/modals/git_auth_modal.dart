@@ -350,14 +350,14 @@ class _GitAuthModalState extends State<GitAuthModal> {
                         GhIcon(
                           _copied ? GhIcons.check : GhIcons.copy,
                           size: theme.space(3),
-                          color: _copied ? theme.mint : (states.active ? theme.ink : theme.muted),
+                          color: _copied ? theme.mintText : (states.active ? theme.ink : theme.muted),
                         ),
                         Text(
                           _copied ? _s('git_auth_copied') : _s('git_auth_copy_code'),
                           style: theme.text(
                             size: GhTextSize.x2s,
                             weight: GhWeight.semibold,
-                            color: _copied ? theme.mint : (states.active ? theme.ink : theme.muted),
+                            color: _copied ? theme.mintText : (states.active ? theme.ink : theme.muted),
                           ),
                         ),
                       ],
@@ -419,7 +419,7 @@ class _GitAuthModalState extends State<GitAuthModal> {
                   Text(
                     _s('git_auth_expires_in', args: {'time': formatAuthRemaining(remaining)}),
                     style: theme
-                        .text(size: GhTextSize.xs, color: expiringSoon ? theme.danger : theme.muted.withValues(alpha: 0.7))
+                        .text(size: GhTextSize.xs, color: expiringSoon ? theme.dangerText : theme.mutedText(0.7))
                         .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                   ),
               ],

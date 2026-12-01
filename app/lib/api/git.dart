@@ -19,6 +19,9 @@ abstract final class GitApi {
 
   static Future<List<GitLogEntry>> logEntries(String path) => rust.gitLogEntries(path: path);
 
+  /// The time and parents of each of [hashes]; a hash the repository does not have is left out.
+  static Future<List<CommitTime>> commitTimes(String path, List<String> hashes) => rust.gitCommitTimes(path: path, hashes: hashes);
+
   static Future<List<GitRemoteInfo>> listRemotes(String path) => rust.gitListRemotes(path: path);
 
   static Future<GitAheadBehind?> aheadBehind(String path) => rust.gitAheadBehind(path: path);
@@ -71,6 +74,41 @@ abstract final class GitApi {
 
   static Future<GitDiffResult> fileDiff(String path, String filePath) => rust.gitFileDiff(path: path, filePath: filePath);
 
+  /// One side of a file's diff, byte exact for building a patch: the working tree against the index, or (staged) the
+  /// index against HEAD. Never falls back to the other side.
+  static Future<GitDiffResult> fileDiffSide(String path, String filePath, {required bool staged}) =>
+      rust.gitFileDiffSide(path: path, filePath: filePath, staged: staged);
+
+  /// Scene-level diff of a `.tscn`/`.tres` between two revisions: a commit-ish, `:0` (index), `WORKTREE` (disk) or an
+  /// empty string for a missing file. A file that cannot be parsed comes back with `fallbackReason`, not as an error.
+  static Future<SceneDiff> sceneDiff(String path, String file, String revA, String revB) =>
+      rust.gitSceneDiff(path: path, file: file, revA: revA, revB: revB);
+
+  /// One version of a file for the asset preview: a commit-ish, `:0` (index), `WORKTREE` (disk) or an empty string for a
+  /// missing file. Over 25 MB the bytes are left out; a Git LFS pointer is reported with the real size.
+  static Future<BlobInfo> blobAt(String path, String file, String rev) => rust.gitBlobAt(path: path, file: file, rev: rev);
+
+  /// Staged files of at least [threshold] bytes, biggest first. A file Git LFS tracks is staged as a small pointer.
+  static Future<List<LargeStagedFile>> largeStaged(String path, int threshold) =>
+      rust.gitLargeStaged(path: path, threshold: BigInt.from(threshold));
+
+  /// Changed files of at least [threshold] bytes that a commit of everything would add (Git LFS filtered files are left out).
+  /// For the commit that stages everything because nothing is staged.
+  static Future<List<LargeStagedFile>> largePending(String path, int threshold) =>
+      rust.gitLargePending(path: path, threshold: BigInt.from(threshold));
+
+  /// Three-way merge preview of a conflicted scene file. A file that cannot be merged by node comes back with
+  /// `fallbackReason`, not as an error.
+  static Future<SceneMerge> sceneMergePreview(String path, String file) => rust.gitSceneMergePreview(path: path, file: file);
+
+  /// Writes the merged scene for [resolutions] and stages it. Throws when it cannot (the file is left as it was).
+  static Future<void> sceneMergeApply(String path, String file, List<Resolution> resolutions) =>
+      rust.gitSceneMergeApply(path: path, file: file, resolutions: resolutions);
+
+  /// Stages the hunks and lines in a unified diff of one file, or with [reverse] unstages them.
+  static Future<void> stagePatch(String path, String patch, {required bool reverse}) =>
+      rust.gitStagePatch(path: path, patch: patch, reverse: reverse);
+
   static Future<void> undoCommit(String path) => rust.gitUndoCommit(path: path);
 
   static Future<void> undoPull(String path) => rust.gitUndoPull(path: path);
@@ -98,4 +136,107 @@ abstract final class GitApi {
 
   static Future<void> worktreeRemove(String path, String worktreePath, [bool force = false]) =>
       rust.gitWorktreeRemove(path: path, worktreePath: worktreePath, force: force);
+
+  static Future<List<ReflogEntry>> reflog(String path, [int limit = 30]) => rust.gitReflog(path: path, limit: limit);
+
+  /// [expectedHash] is the HEAD the caller saw; the core refuses when HEAD is anywhere else.
+  static Future<UndoResult> undo(String path, String entryId, String expectedHash) =>
+      rust.gitUndo(path: path, entryId: entryId, expectedHash: expectedHash);
+
+  /// Saves the files as a snapshot, then discards them. An empty [files] list means every change in the project.
+  static Future<SafeDiscardResult> discardSafe(String path, List<String> files) => rust.gitDiscardSafe(path: path, files: files);
+
+  static Future<List<String>> restoreSnapshot(String path, String id) => rust.gitRestoreSnapshot(path: path, id: id);
+
+  static Future<List<DiscardSnapshot>> discardSnapshots(String path) => rust.gitDiscardSnapshots(path: path);
+
+  static Future<MergeResult> merge(String path, String branch, MergeStrategy strategy) =>
+      rust.gitMerge(path: path, branch: branch, strategy: strategy);
+
+  static Future<List<TagInfo>> listTags(String path) => rust.gitListTags(path: path);
+
+  /// An empty [target] means the current commit; a non-blank [message] makes the tag annotated.
+  static Future<void> createTag(String path, String name, String target, String? message) =>
+      rust.gitCreateTag(path: path, name: name, target: target, message: message);
+
+  static Future<void> deleteTag(String path, String name) => rust.gitDeleteTag(path: path, name: name);
+
+  static Future<void> pushTag(String path, String remote, String name) => rust.gitPushTag(path: path, remote: remote, name: name);
+
+  static Future<void> deleteRemoteTag(String path, String remote, String name) =>
+      rust.gitDeleteRemoteTag(path: path, remote: remote, name: name);
+
+  static Future<List<RemoteDetail>> remoteDetails(String path) => rust.gitRemoteDetails(path: path);
+
+  static Future<void> remoteAdd(String path, String name, String url) => rust.gitRemoteAdd(path: path, name: name, url: url);
+
+  static Future<void> remoteRemove(String path, String name) => rust.gitRemoteRemove(path: path, name: name);
+
+  static Future<void> remoteRename(String path, String name, String to) => rust.gitRemoteRename(path: path, old: name, new_: to);
+
+  static Future<void> remoteSetUrl(String path, String name, String url) => rust.gitRemoteSetUrl(path: path, name: name, url: url);
+
+  /// A hard reset saves the uncommitted tracked work, and untracked or ignored files the target overwrites, first;
+  /// [ResetResult.snapshotId] is empty when there was none.
+  static Future<ResetResult> reset(String path, String target, ResetMode mode) => rust.gitReset(path: path, target: target, mode: mode);
+
+  /// Whether [target] is in the current branch's history (false: a reset would leave this branch's commits behind).
+  static Future<bool> resetTargetIsAncestor(String path, String target) => rust.gitResetTargetIsAncestor(path: path, target: target);
+
+  static Future<MergeResult> revert(String path, String hash) => rust.gitRevert(path: path, hash: hash);
+
+  /// [hashes] are applied in the given order (oldest first).
+  static Future<MergeResult> cherryPick(String path, List<String> hashes) => rust.gitCherryPick(path: path, hashes: hashes);
+
+  static Future<OperationState> operationState(String path) => rust.gitOperationState(path: path);
+
+  static Future<MergeResult> operationContinue(String path) => rust.gitOperationContinue(path: path);
+
+  static Future<void> operationAbort(String path) => rust.gitOperationAbort(path: path);
+
+  static Future<IgnoreResult> ignoreAdd(String path, String pattern, IgnoreScope scope) =>
+      rust.gitIgnoreAdd(path: path, pattern: pattern, scope: scope);
+
+  static Future<GitIdentity> identityGet(String path, IdentityScope scope) => rust.gitIdentityGet(path: path, scope: scope);
+
+  static Future<void> identitySet(String path, IdentityScope scope, String name, String email) =>
+      rust.gitIdentitySet(path: path, scope: scope, name: name, email: email);
+
+  /// Before opening a project with another Godot version: tags HEAD and saves uncommitted work. [SnapshotInfo.skipped] is
+  /// true (never an error) for a folder that is not a git repository or has no commit yet.
+  static Future<SnapshotInfo> snapshotForUpgrade(String path, String from, String to) =>
+      rust.gitSnapshotForUpgrade(path: path, from: from, to: to);
+
+  /// The version snapshots of the project, newest first.
+  static Future<List<SnapshotInfo>> upgradeSnapshots(String path) => rust.gitListUpgradeSnapshots(path: path);
+
+  /// Puts the project back to [snapshotId] (a [SnapshotInfo.id]). The tree as it is now is saved first.
+  static Future<RollbackResult> rollbackUpgrade(String path, String snapshotId) =>
+      rust.gitRollbackUpgrade(path: path, snapshotId: snapshotId);
+
+  /// Runs the pre-commit check [command] in the project folder; 0 seconds means the 60 second default. The command is only
+  /// ever this argument. A command that cannot run comes back as a result with [PrecommitResult.error] set.
+  static Future<PrecommitResult> runPrecommit(String path, String command, {int timeoutSecs = 60}) =>
+      rust.runPrecommit(path: path, command: command, timeoutSecs: timeoutSecs);
+
+  /// Who last changed each line of [file] (relative to the project) as of [rev]. An empty [rev] blames the working tree.
+  static Future<List<BlameRange>> blame(String path, String file, [String rev = '']) => rust.gitBlame(path: path, file: file, rev: rev);
+
+  /// Rebases the current branch onto [onto]. Refused while tracked files have uncommitted changes unless [autostash]. A
+  /// conflict leaves the repository `OperationState.rebasing`; use [operationContinue] / [operationAbort] / [rebaseSkip].
+  static Future<MergeResult> rebase(String path, String onto, {bool autostash = false}) =>
+      rust.gitRebase(path: path, onto: onto, autostash: autostash);
+
+  static Future<MergeResult> rebaseContinue(String path) => rust.gitRebaseContinue(path: path);
+
+  /// Drops the commit the rebase stopped on and goes on.
+  static Future<MergeResult> rebaseSkip(String path) => rust.gitRebaseSkip(path: path);
+
+  static Future<void> rebaseAbort(String path) => rust.gitRebaseAbort(path: path);
+
+  /// The step a rebase in progress is on; null when none is.
+  static Future<RebaseProgress?> rebaseProgress(String path) => rust.gitRebaseProgress(path: path);
+
+  /// HEAD, branch, remote branch and tag labels for the graph (full commit hashes). Version snapshot tags are left out.
+  static Future<List<RefLabel>> logRefs(String path) => rust.gitLogRefs(path: path);
 }

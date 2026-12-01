@@ -320,7 +320,7 @@ class _VersionsViewState extends ConsumerState<VersionsView> {
     if (_search.text.isNotEmpty) _search.clear();
   }
 
-  void _openTokenSettings() => AppSignals.emit(openSettingsCategorySignal, 'integrations');
+  void _openTokenSettings() => AppSignals.emit(openSettingsCategorySignal, 'git');
 
   Widget _installedSection(
     GhTheme theme,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../design/design.dart';
+import '../../motion/motion.dart';
 import '../../motion/presence.dart';
 import '../core/interaction.dart';
 import '../core/bidi.dart';
@@ -129,7 +130,7 @@ class GhMenuSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final padding = EdgeInsets.all(theme.space(compact ? 2 : 2.5));
+    final padding = EdgeInsets.all(theme.space(compact ? 1.5 : 2));
     final radius = BorderRadius.circular(theme.radiusCard);
     final decoration = BoxDecoration(
       color: theme.overlay,
@@ -149,7 +150,7 @@ class GhMenuSurface extends StatelessWidget {
       surface = IntrinsicWidth(child: surface);
     }
     return ConstrainedBox(
-      constraints: BoxConstraints(minWidth: minWidth ?? theme.space(compact ? 48 : 60)),
+      constraints: BoxConstraints(minWidth: minWidth ?? theme.space(compact ? 40 : 48)),
       child: surface,
     );
   }
@@ -165,7 +166,7 @@ class GhMenuDivider extends StatelessWidget {
     final theme = GhTheme.of(context);
     return Container(
       height: 1,
-      margin: EdgeInsets.symmetric(vertical: theme.space(compact ? 0.5 : 1)),
+      margin: EdgeInsets.symmetric(vertical: theme.space(compact ? 0.5 : 0.75)),
       color: GhMenuColors.divider(theme),
     );
   }
@@ -229,7 +230,7 @@ class _GhMenuButtonState extends State<GhMenuButton> {
     final Color iconBox;
     if (item.danger) {
       background = theme.danger.withValues(alpha: hovered ? 0.1 : 0);
-      foreground = theme.danger;
+      foreground = theme.dangerText;
       iconBox = theme.danger.withValues(alpha: 0.1);
     } else if (item.active) {
       background = widget.activeStyle.background(theme);
@@ -246,13 +247,13 @@ class _GhMenuButtonState extends State<GhMenuButton> {
       if (item.leading != null) item.leading!,
       if (item.icon != null)
         Container(
-          width: theme.space(compact ? 6 : 7),
-          height: theme.space(compact ? 6 : 7),
+          width: theme.space(compact ? 5.5 : 6),
+          height: theme.space(compact ? 5.5 : 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(color: iconBox, borderRadius: BorderRadius.circular(theme.radiusBtn)),
           child: GhIconMotionScale(
             states: spanIconStates,
-            child: GhAnimatedIcon(item.icon!, color: foreground, size: theme.space(compact ? 3 : 3.5)),
+            child: GhAnimatedIcon(item.icon!, color: foreground, size: theme.space(compact ? 3 : 3.25)),
           ),
         ),
       if (item.dotColor != null)
@@ -320,7 +321,7 @@ class _GhMenuButtonState extends State<GhMenuButton> {
       color: background,
       borderRadius: radius,
       lift: lift,
-      padding: EdgeInsets.symmetric(horizontal: theme.space(compact ? 2 : 2.5), vertical: theme.space(compact ? 1.5 : 2)),
+      padding: EdgeInsets.symmetric(horizontal: theme.space(compact ? 1.5 : 2), vertical: theme.space(compact ? 1 : 1.5)),
       child: Row(children: spaced),
     );
   }
@@ -356,7 +357,7 @@ class GhLiftBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(end: lift ? 1 : 0),
-      duration: GhDurations.interactive,
+      duration: GhMotion.of(context).css(GhDurations.interactive),
       curve: GhCurves.outExpo,
       builder: (context, t, child) => CustomPaint(
         painter: _OuterShadowPainter(progress: t, borderRadius: borderRadius),

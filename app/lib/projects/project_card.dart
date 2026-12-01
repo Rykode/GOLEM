@@ -36,6 +36,7 @@ import '../ui/reusables/open_button.dart';
 import '../state/app_signals.dart';
 import '../state/shell_signals.dart';
 import '../todos/project_todo_panel.dart';
+import 'git_branch_chip.dart';
 import 'project_actions.dart';
 import 'project_missing_notice.dart';
 import 'project_icon.dart';
@@ -395,7 +396,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
             ),
           ),
         ),
-      if (widget.gitStatus?.isRepo ?? false) _gitChip(context, theme, widget.gitStatus!),
+      if (widget.gitStatus?.isRepo ?? false) _gitChip(theme, widget.gitStatus!),
     ];
     final lastOpenedChip = [
       if (lastOpened != null && options.showLastOpened)
@@ -841,7 +842,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                           ),
                         ),
                         Text(
-                          tr.play_project.toUpperCase(),
+                          tr.play_project,
                           style: theme.text(
                             size: GhTextSize.x3s,
                             weight: GhWeight.semibold,
@@ -1007,39 +1008,12 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
     );
   }
 
-  Widget _gitChip(BuildContext context, GhTheme theme, GitStatus status) {
-    final dirty = status.hasUncommitted;
-    final radius = BorderRadius.circular(theme.radiusMd);
-    return GhPressable(
+  Widget _gitChip(GhTheme theme, GitStatus status) {
+    return GitBranchChip(
+      status: status,
+      style: GitBranchChipStyle.inline,
       onPressed: widget.callbacks.onShowGitSidebar,
-      semanticLabel: context.tr.common.git_sidebar,
-      borderRadius: radius,
-      builder: (context, states) {
-        final hover = states.active;
-        final color = dirty ? theme.amber : (hover ? theme.ink : theme.muted);
-        return GhAnimatedBox(
-          color: dirty ? theme.amber.withValues(alpha: 0.1) : (hover ? theme.raised : theme.raised.withValues(alpha: 0)),
-          borderRadius: radius,
-          padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: theme.space(1.5),
-            children: [
-              _hoverIcon(GhIcons.gitBranch, theme.space(3), color),
-              if (status.branch != null)
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: theme.space(24)),
-                  child: Text(
-                    status.branch!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.text(size: GhTextSize.x3s, weight: GhWeight.medium, mono: true, color: color),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+      icon: (color) => _hoverIcon(GhIcons.gitBranch, theme.space(3), color),
     );
   }
 
@@ -1315,7 +1289,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
         if (_cover) return text;
         return Container(
           padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(1)),
-          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.15), borderRadius: radius),
+          decoration: BoxDecoration(color: theme.raised.withValues(alpha: 0.5), borderRadius: radius),
           child: text,
         );
       },
@@ -1477,7 +1451,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
           _hoverIcon(icon, theme.space(3), theme.muted.withValues(alpha: 0.6)),
           Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
         ],
-        background: states.active ? theme.raised : Colors.black.withValues(alpha: 0.1),
+        background: states.active ? theme.raised : theme.raised.withValues(alpha: 0.5),
         border: theme.outline.withValues(alpha: 0.5),
       ),
     );

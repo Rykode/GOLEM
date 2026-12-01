@@ -9,6 +9,7 @@ import '../src/rust/api/types.dart';
 import '../ui/controls/text_input.dart';
 import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
+import '../ui/core/tooltip.dart';
 import '../ui/core/interaction.dart';
 import '../ui/feedback/modal_shell.dart';
 import '../ui/reusables/modal_kit.dart';
@@ -317,7 +318,7 @@ class _TagManagerModalState extends State<TagManagerModal> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Tooltip(
+          GhTooltip(
             message: tr.tag_rename_hint,
             child: GhPressable(
               onPressed: () => _startEdit(index),

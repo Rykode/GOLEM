@@ -127,6 +127,23 @@ class _GhPressableState extends State<GhPressable> {
 
   bool get _enabled => widget.onPressed != null;
 
+  @override
+  void initState() {
+    super.initState();
+    GhInputModality.ensureInstalled();
+    GhInputModality.keyboard.addListener(_modalityChanged);
+  }
+
+  @override
+  void dispose() {
+    GhInputModality.keyboard.removeListener(_modalityChanged);
+    super.dispose();
+  }
+
+  void _modalityChanged() {
+    if (_focused && mounted) setState(() {});
+  }
+
   void _activate() {
     if (_enabled) {
       widget.onPressed!();
@@ -154,7 +171,12 @@ class _GhPressableState extends State<GhPressable> {
   @override
   Widget build(BuildContext context) {
     final enabled = _enabled;
-    final raw = GhStates(hovered: _hovered, pressed: _pressed && enabled, focused: _focused, disabled: !enabled);
+    final raw = GhStates(
+      hovered: _hovered,
+      pressed: _pressed && enabled,
+      focused: _focused && GhInputModality.keyboard.value,
+      disabled: !enabled,
+    );
     final states = GhForcedStates.maybeOf(context)?.apply(raw) ?? raw;
     Widget child = GhIconPlay(enabled: enabled, child: widget.builder(context, states));
     if (widget.excludeChildSemantics) {

@@ -329,11 +329,19 @@ class _NewsText extends StatelessWidget {
               ghTr('news_read_more'),
               style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: highlighted ? theme.accentBright : theme.ink),
             ),
-            AnimatedSlide(
-              offset: Offset(highlighted && !motion.off ? 0.35 : 0, 0),
-              duration: motion.css(GhDurations.interactive),
-              curve: GhCurves.outExpo,
-              child: GhIcon(GhIcons.chevronRight, size: theme.space(3), color: highlighted ? theme.accentBright : theme.muted),
+            Builder(
+              builder: (context) {
+                final rtl = Directionality.of(context) == TextDirection.rtl;
+                return AnimatedSlide(
+                  offset: Offset(highlighted && !motion.off ? (rtl ? -0.35 : 0.35) : 0, 0),
+                  duration: motion.css(GhDurations.interactive),
+                  curve: GhCurves.outExpo,
+                  child: Transform.flip(
+                    flipX: rtl,
+                    child: GhIcon(GhIcons.chevronRight, size: theme.space(3), color: highlighted ? theme.accentBright : theme.muted),
+                  ),
+                );
+              },
             ),
           ],
         ),

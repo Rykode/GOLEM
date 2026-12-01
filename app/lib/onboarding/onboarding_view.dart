@@ -280,7 +280,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> with SingleTick
                       borderRadius: BorderRadius.circular(theme.radiusMd),
                     ),
                     child: Text(
-                      _to('setup').toUpperCase(),
+                      _to('setup'),
                       style: theme.text(size: GhTextSize.x4s, weight: GhWeight.semibold, color: theme.accentBright, letterSpacingEm: 0.025),
                     ),
                   ),

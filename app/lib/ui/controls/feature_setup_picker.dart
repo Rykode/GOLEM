@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
+import '../../motion/motion.dart';
 import '../core/i18n.dart';
 import '../core/interaction.dart';
 import '../../logic/features.dart';
@@ -262,7 +263,7 @@ class _CustomCard extends StatelessWidget {
           final borderColor = active ? theme.accent : (hover ? theme.accentDim : theme.outline.withValues(alpha: 0.6));
           return TweenAnimationBuilder<Color?>(
             tween: ColorTween(end: borderColor),
-            duration: GhDurations.interactive,
+            duration: GhMotion.of(context).css(GhDurations.interactive),
             curve: GhCurves.outExpo,
             builder: (context, color, child) => CustomPaint(
               foregroundPainter: _BorderPainter(color: color ?? borderColor, radius: radius, dashed: !active),

@@ -65,7 +65,7 @@ class SettingsDropdownTrigger extends StatelessWidget {
   }
 }
 
-enum SettingsButtonTone { normal, subtleDanger, danger }
+enum SettingsActionTone { normal, subtleDanger, danger }
 
 class SettingsOutlineButton extends StatelessWidget {
   const SettingsOutlineButton({
@@ -73,14 +73,14 @@ class SettingsOutlineButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
-    this.tone = SettingsButtonTone.normal,
+    this.tone = SettingsActionTone.normal,
     this.paddingX = 5,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final FaIconData? icon;
-  final SettingsButtonTone tone;
+  final SettingsActionTone tone;
   final double paddingX;
 
   @override
@@ -94,20 +94,20 @@ class SettingsOutlineButton extends StatelessWidget {
       builder: (context, states) {
         final hover = states.active;
         final (Color border, Color? fill, Color text) = switch (tone) {
-          SettingsButtonTone.normal => (
+          SettingsActionTone.normal => (
             hover ? theme.accentDim : theme.outline.withValues(alpha: 0.5),
             hover ? theme.raised : null,
             theme.ink,
           ),
-          SettingsButtonTone.subtleDanger => (
+          SettingsActionTone.subtleDanger => (
             hover ? theme.danger.withValues(alpha: 0.4) : theme.outline.withValues(alpha: 0.5),
             hover ? theme.danger.withValues(alpha: 0.05) : null,
-            hover ? theme.danger : theme.muted,
+            hover ? theme.dangerText : theme.mutedText(),
           ),
-          SettingsButtonTone.danger => (
+          SettingsActionTone.danger => (
             theme.danger.withValues(alpha: 0.4),
             hover ? theme.danger.withValues(alpha: 0.1) : null,
-            theme.danger,
+            theme.dangerText,
           ),
         };
         final iconData = icon;
@@ -156,7 +156,7 @@ class SettingsActionCard extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: danger ? theme.danger : theme.ink),
+              style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: danger ? theme.dangerText : theme.ink),
             ),
           ),
           action,

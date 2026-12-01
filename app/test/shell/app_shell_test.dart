@@ -13,9 +13,11 @@ import 'package:godothub/design/design.dart';
 import 'package:godothub/logic/settings_copy.dart';
 import 'package:godothub/settings/categories/storage_settings.dart';
 import 'package:godothub/settings/settings_view.dart';
+import 'package:godothub/ui/core/interaction.dart';
 import 'package:godothub/ui/reusables/tool_buttons.dart';
 import 'package:godothub/modals/command_palette.dart';
 import 'package:godothub/modals/create_workspace_modal.dart';
+import 'package:godothub/rebrand/rebrand.dart';
 import 'package:godothub/shell/app_shell.dart';
 import 'package:godothub/shell/git_sidebar_overlay.dart';
 import 'package:godothub/changelog/changelog_view.dart';
@@ -464,12 +466,152 @@ void main() {
       expect(gitSidebar('Space Game'), findsNothing);
     });
 
+    Finder resizeStrip() => find.descendant(
+      of: find.byType(GitSidebarOverlay),
+      matching: find.byWidgetPredicate((w) => w is MouseRegion && w.cursor == SystemMouseCursors.resizeColumn),
+    );
+
+    double panelWidth(WidgetTester tester) =>
+        tester.getSize(find.ancestor(of: gitSidebar('Space Game'), matching: find.byType(Container)).first).width;
+
+    Future<void> openGit(WidgetTester tester) async {
+      AppSignals.emit(showGitSidebarSignal, GitSidebarTarget(project: testProject('p1', 'Space Game')));
+      await settle(tester);
+    }
+
+    Future<void> dragStrip(WidgetTester tester, double dx) async {
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.down(tester.getCenter(resizeStrip()));
+      await gesture.moveBy(Offset(dx, 0));
+      await gesture.up();
+      await settle(tester);
+    }
+
+    testWidgets('expanded sidebar uses the expanded width and persists it', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      await pumpShell(tester, shellSettings(), size: const Size(1800, 900));
+      await openGit(tester);
+      expect(panelWidth(tester), 760);
+
+      await dragStrip(tester, -140);
+      expect(panelWidth(tester), 900);
+      expect(prefs.getItem(GitSidebarWidth.expandedPrefKey), '900');
+      expect(prefs.getItem(GitSidebarWidth.prefKey), isNull);
+
+      AppSignals.emit(showGitSidebarSignal, GitSidebarTarget(project: testProject('p1', 'Space Game')));
+      await settle(tester);
+      await openGit(tester);
+      expect(panelWidth(tester), 900);
+    });
+
+    testWidgets('a saved expanded width survives starting in a small window and growing back', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      prefs.setItem(GitSidebarWidth.expandedPrefKey, '900');
+      await pumpShell(tester, shellSettings(), size: const Size(1200, 900));
+      await openGit(tester);
+      expect(panelWidth(tester), 720);
+
+      tester.view.physicalSize = const Size(1800, 900);
+      await settle(tester);
+      expect(panelWidth(tester), 900);
+      expect(prefs.getItem(GitSidebarWidth.expandedPrefKey), '900');
+    });
+
+    testWidgets('a corrupt expanded width pref falls back to 760', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      prefs.setItem(GitSidebarWidth.expandedPrefKey, 'abc');
+      await pumpShell(tester, shellSettings());
+      await openGit(tester);
+      expect(panelWidth(tester), 760);
+    });
+
+    testWidgets('the expanded width is clamped to 60 percent of the window', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      prefs.setItem(GitSidebarWidth.expandedPrefKey, '1300');
+      await pumpShell(tester, shellSettings());
+      await openGit(tester);
+      expect(panelWidth(tester), 840);
+    });
+
+    testWidgets('expand is unavailable in a window under 1100 px', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      await pumpShell(tester, shellSettings(), size: const Size(1000, 800));
+      await openGit(tester);
+      expect(find.byKey(const ValueKey('git-expand-toggle')), findsNothing);
+      expect(panelWidth(tester), GitSidebarWidth.fallback);
+    });
+
+    testWidgets('the expand toggle widens and narrows the sidebar and remembers the choice', (tester) async {
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      await openGit(tester);
+      expect(panelWidth(tester), GitSidebarWidth.fallback);
+      await tester.tap(find.byKey(const ValueKey('git-expand-toggle')));
+      await settle(tester);
+      expect(panelWidth(tester), 760);
+      expect(prefs.getItem(GitSidebarWidth.expandedFlagPrefKey), '1');
+      await tester.tap(find.byKey(const ValueKey('git-expand-toggle')));
+      await settle(tester);
+      expect(panelWidth(tester), GitSidebarWidth.fallback);
+      expect(prefs.getItem(GitSidebarWidth.expandedFlagPrefKey), '0');
+    });
+
+    testWidgets('double-click resets the expanded width to 760', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      prefs.setItem(GitSidebarWidth.expandedPrefKey, '900');
+      await pumpShell(tester, shellSettings(), size: const Size(1800, 900));
+      await openGit(tester);
+      expect(panelWidth(tester), 900);
+      final center = tester.getCenter(resizeStrip());
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.down(center);
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 100));
+      await gesture.down(center);
+      await gesture.up();
+      await settle(tester);
+      expect(panelWidth(tester), 760);
+      expect(prefs.getItem(GitSidebarWidth.expandedPrefKey), '760');
+    });
+
+    testWidgets('shrinking the window shrinks the expanded sidebar and a narrow window collapses it', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      prefs.setItem(GitSidebarWidth.expandedPrefKey, '900');
+      await pumpShell(tester, shellSettings(), size: const Size(1800, 900));
+      await openGit(tester);
+      expect(panelWidth(tester), 900);
+      tester.view.physicalSize = const Size(1200, 900);
+      await settle(tester);
+      expect(panelWidth(tester), 720);
+      tester.view.physicalSize = const Size(1000, 900);
+      await settle(tester);
+      expect(panelWidth(tester), GitSidebarWidth.fallback);
+    });
+
     testWidgets('escape closes the git sidebar and the palette', (tester) async {
       fakeBackend();
       await pumpShell(tester, shellSettings());
       AppSignals.emit(showGitSidebarSignal, GitSidebarTarget(project: testProject('p1', 'Space Game')));
       await settle(tester);
       AppSignals.emit(escapeSignal);
+      await settle(tester);
+      expect(gitSidebar('Space Game'), findsNothing);
+    });
+
+    testWidgets('opening a settings category closes the git sidebar', (tester) async {
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      AppSignals.emit(showGitSidebarSignal, GitSidebarTarget(project: testProject('p1', 'Space Game')));
+      await settle(tester);
+      expect(gitSidebar('Space Game'), findsOneWidget);
+      AppSignals.emit(openSettingsCategorySignal, 'git');
       await settle(tester);
       expect(gitSidebar('Space Game'), findsNothing);
     });
@@ -525,6 +667,87 @@ void main() {
       await pumpShell(tester, copySettings(baseSettings, setupComplete: false));
       expect(find.byType(OnboardingView), findsOneWidget);
       expect(find.byType(GhSidebar), findsNothing);
+    });
+  });
+
+  group('rebrand', () {
+    Finder pill() => find.text(Rebrand.pillLabel);
+
+    testWidgets('the pill shows until it is opened, and never again after that', (tester) async {
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      expect(pill(), findsOneWidget);
+      expect(shouldShowRebrand(prefs), isTrue);
+
+      await tester.tap(pill());
+      await settle(tester);
+      expect(find.text(Rebrand.headline), findsOneWidget);
+      expect(pill(), findsNothing);
+      expect(shouldShowRebrand(prefs), isFalse);
+
+      await tester.tap(find.byKey(const ValueKey('rebrand-got-it')));
+      await settle(tester);
+      expect(find.text(Rebrand.headline), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpShell(tester, shellSettings());
+      expect(pill(), findsNothing);
+    });
+
+    testWidgets('dismissing the pill counts as seen without opening the modal', (tester) async {
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      expect(pill(), findsOneWidget);
+
+      await tester.tap(find.byWidgetPredicate((w) => w is GhPressable && w.semanticLabel == 'Dismiss GodotDen announcement'));
+      await settle(tester);
+      expect(pill(), findsNothing);
+      expect(find.text(Rebrand.headline), findsNothing);
+      expect(shouldShowRebrand(prefs), isFalse);
+    });
+
+    testWidgets('does not show during first-run setup', (tester) async {
+      fakeBackend();
+      rust
+        ..on('crateApiDiscoveryScanGodotRecentProjects', () async => const <DiscoveredProject>[])
+        ..on('crateApiDiscoveryDetectGodotInstalls', () async => const <DiscoveredInstall>[])
+        ..on('crateApiAppGetOsUsername', () async => 'Tester')
+        ..on('crateApiGitAuthGetGitAuthState', () async => const GitAuthState(pats: []))
+        ..on('crateApiWorkspaceListWorkspaceScanDirs', () async => const <WorkspaceScanDirs>[])
+        ..on('crateApiMiseMiseRefreshStatus', () async => const MiseStatus(available: false));
+      await pumpShell(tester, copySettings(baseSettings, setupComplete: false));
+      expect(pill(), findsNothing);
+      expect(shouldShowRebrand(prefs), isTrue);
+    });
+
+    testWidgets('debug: opens the modal even when already seen, and leaves the flag alone', (tester) async {
+      markRebrandSeen(prefs);
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      expect(pill(), findsNothing);
+
+      AppSignals.emit(showRebrandSignal, 'modal');
+      await settle(tester);
+      expect(find.text(Rebrand.headline), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('rebrand-vote:like')));
+      await settle(tester);
+      expect(find.text(Rebrand.voteThanks), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('rebrand-got-it')));
+      await settle(tester);
+      expect(shouldShowRebrand(prefs), isFalse);
+      expect(pill(), findsNothing);
+    });
+
+    testWidgets('debug: show pill clears the seen flag and brings the pill back', (tester) async {
+      markRebrandSeen(prefs);
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      expect(pill(), findsNothing);
+
+      AppSignals.emit(showRebrandSignal, 'pill');
+      await settle(tester);
+      expect(pill(), findsOneWidget);
+      expect(shouldShowRebrand(prefs), isTrue);
     });
   });
 }

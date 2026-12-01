@@ -3,6 +3,10 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use crate::AppHandle;
 
+/// Pull request and CI status; also reachable as `crate::git_pr`.
+#[path = "git_pr.rs"]
+pub mod pr;
+
 const GITHUB_DEV_CLIENT_ID: &str = "Ov23liu8vbSyRFgs0Ka0";
 const GITLAB_DEV_CLIENT_ID: &str =
     "e80ad1fc408f647d60484286a65ae370bb7b06fdfd7fc5dc36478542f76529ee";
@@ -26,6 +30,15 @@ struct GitAccount {
     access_token: String,
     #[serde(default)]
     base_url: Option<String>,
+    /// GitLab only. Older files have none, which means "never refresh".
+    #[serde(default)]
+    refresh_token: Option<String>,
+    /// Unix seconds when `access_token` stops working. None means unknown.
+    #[serde(default)]
+    expires_at: Option<i64>,
+    /// OAuth application ID the token was issued to; needed to refresh.
+    #[serde(default)]
+    client_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -153,6 +166,22 @@ fn rewrite_credentials_store(app: &AppHandle, auth: &GitAuthFile) -> Result<(), 
 fn write_auth(app: &AppHandle, auth: &GitAuthFile) -> Result<(), String> {
     persist::write_json_private(&auth_file(app), auth).map_err(|e| e.to_string())?;
     rewrite_credentials_store(app, auth)
+}
+
+/// Guards every read-modify-write of git_auth.json so a background token
+/// refresh can never overwrite a disconnect, a PAT change or a new sign-in.
+/// Never held across an await.
+static AUTH_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn update_auth<R>(
+    app: &AppHandle,
+    change: impl FnOnce(&mut GitAuthFile) -> Result<R, String>,
+) -> Result<R, String> {
+    let _guard = AUTH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut auth = read_auth(app);
+    let out = change(&mut auth)?;
+    write_auth(app, &auth)?;
+    Ok(out)
 }
 
 fn github_client_id() -> Option<String> {
@@ -403,10 +432,8 @@ pub async fn poll_device_flow(
         });
     }
 
-    let access_token = json["access_token"]
-        .as_str()
-        .ok_or("Response missing access_token")?
-        .to_string();
+    let grant = parse_token_grant(&json, now_secs())?;
+    let access_token = grant.access_token.clone();
 
     let user = client
         .get(&user_url)
@@ -420,13 +447,16 @@ pub async fn poll_device_flow(
         .unwrap_or("user")
         .to_string();
 
-    let mut auth = read_auth(&app);
+    update_auth(&app, |auth| {
     match provider.as_str() {
         "github" => {
             auth.github = Some(GitAccount {
                 username: username.clone(),
                 access_token,
                 base_url: None,
+                refresh_token: None,
+                expires_at: None,
+                client_id: None,
             })
         }
         "gitlab" => {
@@ -434,11 +464,15 @@ pub async fn poll_device_flow(
                 username: username.clone(),
                 access_token,
                 base_url: effective_base_url,
+                refresh_token: grant.refresh_token,
+                expires_at: grant.expires_at,
+                client_id: Some(client_id.clone()),
             })
         }
         _ => return Err(format!("Unknown provider: {}", provider)),
     }
-    write_auth(&app, &auth)?;
+    Ok(())
+    })?;
 
     Ok(DeviceFlowPoll::Success { username })
 }
@@ -470,13 +504,14 @@ pub fn get_git_auth_state(app: AppHandle) -> GitAuthState {
 }
 
 pub fn disconnect_git_auth(app: AppHandle, provider: String) -> Result<(), String> {
-    let mut auth = read_auth(&app);
-    match provider.as_str() {
-        "github" => auth.github = None,
-        "gitlab" => auth.gitlab = None,
-        _ => return Err(format!("Unknown provider: {}", provider)),
-    }
-    write_auth(&app, &auth)
+    update_auth(&app, |auth| {
+        match provider.as_str() {
+            "github" => auth.github = None,
+            "gitlab" => auth.gitlab = None,
+            _ => return Err(format!("Unknown provider: {}", provider)),
+        }
+        Ok(())
+    })
 }
 
 pub fn save_git_pat(
@@ -498,43 +533,336 @@ pub fn save_git_pat(
     if username.trim().is_empty() || token.trim().is_empty() {
         return Err("Username and token are required".into());
     }
-    let mut auth = read_auth(&app);
-    if let Some(p) = auth
-        .pats
-        .iter_mut()
-        .find(|p| p.host.eq_ignore_ascii_case(&host))
-    {
-        p.username = username.trim().to_string();
-        p.token = token.trim().to_string();
-    } else {
-        auth.pats.push(GitPat {
-            host,
-            username: username.trim().to_string(),
-            token: token.trim().to_string(),
-        });
-    }
-    write_auth(&app, &auth)
+    update_auth(&app, |auth| {
+        if let Some(p) = auth
+            .pats
+            .iter_mut()
+            .find(|p| p.host.eq_ignore_ascii_case(&host))
+        {
+            p.username = username.trim().to_string();
+            p.token = token.trim().to_string();
+        } else {
+            auth.pats.push(GitPat {
+                host,
+                username: username.trim().to_string(),
+                token: token.trim().to_string(),
+            });
+        }
+        Ok(())
+    })
 }
 
 pub fn remove_git_pat(app: AppHandle, host: String) -> Result<(), String> {
-    let mut auth = read_auth(&app);
-    auth.pats
-        .retain(|p| !p.host.eq_ignore_ascii_case(host.trim()));
-    write_auth(&app, &auth)
+    update_auth(&app, |auth| {
+        auth.pats
+            .retain(|p| !p.host.eq_ignore_ascii_case(host.trim()));
+        Ok(())
+    })
 }
 
 pub fn github_oauth_token(app: &AppHandle) -> Option<String> {
     read_auth(app).github.map(|a| a.access_token)
 }
 
-pub fn gitlab_oauth_info(app: &AppHandle) -> Option<(String, String)> {
-    read_auth(app).gitlab.map(|a| {
-        let base = a
-            .base_url
-            .clone()
-            .unwrap_or_else(|| "https://gitlab.com".to_string());
-        (a.access_token, base)
+/// Refresh when the token has less than this many seconds left.
+const REFRESH_SKEW_SECS: i64 = 60;
+
+fn now_secs() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct TokenGrant {
+    access_token: String,
+    refresh_token: Option<String>,
+    expires_at: Option<i64>,
+}
+
+/// Reads an OAuth token response. `expires_at` is `now + expires_in` (local
+/// clock, so server clock skew cannot shorten or lengthen the lifetime).
+fn parse_token_grant(json: &serde_json::Value, now: i64) -> Result<TokenGrant, String> {
+    let access_token = json["access_token"]
+        .as_str()
+        .ok_or("Response missing access_token")?
+        .to_string();
+    let refresh_token = json["refresh_token"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .map(str::to_string);
+    let expires_at = json["expires_in"]
+        .as_i64()
+        .filter(|s| *s > 0)
+        .map(|s| now + s);
+    Ok(TokenGrant {
+        access_token,
+        refresh_token,
+        expires_at,
     })
+}
+
+struct RefreshRequest {
+    token_url: String,
+    client_id: String,
+    refresh_token: String,
+}
+
+enum RefreshError {
+    /// The server said the refresh token is invalid (`invalid_grant`): the
+    /// sign-in is gone for good.
+    Rejected,
+    /// The server refused for another reason (bad client, proxy, ...): keep
+    /// the account and report the error.
+    Refused(String),
+    /// Network or server trouble: keep the account and try again later.
+    Transient,
+}
+
+/// Sorts a failed token response. Only `invalid_grant` signs the user out.
+fn refresh_failure(status: u16, body: &str) -> RefreshError {
+    if status == 400 || status == 401 {
+        let json: serde_json::Value = serde_json::from_str(body).unwrap_or_default();
+        return match json["error"].as_str() {
+            Some("invalid_grant") => RefreshError::Rejected,
+            other => RefreshError::Refused(format!(
+                "GitLab refused to refresh the sign-in (HTTP {status}{}). Try again, or sign in again in Settings > Git.",
+                other.map(|e| format!(", {e}")).unwrap_or_default()
+            )),
+        };
+    }
+    RefreshError::Transient
+}
+
+async fn http_refresh(req: RefreshRequest) -> Result<TokenGrant, RefreshError> {
+    let client = crate::http::client().map_err(|_| RefreshError::Transient)?;
+    let body = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("client_id", &req.client_id)
+        .append_pair("grant_type", "refresh_token")
+        .append_pair("refresh_token", &req.refresh_token)
+        .finish();
+    let resp = client
+        .post(&req.token_url)
+        .timeout(std::time::Duration::from_secs(15))
+        .header("Accept", "application/json")
+        .header("Content-Type", "application/x-www-form-urlencoded")
+        .body(body)
+        .send()
+        .await
+        .map_err(|_| RefreshError::Transient)?;
+    let status = resp.status();
+    if !status.is_success() {
+        let text = resp.text().await.unwrap_or_default();
+        return Err(refresh_failure(status.as_u16(), &text));
+    }
+    let json: serde_json::Value = resp.json().await.map_err(|_| RefreshError::Transient)?;
+    parse_token_grant(&json, now_secs()).map_err(|_| RefreshError::Transient)
+}
+
+/// Serialises refreshes: GitLab rotates refresh tokens, so two concurrent
+/// refreshes would make the second one fail and wrongly sign the user out.
+static REFRESH_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+/// After a network/5xx failure, leave the account alone this long so offline
+/// use does not stall every git call on a 15 s timeout.
+const REFRESH_BACKOFF_SECS: i64 = 60;
+
+#[derive(Default)]
+struct RefreshState {
+    /// Auth file -> do not retry before this time (seconds).
+    backoff_until: std::collections::HashMap<String, i64>,
+    /// Auth file -> (refresh token the file still holds, rotated login that
+    /// could not be written). The old token is dead, so keep the new one here.
+    unsaved: std::collections::HashMap<String, (Option<String>, GitAccount)>,
+}
+
+static REFRESH_STATE: std::sync::LazyLock<std::sync::Mutex<RefreshState>> =
+    std::sync::LazyLock::new(Default::default);
+
+fn refresh_state() -> std::sync::MutexGuard<'static, RefreshState> {
+    REFRESH_STATE.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn gitlab_needs_refresh(a: &GitAccount, now: i64) -> bool {
+    a.refresh_token.is_some() && a.expires_at.is_some_and(|t| t - now <= REFRESH_SKEW_SECS)
+}
+
+fn gitlab_info(a: &GitAccount) -> (String, String) {
+    let base = a
+        .base_url
+        .clone()
+        .unwrap_or_else(|| "https://gitlab.com".to_string());
+    (a.access_token.clone(), base)
+}
+
+fn same_login(a: &GitAccount, b: &GitAccount) -> bool {
+    a.refresh_token == b.refresh_token && a.username == b.username && a.base_url == b.base_url
+}
+
+enum Commit {
+    /// The change was written.
+    Applied,
+    /// The login changed while we were refreshing; nothing was written and
+    /// this is what is stored now.
+    Superseded(Option<GitAccount>),
+}
+
+/// Writes the refreshed (or cleared) GitLab login, but only when the stored
+/// login is still the one the refresh started from.
+fn commit_gitlab(app: &AppHandle, started_from: &GitAccount, new: Option<GitAccount>) -> Result<Commit, String> {
+    let _guard = AUTH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut auth = read_auth(app);
+    match &auth.gitlab {
+        Some(cur) if same_login(cur, started_from) => {}
+        other => return Ok(Commit::Superseded(other.clone())),
+    }
+    auth.gitlab = new;
+    write_auth(app, &auth).map_err(|e| {
+        // Best effort: git itself reads the credential store.
+        let _ = rewrite_credentials_store(app, &auth);
+        e
+    })?;
+    Ok(Commit::Applied)
+}
+
+fn auth_key(app: &AppHandle) -> String {
+    auth_file(app).to_string_lossy().into_owned()
+}
+
+/// Returns the GitLab token and base URL, refreshing the token first when it
+/// is about to expire. A refresh the server rejects with `invalid_grant`
+/// clears the account (and its entry in the credential store), so the app
+/// shows signed out. Any other refusal keeps the account and returns an error.
+/// If a rotated login cannot be saved, it is kept in memory for the next call
+/// and the error is returned.
+async fn gitlab_info_with<F, Fut>(
+    app: &AppHandle,
+    now: i64,
+    refresh: F,
+) -> Result<Option<(String, String)>, String>
+where
+    F: Fn(RefreshRequest) -> Fut,
+    Fut: std::future::Future<Output = Result<TokenGrant, RefreshError>>,
+{
+    let Some(account) = read_auth(app).gitlab else {
+        return Ok(None);
+    };
+    if !gitlab_needs_refresh(&account, now) {
+        return Ok(Some(gitlab_info(&account)));
+    }
+
+    let _guard = REFRESH_LOCK.lock().await;
+    let key = auth_key(app);
+    // Another task may have refreshed (or signed out) while we waited.
+    let Some(started_from) = read_auth(app).gitlab else {
+        return Ok(None);
+    };
+    let mut account = started_from.clone();
+    let stashed = refresh_state()
+        .unsaved
+        .get(&key)
+        .filter(|(old, _)| *old == started_from.refresh_token)
+        .map(|(_, a)| a.clone());
+    let from_stash = stashed.is_some();
+    if let Some(a) = stashed {
+        account = a;
+    }
+    if !gitlab_needs_refresh(&account, now) {
+        if !from_stash {
+            return Ok(Some(gitlab_info(&account)));
+        }
+        // The rotated login is still fresh: just try to save it again.
+        let commit = commit_gitlab(app, &started_from, Some(account.clone()))?;
+        refresh_state().unsaved.remove(&key);
+        return Ok(match commit {
+            Commit::Applied => Some(gitlab_info(&account)),
+            Commit::Superseded(cur) => cur.as_ref().map(gitlab_info),
+        });
+    }
+    if refresh_state().backoff_until.get(&key).is_some_and(|t| *t > now) {
+        return Ok(Some(gitlab_info(&account)));
+    }
+
+    let base = account.base_url.clone().unwrap_or_default();
+    let client_id = account
+        .client_id
+        .clone()
+        .filter(|c| !c.is_empty())
+        .or_else(|| if base.is_empty() { gitlab_client_id() } else { None });
+    let Some(client_id) = client_id else {
+        return Ok(Some(gitlab_info(&account)));
+    };
+    let token_url = if base.is_empty() {
+        "https://gitlab.com/oauth/token".to_string()
+    } else {
+        format!("{}/oauth/token", base.trim_end_matches('/'))
+    };
+    let refresh_token = account.refresh_token.clone().unwrap_or_default();
+    let outcome = if refresh_token.is_empty() {
+        // Nothing to refresh with: the sign-in cannot be recovered.
+        Err(RefreshError::Rejected)
+    } else {
+        refresh(RefreshRequest { token_url, client_id, refresh_token }).await
+    };
+
+    // commit_gitlab re-reads git_auth.json under the auth lock: the account
+    // may have been disconnected, replaced or a PAT edited while the request
+    // was in flight, and that must win over this result.
+    match outcome {
+        Ok(grant) => {
+            refresh_state().backoff_until.remove(&key);
+            let mut updated = account.clone();
+            updated.access_token = grant.access_token;
+            if grant.refresh_token.is_some() {
+                updated.refresh_token = grant.refresh_token;
+            }
+            updated.expires_at = grant.expires_at;
+            match commit_gitlab(app, &started_from, Some(updated.clone())) {
+                Ok(Commit::Applied) => {
+                    refresh_state().unsaved.remove(&key);
+                    Ok(Some(gitlab_info(&updated)))
+                }
+                Ok(Commit::Superseded(cur)) => {
+                    refresh_state().unsaved.remove(&key);
+                    Ok(cur.as_ref().map(gitlab_info))
+                }
+                Err(e) => {
+                    refresh_state()
+                        .unsaved
+                        .insert(key, (started_from.refresh_token.clone(), updated));
+                    Err(format!("GitLab sign-in was refreshed but could not be saved: {e}"))
+                }
+            }
+        }
+        Err(RefreshError::Rejected) => {
+            refresh_state().unsaved.remove(&key);
+            match commit_gitlab(app, &started_from, None)? {
+                Commit::Applied => Ok(None),
+                Commit::Superseded(cur) => Ok(cur.as_ref().map(gitlab_info)),
+            }
+        }
+        Err(RefreshError::Refused(message)) => {
+            refresh_state().backoff_until.insert(key, now + REFRESH_BACKOFF_SECS);
+            Err(message)
+        }
+        Err(RefreshError::Transient) => {
+            refresh_state().backoff_until.insert(key, now + REFRESH_BACKOFF_SECS);
+            Ok(Some(gitlab_info(&account)))
+        }
+    }
+}
+
+pub async fn gitlab_oauth_info(app: &AppHandle) -> Result<Option<(String, String)>, String> {
+    gitlab_info_with(app, now_secs(), http_refresh).await
+}
+
+/// Call before any git network operation so the credential store holds a
+/// live GitLab token. Cheap when nothing is expiring.
+pub async fn ensure_gitlab_fresh(app: &AppHandle) {
+    if let Err(e) = gitlab_oauth_info(app).await {
+        eprintln!("GitLab token refresh: {e}");
+    }
 }
 
 fn repo_slug(name: &str) -> String {
@@ -589,7 +917,7 @@ pub async fn list_user_repos(
     match provider.as_str() {
         "github" => {
             let token =
-                github_oauth_token(&app).ok_or("Sign in with GitHub first (Integrations > Git)")?;
+                github_oauth_token(&app).ok_or("Sign in with GitHub first (Settings > Git)")?;
             let url = format!(
                 "https://api.github.com/user/repos?per_page={}&sort=updated&page={}&type=all",
                 REPOS_PER_PAGE, page
@@ -625,8 +953,9 @@ pub async fn list_user_repos(
             })
         }
         "gitlab" => {
-            let (token, base) =
-                gitlab_oauth_info(&app).ok_or("Sign in with GitLab first (Integrations > Git)")?;
+            let (token, base) = gitlab_oauth_info(&app)
+                .await?
+                .ok_or("Sign in with GitLab first (Settings > Git)")?;
             let api_base = base.trim_end_matches('/');
             let url = format!(
                 "{}/api/v4/projects?membership=true&order_by=updated_at&sort=desc&per_page={}&page={}",
@@ -692,7 +1021,7 @@ pub async fn create_remote_repo(
     let (repo_url, token, api_base) = match provider.as_str() {
         "github" => {
             let token =
-                github_oauth_token(&app).ok_or("Sign in with GitHub first (Integrations > Git)")?;
+                github_oauth_token(&app).ok_or("Sign in with GitHub first (Settings > Git)")?;
             let body = serde_json::json!({
                 "name": slug,
                 "private": private_repo,
@@ -724,8 +1053,9 @@ pub async fn create_remote_repo(
             (url, token, String::new())
         }
         "gitlab" => {
-            let (token, base) =
-                gitlab_oauth_info(&app).ok_or("Sign in with GitLab first (Integrations > Git)")?;
+            let (token, base) = gitlab_oauth_info(&app)
+                .await?
+                .ok_or("Sign in with GitLab first (Settings > Git)")?;
             let visibility = if private_repo { "private" } else { "public" };
             let body = url::form_urlencoded::Serializer::new(String::new())
                 .append_pair("name", &slug)
@@ -788,23 +1118,23 @@ pub async fn create_remote_repo(
     })
 }
 
-enum RemoteHost {
+pub(crate) enum RemoteHost {
     GitHub,
     GitLab { api_base: String, token: Option<String> },
     Other,
 }
 
-struct RemoteRepo {
-    web_url: String,
-    repo_path: String,
-    branch: String,
+pub(crate) struct RemoteRepo {
+    pub(crate) web_url: String,
+    pub(crate) repo_path: String,
+    pub(crate) branch: String,
 }
 
-fn encode_component(s: &str) -> String {
+pub(crate) fn encode_component(s: &str) -> String {
     url::form_urlencoded::byte_serialize(s.as_bytes()).collect()
 }
 
-fn resolve_remote_repo(path: &str, local_branch: Option<&str>) -> Option<RemoteRepo> {
+pub(crate) fn resolve_remote_repo(path: &str, local_branch: Option<&str>) -> Option<RemoteRepo> {
     let git = |args: &[&str]| {
         crate::git_helpers::git_cmd(path, args)
             .ok()
@@ -840,12 +1170,12 @@ fn resolve_remote_repo(path: &str, local_branch: Option<&str>) -> Option<RemoteR
     })
 }
 
-fn remote_host(app: &AppHandle, web_url: &str) -> RemoteHost {
+pub(crate) async fn remote_host(app: &AppHandle, web_url: &str) -> RemoteHost {
     let host = host_from_base_url(web_url).to_ascii_lowercase();
     if host == "github.com" {
         return RemoteHost::GitHub;
     }
-    if let Some((token, base)) = gitlab_oauth_info(app) {
+    if let Ok(Some((token, base))) = gitlab_oauth_info(app).await {
         if host_from_base_url(&base).eq_ignore_ascii_case(&host) {
             return RemoteHost::GitLab {
                 api_base: base.trim_end_matches('/').to_string(),
@@ -931,7 +1261,7 @@ pub async fn git_branch_protection(app: AppHandle, path: String) -> Result<bool,
         return Ok(false);
     };
     let client = api_client()?;
-    match remote_host(&app, &repo.web_url) {
+    match remote_host(&app, &repo.web_url).await {
         RemoteHost::GitHub => {
             let token = github_oauth_token(&app);
             let base = format!("https://api.github.com/repos/{}", repo.repo_path);
@@ -979,7 +1309,7 @@ pub async fn git_open_pull_request(
         .map_err(|e| e.to_string())?
         .ok_or("No git remote is configured for this project")?;
     let client = api_client()?;
-    match remote_host(&app, &repo.web_url) {
+    match remote_host(&app, &repo.web_url).await {
         RemoteHost::GitHub => {
             let Some(token) = github_oauth_token(&app) else {
                 return Ok(compare_url(&repo, &base));
@@ -1029,5 +1359,341 @@ pub async fn git_open_pull_request(
             encode_component(&base)
         )),
         RemoteHost::Other => Ok(compare_url(&repo, &base)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{EventSink, Host, Paths};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    struct NoEvents;
+    impl EventSink for NoEvents {
+        fn emit(&self, _event: &str, _payload: &serde_json::value::RawValue) {}
+    }
+
+    struct NoHost;
+    impl Host for NoHost {
+        fn show_main_window(&self) {}
+        fn hide_main_window(&self) {}
+        fn exit(&self, _code: i32) {}
+        fn refresh_menus(&self) {}
+    }
+
+    static DIR_COUNTER: AtomicUsize = AtomicUsize::new(0);
+
+    fn test_app() -> AppHandle {
+        let root = std::env::temp_dir().join(format!(
+            "godothub-git-auth-test-{}-{}",
+            std::process::id(),
+            DIR_COUNTER.fetch_add(1, Ordering::SeqCst)
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        AppHandle::new(
+            Paths::at(root.join("data"), root.join("config"), root.join("cache")),
+            Arc::new(NoEvents),
+            Arc::new(NoHost),
+        )
+    }
+
+    fn gitlab_account(expires_at: Option<i64>, refresh: Option<&str>) -> GitAccount {
+        GitAccount {
+            username: "u".into(),
+            access_token: "old-access".into(),
+            base_url: None,
+            refresh_token: refresh.map(str::to_string),
+            expires_at,
+            client_id: Some("cid".into()),
+        }
+    }
+
+    fn store(app: &AppHandle, acc: GitAccount) {
+        let mut auth = GitAuthFile::default();
+        auth.gitlab = Some(acc);
+        write_auth(app, &auth).unwrap();
+    }
+
+    const NOW: i64 = 1_000_000;
+
+    #[test]
+    fn old_git_auth_json_without_refresh_fields_still_loads() {
+        let app = test_app();
+        let old = r#"{"gitlab":{"username":"u","access_token":"tok","base_url":"https://git.example.com"},"pats":[]}"#;
+        std::fs::write(auth_file(&app), old).unwrap();
+        let acc = read_auth(&app).gitlab.expect("account loads");
+        assert_eq!(acc.access_token, "tok");
+        assert!(acc.refresh_token.is_none() && acc.expires_at.is_none() && acc.client_id.is_none());
+    }
+
+    #[tokio::test]
+    async fn old_account_without_expiry_is_never_refreshed() {
+        let app = test_app();
+        store(&app, gitlab_account(None, None));
+        let calls = AtomicUsize::new(0);
+        let got = gitlab_info_with(&app, NOW, |_| async {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Err(RefreshError::Transient)
+        })
+        .await
+        .unwrap();
+        assert_eq!(got.unwrap().0, "old-access");
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+    }
+
+    #[tokio::test]
+    async fn fresh_token_is_not_refreshed() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW + 3600), Some("r1")));
+        let calls = AtomicUsize::new(0);
+        let got = gitlab_info_with(&app, NOW, |_| async {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Err(RefreshError::Transient)
+        })
+        .await
+        .unwrap();
+        assert_eq!(got.unwrap().0, "old-access");
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+    }
+
+    #[tokio::test]
+    async fn token_expiring_in_30s_is_refreshed_before_use() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW + 30), Some("r1")));
+        let seen = std::sync::Mutex::new(Vec::new());
+        let got = gitlab_info_with(&app, NOW, |req| {
+            seen.lock().unwrap().push((req.token_url.clone(), req.client_id.clone(), req.refresh_token.clone()));
+            async {
+                Ok(TokenGrant {
+                    access_token: "new-access".into(),
+                    refresh_token: Some("r2".into()),
+                    expires_at: Some(NOW + 7200),
+                })
+            }
+        })
+        .await
+        .unwrap();
+        let (token, base) = got.unwrap();
+        assert_eq!(token, "new-access");
+        assert_eq!(base, "https://gitlab.com");
+        assert_eq!(
+            seen.lock().unwrap().as_slice(),
+            &[("https://gitlab.com/oauth/token".to_string(), "cid".to_string(), "r1".to_string())]
+        );
+        let saved = read_auth(&app).gitlab.unwrap();
+        assert_eq!(saved.access_token, "new-access");
+        assert_eq!(saved.refresh_token.as_deref(), Some("r2"));
+        assert_eq!(saved.expires_at, Some(NOW + 7200));
+        let creds = std::fs::read_to_string(credentials_store_file(&app)).unwrap();
+        assert!(creds.contains("new-access") && !creds.contains("old-access"));
+    }
+
+    #[tokio::test]
+    async fn self_hosted_refresh_uses_its_own_token_url() {
+        let app = test_app();
+        let mut acc = gitlab_account(Some(NOW - 5), Some("r1"));
+        acc.base_url = Some("https://git.example.com/".into());
+        store(&app, acc);
+        let url = std::sync::Mutex::new(String::new());
+        gitlab_info_with(&app, NOW, |req| {
+            *url.lock().unwrap() = req.token_url.clone();
+            async {
+                Ok(TokenGrant { access_token: "n".into(), refresh_token: None, expires_at: None })
+            }
+        })
+        .await
+        .unwrap()
+        .unwrap();
+        assert_eq!(url.lock().unwrap().as_str(), "https://git.example.com/oauth/token");
+        // Response without a new refresh token keeps the old one.
+        assert_eq!(read_auth(&app).gitlab.unwrap().refresh_token.as_deref(), Some("r1"));
+    }
+
+    #[tokio::test]
+    async fn rejected_refresh_clears_the_account_and_reports_signed_out() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW + 30), Some("r1")));
+        let got = gitlab_info_with(&app, NOW, |_| async { Err(RefreshError::Rejected) }).await.unwrap();
+        assert!(got.is_none());
+        assert!(read_auth(&app).gitlab.is_none());
+        assert!(get_git_auth_state(app.clone()).gitlab.is_none());
+        let creds = std::fs::read_to_string(credentials_store_file(&app)).unwrap();
+        assert!(!creds.contains("old-access"));
+    }
+
+    #[tokio::test]
+    async fn transient_refresh_failure_keeps_the_account() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW + 30), Some("r1")));
+        let got = gitlab_info_with(&app, NOW, |_| async { Err(RefreshError::Transient) }).await.unwrap();
+        assert_eq!(got.unwrap().0, "old-access");
+        assert!(read_auth(&app).gitlab.is_some());
+    }
+
+    fn grant(access: &str, refresh: &str) -> TokenGrant {
+        TokenGrant {
+            access_token: access.into(),
+            refresh_token: Some(refresh.into()),
+            expires_at: Some(NOW + 7200),
+        }
+    }
+
+    #[tokio::test]
+    async fn disconnect_during_a_slow_refresh_stays_disconnected() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW + 30), Some("r1")));
+        let started = tokio::sync::Notify::new();
+        let release = tokio::sync::Notify::new();
+        let (got, ()) = tokio::join!(
+            gitlab_info_with(&app, NOW, |_| async {
+                started.notify_one();
+                release.notified().await;
+                Ok(grant("new-access", "r2"))
+            }),
+            async {
+                started.notified().await;
+                disconnect_git_auth(app.clone(), "gitlab".into()).unwrap();
+                release.notify_one();
+            }
+        );
+        assert!(got.unwrap().is_none());
+        assert!(read_auth(&app).gitlab.is_none());
+        let creds = std::fs::read_to_string(credentials_store_file(&app)).unwrap();
+        assert!(!creds.contains("new-access") && !creds.contains("old-access"));
+    }
+
+    #[tokio::test]
+    async fn pat_added_during_a_refresh_survives() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW + 30), Some("r1")));
+        let started = tokio::sync::Notify::new();
+        let release = tokio::sync::Notify::new();
+        let (got, ()) = tokio::join!(
+            gitlab_info_with(&app, NOW, |_| async {
+                started.notify_one();
+                release.notified().await;
+                Ok(grant("new-access", "r2"))
+            }),
+            async {
+                started.notified().await;
+                save_git_pat(app.clone(), "git.example.com".into(), "me".into(), "pat-secret".into()).unwrap();
+                release.notify_one();
+            }
+        );
+        assert_eq!(got.unwrap().unwrap().0, "new-access");
+        let auth = read_auth(&app);
+        assert_eq!(auth.pats.len(), 1);
+        assert_eq!(auth.gitlab.unwrap().refresh_token.as_deref(), Some("r2"));
+    }
+
+    #[tokio::test]
+    async fn new_sign_in_during_a_refresh_is_not_overwritten() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW + 30), Some("r1")));
+        let started = tokio::sync::Notify::new();
+        let release = tokio::sync::Notify::new();
+        let (got, ()) = tokio::join!(
+            gitlab_info_with(&app, NOW, |_| async {
+                started.notify_one();
+                release.notified().await;
+                Ok(grant("stale-refresh-result", "r2"))
+            }),
+            async {
+                started.notified().await;
+                let mut other = gitlab_account(Some(NOW + 9000), Some("fresh-r"));
+                other.access_token = "signed-in-again".into();
+                store(&app, other);
+                release.notify_one();
+            }
+        );
+        assert_eq!(got.unwrap().unwrap().0, "signed-in-again");
+        assert_eq!(read_auth(&app).gitlab.unwrap().access_token, "signed-in-again");
+    }
+
+    #[test]
+    fn only_invalid_grant_signs_the_user_out() {
+        assert!(matches!(
+            refresh_failure(400, r#"{"error":"invalid_grant","error_description":"x"}"#),
+            RefreshError::Rejected
+        ));
+        assert!(matches!(refresh_failure(401, r#"{"error":"invalid_grant"}"#), RefreshError::Rejected));
+        assert!(matches!(refresh_failure(401, r#"{"error":"invalid_client"}"#), RefreshError::Refused(_)));
+        assert!(matches!(refresh_failure(400, "<html>proxy</html>"), RefreshError::Refused(_)));
+        assert!(matches!(refresh_failure(502, ""), RefreshError::Transient));
+        assert!(matches!(refresh_failure(500, r#"{"error":"invalid_grant"}"#), RefreshError::Transient));
+    }
+
+    #[tokio::test]
+    async fn refused_refresh_keeps_the_account_and_returns_an_error() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW + 30), Some("r1")));
+        let got = gitlab_info_with(&app, NOW, |_| async {
+            Err(refresh_failure(401, r#"{"error":"invalid_client"}"#))
+        })
+        .await;
+        assert!(got.unwrap_err().contains("invalid_client"));
+        assert_eq!(read_auth(&app).gitlab.unwrap().refresh_token.as_deref(), Some("r1"));
+    }
+
+    #[tokio::test]
+    async fn empty_refresh_token_signs_out_without_a_request() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW - 5), Some("")));
+        let calls = AtomicUsize::new(0);
+        let got = gitlab_info_with(&app, NOW, |_| async {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Err(RefreshError::Transient)
+        })
+        .await
+        .unwrap();
+        assert!(got.is_none());
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        assert!(read_auth(&app).gitlab.is_none());
+    }
+
+    #[tokio::test]
+    async fn transient_failure_backs_off_for_a_minute() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW + 30), Some("r1")));
+        let calls = AtomicUsize::new(0);
+        let call = |_| async {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Err(RefreshError::Transient)
+        };
+        gitlab_info_with(&app, NOW, call).await.unwrap();
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        let got = gitlab_info_with(&app, NOW + 10, call).await.unwrap();
+        assert_eq!(got.unwrap().0, "old-access");
+        assert_eq!(calls.load(Ordering::SeqCst), 1, "no retry inside the backoff window");
+        gitlab_info_with(&app, NOW + REFRESH_BACKOFF_SECS + 1, call).await.unwrap();
+        assert_eq!(calls.load(Ordering::SeqCst), 2, "retries after the window");
+    }
+
+    #[tokio::test]
+    async fn failing_to_save_a_rotated_login_reports_it_and_keeps_the_token() {
+        let app = test_app();
+        store(&app, gitlab_account(Some(NOW + 30), Some("r1")));
+        // A directory where the credential store file goes makes the second half of the save fail.
+        let creds = credentials_store_file(&app);
+        let _ = std::fs::remove_file(&creds);
+        std::fs::create_dir_all(&creds).unwrap();
+        let got = gitlab_info_with(&app, NOW, |_| async { Ok(grant("new-access", "r2")) }).await;
+        assert!(got.unwrap_err().contains("could not be saved"));
+        // git_auth.json was written before the failure, so the rotated token is not lost.
+        assert_eq!(read_auth(&app).gitlab.unwrap().refresh_token.as_deref(), Some("r2"));
+    }
+
+    #[test]
+    fn token_response_maps_to_expiry() {
+        let json = serde_json::json!({
+            "access_token": "a", "refresh_token": "r", "expires_in": 7200, "created_at": 5
+        });
+        let g = parse_token_grant(&json, NOW).unwrap();
+        assert_eq!(g.refresh_token.as_deref(), Some("r"));
+        assert_eq!(g.expires_at, Some(NOW + 7200));
+        let bare = parse_token_grant(&serde_json::json!({"access_token": "a"}), NOW).unwrap();
+        assert!(bare.refresh_token.is_none() && bare.expires_at.is_none());
+        assert!(parse_token_grant(&serde_json::json!({}), NOW).is_err());
     }
 }

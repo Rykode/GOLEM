@@ -83,7 +83,7 @@ class VaultCheckMark extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       color: checked ? theme.accent : theme.base,
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: BorderRadius.circular(theme.radiusSm),
       border: Border.all(
         color: checked
             ? theme.accent
@@ -271,7 +271,7 @@ class _SelectableVaultFileTreeState extends State<SelectableVaultFileTree> {
               semanticLabel: node.name,
               disabledOpacity: 0.4,
               disabledCursor: SystemMouseCursors.forbidden,
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: BorderRadius.circular(theme.radiusSm),
               ripple: false,
               builder: (context, states) => VaultCheckMark(checked: checked, hovered: states.active),
             ),

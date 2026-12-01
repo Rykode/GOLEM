@@ -14,8 +14,10 @@ import '../logic/launch_errors.dart';
 import '../logic/screen_reader.dart';
 import '../logic/settings_category_nav.dart';
 import '../modals/command_palette.dart';
+import '../modals/rebrand_modal.dart';
 import '../modals/survey_modal.dart';
 import '../motion/intro.dart';
+import '../rebrand/rebrand.dart';
 import '../motion/presence.dart';
 import '../motion/reveal.dart';
 import '../src/rust/api/types.dart';
@@ -56,6 +58,7 @@ import 'git_sidebar_overlay.dart';
 import '../api/git.dart';
 import '../console/project_console_window.dart';
 import '../git/git_sidebar.dart';
+import '../git/git_snapshot_banner.dart';
 import '../assets/asset_store_view.dart';
 import '../changelog/changelog_view.dart';
 import '../dashboard/dashboard_view.dart';
@@ -100,6 +103,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   bool _introHandedOff = GhUiTransition.consumeShellIntroHandOff();
   bool _onboarding = false;
   Survey? _survey;
+  bool _rebrand = false;
   bool _splashDone = !GhUiTransition.shouldShowSplash();
   late String _requestedTab = _uiSwitchIntent ? 'settings' : 'projects';
   late final GhAnnouncementController _announcement = GhAnnouncementController(
@@ -114,6 +118,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   String? _emittedTab;
   String _tab = 'projects';
   GitSidebarTarget? _git;
+  late bool _gitExpanded = _prefs.getItem(GitSidebarWidth.expandedFlagPrefKey) == '1';
   Route<Object?>? _paletteRoute;
   Route<Object?>? _bugReportRoute;
   bool _paletteOpen = false;
@@ -140,7 +145,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     on(openSettingsCategorySignal, (detail) {
       if (detail is! String) return;
       setPendingSettingsCategory(detail);
-      _setTab('settings');
+      _setTab('settings', closeGit: true);
     });
     on(showProjectTodosSignal, (_) => _setTab('projects', closeGit: true));
     on(newProjectRequestSignal, (_) => _openCreateProject());
@@ -161,9 +166,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
     on(openProjectSignal, _handleOpenProject);
     on(showAnnouncementSignal, (_) => _announcement.show());
+    on(showRebrandSignal, _debugRebrand);
     _subscriptions.add(AppEvents.of(AppEventKind.projectExited).listen((_) => ref.read(projectsProvider.notifier).refresh().ignore()));
     _announcement.start();
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkProjectsHealth());
+    // Independent of the crash notice and the survey fetch (which can wait on the network), so the pill never sits behind them.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkRebrand().ignore());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _checkCrashNotice();
       await _checkSurvey();
@@ -322,6 +330,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   Future<void> _openProject(String id, bool? withConsole) async {
     try {
       await ProjectsApi.open(id, true, withConsole);
+      if (mounted) gitAnnounceUpgradeSnapshot(context, id);
       await ref.read(projectsProvider.notifier).refresh();
     } catch (err) {
       reportLaunchError(err);
@@ -447,6 +456,45 @@ class _AppShellState extends ConsumerState<AppShell> {
         },
       ),
     );
+  }
+
+  /// Puts the rebrand pill in the sidebar until it is opened or dismissed once. Skipped during first-run setup.
+  Future<void> _checkRebrand() async {
+    final AppSettings settings;
+    try {
+      settings = await ref.read(settingsProvider.future);
+    } catch (_) {
+      return;
+    }
+    if (!settings.setupComplete || !mounted || !shouldShowRebrand(_prefs)) return;
+    setState(() => _rebrand = true);
+  }
+
+  void _dismissRebrand() {
+    markRebrandSeen(_prefs);
+    setState(() => _rebrand = false);
+  }
+
+  /// [preview] is the Debug tab: it leaves the seen flag alone and sends no vote.
+  Future<void> _openRebrand({bool preview = false}) async {
+    if (!preview) _dismissRebrand();
+    final version = await ref.read(appVersionProvider.future).then((v) => v ?? '', onError: (Object _) => '');
+    if (!mounted) return;
+    await showRebrandModal(
+      context,
+      onVote: (vote) {
+        if (!preview) sendRebrandVote(vote, appVersion: version, prefs: _prefs).ignore();
+      },
+    );
+  }
+
+  void _debugRebrand(Object? detail) {
+    if (detail == 'pill') {
+      resetRebrandSeen(_prefs);
+      setState(() => _rebrand = true);
+    } else {
+      _openRebrand(preview: true).ignore();
+    }
   }
 
   Future<void> _checkProjectsHealth() async {
@@ -600,6 +648,9 @@ class _AppShellState extends ConsumerState<AppShell> {
           : () => _openUpdates(preview: update.previewUpdate && !update.updateAvailable),
       onOpenSurvey: _survey == null ? null : () => _openSurvey().ignore(),
       onDismissSurvey: _survey == null ? null : _dismissSurvey,
+      onOpenRebrand: _rebrand ? () => _openRebrand().ignore() : null,
+      onDismissRebrand: _rebrand ? _dismissRebrand : null,
+      rebrandLabel: Rebrand.pillLabel,
       updateAvailable: update.updateAvailable || update.previewUpdate,
       updateAvailableLabel: update.downloaded ? context.tr.common.restart_to_apply_update : null,
       fixedResizeKnob: settings.fixedSidebarResizeKnob,
@@ -670,7 +721,15 @@ class _AppShellState extends ConsumerState<AppShell> {
             fixedKnob: settings.fixedSidebarResizeKnob,
             onClose: () => setState(() => _git = null),
             onWidthCommitted: (width) => _prefs.setItem(GitSidebarWidth.prefKey, '${width.round()}'),
-            builder: (context, target) => GitSidebar(
+            expanded: _gitExpanded,
+            initialExpandedWidth: GitSidebarWidth.parseExpanded(_prefs.getItem(GitSidebarWidth.expandedPrefKey)),
+            onExpandedWidthCommitted: (width) => _prefs.setItem(GitSidebarWidth.expandedPrefKey, '${width.round()}'),
+            onExpandedChanged: (value) {
+              setState(() => _gitExpanded = value);
+              _prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, value ? '1' : '0');
+            },
+            builder: (context, target, layout) => GitSidebar(
+              layout: layout,
               project: target.project,
               gitStatus: target.gitStatus,
               connected: !cardLayout,
@@ -704,7 +763,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       _onboarding = false;
       _introHandedOff = GhUiTransition.consumeShellIntroHandOff();
       // The startup survey check skips first-run setup, so look again now that it is done.
-      WidgetsBinding.instance.addPostFrameCallback((_) => _checkSurvey().ignore());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _checkSurvey().ignore();
+        _checkRebrand().ignore();
+      });
     }
     if (settings == null) {
       // Settings wait for the active workspace. If the workspace list failed to load, or settings

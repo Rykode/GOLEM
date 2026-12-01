@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api.dart';
 import '../api/projects.dart';
 import '../design/design.dart';
+import '../git/git_snapshot_banner.dart';
 import '../logic/card_view_settings.dart';
+import '../logic/git_features.dart';
 import '../logic/locale.dart';
 import '../logic/project_drag.dart';
 import '../logic/project_search.dart';
@@ -32,6 +34,7 @@ import '../state/settings.dart';
 import '../state/shell_signals.dart';
 import '../ui/controls/toggle.dart';
 import '../ui/core/i18n.dart';
+import '../ui/core/button.dart';
 import '../ui/core/interaction.dart';
 import '../ui/core/tooltip.dart';
 import '../ui/feedback/confirm_dialog.dart';
@@ -195,7 +198,8 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
   }
 
   bool _onKey(KeyEvent event) {
-    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape &&
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.escape &&
         _selected.isNotEmpty &&
         mounted &&
         // A dropdown or menu is open: this Escape closes it and must not also clear the selection.
@@ -284,6 +288,27 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
       _projects.setPinned(id, !allPinned).ignore();
     }
     _clearSelection();
+  }
+
+  /// Changing the Godot version of a git project first offers a safety snapshot (Version snapshot feature). Backing out of
+  /// the dialog keeps the old version; a snapshot that fails never blocks the change.
+  Future<void> _changeVersion(Project p, String tag) async {
+    if (tag == p.godotVersion) return;
+    try {
+      await gitChangeVersionWithSnapshot(
+        context,
+        projectId: p.id,
+        projectName: p.name,
+        path: p.path,
+        from: p.godotVersion,
+        to: tag,
+        knownRepo: ref.read(gitStatusStoreProvider).statusMap[p.path]?.isRepo,
+        featureOn: gitFeatureOn(ref.read(settingsProvider).value ?? defaultSettings, GitFeature.versionSnapshot),
+        apply: () => _projects.updateVersion(p.id, tag),
+      );
+    } catch (e) {
+      ghToasts.reportError(e);
+    }
   }
 
   Future<void> _reimport(List<Project> removed) async {
@@ -646,7 +671,7 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
 
     ProjectCallbacks callbacksFor(Project p) => ProjectCallbacks(
       onTogglePin: () => _projects.setPinned(p.id, !p.pinned).ignore(),
-      onVersionChange: (tag) => _projects.updateVersion(p.id, tag).ignore(),
+      onVersionChange: (tag) => _changeVersion(p, tag).ignore(),
       onRemove: () => _removeWithUndo(p, false).ignore(),
       onDelete: () => _projects.remove(p.id, true).ignore(),
       onRelocate: () => relocateProject(p, _projects.refresh).ignore(),
@@ -759,7 +784,13 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
                   style: theme.text(size: GhTextSize.sm, color: theme.muted),
                 ),
               ),
-              _AccentButton(label: tr.common.retry, onPressed: () => _projects.refresh().ignore()),
+              GhButton(
+                label: tr.common.retry,
+                variant: GhButtonVariant.primary,
+                weight: GhWeight.normal,
+                paddingY: 2,
+                onPressed: () => _projects.refresh().ignore(),
+              ),
             ],
           ),
         ),
@@ -1473,32 +1504,6 @@ class _SquareToolButton extends StatelessWidget {
         width: theme.space(10),
         borderRadius: radius,
         child: GhIcon(icon, size: theme.space(4), color: states.active ? theme.ink : theme.muted),
-      ),
-    );
-  }
-}
-
-class _AccentButton extends StatelessWidget {
-  const _AccentButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    final radius = BorderRadius.circular(theme.radiusBtn);
-    return GhPressable(
-      onPressed: onPressed,
-      borderRadius: radius,
-      builder: (context, states) => GhAnimatedBox(
-        color: states.active ? theme.accentHover : theme.accent,
-        borderRadius: radius,
-        padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2)),
-        child: Text(
-          label,
-          style: theme.text(size: GhTextSize.sm, color: theme.onAccent),
-        ),
       ),
     );
   }

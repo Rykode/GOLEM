@@ -32,7 +32,13 @@ String formatChangelogDate(String raw) {
   return formatLocaleDate(date, const GhDateFormatOptions(day: GhDatePart.numeric, month: GhDatePart.short, year: GhDatePart.numeric));
 }
 
-typedef ChangelogGroup = ({String key, String labelKey, Color Function(GhTheme theme) color, GhTone tone});
+typedef ChangelogGroup = ({
+  String key,
+  String labelKey,
+  Color Function(GhTheme theme) color,
+  Color Function(GhTheme theme) textColor,
+  GhTone tone,
+});
 
 const flutterMigrationVersion = 'v1.6.0';
 const flutterMigrationTitle = 'Moved to Flutter';
@@ -40,9 +46,9 @@ const flutterMigrationTitle = 'Moved to Flutter';
 bool isFlutterMigrationEntry(ChangelogEntry entry) => entry.version.trim().split(' ').first == flutterMigrationVersion;
 
 final List<ChangelogGroup> changelogGroups = [
-  (key: 'add', labelKey: 'added', color: (t) => t.mint, tone: GhTone.mint),
-  (key: 'fix', labelKey: 'fixed', color: (t) => t.danger, tone: GhTone.danger),
-  (key: 'improve', labelKey: 'improved', color: (t) => t.accentBright, tone: GhTone.accent),
+  (key: 'add', labelKey: 'added', color: (t) => t.mint, textColor: (t) => t.mintText, tone: GhTone.mint),
+  (key: 'fix', labelKey: 'fixed', color: (t) => t.danger, textColor: (t) => t.dangerText, tone: GhTone.danger),
+  (key: 'improve', labelKey: 'improved', color: (t) => t.accentBright, textColor: (t) => t.accentBright, tone: GhTone.accent),
 ];
 
 class ChangelogView extends ConsumerStatefulWidget {
@@ -128,17 +134,7 @@ class _ChangelogViewState extends ConsumerState<ChangelogView> {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: theme.space(4),
-        children: [
-          for (var i = 0; i < 3; i++)
-            Container(
-              height: theme.space(28),
-              decoration: BoxDecoration(
-                color: theme.overlay,
-                borderRadius: BorderRadius.circular(theme.radiusItem),
-                border: Border.all(color: theme.outline.withValues(alpha: 0.5)),
-              ),
-            ),
-        ],
+        children: [for (var i = 0; i < 3; i++) GhCardSkeleton(key: ValueKey('changelog-skeleton-$i'), mediaHeight: null, footer: false)],
       );
     } else if (entries.isEmpty && changelog.error != null) {
       body = GhStatePanel.error(
@@ -272,6 +268,7 @@ class ChangelogEntryCard extends StatefulWidget {
 class _ChangelogEntryCardState extends State<ChangelogEntryCard> {
   bool _hovered = false;
   bool _cardHovered = false;
+  bool _cardFocused = false;
   bool _focusInside = false;
 
   Widget _dot(GhTheme theme, Color color) => Container(
@@ -379,155 +376,166 @@ class _ChangelogEntryCardState extends State<ChangelogEntryCard> {
                           style: theme.text(size: GhTextSize.x3l, weight: GhWeight.bold, color: theme.ink, lineHeight: 1.1),
                         ),
                       ),
-                    MouseRegion(
-                      onEnter: (_) => setState(() => _cardHovered = true),
-                      onExit: (_) => setState(() => _cardHovered = false),
-                      child: GhAnimatedBox(
-                        padding: EdgeInsets.all(theme.space(5)),
-                        color: _cardHovered ? theme.raised : theme.overlay,
-                        borderRadius: radius,
-                        border: Border.all(
-                          color: _cardHovered ? theme.accentDim.withValues(alpha: 0.7) : theme.outline.withValues(alpha: 0.5),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: theme.space(4),
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    spacing: theme.space(1),
-                                    children: [
-                                      Text(
-                                        entry.version,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.text(size: GhTextSize.lg, weight: GhWeight.semibold, color: theme.ink),
-                                      ),
-                                      if (entry.date.isNotEmpty)
-                                        Row(
+                    Focus(
+                      canRequestFocus: false,
+                      skipTraversal: true,
+                      onFocusChange: (v) => setState(() => _cardFocused = v),
+                      child: MouseRegion(
+                        onEnter: (_) => setState(() => _cardHovered = true),
+                        onExit: (_) => setState(() => _cardHovered = false),
+                        child: GhAnimatedBox(
+                          padding: EdgeInsets.all(theme.space(5)),
+                          color: _cardHovered || _cardFocused ? theme.raised : theme.overlay,
+                          borderRadius: radius,
+                          border: Border.all(
+                            color: _cardHovered || _cardFocused
+                                ? theme.accentDim.withValues(alpha: 0.7)
+                                : theme.outline.withValues(alpha: 0.5),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: theme.space(4),
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      spacing: theme.space(1),
+                                      children: [
+                                        Text(
+                                          entry.version,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.text(size: GhTextSize.lg, weight: GhWeight.semibold, color: theme.ink),
+                                        ),
+                                        if (entry.date.isNotEmpty)
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            spacing: theme.space(1),
+                                            children: [
+                                              GhIcon(GhIcons.clock, size: theme.space(3), color: theme.muted),
+                                              Text(
+                                                formatChangelogDate(entry.date),
+                                                style: theme.text(size: GhTextSize.x2s, color: theme.muted),
+                                              ),
+                                            ],
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (widget.devTools)
+                                    Focus(
+                                      canRequestFocus: false,
+                                      skipTraversal: true,
+                                      onFocusChange: (inside) => setState(() => _focusInside = inside),
+                                      child: AnimatedOpacity(
+                                        opacity: showTools ? 1 : 0,
+                                        alwaysIncludeSemantics: true,
+                                        duration: GhDurations.color,
+                                        child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           spacing: theme.space(1),
                                           children: [
-                                            GhIcon(GhIcons.clock, size: theme.space(3), color: theme.muted),
-                                            Text(
-                                              formatChangelogDate(entry.date),
-                                              style: theme.text(size: GhTextSize.x2s, color: theme.muted),
+                                            _iconButton(
+                                              theme,
+                                              icon: GhIcons.pencil,
+                                              label: _tc('edit_entry_aria', args: {'version': entry.version}),
+                                              onPressed: widget.onEdit,
+                                            ),
+                                            _iconButton(
+                                              theme,
+                                              icon: GhIcons.trash,
+                                              label: _tc('delete_entry_aria', args: {'version': entry.version}),
+                                              onPressed: widget.onDelete,
+                                              danger: true,
                                             ),
                                           ],
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              if (entry.notes.isNotEmpty || issues.isNotEmpty)
+                                Padding(
+                                  padding: EdgeInsets.only(top: theme.space(3)),
+                                  child: Wrap(
+                                    spacing: theme.space(1.5),
+                                    runSpacing: theme.space(1.5),
+                                    children: [
+                                      for (final group in changelogGroups)
+                                        if (entry.notes.any((n) => n.category == group.key))
+                                          GhBadge(
+                                            tone: group.tone,
+                                            label: '${entry.notes.where((n) => n.category == group.key).length} ${_tc(group.labelKey)}',
+                                          ),
+                                      if (issues.isNotEmpty)
+                                        GhBadge(
+                                          tone: GhTone.amber,
+                                          icon: GhIcons.alertTriangle,
+                                          label: '${issues.length} ${_tc('changelog_known_issues')}',
                                         ),
                                     ],
                                   ),
                                 ),
-                                if (widget.devTools)
-                                  Focus(
-                                    canRequestFocus: false,
-                                    skipTraversal: true,
-                                    onFocusChange: (inside) => setState(() => _focusInside = inside),
-                                    child: AnimatedOpacity(
-                                      opacity: showTools ? 1 : 0,
-                                      alwaysIncludeSemantics: true,
-                                      duration: GhDurations.color,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
+                              if (entry.notes.isNotEmpty)
+                                Padding(
+                                  padding: EdgeInsets.only(top: theme.space(4)),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    spacing: theme.space(3),
+                                    children: [
+                                      for (final group in changelogGroups)
+                                        if (entry.notes.any((n) => n.category == group.key))
+                                          Column(
+                                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                                            spacing: theme.space(1.5),
+                                            children: [
+                                              Text(
+                                                _tc(group.labelKey),
+                                                style: theme.text(
+                                                  size: GhTextSize.xs,
+                                                  weight: GhWeight.semibold,
+                                                  color: group.textColor(theme),
+                                                ),
+                                              ),
+                                              _bullets(theme, [
+                                                for (final n in entry.notes)
+                                                  if (n.category == group.key) n.text,
+                                              ], group.color(theme)),
+                                            ],
+                                          ),
+                                    ],
+                                  ),
+                                ),
+                              if (issues.isNotEmpty)
+                                Container(
+                                  margin: EdgeInsets.only(top: theme.space(4)),
+                                  padding: EdgeInsets.only(top: theme.space(4)),
+                                  decoration: BoxDecoration(
+                                    border: Border(top: BorderSide(color: theme.outline.withValues(alpha: 0.4))),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    spacing: theme.space(1.5),
+                                    children: [
+                                      Row(
                                         spacing: theme.space(1),
                                         children: [
-                                          _iconButton(
-                                            theme,
-                                            icon: GhIcons.pencil,
-                                            label: _tc('edit_entry_aria', args: {'version': entry.version}),
-                                            onPressed: widget.onEdit,
-                                          ),
-                                          _iconButton(
-                                            theme,
-                                            icon: GhIcons.trash,
-                                            label: _tc('delete_entry_aria', args: {'version': entry.version}),
-                                            onPressed: widget.onDelete,
-                                            danger: true,
+                                          GhIcon(GhIcons.alertTriangle, size: theme.space(3), color: theme.amber),
+                                          Text(
+                                            _tc('changelog_known_issues'),
+                                            style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.amberText),
                                           ),
                                         ],
                                       ),
-                                    ),
+                                      _bullets(theme, issues, theme.amber),
+                                    ],
                                   ),
-                              ],
-                            ),
-                            if (entry.notes.isNotEmpty || issues.isNotEmpty)
-                              Padding(
-                                padding: EdgeInsets.only(top: theme.space(3)),
-                                child: Wrap(
-                                  spacing: theme.space(1.5),
-                                  runSpacing: theme.space(1.5),
-                                  children: [
-                                    for (final group in changelogGroups)
-                                      if (entry.notes.any((n) => n.category == group.key))
-                                        GhBadge(
-                                          tone: group.tone,
-                                          label: '${entry.notes.where((n) => n.category == group.key).length} ${_tc(group.labelKey)}',
-                                        ),
-                                    if (issues.isNotEmpty)
-                                      GhBadge(
-                                        tone: GhTone.amber,
-                                        icon: GhIcons.alertTriangle,
-                                        label: '${issues.length} ${_tc('changelog_known_issues')}',
-                                      ),
-                                  ],
                                 ),
-                              ),
-                            if (entry.notes.isNotEmpty)
-                              Padding(
-                                padding: EdgeInsets.only(top: theme.space(4)),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  spacing: theme.space(3),
-                                  children: [
-                                    for (final group in changelogGroups)
-                                      if (entry.notes.any((n) => n.category == group.key))
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                                          spacing: theme.space(1.5),
-                                          children: [
-                                            Text(
-                                              _tc(group.labelKey),
-                                              style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: group.color(theme)),
-                                            ),
-                                            _bullets(theme, [
-                                              for (final n in entry.notes)
-                                                if (n.category == group.key) n.text,
-                                            ], group.color(theme)),
-                                          ],
-                                        ),
-                                  ],
-                                ),
-                              ),
-                            if (issues.isNotEmpty)
-                              Container(
-                                margin: EdgeInsets.only(top: theme.space(4)),
-                                padding: EdgeInsets.only(top: theme.space(4)),
-                                decoration: BoxDecoration(
-                                  border: Border(top: BorderSide(color: theme.outline.withValues(alpha: 0.4))),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  spacing: theme.space(1.5),
-                                  children: [
-                                    Row(
-                                      spacing: theme.space(1),
-                                      children: [
-                                        GhIcon(GhIcons.alertTriangle, size: theme.space(3), color: theme.amber),
-                                        Text(
-                                          _tc('changelog_known_issues'),
-                                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.amberText),
-                                        ),
-                                      ],
-                                    ),
-                                    _bullets(theme, issues, theme.amber),
-                                  ],
-                                ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

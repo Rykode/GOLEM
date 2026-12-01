@@ -99,7 +99,7 @@ class TitleBar extends ConsumerWidget {
         data: TooltipTheme.of(context).copyWith(waitDuration: Duration(milliseconds: settings.tooltipDelay)),
         child: Container(
           key: const ValueKey('titlebar'),
-          height: showControls ? 38 : 44,
+          height: (showControls ? 38 : 44) * tokens.uiScale,
           decoration: BoxDecoration(
             color: background,
             border: settings.cardLayout ? null : Border(bottom: BorderSide(color: tokens.line)),
@@ -170,11 +170,11 @@ class _Wordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = TitleBarTokens.of(context);
     TextStyle style(bool hovered) => TextStyle(
-      fontSize: TbFontSize.lg,
+      fontSize: tokens.font(TbFontSize.lg),
       height: 1,
       fontWeight: FontWeight.w900,
       letterSpacing: -0.45,
-      color: hovered ? tokens.ink : tokens.ink.withValues(alpha: 0.5),
+      color: hovered ? tokens.ink : tokens.mutedText(),
     );
     final onPressed = this.onPressed;
     if (onPressed == null) {
@@ -222,7 +222,7 @@ class _ChangelogButton extends StatelessWidget {
       semanticLabel: '${context.tr.nav.changelog} (${context.tr.common.new_badge})',
       onPressed: onPressed,
       builder: (context, hovered) => Container(
-        height: 26,
+        height: 26 * tokens.uiScale,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: tokens.accent.withValues(alpha: hovered ? 0.2 : 0.1),
@@ -238,11 +238,11 @@ class _ChangelogButton extends StatelessWidget {
               decoration: BoxDecoration(color: tokens.accentBright, shape: BoxShape.circle),
             ),
             const SizedBox(width: 6),
-            GhIcon(GhIcons.bookOpen, size: 14, color: tokens.accentBright),
+            GhIcon(GhIcons.bookOpen, size: 14 * tokens.uiScale, color: tokens.accentBright),
             const SizedBox(width: 6),
             Text(
               context.tr.nav.changelog,
-              style: TextStyle(fontSize: TbFontSize.xs, fontWeight: FontWeight.w600, color: tokens.accentBright),
+              style: TextStyle(fontSize: tokens.font(TbFontSize.xs), fontWeight: FontWeight.w600, color: tokens.accentBright),
             ),
           ],
         ),
@@ -265,7 +265,7 @@ class _SupportButton extends StatelessWidget {
       semanticLabel: context.tr.common.support,
       onPressed: onPressed,
       builder: (context, hovered) => Container(
-        height: 26,
+        height: 26 * tokens.uiScale,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           // Quiet until hovered: a permanent red pill in the chrome reads as nagging.
@@ -275,11 +275,15 @@ class _SupportButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GhIcon(GhIcons.heart, size: 14, color: tokens.danger),
+            GhIcon(GhIcons.heart, size: 14 * tokens.uiScale, color: tokens.danger),
             const SizedBox(width: 6),
             Text(
               context.tr.common.support,
-              style: TextStyle(fontSize: TbFontSize.xs, fontWeight: FontWeight.w600, color: hovered ? tokens.danger : tokens.muted),
+              style: TextStyle(
+                fontSize: tokens.font(TbFontSize.xs),
+                fontWeight: FontWeight.w600,
+                color: hovered ? tokens.danger : tokens.muted,
+              ),
             ),
           ],
         ),
@@ -294,6 +298,11 @@ class _Separator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = TitleBarTokens.of(context);
-    return Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 4), color: tokens.line.withValues(alpha: 0.4));
+    return Container(
+      width: 1,
+      height: 20 * tokens.uiScale,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      color: tokens.line.withValues(alpha: 0.4),
+    );
   }
 }

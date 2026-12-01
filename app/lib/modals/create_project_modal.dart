@@ -18,6 +18,7 @@ import '../ui/controls/checkbox.dart';
 import '../ui/controls/toggle.dart';
 import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
+import '../ui/core/tooltip.dart';
 import '../ui/core/interaction.dart';
 import '../ui/feedback/modal_shell.dart';
 import '../ui/feedback/toast.dart';
@@ -375,7 +376,7 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
     return Column(
       spacing: theme.space(1),
       children: [
-        Tooltip(
+        GhTooltip(
           message: tr.icon_format_desc,
           child: GhPressable(
             key: const ValueKey('create-project-icon'),
@@ -669,7 +670,7 @@ class _CreateProjectModalState extends ConsumerState<CreateProjectModal> {
       title: tr.new_project,
       maxWidth: GhModalWidth.x2l,
       showClose: false,
-      onClose: _dismiss,
+      onClose: _busy ? null : _dismiss,
       initialFocus: _nameNode,
       error: _error,
       footer: _finished

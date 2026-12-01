@@ -36,6 +36,7 @@ import 'categories/credits_settings.dart';
 import 'categories/data_settings.dart';
 import 'categories/debug_settings.dart';
 import 'categories/display_settings.dart';
+import 'categories/git_settings.dart';
 import 'categories/integrations_settings.dart';
 import 'categories/motion_settings.dart';
 import 'categories/storage_settings.dart';
@@ -50,6 +51,7 @@ const settingsCategories = <(String, FaIconData)>[
   ('behavior', GhIcons.gear),
   ('storage', GhIcons.hardDrive),
   ('integrations', GhIcons.plug),
+  ('git', GhIcons.gitBranch),
   ('data', GhIcons.history),
   ('advanced', GhIcons.code),
 ];
@@ -72,6 +74,7 @@ Widget settingsCategoryContent(String id, {VoidCallback? onCheckUpdates, VoidCal
   'behavior' => const BehaviorSettings(),
   'storage' => const StorageSettings(),
   'integrations' => const IntegrationsSettings(),
+  'git' => const GitSettings(),
   'data' => const DataSettings(),
   'advanced' => AdvancedSettings(onCheckUpdates: onCheckUpdates, onReportBug: onReportBug),
   'debug' => const DebugSettings(),
@@ -147,7 +150,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       (modal) => CheckForUpdatesModal(
         onClose: () => Navigator.of(modal).pop(),
         onOpenTokenSettings: () {
-          _changeCategory('integrations');
+          _changeCategory('git');
           _search.setQuery('');
         },
       ),
@@ -278,10 +281,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _CategoryHeader(
-                            icon: activeIcon,
-                            label: settingsCategoryLabel(cat),
-                          ),
+                          _CategoryHeader(icon: activeIcon, label: settingsCategoryLabel(cat)),
                           Expanded(
                             child: GhOverlayScrollArea(
                               hideThumb: !settings.showScrollbars,
@@ -411,11 +411,7 @@ class _VersionButton extends StatelessWidget {
         border: Border.all(color: theme.outline.withValues(alpha: 0.5)),
         child: Text(
           label,
-          style: theme.text(
-            size: GhTextSize.x3s,
-            mono: true,
-            color: theme.muted.withValues(alpha: states.highlighted ? 1 : 0.6),
-          ),
+          style: theme.text(size: GhTextSize.x3s, mono: true, color: theme.mutedText(states.highlighted ? 1 : 0.6)),
         ),
       ),
     );
@@ -440,13 +436,16 @@ class _CategoryHeader extends StatelessWidget {
       child: Row(
         spacing: theme.space(1.5),
         children: [
-          if (glyph != null) ExcludeSemantics(child: GhIcon(glyph, size: theme.space(5), color: theme.accentBright)),
+          if (glyph != null)
+            ExcludeSemantics(
+              child: GhIcon(glyph, size: theme.space(5), color: theme.accentBright),
+            ),
           Flexible(
             child: Text(
               label.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.text(size: GhTextSize.x3l, weight: FontWeight.w900, color: theme.ink.withValues(alpha: 0.4), lineHeight: 1.25),
+              style: theme.text(size: GhTextSize.x3l, weight: FontWeight.w900, color: theme.mutedText(), lineHeight: 1.25),
             ),
           ),
         ],

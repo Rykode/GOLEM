@@ -49,36 +49,40 @@ class _BulkTagModalState extends State<BulkTagModal> {
     return stableSorted([for (final e in counts.entries) (e.key, e.value)], (a, b) => b.$2.compareTo(a.$2));
   }
 
-  Future<void> _apply(List<String> Function(List<String> tags) fn) async {
+  Future<bool> _apply(List<String> Function(List<String> tags) fn) async {
     final save = widget.saveTags ?? ProjectsApi.saveTags;
     final next = <Project>[];
+    Object? failure;
     for (final p in _projects) {
       try {
         next.add(await save(p.id, p.path, fn(p.tags)));
-      } catch (_) {
+      } catch (e) {
+        failure ??= e;
         next.add(p);
       }
     }
     if (mounted) setState(() => _projects = next);
     widget.onApplied();
+    if (failure != null) ghToasts.pushToast(GhToastType.error, '$failure');
+    return failure == null;
   }
 
   Future<void> _addTag() async {
     final tag = _input.text.trim();
     if (tag.isEmpty) return;
     _input.clear();
-    await _apply((tags) => tags.contains(tag) ? tags : [...tags, tag]);
-    ghToasts.pushToast(GhToastType.success, ghTr('tags_added_to_selection', count: _projects.length));
+    final ok = await _apply((tags) => tags.contains(tag) ? tags : [...tags, tag]);
+    if (ok) ghToasts.pushToast(GhToastType.success, ghTr('tags_added_to_selection', count: _projects.length));
   }
 
   Future<void> _removeTag(String tag) async {
-    await _apply(
+    final ok = await _apply(
       (tags) => [
         for (final t in tags)
           if (t != tag) t,
       ],
     );
-    ghToasts.pushToast(GhToastType.success, ghTr('tags_removed_from_selection', count: _projects.length));
+    if (ok) ghToasts.pushToast(GhToastType.success, ghTr('tags_removed_from_selection', count: _projects.length));
   }
 
   @override

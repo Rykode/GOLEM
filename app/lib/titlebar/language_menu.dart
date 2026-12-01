@@ -86,7 +86,7 @@ class _LanguageMenuState extends ConsumerState<LanguageMenu> {
                       padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
                       child: Text(
                         tr.common.language_label,
-                        style: TextStyle(fontSize: TbFontSize.x3s, fontWeight: FontWeight.w600, color: tokens.muted.withValues(alpha: 0.5)),
+                        style: TextStyle(fontSize: tokens.font(TbFontSize.x3s), fontWeight: FontWeight.w600, color: tokens.mutedText(0.5)),
                       ),
                     ),
                     for (final language in ghLanguages)
@@ -174,7 +174,7 @@ class _LanguageRow extends StatelessWidget {
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: TbFontSize.xs, color: foreground),
+                        style: TextStyle(fontSize: tokens.font(TbFontSize.xs), color: foreground),
                       ),
                     ),
                     if (!language.isSystem) ...[const SizedBox(width: 6), LanguageStatusBadge(status: language.status, label: statusLabel)],
@@ -284,7 +284,7 @@ class LanguageStatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: TbFontSize.x3s, fontWeight: FontWeight.w600, color: foreground),
+        style: TextStyle(fontSize: tokens.font(TbFontSize.x3s), fontWeight: FontWeight.w600, color: foreground),
       ),
     );
   }

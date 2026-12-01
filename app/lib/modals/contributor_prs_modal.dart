@@ -135,17 +135,17 @@ class _ContributorPrsModalState extends State<ContributorPrsModal> {
   void _open(String url) => OpenerApi.openUrl(url).catchError((Object e) => ghToasts.pushToast(GhToastType.error, '$e'));
 
   Widget _badge(GhTheme theme, ContributorPr pr) {
-    final (label, color) = pr.mergedAt != null
-        ? (ghTr('contributor_pr_merged'), theme.accent)
+    final (label, color, textColor) = pr.mergedAt != null
+        ? (ghTr('contributor_pr_merged'), theme.accent, theme.accent)
         : pr.state == 'open'
-        ? (ghTr('contributor_pr_open'), theme.mint)
-        : (ghTr('contributor_pr_closed'), theme.danger);
+        ? (ghTr('contributor_pr_open'), theme.mint, theme.mintText)
+        : (ghTr('contributor_pr_closed'), theme.danger, theme.dangerText);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: theme.space(1.5), vertical: theme.space(0.5)),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(theme.rem(0.25))),
       child: Text(
         label,
-        style: theme.text(size: GhTextSize.x4s, weight: GhWeight.semibold, color: color),
+        style: theme.text(size: GhTextSize.x4s, weight: GhWeight.semibold, color: textColor),
       ),
     );
   }

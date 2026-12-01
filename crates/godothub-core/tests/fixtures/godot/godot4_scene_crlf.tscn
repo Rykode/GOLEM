@@ -1,0 +1,60 @@
+[gd_scene load_steps=6 format=3 uid="uid://c8k2v1q4xw7ab"]
+
+[ext_resource type="Script" uid="uid://b3n5m7p9d2e1f" path="res://player/player.gd" id="1_abc12"]
+[ext_resource type="PackedScene" uid="uid://d4q6r8t0v2x4z" path="res://enemies/slime.tscn" id="2_def34"]
+[ext_resource type="Texture2D" path="res://art/icon.svg" id="3_ghi56"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_x1y2z"]
+size = Vector2(32, 48.5)
+
+[sub_resource type="Animation" id="Animation_q9w8e"]
+resource_name = "bounce"
+length = 0.8
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, -12), Vector2(0, 0)]
+}
+
+[sub_resource type="Resource" id="Resource_blob1"]
+metadata/note = "has ] and = and \"quotes\" inside"
+data = PackedByteArray(0, 1, 2, 255, 128, 64)
+
+[node name="Level" type="Node2D"]
+script = ExtResource("1_abc12")
+speed = 120.0
+labels = ["one", "two", "three]"]
+
+[node name="Player" type="CharacterBody2D" parent="." groups=["player", "saveable"]]
+position = Vector2(64, 96)
+collision_layer = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+texture = ExtResource("3_ghi56")
+
+[node name="Hitbox" type="CollisionShape2D" parent="Player"]
+shape = SubResource("RectangleShape2D_x1y2z")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Player"]
+libraries = {
+"": SubResource("Animation_q9w8e")
+}
+
+[node name="Slime" parent="." instance=ExtResource("2_def34")]
+position = Vector2(300, 96)
+
+[node name="Boss ✨ Ünï" type="Label" parent="."]
+offset_right = 40.0
+text = "Größe = [big]"
+
+[connection signal="body_entered" from="Player" to="." method="_on_player_body_entered" flags=3 binds=[1, "x"]]
+[connection signal="animation_finished" from="Player/AnimationPlayer" to="Player" method="_on_anim_done"]
+
+[editable path="Slime"]

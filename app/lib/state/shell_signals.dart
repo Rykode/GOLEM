@@ -10,6 +10,7 @@ const showGitSidebarSignal = 'app:show-git-sidebar';
 const createWorkspaceRequestSignal = 'app:create-workspace-request';
 const editWorkspaceRequestSignal = 'app:edit-workspace-request';
 const showAnnouncementSignal = 'app:show-announcement';
+const showRebrandSignal = 'app:show-rebrand';
 const switchViewSignal = 'app:switch-view';
 const scanVersionsSignal = 'app:scan-versions';
 const importVersionSignal = 'app:import-version';

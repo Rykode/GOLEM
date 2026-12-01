@@ -547,7 +547,7 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     final flat = [for (final (_, items) in sections) ...items];
     if (_selectedIndex >= flat.length && flat.isNotEmpty) _selectedIndex = flat.length - 1;
     final viewport = MediaQuery.sizeOf(context);
-    final mutedHint = theme.muted.withValues(alpha: 0.5);
+    final mutedHint = theme.mutedText(0.5);
 
     final list = <Widget>[];
     var index = 0;

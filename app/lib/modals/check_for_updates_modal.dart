@@ -832,7 +832,7 @@ class _CheckForUpdatesModalState extends ConsumerState<CheckForUpdatesModal> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: theme.space(1.5),
             children: [
-              _sectionLabel(theme, ghTr('changelog_known_issues'), color: theme.amber, icon: GhIcons.alertTriangle),
+              _sectionLabel(theme, ghTr('changelog_known_issues'), color: theme.amberText, icon: GhIcons.alertTriangle),
               for (final issue in knownIssues) _bulletLine(theme, issue, theme.amber, theme.ink.withValues(alpha: 0.85)),
             ],
           ),
@@ -896,7 +896,7 @@ class _CheckForUpdatesModalState extends ConsumerState<CheckForUpdatesModal> {
           if (_source.host != null) fact(GhIcons.cloudArrowDown, ghTr('check_updates_source'), _source.host!, mono: true),
           if (_source.file != null) fact(GhIcons.hardDrive, ghTr('check_updates_file'), _source.file!, mono: true),
           if (_package != null) fact(GhIcons.monitor, ghTr('check_updates_package'), _package!, mono: true),
-          fact(GhIcons.lock, ghTr('check_updates_signature'), ghTr('check_updates_signature_checked'), color: theme.mint),
+          fact(GhIcons.lock, ghTr('check_updates_signature'), ghTr('check_updates_signature_checked'), color: theme.mintText),
         ],
       ),
     );
@@ -1003,7 +1003,7 @@ class _CheckForUpdatesModalState extends ConsumerState<CheckForUpdatesModal> {
             mainAxisSize: MainAxisSize.min,
             spacing: theme.space(1.5),
             children: [
-              GhIcon(GhIcons.lock, size: theme.space(3.5), color: theme.mint),
+              GhIcon(GhIcons.lock, size: theme.space(3.5), color: theme.mintText),
               Text(
                 ghTr('check_updates_signature_verified'),
                 style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.mintText),
@@ -1019,7 +1019,7 @@ class _CheckForUpdatesModalState extends ConsumerState<CheckForUpdatesModal> {
     final lines = _log.reversed.toList(growable: false);
     final height = math.max(theme.rem(5), math.min(theme.rem(11), MediaQuery.sizeOf(context).height * 0.18));
     Color colorOf(String line) {
-      if (line.startsWith('Failed')) return theme.danger;
+      if (line.startsWith('Failed')) return theme.dangerText;
       if (line.startsWith('Extract:')) return theme.muted;
       return theme.ink;
     }

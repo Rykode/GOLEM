@@ -71,27 +71,22 @@ class _GhConfirmDialogState extends State<GhConfirmDialog> {
       initialFocus: danger ? _cancelNode : _confirmNode,
       isMenuOpen: widget.isMenuOpen,
       staticPreview: widget.staticPreview,
-      footer: [
-        const Spacer(),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: theme.space(2.5),
-          children: [
-            GhButton(
-              onPressed: widget.onCancel,
-              focusNode: _cancelNode,
-              label: cancelLabel != null && cancelLabel.isNotEmpty ? cancelLabel : context.tr.common.cancel,
-              variant: GhButtonVariant.ghost,
-            ),
-            GhButton(
-              onPressed: widget.onConfirm,
-              focusNode: _confirmNode,
-              label: widget.confirmLabel,
-              variant: danger ? GhButtonVariant.danger : GhButtonVariant.primary,
-            ),
-          ],
+      footer: ghModalActions(
+        trailing: [
+          GhButton(
+            onPressed: widget.onCancel,
+            focusNode: _cancelNode,
+            label: cancelLabel != null && cancelLabel.isNotEmpty ? cancelLabel : context.tr.common.cancel,
+            variant: GhButtonVariant.ghost,
+          ),
+        ],
+        primary: GhButton(
+          onPressed: widget.onConfirm,
+          focusNode: _confirmNode,
+          label: widget.confirmLabel,
+          variant: danger ? GhButtonVariant.danger : GhButtonVariant.primary,
         ),
-      ],
+      ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(theme.space(6), 0, theme.space(6), theme.space(4)),
         child: Column(

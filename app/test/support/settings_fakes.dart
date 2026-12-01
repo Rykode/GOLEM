@@ -24,7 +24,5 @@ class FakeSettingsNotifier extends SettingsNotifier {
   }
 }
 
-Override fakeSettings(
-  FutureOr<AppSettings> Function() load, {
-  FutureOr<AppSettings> Function(AppSettings next)? onSave,
-}) => settingsProvider.overrideWith(() => FakeSettingsNotifier(load, onSave: onSave));
+Override fakeSettings(FutureOr<AppSettings> Function() load, {FutureOr<AppSettings> Function(AppSettings next)? onSave}) =>
+    settingsProvider.overrideWith(() => FakeSettingsNotifier(load, onSave: onSave));

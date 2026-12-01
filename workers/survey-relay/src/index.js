@@ -195,6 +195,83 @@ async function handleResponse(request, env, ctx) {
   return json(200, { ok: true });
 }
 
+async function handleResults(env, url) {
+  const surveyId = url.searchParams.get("survey") || (await env.SURVEY_KV.get("active"));
+  if (!surveyId || !ID_RE.test(surveyId)) return json(404, { error: "unknown_survey" });
+  const survey = await loadSurvey(env, surveyId);
+  const question = survey && survey.questions.find((q) => q.type === "choice");
+  if (!question) return json(404, { error: "unknown_survey" });
+
+  const textQuestion = survey.questions.find((q) => q.type === "text");
+  const path = `$."${question.id}"`;
+  const commentPath = `$."${textQuestion ? textQuestion.id : "comment"}"`;
+  const [byStance, byPlatform, byDay, comments, range] = await env.DB.batch([
+    env.DB.prepare("SELECT json_extract(answers, ?1) AS k, COUNT(*) AS n FROM responses WHERE survey_id = ?2 GROUP BY k").bind(path, surveyId),
+    env.DB.prepare("SELECT platform AS p, json_extract(answers, ?1) AS k, COUNT(*) AS n FROM responses WHERE survey_id = ?2 GROUP BY p, k").bind(path, surveyId),
+    env.DB.prepare("SELECT substr(created_at, 1, 10) AS day, json_extract(answers, ?1) AS k, COUNT(*) AS n FROM responses WHERE survey_id = ?2 GROUP BY day, k ORDER BY day").bind(path, surveyId),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM responses WHERE survey_id = ?1 AND COALESCE(json_extract(answers, ?2), '') <> ''").bind(surveyId, commentPath),
+    env.DB.prepare("SELECT MIN(created_at) AS first, MAX(created_at) AS last FROM responses WHERE survey_id = ?1").bind(surveyId),
+  ]);
+  const active = (await env.SURVEY_KV.get("active")) === surveyId;
+  const span = range.results[0] || {};
+  if (!active && !span.first) return json(404, { error: "unknown_survey" });
+
+  const options = (question.options || []).map((o) => ({ id: o.id, label: o.label }));
+  const known = new Set(options.map((o) => o.id));
+  const rows = (r) => r.results.filter((x) => known.has(x.k));
+  const total = rows(byStance).reduce((s, x) => s + x.n, 0);
+  const commented = comments.results[0];
+  return json(
+    200,
+    {
+      survey: {
+        id: survey.id,
+        title: survey.title,
+        question: question.text,
+        expires: survey.expires || null,
+        active,
+        firstAnswerAt: span.first || null,
+        lastAnswerAt: span.last || null,
+      },
+      options,
+      total,
+      withComments: commented ? commented.n : 0,
+      stance: rows(byStance).map((x) => ({ stance: x.k, n: x.n })),
+      platform: rows(byPlatform).map((x) => ({ platform: x.p, stance: x.k, n: x.n })),
+      daily: rows(byDay).map((x) => ({ day: x.day, stance: x.k, n: x.n })),
+      generatedAt: new Date().toISOString(),
+    },
+    { "cache-control": "public, max-age=300" },
+  );
+}
+
+async function handleSurveyList(env) {
+  const [listed, active, counts] = await Promise.all([
+    env.SURVEY_KV.list({ prefix: "survey:" }),
+    env.SURVEY_KV.get("active"),
+    env.DB.prepare("SELECT survey_id AS id, COUNT(*) AS n, MIN(created_at) AS first, MAX(created_at) AS last FROM responses GROUP BY survey_id").all(),
+  ]);
+  const stats = new Map(counts.results.map((r) => [r.id, r]));
+  const surveys = [];
+  for (const { name } of listed.keys) {
+    const survey = await loadSurvey(env, name.slice("survey:".length));
+    if (!survey || !survey.questions.some((q) => q.type === "choice")) continue;
+    const s = stats.get(survey.id);
+    if (!s && active !== survey.id) continue;
+    surveys.push({
+      id: survey.id,
+      title: survey.title,
+      expires: survey.expires || null,
+      active: active === survey.id,
+      total: s ? s.n : 0,
+      firstAnswerAt: s ? s.first : null,
+      lastAnswerAt: s ? s.last : null,
+    });
+  }
+  surveys.sort((a, b) => (b.firstAnswerAt || "9").localeCompare(a.firstAnswerAt || "9"));
+  return json(200, { surveys }, { "cache-control": "public, max-age=300" });
+}
+
 const ADMIN_FAIL_LIMIT_PER_HOUR = 10;
 
 function str(value, max) {
@@ -329,7 +406,10 @@ async function handleAdmin(request, env, path) {
 export default {
   async fetch(request, env, ctx) {
     if (!env.DB || !env.IP_HASH_SALT) return json(500, { error: "not_configured" });
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
+    if (request.method === "GET" && path === "/results") return handleResults(env, url);
+    if (request.method === "GET" && path === "/surveys") return handleSurveyList(env);
     if (path.startsWith("/admin/")) return handleAdmin(request, env, path);
     if (request.method === "GET" && path === "/active") return handleActive(env);
     if (request.method === "POST" && path === "/") return handleResponse(request, env, ctx);

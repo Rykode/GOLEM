@@ -7,6 +7,7 @@ import '../api/vault.dart';
 import '../design/design.dart';
 import '../logic/locale.dart';
 import '../motion/animated_number.dart';
+import '../motion/motion.dart';
 import '../motion/reveal.dart';
 import '../src/rust/api/types.dart';
 import '../src/ui_prefs.dart';
@@ -207,32 +208,14 @@ class _VaultViewState extends ConsumerState<VaultView> {
     }
   }
 
-  Widget _saveButton(GhTheme theme) {
-    final radius = BorderRadius.circular(theme.radiusItem);
-    return GhPressable(
-      onPressed: _openSave,
-      borderRadius: radius,
-      rippleColor: theme.onAccent,
-      builder: (context, states) => GhAnimatedBox(
-        height: theme.space(10),
-        color: states.active ? theme.accentHover : theme.accent,
-        borderRadius: radius,
-        padding: EdgeInsets.symmetric(horizontal: theme.space(6)),
-        alignment: Alignment.center,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: theme.space(1.5),
-          children: [
-            GhIcon(GhIcons.plus, size: theme.space(4), color: theme.onAccent),
-            Text(
-              ghTr('vault_save_btn'),
-              style: theme.text(weight: GhWeight.semibold, color: theme.onAccent).copyWith(fontSize: theme.rem(1.0625)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _saveButton(GhTheme theme) => GhButton(
+    onPressed: _openSave,
+    label: ghTr('vault_save_btn'),
+    icon: GhIcons.plus,
+    variant: GhButtonVariant.primary,
+    weight: GhWeight.semibold,
+    paddingX: 6,
+  );
 
   Widget _tagChips(GhTheme theme, List<String> tags) => Padding(
     padding: EdgeInsets.only(top: theme.space(1)),
@@ -481,6 +464,7 @@ class VaultItemCard extends StatefulWidget {
 
 class _VaultItemCardState extends State<VaultItemCard> {
   bool _hovered = false;
+  bool _focused = false;
 
   Widget _iconAction(
     GhTheme theme, {
@@ -523,129 +507,134 @@ class _VaultItemCardState extends State<VaultItemCard> {
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
-        child: GhPressable(
-          onPressed: widget.onPreview,
-          semanticLabel: item.name,
-          borderRadius: radius,
-          ripple: false,
-          pressMotion: false,
-          builder: (context, states) => GhAnimatedBox(
-            color: theme.overlay,
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (value) => setState(() => _focused = value),
+          child: GhPressable(
+            onPressed: widget.onPreview,
+            semanticLabel: item.name,
             borderRadius: radius,
-            border: Border.all(color: states.active ? theme.accentDim : theme.outline.withValues(alpha: 0.5)),
-            padding: EdgeInsets.all(theme.space(5)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: theme.space(3),
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      width: theme.space(10),
-                      height: theme.space(10),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: theme.raised,
-                        borderRadius: BorderRadius.circular(theme.radiusBtn),
-                        border: Border.all(color: theme.outline.withValues(alpha: 0.5)),
+            ripple: false,
+            pressMotion: false,
+            builder: (context, states) => GhAnimatedBox(
+              color: theme.overlay,
+              borderRadius: radius,
+              border: Border.all(color: states.active ? theme.accentDim : theme.outline.withValues(alpha: 0.5)),
+              padding: EdgeInsets.all(theme.space(5)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: theme.space(3),
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        width: theme.space(10),
+                        height: theme.space(10),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: theme.raised,
+                          borderRadius: BorderRadius.circular(theme.radiusBtn),
+                          border: Border.all(color: theme.outline.withValues(alpha: 0.5)),
+                        ),
+                        child: GhIcon(GhIcons.briefcase, size: theme.space(4), color: theme.muted),
                       ),
-                      child: GhIcon(GhIcons.briefcase, size: theme.space(4), color: theme.muted),
-                    ),
-                    AnimatedOpacity(
-                      opacity: _hovered ? 1 : 0,
-                      alwaysIncludeSemantics: true,
-                      duration: const Duration(milliseconds: 150),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: theme.space(0.5),
-                        children: [
-                          _iconAction(
-                            theme,
-                            label: ghTr('vault_edit_action'),
-                            icon: GhIcons.pencil,
-                            danger: false,
-                            onPressed: widget.onEdit,
+                      AnimatedOpacity(
+                        opacity: _hovered || _focused ? 1 : 0,
+                        alwaysIncludeSemantics: true,
+                        duration: GhMotion.of(context).css(const Duration(milliseconds: 150)),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: theme.space(0.5),
+                          children: [
+                            _iconAction(
+                              theme,
+                              label: ghTr('vault_edit_action'),
+                              icon: GhIcons.pencil,
+                              danger: false,
+                              onPressed: widget.onEdit,
+                            ),
+                            _iconAction(
+                              theme,
+                              label: ghTr('vault_delete_action', args: {'name': item.name}),
+                              icon: GhIcons.trash,
+                              danger: true,
+                              onPressed: widget.onDelete,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.text(weight: GhWeight.semibold, color: theme.ink),
+                        ),
+                        if (item.description.isNotEmpty)
+                          Padding(
+                            padding: EdgeInsets.only(top: theme.space(1)),
+                            child: Text(
+                              item.description,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.text(size: GhTextSize.xs, color: theme.muted, lineHeight: 1.625),
+                            ),
                           ),
-                          _iconAction(
-                            theme,
-                            label: ghTr('vault_delete_action', args: {'name': item.name}),
-                            icon: GhIcons.trash,
-                            danger: true,
-                            onPressed: widget.onDelete,
+                      ],
+                    ),
+                  ),
+                  if (item.tags.isNotEmpty)
+                    Wrap(
+                      spacing: theme.space(1),
+                      runSpacing: theme.space(1),
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        for (final tag in item.tags.take(4)) VaultTagChip(tag),
+                        if (item.tags.length > 4) Text('+${item.tags.length - 4}', style: faint),
+                      ],
+                    ),
+                  Row(
+                    spacing: theme.space(1.5),
+                    children: [
+                      if (item.godotVersion.isNotEmpty) Text('${ghTr('godot')} ${item.godotVersion}', style: faint),
+                      if (item.createdAt.isNotEmpty) ...[
+                        Text('·', style: faint),
+                        Text(created != null ? formatLocaleDate(created) : item.createdAt, style: faint),
+                      ],
+                    ],
+                  ),
+                  GhPressable(
+                    onPressed: widget.onAdd,
+                    borderRadius: radius,
+                    builder: (context, states) => GhAnimatedBox(
+                      alignment: Alignment.center,
+                      color: theme.accent.withValues(alpha: states.active ? 0.2 : 0.1),
+                      borderRadius: radius,
+                      border: Border.all(color: theme.accentDim.withValues(alpha: 0.3)),
+                      padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(2)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: theme.space(1.5),
+                        children: [
+                          GhIcon(GhIcons.folderPlus, size: theme.space(3.5), color: theme.accentBright),
+                          Text(
+                            ghTr('vault_add_btn'),
+                            style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.accentBright),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.text(weight: GhWeight.semibold, color: theme.ink),
-                      ),
-                      if (item.description.isNotEmpty)
-                        Padding(
-                          padding: EdgeInsets.only(top: theme.space(1)),
-                          child: Text(
-                            item.description,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.text(size: GhTextSize.xs, color: theme.muted, lineHeight: 1.625),
-                          ),
-                        ),
-                    ],
                   ),
-                ),
-                if (item.tags.isNotEmpty)
-                  Wrap(
-                    spacing: theme.space(1),
-                    runSpacing: theme.space(1),
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      for (final tag in item.tags.take(4)) VaultTagChip(tag),
-                      if (item.tags.length > 4) Text('+${item.tags.length - 4}', style: faint),
-                    ],
-                  ),
-                Row(
-                  spacing: theme.space(1.5),
-                  children: [
-                    if (item.godotVersion.isNotEmpty) Text('${ghTr('godot')} ${item.godotVersion}', style: faint),
-                    if (item.createdAt.isNotEmpty) ...[
-                      Text('·', style: faint),
-                      Text(created != null ? formatLocaleDate(created) : item.createdAt, style: faint),
-                    ],
-                  ],
-                ),
-                GhPressable(
-                  onPressed: widget.onAdd,
-                  borderRadius: radius,
-                  builder: (context, states) => GhAnimatedBox(
-                    alignment: Alignment.center,
-                    color: theme.accent.withValues(alpha: states.active ? 0.2 : 0.1),
-                    borderRadius: radius,
-                    border: Border.all(color: theme.accentDim.withValues(alpha: 0.3)),
-                    padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(2)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: theme.space(1.5),
-                      children: [
-                        GhIcon(GhIcons.folderPlus, size: theme.space(3.5), color: theme.accentBright),
-                        Text(
-                          ghTr('vault_add_btn'),
-                          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.accentBright),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -10,7 +10,9 @@ import '../logic/project_sort.dart';
 import '../motion/motion.dart';
 import '../motion/shared_ticker.dart';
 import '../src/rust/api/types.dart';
+import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
+import '../ui/core/tooltip.dart';
 import '../ui/feedback/modal_shell.dart';
 
 bool isSameLocalDay(int aMs, int bMs) {
@@ -50,11 +52,22 @@ class TimeTrackerModal extends StatefulWidget {
 class _TimeTrackerModalState extends State<TimeTrackerModal> {
   List<(String, int)> _weekly = const [];
   bool _loading = true;
+  String? _error;
   int? _hovered;
 
   @override
   void initState() {
     super.initState();
+    _load();
+  }
+
+  void _load() {
+    if (_error != null) {
+      setState(() {
+        _error = null;
+        _loading = true;
+      });
+    }
     (widget.loadActivity ?? Api.getProjectActivity)(widget.project.id).then(
       (data) {
         if (mounted) {
@@ -64,8 +77,13 @@ class _TimeTrackerModalState extends State<TimeTrackerModal> {
           });
         }
       },
-      onError: (Object _) {
-        if (mounted) setState(() => _loading = false);
+      onError: (Object e) {
+        if (mounted) {
+          setState(() {
+            _error = '$e';
+            _loading = false;
+          });
+        }
       },
     );
   }
@@ -249,6 +267,21 @@ class _TimeTrackerModalState extends State<TimeTrackerModal> {
           ],
         );
       }
+      if (_error != null) {
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: theme.space(2),
+            children: [
+              Text(
+                ghTr('view_error_title'),
+                style: theme.text(size: GhTextSize.sm, color: theme.mutedText(0.8)),
+              ),
+              GhButton(onPressed: _load, label: ghTr('retry'), icon: GhIcons.refresh, variant: GhButtonVariant.outline),
+            ],
+          ),
+        );
+      }
       if (weekTotal == 0) {
         return Center(
           child: Text(
@@ -264,12 +297,10 @@ class _TimeTrackerModalState extends State<TimeTrackerModal> {
               child: MouseRegion(
                 onEnter: (_) => setState(() => _hovered = i),
                 onExit: (_) => setState(() => _hovered = _hovered == i ? null : _hovered),
-                child: Tooltip(
+                child: GhTooltip(
                   message: days[i].isFuture
                       ? _weekday(days[i].date, long: true)
                       : '${_weekday(days[i].date, long: true)} · ${formatDuration(days[i].seconds * 1000)}',
-                  excludeFromSemantics: true,
-                  waitDuration: const Duration(milliseconds: 250),
                   child: Semantics(
                     label: '${_weekday(days[i].date, long: true)}: ${formatDuration(days[i].seconds * 1000)}',
                     child: _DayBar(
@@ -510,7 +541,10 @@ class _DayBar extends StatelessWidget {
                         width: barWidth,
                         height: height,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.vertical(top: Radius.circular(theme.radiusSm), bottom: const Radius.circular(3)),
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(theme.radiusSm),
+                            bottom: Radius.circular(theme.radiusSm),
+                          ),
                           color: hovered ? theme.accentBright : (day.isToday ? theme.accent : theme.accent.withValues(alpha: 0.6)),
                         ),
                       ),

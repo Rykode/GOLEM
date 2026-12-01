@@ -26,4 +26,11 @@ abstract final class GitAuthApi {
 
   static Future<String> openPullRequest(String path, String branch, String base, String title) =>
       rust.gitOpenPullRequest(path: path, branch: branch, base: base, title: title);
+
+  /// The pull request of [branch] on its remote, or null when there is none or it cannot be known (no account, offline,
+  /// rate limited). Never an error.
+  static Future<PrInfo?> pullRequestForBranch(String path, String branch) => rust.gitPullRequestForBranch(path: path, branch: branch);
+
+  /// The CI state of [gitRef] on its remote; state `none` when there is none or it cannot be known.
+  static Future<ChecksSummary> checksForRef(String path, String gitRef) => rust.gitChecksForRef(path: path, gitRef: gitRef);
 }

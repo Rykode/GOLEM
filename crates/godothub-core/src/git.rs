@@ -12,6 +12,8 @@ pub struct GitStatus {
     pub branch: Option<String>,
     pub has_uncommitted: bool,
     pub is_repo: bool,
+    pub ahead: Option<u32>,
+    pub behind: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -21,6 +23,14 @@ pub struct GitLogEntry {
     pub message: String,
     pub author: String,
     pub date: String,
+}
+
+/// A commit's own time (committer date, unix seconds) and its parents, in the order git lists them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CommitTime {
+    pub hash: String,
+    pub timestamp: i64,
+    pub parents: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -325,12 +335,12 @@ fn get_merge_conflict_files_for_path_internal(path: &str) -> Result<Vec<String>,
     if !check_is_repo(path) {
         return Err("Not a git repository".into());
     }
-    let stdout = git_helpers::git_cmd(path, ["diff", "--name-only", "--diff-filter=U"])
+    let stdout = git_helpers::git_cmd(path, ["diff", "-z", "--name-only", "--diff-filter=U"])
         .map_err(|e| e.to_string())?;
     Ok(stdout
-        .lines()
-        .filter(|l| !l.trim().is_empty())
-        .map(|l| l.trim().to_string())
+        .split('\0')
+        .filter(|l| !l.is_empty())
+        .map(str::to_string)
         .collect())
 }
 
@@ -350,6 +360,8 @@ fn get_git_status_for_path(path: &str) -> GitStatus {
             branch: None,
             has_uncommitted: false,
             is_repo: false,
+            ahead: None,
+            behind: None,
         };
     }
 
@@ -360,6 +372,7 @@ fn get_git_status_for_path(path: &str) -> GitStatus {
             let stdout = git_helpers::output_stdout(&out);
             let mut branch: Option<String> = None;
             let mut has_uncommitted = false;
+            let mut tracking = (None, None);
 
             for (i, line) in stdout.lines().enumerate() {
                 let trimmed = line.trim();
@@ -368,19 +381,8 @@ fn get_git_status_for_path(path: &str) -> GitStatus {
                 }
                 if i == 0 && trimmed.starts_with("## ") {
                     let branch_info = &trimmed[3..];
-                    if !branch_info.starts_with("HEAD (no branch)") && !branch_info.is_empty() {
-                        let name = branch_info
-                            .split("...")
-                            .next()
-                            .unwrap_or(branch_info)
-                            .split('[')
-                            .next()
-                            .unwrap_or(branch_info)
-                            .trim();
-                        if !name.is_empty() {
-                            branch = Some(name.to_string());
-                        }
-                    }
+                    tracking = parse_branch_tracking(trimmed);
+                    branch = parse_branch_name(branch_info);
                 } else {
                     has_uncommitted = true;
                 }
@@ -389,14 +391,59 @@ fn get_git_status_for_path(path: &str) -> GitStatus {
                 branch,
                 has_uncommitted,
                 is_repo: true,
+                ahead: tracking.0,
+                behind: tracking.1,
             }
         }
         None => GitStatus {
             branch: None,
             has_uncommitted: false,
             is_repo: true,
+            ahead: None,
+            behind: None,
         },
     }
+}
+
+/// The branch name from the part after `## ` in `git status --porcelain --branch`. None for a detached HEAD.
+/// An unborn repo reports `No commits yet on <name>` (older git: `Initial commit on <name>`), which still names the branch.
+fn parse_branch_name(branch_info: &str) -> Option<String> {
+    let info = branch_info.trim();
+    if info.is_empty() || info.starts_with("HEAD (no branch)") {
+        return None;
+    }
+    let info = info
+        .strip_prefix("No commits yet on ")
+        .or_else(|| info.strip_prefix("Initial commit on "))
+        .unwrap_or(info);
+    let name = info.split("...").next().unwrap_or(info).split('[').next().unwrap_or(info).trim();
+    (!name.is_empty()).then(|| name.to_string())
+}
+
+/// Ahead/behind counts from the `## branch...upstream [ahead 2, behind 1]` line of
+/// `git status --porcelain --branch`. None when there is no upstream or it is gone.
+fn parse_branch_tracking(line: &str) -> (Option<u32>, Option<u32>) {
+    let info = line.trim();
+    let info = info.strip_prefix("## ").unwrap_or(info);
+    let Some((_, upstream)) = info.split_once("...") else {
+        return (None, None);
+    };
+    let Some(start) = upstream.find('[') else {
+        return (Some(0), Some(0));
+    };
+    let inner = upstream[start + 1..].trim_end().trim_end_matches(']');
+    if inner.trim() == "gone" {
+        return (None, None);
+    }
+    let (mut ahead, mut behind) = (0, 0);
+    for part in inner.split(',').map(str::trim) {
+        if let Some(n) = part.strip_prefix("ahead ") {
+            ahead = n.trim().parse().unwrap_or(0);
+        } else if let Some(n) = part.strip_prefix("behind ") {
+            behind = n.trim().parse().unwrap_or(0);
+        }
+    }
+    (Some(ahead), Some(behind))
 }
 
 pub async fn get_git_status(path: String) -> GitStatus {
@@ -406,6 +453,8 @@ pub async fn get_git_status(path: String) -> GitStatus {
             branch: None,
             has_uncommitted: false,
             is_repo: false,
+            ahead: None,
+            behind: None,
         })
 }
 
@@ -458,7 +507,14 @@ pub async fn git_push(path: String, force: Option<bool>) -> Result<String, Strin
 }
 
 pub async fn git_log_entries(path: String) -> Result<Vec<GitLogEntry>, String> {
-    tokio::task::spawn_blocking(move || {
+    tokio::task::spawn_blocking(move || log_entries(&path))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+pub(crate) fn log_entries(path: &str) -> Result<Vec<GitLogEntry>, String> {
+    {
+        let path = path.to_string();
         if !check_is_repo(&path) {
             return Err("Not a git repository".into());
         }
@@ -469,6 +525,8 @@ pub async fn git_log_entries(path: String) -> Result<Vec<GitLogEntry>, String> {
                 "--max-count=100",
                 "--topo-order",
                 "--format=%H|||%P|||%an|||%ar|||%s",
+                // GodotHub's own snapshot refs are not history.
+                "--exclude=refs/godothub/*",
                 "--all",
             ],
         )
@@ -493,16 +551,66 @@ pub async fn git_log_entries(path: String) -> Result<Vec<GitLogEntry>, String> {
             .collect();
 
         Ok(entries)
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    }
+}
+
+/// The time and parents of each of [`hashes`], found in one git call per 200. Anything that is not a hex object name, or that
+/// the repository does not have, is left out of the answer.
+pub async fn git_commit_times(path: String, hashes: Vec<String>) -> Result<Vec<CommitTime>, String> {
+    tokio::task::spawn_blocking(move || commit_times(&path, &hashes))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+pub(crate) fn commit_times(path: &str, hashes: &[String]) -> Result<Vec<CommitTime>, String> {
+    if !check_is_repo(path) {
+        return Err("Not a git repository".into());
+    }
+    let valid: Vec<&String> = hashes
+        .iter()
+        .filter(|h| (4..=64).contains(&h.len()) && h.bytes().all(|b| b.is_ascii_hexdigit()))
+        .collect();
+    let mut out = Vec::with_capacity(valid.len());
+    for chunk in valid.chunks(200) {
+        let mut args: Vec<&str> = vec!["log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct %P"];
+        args.extend(chunk.iter().map(|h| h.as_str()));
+        let stdout = git_helpers::git_cmd(path, args).map_err(|e| e.to_string())?;
+        for line in stdout.lines() {
+            let mut parts = line.split_whitespace();
+            let (Some(hash), Some(time)) = (parts.next(), parts.next()) else {
+                continue;
+            };
+            let Ok(timestamp) = time.parse::<i64>() else {
+                continue;
+            };
+            out.push(CommitTime {
+                hash: hash.to_string(),
+                timestamp,
+                parents: parts.map(|p| p.to_string()).collect(),
+            });
+        }
+    }
+    Ok(out)
 }
 
 pub(crate) fn to_web_url(url: &str) -> String {
-    let url = url.trim_end_matches(".git").trim_end_matches('/');
-    if let Some(rest) = url.strip_prefix("git@") {
-        if let Some((host, path)) = rest.split_once(':') {
+    let url = url.trim_end_matches('/').trim_end_matches(".git").trim_end_matches('/');
+    if let Some(rest) = url.strip_prefix("ssh://") {
+        // The port is the ssh port, which means nothing for the web address.
+        if let Some((authority, path)) = rest.split_once('/') {
+            let authority = authority.rsplit_once('@').map(|(_, h)| h).unwrap_or(authority);
+            let host = authority.split(':').next().unwrap_or(authority);
             return format!("https://{}/{}", host, path.trim_start_matches('/'));
+        }
+    }
+    if !url.contains("://") {
+        // scp style: `user@host:path`
+        if let Some((user_host, path)) = url.split_once(':') {
+            if let Some((_, host)) = user_host.rsplit_once('@') {
+                if !host.is_empty() && !host.contains('/') && !host.contains('\\') {
+                    return format!("https://{}/{}", host, path.trim_start_matches('/'));
+                }
+            }
         }
     }
     if url.starts_with("https://") || url.starts_with("http://") {
@@ -573,7 +681,7 @@ pub async fn git_show_commit(path: String, hash: String) -> Result<GitCommitDeta
         let date = parts.next().unwrap_or("").to_string();
         let message = parts.next().unwrap_or("").to_string();
 
-        let files_out = git_helpers::git_cmd(&path, ["show", "--name-status", "--format=", &hash])
+        let files_out = git_helpers::git_cmd(&path, ["-c", "core.quotepath=false", "show", "--name-status", "--format=", &hash])
             .map_err(|e| e.to_string())?;
         let files: Vec<GitCommitFile> = files_out
             .lines()
@@ -850,26 +958,14 @@ pub async fn git_stash_drop(path: String, index: usize) -> Result<(), String> {
     .map_err(|e| e.to_string())?
 }
 
+/// Parses `git status --porcelain=v1 -z`: records are NUL separated and paths are raw (no C-style quoting, so
+/// non-ASCII, quoted and tab names arrive as they are). A rename or copy is `XY new\0old`; the new path is kept.
 fn parse_changed_files(stdout: &str) -> Vec<GitChangedFile> {
-    stdout
-        .lines()
-        .filter(|l| !l.trim().is_empty())
-        .filter_map(|line| {
-            let status = line.get(..2)?.to_string();
-            let raw_path = line.get(2..)?.trim_start().to_string();
-            if status.trim().is_empty() && raw_path.is_empty() {
-                return None;
-            }
-            let file_path =
-                if raw_path.starts_with('"') && raw_path.ends_with('"') && raw_path.len() >= 2 {
-                    raw_path[1..raw_path.len() - 1].to_string()
-                } else {
-                    raw_path
-                };
-            Some(GitChangedFile {
-                path: file_path,
-                status,
-            })
+    crate::git_ops::parse_status(stdout)
+        .into_iter()
+        .map(|e| GitChangedFile {
+            path: e.path,
+            status: format!("{}{}", e.x, e.y),
         })
         .collect()
 }
@@ -903,60 +999,83 @@ fn reroot_to_project(
 }
 
 fn check_ignored_files(path: &str, files: &[GitChangedFile]) -> HashSet<String> {
-    let mut args: Vec<&str> = vec!["check-ignore", "--no-index", "--"];
-    for f in files {
-        args.push(f.path.as_str());
+    use std::io::Write;
+    use std::process::Stdio;
+    // The names go in and come out NUL separated on stdin/stdout, so no name is ever quoted or escaped by git.
+    let spawned = git_helpers::git_command()
+        .args(["check-ignore", "-z", "--stdin", "--no-index"])
+        .current_dir(path)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn();
+    let Ok(mut child) = spawned else {
+        return HashSet::new();
+    };
+    if let Some(mut stdin) = child.stdin.take() {
+        let mut input = Vec::new();
+        for f in files {
+            input.extend_from_slice(f.path.as_bytes());
+            input.push(0);
+        }
+        // git answers only after it has read everything; a short write just means it gave up early.
+        let _ = stdin.write_all(&input);
     }
-    let output = git_helpers::git_raw(path, &args).ok();
-    match output {
-        Some(out) if out.status.success() => git_helpers::output_stdout(&out)
-            .lines()
-            .map(|l| l.trim().to_string())
+    match child.wait_with_output() {
+        Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout)
+            .split('\0')
+            .filter(|p| !p.is_empty())
+            .map(str::to_string)
             .collect(),
         _ => HashSet::new(),
     }
 }
 
+fn status_args(nested: bool) -> &'static [&'static str] {
+    if nested {
+        &["status", "--porcelain=v1", "-z", "-uall", "--", "."]
+    } else {
+        &["status", "--porcelain=v1", "-z", "-uall"]
+    }
+}
+
 pub async fn git_changed_files(path: String) -> Result<Vec<GitChangedFile>, String> {
-    tokio::task::spawn_blocking(move || {
-        if !check_is_repo(&path) {
-            return Err("Not a git repository".into());
-        }
-        let project = fs::canonicalize(&path).unwrap_or_else(|_| PathBuf::from(&path));
-        let top = if project.join(".git").exists() {
-            Some(project.clone())
-        } else {
-            git_helpers::git_cmd(&path, ["rev-parse", "--show-toplevel"])
-                .ok()
-                .map(|s| {
-                    let top = PathBuf::from(s.trim());
-                    fs::canonicalize(&top).unwrap_or(top)
-                })
-        };
-        let nested = matches!(&top, Some(t) if *t != project);
+    tokio::task::spawn_blocking(move || changed_files_blocking(&path))
+        .await
+        .map_err(|e| e.to_string())?
+}
 
-        let args: &[&str] = if nested {
-            &["status", "--porcelain", "-uall", "--", "."]
-        } else {
-            &["status", "--porcelain"]
-        };
-        let stdout = git_helpers::git_cmd(&path, args).map_err(|e| e.to_string())?;
+fn changed_files_blocking(path: &str) -> Result<Vec<GitChangedFile>, String> {
+    if !check_is_repo(path) {
+        return Err("Not a git repository".into());
+    }
+    let project = fs::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path));
+    let top = if project.join(".git").exists() {
+        Some(project.clone())
+    } else {
+        git_helpers::git_cmd(path, ["rev-parse", "--show-toplevel"])
+            .ok()
+            .map(|s| {
+                let top = PathBuf::from(s.trim());
+                fs::canonicalize(&top).unwrap_or(top)
+            })
+    };
+    let nested = matches!(&top, Some(t) if *t != project);
 
-        let mut files = parse_changed_files(&stdout);
-        if nested {
-            if let Some(top) = top {
-                files = reroot_to_project(files, &project, &top);
-            }
-        }
-        if !files.is_empty() {
-            let ignored = check_ignored_files(&path, &files);
-            files.retain(|f| !ignored.contains(&f.path));
-        }
+    let stdout = git_helpers::git_cmd(path, status_args(nested)).map_err(|e| e.to_string())?;
 
-        Ok(files)
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    let mut files = parse_changed_files(&stdout);
+    if nested {
+        if let Some(top) = top {
+            files = reroot_to_project(files, &project, &top);
+        }
+    }
+    if !files.is_empty() {
+        let ignored = check_ignored_files(path, &files);
+        files.retain(|f| !ignored.contains(&f.path));
+    }
+
+    Ok(files)
 }
 
 pub async fn git_discard_changes(path: String, remove_untracked: bool) -> Result<(), String> {
@@ -983,9 +1102,8 @@ pub async fn git_discard_file(path: String, file_path: String) -> Result<(), Str
         if !check_is_repo(&path) {
             return Err("Not a git repository".into());
         }
-        git_helpers::git_cmd(&path, ["restore", "--staged", "--worktree", &file_path])
-            .map_err(|e| e.to_string())?;
-        Ok(())
+        // Untracked, staged-new and renamed files have nothing in HEAD to restore from, so they are removed instead.
+        crate::git_ops::discard_without_snapshot(&path, &file_path)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -1198,7 +1316,7 @@ pub async fn git_stage_file(path: String, file_path: String) -> Result<(), Strin
         if !check_is_repo(&path) {
             return Err("Not a git repository".into());
         }
-        git_helpers::git_cmd(&path, ["add", &file_path]).map_err(|e| e.to_string())?;
+        git_helpers::git_cmd(&path, ["add", "--", &file_path]).map_err(|e| e.to_string())?;
         Ok(())
     })
     .await
@@ -1210,7 +1328,7 @@ pub async fn git_unstage_file(path: String, file_path: String) -> Result<(), Str
         if !check_is_repo(&path) {
             return Err("Not a git repository".into());
         }
-        git_helpers::git_cmd(&path, ["restore", "--staged", &file_path])
+        git_helpers::git_cmd(&path, ["restore", "--staged", "--", &file_path])
             .map_err(|e| e.to_string())?;
         Ok(())
     })
@@ -1456,7 +1574,9 @@ pub async fn git_file_diff(path: String, file_path: String) -> Result<GitDiffRes
         };
 
         if diff_text.trim().is_empty() {
-            return Err(format!("No diff available for '{}'", file_path));
+            // A file git does not track yet has no diff against anything: show its content as added lines. Anything else
+            // that is empty (a mode change, a file that went back to its committed state) is a diff with no hunks, not an error.
+            return Ok(untracked_file_diff(&path, &file_path).unwrap_or(GitDiffResult { hunks: Vec::new() }));
         }
 
         Ok(parse_diff_text(&diff_text))
@@ -1465,11 +1585,50 @@ pub async fn git_file_diff(path: String, file_path: String) -> Result<GitDiffRes
     .map_err(|e| e.to_string())?
 }
 
+/// The diff of a file git does not track yet, against nothing: every line is an addition. `None` when the file is tracked,
+/// missing or unreadable.
+fn untracked_file_diff(path: &str, file_path: &str) -> Option<GitDiffResult> {
+    let listed = git_helpers::git_raw(
+        path,
+        ["ls-files", "--others", "--exclude-standard", "-z", "--", file_path],
+    )
+    .ok()?;
+    if git_helpers::output_stdout(&listed).trim_matches('\u{0}').is_empty() {
+        return None;
+    }
+    // `--no-index` exits with 1 when the files differ, so only the output counts.
+    let out = git_helpers::git_raw(
+        path,
+        ["diff", "--no-index", "--no-color", "--", "/dev/null", file_path],
+    )
+    .ok()?;
+    let text = git_helpers::output_stdout(&out);
+    if text.trim().is_empty() {
+        return Some(GitDiffResult { hunks: Vec::new() });
+    }
+    Some(parse_diff_text(&text))
+}
+
 fn parse_diff_text(diff_text: &str) -> GitDiffResult {
+    parse_diff_lines(diff_text, false)
+}
+
+/// Like [`parse_diff_text`] but byte exact, for building a patch from the result: a line keeps its `\r`, and a
+/// `\ No newline at end of file` marker is kept as a line of kind `no_newline` (the full marker text as content).
+pub(crate) fn parse_diff_exact(diff_text: &str) -> GitDiffResult {
+    parse_diff_lines(diff_text, true)
+}
+
+fn parse_diff_lines(diff_text: &str, exact: bool) -> GitDiffResult {
     let mut result = GitDiffResult { hunks: Vec::new() };
     let mut current_hunk: Option<GitDiffHunk> = None;
 
-    for line in diff_text.lines() {
+    let lines: Box<dyn Iterator<Item = &str>> = if exact {
+        Box::new(diff_text.split('\n'))
+    } else {
+        Box::new(diff_text.lines())
+    };
+    for line in lines {
         if let Some(header) = line.strip_prefix("@@ ") {
             let Some((old_range, new_range)) =
                 header.split(" @@").next().and_then(|r| r.split_once(' '))
@@ -1521,6 +1680,11 @@ fn parse_diff_text(diff_text: &str) -> GitDiffResult {
                 hunk.lines.push(GitDiffLine {
                     kind: "context".into(),
                     content: line.strip_prefix(' ').unwrap().to_string(),
+                });
+            } else if exact && line.starts_with('\\') {
+                hunk.lines.push(GitDiffLine {
+                    kind: "no_newline".into(),
+                    content: line.to_string(),
                 });
             }
         }
@@ -1697,4 +1861,329 @@ pub async fn git_worktree_remove(
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[cfg(test)]
+mod changed_files_tests {
+    use super::*;
+
+    fn temp_repo(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("godothub-git-test-{}-{}", name, std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        git_helpers::git_cmd(dir.to_str().unwrap(), ["init"]).unwrap();
+        dir
+    }
+
+    #[test]
+    fn status_args_list_every_untracked_file() {
+        assert!(status_args(false).contains(&"-uall"));
+        assert!(status_args(true).contains(&"-uall"));
+    }
+
+    #[test]
+    fn untracked_folders_list_their_files_not_just_the_folder() {
+        let dir = temp_repo("untracked");
+        fs::create_dir_all(dir.join("newdir/sub")).unwrap();
+        fs::write(dir.join("newdir/a.txt"), "a").unwrap();
+        fs::write(dir.join("newdir/sub/b.txt"), "b").unwrap();
+        let stdout = git_helpers::git_cmd(dir.to_str().unwrap(), status_args(false)).unwrap();
+        let paths: Vec<String> = parse_changed_files(&stdout).into_iter().map(|f| f.path).collect();
+        let _ = fs::remove_dir_all(&dir);
+        assert!(paths.contains(&"newdir/a.txt".to_string()), "got {paths:?}");
+        assert!(paths.contains(&"newdir/sub/b.txt".to_string()), "got {paths:?}");
+        assert!(!paths.iter().any(|p| p.ends_with('/')), "got {paths:?}");
+    }
+
+    fn file_diff(dir: &Path, file: &str) -> Result<GitDiffResult, String> {
+        tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap()
+            .block_on(git_file_diff(dir.to_str().unwrap().to_string(), file.to_string()))
+    }
+
+    #[test]
+    fn a_new_file_in_a_new_folder_diffs_as_all_added_lines() {
+        let dir = temp_repo("untracked-diff");
+        fs::create_dir_all(dir.join("addons/ide/outline")).unwrap();
+        fs::write(dir.join("addons/ide/outline/button.gd"), "extends Node
+var a = 1
+").unwrap();
+        let diff = file_diff(&dir, "addons/ide/outline/button.gd");
+        let _ = fs::remove_dir_all(&dir);
+        let diff = diff.expect("a new file must not be an error");
+        assert_eq!(diff.hunks.len(), 1);
+        assert_eq!(diff.hunks[0].new_lines, 2);
+        assert!(diff.hunks[0].lines.iter().all(|l| l.kind == "add"), "got {:?}", diff.hunks[0].lines);
+    }
+
+    #[test]
+    fn an_empty_new_file_and_a_clean_file_are_diffs_with_no_hunks_not_errors() {
+        let dir = temp_repo("empty-diff");
+        fs::write(dir.join("empty.txt"), "").unwrap();
+        fs::write(dir.join("kept.txt"), "x
+").unwrap();
+        git_helpers::git_cmd(dir.to_str().unwrap(), ["add", "kept.txt"]).unwrap();
+        git_helpers::git_cmd(
+            dir.to_str().unwrap(),
+            ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "k"],
+        )
+        .unwrap();
+        let empty = file_diff(&dir, "empty.txt");
+        let clean = file_diff(&dir, "kept.txt");
+        let _ = fs::remove_dir_all(&dir);
+        assert!(empty.expect("empty new file").hunks.is_empty());
+        assert!(clean.expect("clean file").hunks.is_empty());
+    }
+
+    fn files(raw: &str) -> Vec<(String, String)> {
+        parse_changed_files(raw).into_iter().map(|f| (f.status, f.path)).collect()
+    }
+
+    #[test]
+    fn status_records_keep_raw_paths_with_quotes_tabs_and_unicode() {
+        let raw = " M caf\u{e9}.txt\0?? my file.txt\0 M say \"hi\".txt\0A  a\tb.txt\0 M back\\slash.txt\0";
+        let got = files(raw);
+        let want: Vec<(String, String)> = [
+            (" M", "caf\u{e9}.txt"),
+            ("??", "my file.txt"),
+            (" M", "say \"hi\".txt"),
+            ("A ", "a\tb.txt"),
+            (" M", "back\\slash.txt"),
+        ]
+        .iter()
+        .map(|(s, p)| (s.to_string(), p.to_string()))
+        .collect();
+        assert_eq!(got, want);
+    }
+
+    #[test]
+    fn a_rename_record_keeps_the_new_path_and_skips_the_old_one() {
+        let raw = "R  new name.txt\0old name.txt\0 M other.txt\0RM caf\u{e9}2.txt\0caf\u{e9}1.txt\0";
+        let got = files(raw);
+        assert_eq!(
+            got,
+            vec![
+                ("R ".to_string(), "new name.txt".to_string()),
+                (" M".to_string(), "other.txt".to_string()),
+                ("RM".to_string(), "caf\u{e9}2.txt".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn real_status_returns_unicode_and_spaced_names_unquoted() {
+        let dir = temp_repo("unicode");
+        let p = dir.to_str().unwrap();
+        fs::write(dir.join("caf\u{e9}.txt"), "a").unwrap();
+        fs::write(dir.join("my file.txt"), "b").unwrap();
+        fs::write(dir.join("\u{65e5}\u{672c}.txt"), "c").unwrap();
+        git_helpers::git_cmd(p, ["add", "."]).unwrap();
+        git_helpers::git_cmd(
+            p,
+            ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "x"],
+        )
+        .unwrap();
+        fs::write(dir.join("caf\u{e9}.txt"), "a2").unwrap();
+        fs::write(dir.join("new \u{e9}.txt"), "n").unwrap();
+        git_helpers::git_cmd(p, ["mv", "my file.txt", "moved \u{e9}.txt"]).unwrap();
+        let mut got = changed_files_blocking(p).unwrap();
+        got.sort_by(|a, b| a.path.cmp(&b.path));
+        let _ = fs::remove_dir_all(&dir);
+        let pairs: Vec<(String, String)> = got.into_iter().map(|f| (f.status, f.path)).collect();
+        assert_eq!(
+            pairs,
+            vec![
+                (" M".to_string(), "caf\u{e9}.txt".to_string()),
+                ("R ".to_string(), "moved \u{e9}.txt".to_string()),
+                ("??".to_string(), "new \u{e9}.txt".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn ignored_unicode_names_are_filtered_out() {
+        let dir = temp_repo("ignored-unicode");
+        let p = dir.to_str().unwrap();
+        fs::write(dir.join(".gitignore"), "caf\u{e9}*\n").unwrap();
+        fs::write(dir.join("caf\u{e9}.log"), "x").unwrap();
+        fs::write(dir.join("keep.txt"), "x").unwrap();
+        // A tracked file that matches the ignore rule still shows up in status, so it must be dropped by the filter.
+        git_helpers::git_cmd(p, ["add", "-f", "caf\u{e9}.log"]).unwrap();
+        let got = changed_files_blocking(p).unwrap();
+        let _ = fs::remove_dir_all(&dir);
+        let paths: Vec<String> = got.into_iter().map(|f| f.path).collect();
+        assert!(!paths.contains(&"caf\u{e9}.log".to_string()), "got {paths:?}");
+        assert!(paths.contains(&"keep.txt".to_string()), "got {paths:?}");
+    }
+
+    #[test]
+    fn a_subfolder_project_reroots_unicode_paths() {
+        let dir = temp_repo("sub-unicode");
+        let sub = dir.join("proj");
+        fs::create_dir_all(&sub).unwrap();
+        fs::write(sub.join("caf\u{e9} 1.txt"), "x").unwrap();
+        let got = changed_files_blocking(sub.to_str().unwrap()).unwrap();
+        let _ = fs::remove_dir_all(&dir);
+        let paths: Vec<String> = got.into_iter().map(|f| f.path).collect();
+        assert_eq!(paths, vec!["caf\u{e9} 1.txt".to_string()]);
+    }
+}
+
+#[cfg(test)]
+mod status_tracking_tests {
+    use super::*;
+
+    #[test]
+    fn parses_every_branch_line_shape() {
+        let cases: &[(&str, (Option<u32>, Option<u32>))] = &[
+            ("## main...origin/main", (Some(0), Some(0))),
+            ("## main...origin/main [ahead 2]", (Some(2), Some(0))),
+            ("## main...origin/main [behind 1]", (Some(0), Some(1))),
+            ("## main...origin/main [ahead 2, behind 1]", (Some(2), Some(1))),
+            ("## main...origin/main [ahead 12, behind 3]", (Some(12), Some(3))),
+            ("## main...origin/main [gone]", (None, None)),
+            ("## main", (None, None)),
+            ("## feature/x", (None, None)),
+            ("## feature/x...origin/feature/x [ahead 4]", (Some(4), Some(0))),
+            ("## HEAD (no branch)", (None, None)),
+            ("## No commits yet on main", (None, None)),
+        ];
+        for (line, expected) in cases {
+            assert_eq!(parse_branch_tracking(line), *expected, "line {line:?}");
+        }
+    }
+
+    #[test]
+    fn parses_the_branch_name_including_unborn_repos() {
+        let cases: &[(&str, Option<&str>)] = &[
+            ("main", Some("main")),
+            ("main...origin/main [ahead 2]", Some("main")),
+            ("feature/x...origin/feature/x [gone]", Some("feature/x")),
+            ("No commits yet on main", Some("main")),
+            ("No commits yet on main...origin/main [gone]", Some("main")),
+            ("Initial commit on dev", Some("dev")),
+            ("HEAD (no branch)", None),
+            ("", None),
+        ];
+        for (info, expected) in cases {
+            assert_eq!(parse_branch_name(info).as_deref(), *expected, "info {info:?}");
+        }
+    }
+
+    fn git(dir: &Path, args: &[&str]) {
+        let base = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"];
+        git_helpers::git_cmd(dir.to_str().unwrap(), base.iter().chain(args)).unwrap();
+    }
+
+    fn commit(dir: &Path, file: &str) {
+        fs::write(dir.join(file), file).unwrap();
+        git(dir, &["add", "."]);
+        git(dir, &["commit", "-m", file]);
+    }
+
+    #[test]
+    fn status_counts_commits_ahead_and_behind_a_real_upstream() {
+        let root = std::env::temp_dir().join(format!("godothub-git-tracking-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let remote = root.join("remote.git");
+        let (a, b) = (root.join("a"), root.join("b"));
+        git(&root, &["init", "--bare", remote.to_str().unwrap()]);
+        git(&root, &["clone", remote.to_str().unwrap(), a.to_str().unwrap()]);
+        commit(&a, "one.txt");
+        git(&a, &["push", "-u", "origin", "HEAD"]);
+
+        let synced = get_git_status_for_path(a.to_str().unwrap());
+        commit(&a, "two.txt");
+        let ahead = get_git_status_for_path(a.to_str().unwrap());
+
+        git(&root, &["clone", remote.to_str().unwrap(), b.to_str().unwrap()]);
+        commit(&b, "three.txt");
+        git(&b, &["push", "origin", "HEAD"]);
+        git(&a, &["fetch"]);
+        let diverged = get_git_status_for_path(a.to_str().unwrap());
+        git(&a, &["reset", "--hard", "@{u}"]);
+        let behind_after_reset = get_git_status_for_path(a.to_str().unwrap());
+        git(&a, &["reset", "--hard", "HEAD~1"]);
+        let behind = get_git_status_for_path(a.to_str().unwrap());
+        let _ = fs::remove_dir_all(&root);
+
+        assert_eq!((synced.ahead, synced.behind), (Some(0), Some(0)));
+        assert_eq!((ahead.ahead, ahead.behind), (Some(1), Some(0)));
+        assert_eq!((diverged.ahead, diverged.behind), (Some(1), Some(1)));
+        assert_eq!((behind_after_reset.ahead, behind_after_reset.behind), (Some(0), Some(0)));
+        assert_eq!((behind.ahead, behind.behind), (Some(0), Some(1)));
+        assert!(!behind.has_uncommitted);
+    }
+}
+
+#[cfg(test)]
+mod commit_time_tests {
+    use super::*;
+
+    fn git(dir: &Path, args: &[&str]) -> String {
+        let base = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"];
+        git_helpers::git_cmd(dir.to_str().unwrap(), base.iter().chain(args)).unwrap()
+    }
+
+    fn commit(dir: &Path, file: &str) -> String {
+        fs::write(dir.join(file), file).unwrap();
+        git(dir, &["add", "."]);
+        git(dir, &["commit", "-m", file]);
+        git(dir, &["rev-parse", "HEAD"]).trim().to_string()
+    }
+
+    fn repo(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("godothub-commit-times-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        git(&dir, &["init", "-q", "-b", "main"]);
+        dir
+    }
+
+    fn at(dir: &Path, hashes: &[&str]) -> Vec<CommitTime> {
+        let hashes: Vec<String> = hashes.iter().map(|h| h.to_string()).collect();
+        commit_times(dir.to_str().unwrap(), &hashes).unwrap()
+    }
+
+    #[test]
+    fn a_root_commit_has_its_time_and_no_parents() {
+        let dir = repo("root");
+        let root = commit(&dir, "a.txt");
+        let expected: i64 = git(&dir, &["show", "-s", "--format=%ct", &root]).trim().parse().unwrap();
+        let times = at(&dir, &[&root]);
+        assert_eq!(times, vec![CommitTime { hash: root, timestamp: expected, parents: vec![] }]);
+        assert!(times[0].timestamp > 1_500_000_000);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_merge_commit_lists_both_parents_first_parent_first() {
+        let dir = repo("merge");
+        let base = commit(&dir, "a.txt");
+        git(&dir, &["checkout", "-q", "-b", "side"]);
+        let side = commit(&dir, "side.txt");
+        git(&dir, &["checkout", "-q", "main"]);
+        let main = commit(&dir, "main.txt");
+        git(&dir, &["merge", "--no-ff", "-q", "-m", "merge", "side"]);
+        let merge = git(&dir, &["rev-parse", "HEAD"]).trim().to_string();
+        let times = at(&dir, &[&merge, &base]);
+        assert_eq!(times.len(), 2);
+        assert_eq!(times[0].hash, merge);
+        assert_eq!(times[0].parents, vec![main, side]);
+        assert_eq!(times[1].hash, base);
+        assert!(times[1].parents.is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn unknown_and_malformed_names_are_left_out() {
+        let dir = repo("unknown");
+        let one = commit(&dir, "a.txt");
+        let times = at(&dir, &["0123456789abcdef0123456789abcdef01234567", "--all", "main", "", &one]);
+        assert_eq!(times.iter().map(|t| t.hash.as_str()).collect::<Vec<_>>(), vec![one.as_str()]);
+        assert!(at(&dir, &[]).is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

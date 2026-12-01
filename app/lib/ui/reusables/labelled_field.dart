@@ -98,7 +98,7 @@ class GhFieldMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final color = error ? theme.danger : theme.muted;
+    final color = error ? theme.dangerText : theme.muted;
     final message = Padding(
       padding: EdgeInsetsDirectional.only(start: inset ? theme.space(1) : 0),
       child: Row(

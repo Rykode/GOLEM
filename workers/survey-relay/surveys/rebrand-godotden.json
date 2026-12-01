@@ -1,0 +1,16 @@
+{
+  "id": "rebrand-godotden",
+  "title": "Rebrand to GodotDen",
+  "questions": [
+    {
+      "id": "vote",
+      "type": "choice",
+      "text": "So, what do you think of the name?",
+      "required": true,
+      "options": [
+        { "id": "like", "label": "Like" },
+        { "id": "dislike", "label": "Dislike" }
+      ]
+    }
+  ]
+}

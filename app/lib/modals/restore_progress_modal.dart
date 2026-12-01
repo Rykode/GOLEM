@@ -107,33 +107,35 @@ class _RestoreProgressModalState extends State<RestoreProgressModal> {
     };
     final cancel = GhButton(onPressed: widget.onClose, label: ghTr('cancel'));
     final footer = switch (_phase) {
-      RestorePhase.preview => [
-        const Spacer(),
-        cancel,
-        GhButton(onPressed: _apply, label: _ts('restore_modal_apply_btn'), variant: GhButtonVariant.primary, weight: GhWeight.medium),
-      ],
-      RestorePhase.error => [
-        const Spacer(),
-        cancel,
-        GhButton(onPressed: _retry, label: ghTr('retry'), variant: GhButtonVariant.outline, weight: GhWeight.medium),
-      ],
-      RestorePhase.done => [
-        const Spacer(),
-        GhButton(
+      RestorePhase.preview => ghModalActions(
+        trailing: [cancel],
+        primary: GhButton(
+          onPressed: _apply,
+          label: _ts('restore_modal_apply_btn'),
+          variant: GhButtonVariant.primary,
+          weight: GhWeight.medium,
+        ),
+      ),
+      RestorePhase.error => ghModalActions(
+        trailing: [cancel],
+        primary: GhButton(onPressed: _retry, label: ghTr('retry'), variant: GhButtonVariant.primary, weight: GhWeight.medium),
+      ),
+      RestorePhase.done => ghModalActions(
+        primary: GhButton(
           onPressed: _relaunch,
           label: _ts('restart_app'),
           icon: GhIcons.refresh,
           variant: GhButtonVariant.primary,
           weight: GhWeight.medium,
         ),
-      ],
+      ),
       _ => null,
     };
     return GhModalShell(
       icon: icon,
       title: _phase == RestorePhase.done ? _ts('restore_modal_done_title') : _ts('restore_modal_title'),
       maxWidth: GhModalWidth.md,
-      onClose: widget.onClose,
+      onClose: _phase == RestorePhase.fetching || _phase == RestorePhase.applying ? null : widget.onClose,
       showClose: _phase == RestorePhase.preview || _phase == RestorePhase.error,
       footer: footer,
       child: Padding(padding: EdgeInsets.fromLTRB(theme.space(6), 0, theme.space(6), theme.space(6)), child: _body(theme)),

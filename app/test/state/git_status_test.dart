@@ -153,4 +153,21 @@ void main() {
     sub.close();
     await flush(tester);
   });
+
+  testWidgets('a change in ahead or behind alone reaches consumers after the refresh signal', (tester) async {
+    server['/a'] = const GitStatus(branch: 'main', hasUncommitted: false, isRepo: true, ahead: 2, behind: 0);
+    final c = container();
+    final sub = c.listen(gitStatusMapProvider(gitStatusRequest(['/a'], true)), (_, _) {});
+    await flush(tester);
+    expect(sub.read().statusMap['/a']?.ahead, 2);
+
+    server['/a'] = const GitStatus(branch: 'main', hasUncommitted: false, isRepo: true, ahead: 0, behind: 0);
+    AppSignals.emit(refreshGitStatusSignal);
+    await tester.pump(gitStatusRefreshDebounce);
+    await flush(tester);
+    expect(sub.read().statusMap['/a']?.ahead, 0);
+
+    sub.close();
+    await flush(tester);
+  });
 }

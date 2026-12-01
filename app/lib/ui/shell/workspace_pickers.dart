@@ -355,7 +355,7 @@ class _ColorDot extends StatelessWidget {
             color: colorFromHex(color),
             borderRadius: radius,
             boxShadow: active ? GhShadows.ring(theme.ink.withValues(alpha: 0.8), width: 2, offset: 2, offsetColor: theme.raised) : const [],
-            child: active ? GhIcon(GhIcons.check, size: theme.space(3.5), color: Colors.white) : null,
+            child: active ? GhIcon(GhIcons.check, size: theme.space(3.5), color: ghOnColor(colorFromHex(color))) : null,
           ),
         );
       },

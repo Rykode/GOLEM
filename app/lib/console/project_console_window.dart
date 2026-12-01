@@ -43,8 +43,7 @@ const _logColor = Color(0xFFD7DAE0);
 /// for dark backgrounds, and a dark pane on a light theme reads as a terminal, a washed-out one does not.
 Color _logHint(GhTheme theme) => theme.isLight ? const Color(0xFF9AA0AB) : theme.mutedText(0.6);
 
-Color _logSurface(GhTheme theme) =>
-    theme.isLight ? const Color(0xFF1B1D22) : Color.alphaBlend(const Color(0x59000000), theme.raised);
+Color _logSurface(GhTheme theme) => theme.isLight ? const Color(0xFF1B1D22) : Color.alphaBlend(const Color(0x59000000), theme.raised);
 
 Offset clampConsolePill(Offset pos, Size frame, Size size) {
   final maxX = math.max(consolePillMargin, frame.width - size.width - consolePillMargin);
@@ -546,8 +545,8 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
                   theme.line.withValues(alpha: 0.5),
                 )
               : switch (level) {
-                  ConsoleLevel.error => (theme.danger.withValues(alpha: 0.15), theme.danger, theme.danger.withValues(alpha: 0.35)),
-                  ConsoleLevel.warning => (theme.amber.withValues(alpha: 0.15), theme.amber, theme.amber.withValues(alpha: 0.35)),
+                  ConsoleLevel.error => (theme.danger.withValues(alpha: 0.15), theme.dangerText, theme.danger.withValues(alpha: 0.35)),
+                  ConsoleLevel.warning => (theme.amber.withValues(alpha: 0.15), theme.amberText, theme.amber.withValues(alpha: 0.35)),
                   ConsoleLevel.info => (theme.raised, theme.ink, theme.line),
                 };
           return GhAnimatedBox(
@@ -684,9 +683,9 @@ class _ProjectConsoleWindowState extends ConsumerState<ProjectConsoleWindow> {
                     Builder(
                       builder: (context) {
                         final (background, foreground) = switch (status.tone) {
-                          _Tone.running => (theme.mint.withValues(alpha: 0.1), theme.mint),
+                          _Tone.running => (theme.mint.withValues(alpha: 0.1), theme.mintText),
                           _Tone.ok => (theme.accent.withValues(alpha: 0.1), theme.accentBright),
-                          _Tone.error => (theme.danger.withValues(alpha: 0.1), theme.danger),
+                          _Tone.error => (theme.danger.withValues(alpha: 0.1), theme.dangerText),
                           _Tone.neutral => (theme.overlay, theme.muted),
                         };
                         return Container(

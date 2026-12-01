@@ -24,8 +24,52 @@
       "text": "Faster startup, and the Git sidebar stays responsive with long change lists"
     },
     {
+      "category": "improve",
+      "text": "GitLab sign-ins renew themselves instead of expiring after a couple of hours"
+    },
+    {
+      "category": "improve",
+      "text": "Dropdown menus are more compact"
+    },
+    {
       "category": "add",
       "text": "Right-click a sidebar tab to hide it, collapse its group or all groups, or collapse the sidebar"
+    },
+    {
+      "category": "add",
+      "text": "Git sidebar rebuilt as a full Git client: Changes, History and Branches tabs, one Sync button with ahead/behind counts, an expandable view with an inline diff, and a tree-shaped commit graph with hover details"
+    },
+    {
+      "category": "add",
+      "text": "Git: an Undo bar and a history of actions, discarded changes are saved first and can be restored, and merge (fast-forward, merge commit or squash), tags, remotes, revert, cherry-pick, reset, ignore and a Git identity prompt"
+    },
+    {
+      "category": "add",
+      "text": "Settings has a new Git section with a switch for each Git feature, and GitHub and GitLab sign-in moved there from Integrations"
+    },
+    {
+      "category": "add",
+      "text": "Project cards, list rows and boards colour the branch badge for uncommitted changes, unpushed commits and commits to pull"
+    },
+    {
+      "category": "add",
+      "text": "Git: stage or unstage single hunks or lines from the diff, and split a large set of changes into several commits grouped by scenes, scripts, assets and config"
+    },
+    {
+      "category": "add",
+      "text": "Git: see each branch's pull request and check status (GitHub and GitLab), and which branches are checked out in a worktree, with Open in Godot and Create worktree from a branch row"
+    },
+    {
+      "category": "add",
+      "text": "Git: Godot scenes and resources show as node changes instead of text, with a Scene and Text toggle, and merge conflicts in .tscn and .tres files can be resolved node by node"
+    },
+    {
+      "category": "add",
+      "text": "Git: preview changed images before and after, warn before committing a file over 50 MB, and blame, rebase and branch and tag labels on the commit graph"
+    },
+    {
+      "category": "add",
+      "text": "Git: an optional check that runs before each commit, a snapshot you can roll back to before changing a project's Godot version, and an estimate of the time you worked between commits"
     },
     {
       "category": "fix",
@@ -86,6 +130,22 @@
     {
       "category": "fix",
       "text": "Time tracking no longer stops when a project is open in two editors and one of them is closed, or when Godot restarts the project with Project > Reload Current Project"
+    },
+    {
+      "category": "fix",
+      "text": "Git: the sidebar no longer closes when you click empty space, and new folders list the files inside them"
+    },
+    {
+      "category": "fix",
+      "text": "Git: files with non-English names such as café.txt show correctly in the Changes list and diffs"
+    },
+    {
+      "category": "fix",
+      "text": "Git: new files in new folders show their contents in the diff instead of a load error, and Split into commits skips groups that only differ by line endings instead of stopping with a long error"
+    },
+    {
+      "category": "fix",
+      "text": "Git: the work-time chips on History no longer blink on refresh, and long error toasts are cut to a readable size"
     }
   ],
   "created_at": 1796428800

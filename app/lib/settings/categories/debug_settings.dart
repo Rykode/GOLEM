@@ -307,6 +307,14 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
               description: 'Displays the one-time bottom banner now, ignoring the 30-minute usage timer and the dismissed flag.',
               children: [_DebugButton(label: 'Show', onPressed: () => AppSignals.emit(showAnnouncementSignal))],
             ),
+            _DebugRow(
+              label: 'Show GodotDen rebrand announcement',
+              description: 'Opens the rebrand modal now, even if it was already seen. Like and Dislike send nothing here. "Show pill" clears the seen flag and brings the sidebar pill back.',
+              children: [
+                _DebugButton(label: 'Open modal', onPressed: () => AppSignals.emit(showRebrandSignal, 'modal')),
+                _DebugButton(label: 'Show pill', onPressed: () => AppSignals.emit(showRebrandSignal, 'pill')),
+              ],
+            ),
           ],
         ),
         _DebugSection(
@@ -543,7 +551,7 @@ class _DebugButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(1.5)),
           child: Text(
             label,
-            style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: danger ? theme.danger : theme.ink),
+            style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: danger ? theme.dangerText : theme.ink),
           ),
         ),
       ),

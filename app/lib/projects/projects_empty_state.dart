@@ -56,7 +56,7 @@ class _Stage extends StatelessWidget {
       alignment: Alignment.center,
       clipBehavior: Clip.none,
       children: [
-        GhIcon(GhIcons.ghost, size: ghostSize, color: Colors.white.withValues(alpha: 0.2), motion: GhIconAnimation.none),
+        GhIcon(GhIcons.ghost, size: ghostSize, color: theme.outline.withValues(alpha: 0.6), motion: GhIconAnimation.none),
         for (final (i, spec) in const [(0.1, 0.18), (0.9, 0.3), (0.82, 0.8)].indexed)
           _Twinkle(theme: theme, x: spec.$1, y: spec.$2, index: i, size: size),
       ],

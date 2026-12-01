@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Stats" load_steps=3 format=3 uid="uid://cj0h2l4n6p8rs"]
+
+[ext_resource type="Script" path="res://stats.gd" id="1_stats"]
+
+[sub_resource type="Gradient" id="Gradient_aa11"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[resource]
+script = ExtResource("1_stats")
+name = "Hero"
+levels = [1, 2,
+3]
+gradient = SubResource("Gradient_aa11")

@@ -84,6 +84,9 @@ class GhSidebar extends StatefulWidget {
     this.onOpenSurvey,
     this.onDismissSurvey,
     this.surveyLabel = 'Help fill a survey',
+    this.onOpenRebrand,
+    this.onDismissRebrand,
+    this.rebrandLabel = 'Say hello to GodotDen',
     this.updateAvailable = false,
     this.fixedResizeKnob = false,
     this.initialWidth = defaultWidth,
@@ -121,6 +124,11 @@ class GhSidebar extends StatefulWidget {
   final VoidCallback? onOpenSurvey;
   final VoidCallback? onDismissSurvey;
   final String surveyLabel;
+
+  /// When set, a colorful pill announces the rebrand. Plain English on purpose: it is temporary and not translated.
+  final VoidCallback? onOpenRebrand;
+  final VoidCallback? onDismissRebrand;
+  final String rebrandLabel;
   final bool updateAvailable;
   final bool fixedResizeKnob;
   final double initialWidth;
@@ -715,6 +723,29 @@ class _GhSidebarState extends State<GhSidebar> {
               ),
       );
     }
+    final rebrand = widget.onOpenRebrand;
+    if (rebrand != null) {
+      children.add(
+        collapsed
+            ? _unclamped(
+                GhTooltip(
+                  message: widget.rebrandLabel,
+                  child: _SquareIconButton(icon: GhIcons.flame, semanticLabel: widget.rebrandLabel, onPressed: rebrand, dot: true),
+                ),
+              )
+            : Row(
+                children: [
+                  Expanded(
+                    child: _RebrandPill(label: widget.rebrandLabel, onPressed: rebrand),
+                  ),
+                  if (widget.onDismissRebrand != null) ...[
+                    SizedBox(width: theme.space(1)),
+                    _SquareIconButton(icon: GhIcons.x, semanticLabel: 'Dismiss GodotDen announcement', onPressed: widget.onDismissRebrand!),
+                  ],
+                ],
+              ),
+      );
+    }
     if (widget.updateAvailable && updates != null) {
       children.add(
         collapsed
@@ -791,7 +822,7 @@ class _MenuTitle extends StatelessWidget {
         'The Menu',
         maxLines: 1,
         style: theme
-            .text(size: GhTextSize.sm, weight: FontWeight.w800, color: theme.ink.withValues(alpha: 0.5), lineHeight: 1)
+            .text(size: GhTextSize.sm, weight: FontWeight.w800, color: theme.mutedText(), lineHeight: 1)
             .copyWith(letterSpacing: -0.3),
       ),
     );
@@ -1346,6 +1377,59 @@ class _UpdateButton extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RebrandPill extends StatelessWidget {
+  const _RebrandPill({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  static const _colors = [Color(0xFF2563EB), Color(0xFF60A5FA)];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final radius = BorderRadius.circular(theme.radiusItem);
+    return GhPressable(
+      onPressed: onPressed,
+      borderRadius: radius,
+      semanticLabel: label,
+      builder: (context, states) {
+        final hover = states.active;
+        return GhLiftBox(
+          lift: hover,
+          borderRadius: radius,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: LinearGradient(colors: [for (final c in _colors) c.withValues(alpha: hover ? 0.3 : 0.2)]),
+              border: Border.all(color: _colors.last.withValues(alpha: 0.45)),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(2.5)),
+              child: Row(
+                children: [
+                  _sidebarLabel(GhIcon(GhIcons.flame, size: theme.space(3.5), color: const Color(0xFF3B82F6))),
+                  SizedBox(width: theme.space(2.5)),
+                  Expanded(
+                    child: _sidebarLabel(
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.ink),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },

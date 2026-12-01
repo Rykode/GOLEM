@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
+import '../../motion/motion.dart';
 import '../core/interaction.dart';
 import '../core/i18n.dart';
 
@@ -209,13 +210,14 @@ class GhAnnouncementCard extends StatelessWidget {
     if (!animate) {
       return card;
     }
+    final motion = GhMotion.of(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 450),
+      duration: motion.css(const Duration(milliseconds: 450)),
       curve: GhCurves.outExpo,
       builder: (context, value, child) => Opacity(
         opacity: value,
-        child: Transform.translate(offset: Offset(0, 12 * (1 - value)), child: child),
+        child: Transform.translate(offset: Offset(0, motion.off ? 0 : 12 * (1 - value)), child: child),
       ),
       child: card,
     );

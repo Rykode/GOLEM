@@ -246,6 +246,19 @@ class AppSettings {
   final bool useMise;
   final bool onyxEnabled;
   final List<String> disabledFeatures;
+  final bool gitUndo;
+  final bool gitSafeDiscard;
+  final bool gitSplitSuggestions;
+  final bool gitPrStatus;
+  final bool gitHygieneChecks;
+  final bool gitAssetPreview;
+  final bool gitVersionSnapshot;
+  final bool gitPlaytimeLinks;
+  final bool gitWorktreeBranches;
+  final bool gitPrecommitCheck;
+  final bool gitSceneDiff;
+  final bool gitSceneMerge;
+  final String gitPrecommitCommand;
 
   const AppSettings({
     required this.schemaVersion,
@@ -348,6 +361,19 @@ class AppSettings {
     required this.useMise,
     required this.onyxEnabled,
     required this.disabledFeatures,
+    required this.gitUndo,
+    required this.gitSafeDiscard,
+    required this.gitSplitSuggestions,
+    required this.gitPrStatus,
+    required this.gitHygieneChecks,
+    required this.gitAssetPreview,
+    required this.gitVersionSnapshot,
+    required this.gitPlaytimeLinks,
+    required this.gitWorktreeBranches,
+    required this.gitPrecommitCheck,
+    required this.gitSceneDiff,
+    required this.gitSceneMerge,
+    required this.gitPrecommitCommand,
   });
 
   @override
@@ -451,7 +477,20 @@ class AppSettings {
       projectTodosEnabled.hashCode ^
       useMise.hashCode ^
       onyxEnabled.hashCode ^
-      disabledFeatures.hashCode;
+      disabledFeatures.hashCode ^
+      gitUndo.hashCode ^
+      gitSafeDiscard.hashCode ^
+      gitSplitSuggestions.hashCode ^
+      gitPrStatus.hashCode ^
+      gitHygieneChecks.hashCode ^
+      gitAssetPreview.hashCode ^
+      gitVersionSnapshot.hashCode ^
+      gitPlaytimeLinks.hashCode ^
+      gitWorktreeBranches.hashCode ^
+      gitPrecommitCheck.hashCode ^
+      gitSceneDiff.hashCode ^
+      gitSceneMerge.hashCode ^
+      gitPrecommitCommand.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -557,7 +596,20 @@ class AppSettings {
           projectTodosEnabled == other.projectTodosEnabled &&
           useMise == other.useMise &&
           onyxEnabled == other.onyxEnabled &&
-          disabledFeatures == other.disabledFeatures;
+          disabledFeatures == other.disabledFeatures &&
+          gitUndo == other.gitUndo &&
+          gitSafeDiscard == other.gitSafeDiscard &&
+          gitSplitSuggestions == other.gitSplitSuggestions &&
+          gitPrStatus == other.gitPrStatus &&
+          gitHygieneChecks == other.gitHygieneChecks &&
+          gitAssetPreview == other.gitAssetPreview &&
+          gitVersionSnapshot == other.gitVersionSnapshot &&
+          gitPlaytimeLinks == other.gitPlaytimeLinks &&
+          gitWorktreeBranches == other.gitWorktreeBranches &&
+          gitPrecommitCheck == other.gitPrecommitCheck &&
+          gitSceneDiff == other.gitSceneDiff &&
+          gitSceneMerge == other.gitSceneMerge &&
+          gitPrecommitCommand == other.gitPrecommitCommand;
 }
 
 class AssetDownloadError {
@@ -986,6 +1038,81 @@ class AssetRelease {
           sizeBytes == other.sizeBytes;
 }
 
+class BlameRange {
+  final int start;
+  final int count;
+  final String hash;
+  final String author;
+  final PlatformInt64 time;
+  final String summary;
+  final bool uncommitted;
+  final bool boundary;
+
+  const BlameRange({
+    required this.start,
+    required this.count,
+    required this.hash,
+    required this.author,
+    required this.time,
+    required this.summary,
+    required this.uncommitted,
+    required this.boundary,
+  });
+
+  @override
+  int get hashCode =>
+      start.hashCode ^
+      count.hashCode ^
+      hash.hashCode ^
+      author.hashCode ^
+      time.hashCode ^
+      summary.hashCode ^
+      uncommitted.hashCode ^
+      boundary.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BlameRange &&
+          runtimeType == other.runtimeType &&
+          start == other.start &&
+          count == other.count &&
+          hash == other.hash &&
+          author == other.author &&
+          time == other.time &&
+          summary == other.summary &&
+          uncommitted == other.uncommitted &&
+          boundary == other.boundary;
+}
+
+class BlobInfo {
+  final Uint8List? bytes;
+  final BigInt size;
+  final bool exists;
+  final bool isLfsPointer;
+
+  const BlobInfo({
+    this.bytes,
+    required this.size,
+    required this.exists,
+    required this.isLfsPointer,
+  });
+
+  @override
+  int get hashCode =>
+      bytes.hashCode ^ size.hashCode ^ exists.hashCode ^ isLfsPointer.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BlobInfo &&
+          runtimeType == other.runtimeType &&
+          bytes == other.bytes &&
+          size == other.size &&
+          exists == other.exists &&
+          isLfsPointer == other.isLfsPointer;
+}
+
 class CardViewOverride {
   final bool showSize;
   final bool showTime;
@@ -1075,6 +1202,8 @@ class Category {
           hidden == other.hidden &&
           folders == other.folders;
 }
+
+enum ChangeKind { added, removed, changed }
 
 class ChangelogDraft {
   final String from;
@@ -1224,6 +1353,43 @@ class ChangelogNote {
           text == other.text;
 }
 
+enum CheckState { success, failure, pending, none }
+
+class ChecksSummary {
+  final CheckState state;
+  final int passed;
+  final int failed;
+  final int pending;
+  final String url;
+
+  const ChecksSummary({
+    required this.state,
+    required this.passed,
+    required this.failed,
+    required this.pending,
+    required this.url,
+  });
+
+  @override
+  int get hashCode =>
+      state.hashCode ^
+      passed.hashCode ^
+      failed.hashCode ^
+      pending.hashCode ^
+      url.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChecksSummary &&
+          runtimeType == other.runtimeType &&
+          state == other.state &&
+          passed == other.passed &&
+          failed == other.failed &&
+          pending == other.pending &&
+          url == other.url;
+}
+
 class CliToolStatus {
   final bool installed;
   final bool onPath;
@@ -1261,6 +1427,71 @@ class CliToolStatus {
           shimPath == other.shimPath &&
           platform == other.platform &&
           needsNewTerminal == other.needsNewTerminal;
+}
+
+class CommitTime {
+  final String hash;
+  final PlatformInt64 timestamp;
+  final List<String> parents;
+
+  const CommitTime({
+    required this.hash,
+    required this.timestamp,
+    required this.parents,
+  });
+
+  @override
+  int get hashCode => hash.hashCode ^ timestamp.hashCode ^ parents.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CommitTime &&
+          runtimeType == other.runtimeType &&
+          hash == other.hash &&
+          timestamp == other.timestamp &&
+          parents == other.parents;
+}
+
+enum ConflictKind { property, node, subResource, resource, header, connection }
+
+class ConnChange {
+  final ChangeKind kind;
+  final String signal;
+  final String from;
+  final String to;
+  final String method;
+  final List<PropChange> props;
+
+  const ConnChange({
+    required this.kind,
+    required this.signal,
+    required this.from,
+    required this.to,
+    required this.method,
+    required this.props,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      signal.hashCode ^
+      from.hashCode ^
+      to.hashCode ^
+      method.hashCode ^
+      props.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ConnChange &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          signal == other.signal &&
+          from == other.from &&
+          to == other.to &&
+          method == other.method &&
+          props == other.props;
 }
 
 class ConsoleLine {
@@ -1374,6 +1605,24 @@ class CurrentVersionInfo {
           method == other.method;
 }
 
+class DailyTime {
+  final String date;
+  final BigInt seconds;
+
+  const DailyTime({required this.date, required this.seconds});
+
+  @override
+  int get hashCode => date.hashCode ^ seconds.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DailyTime &&
+          runtimeType == other.runtimeType &&
+          date == other.date &&
+          seconds == other.seconds;
+}
+
 class DashboardCustomPreset {
   final String id;
   final String name;
@@ -1458,6 +1707,34 @@ class DeviceFlowStart {
           interval == other.interval &&
           expiresIn == other.expiresIn &&
           baseUrl == other.baseUrl;
+}
+
+class DiscardSnapshot {
+  final String id;
+  final String label;
+  final PlatformInt64 timestamp;
+  final int fileCount;
+
+  const DiscardSnapshot({
+    required this.id,
+    required this.label,
+    required this.timestamp,
+    required this.fileCount,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ label.hashCode ^ timestamp.hashCode ^ fileCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DiscardSnapshot &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          label == other.label &&
+          timestamp == other.timestamp &&
+          fileCount == other.fileCount;
 }
 
 class DiscordProjectPresence {
@@ -2104,6 +2381,24 @@ class GitDiffResult {
           hunks == other.hunks;
 }
 
+class GitIdentity {
+  final String name;
+  final String email;
+
+  const GitIdentity({required this.name, required this.email});
+
+  @override
+  int get hashCode => name.hashCode ^ email.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GitIdentity &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          email == other.email;
+}
+
 class GitInitOptions {
   final bool gitignore;
   final bool gitattributes;
@@ -2265,16 +2560,24 @@ class GitStatus {
   final String? branch;
   final bool hasUncommitted;
   final bool isRepo;
+  final int? ahead;
+  final int? behind;
 
   const GitStatus({
     this.branch,
     required this.hasUncommitted,
     required this.isRepo,
+    this.ahead,
+    this.behind,
   });
 
   @override
   int get hashCode =>
-      branch.hashCode ^ hasUncommitted.hashCode ^ isRepo.hashCode;
+      branch.hashCode ^
+      hasUncommitted.hashCode ^
+      isRepo.hashCode ^
+      ahead.hashCode ^
+      behind.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2283,7 +2586,9 @@ class GitStatus {
           runtimeType == other.runtimeType &&
           branch == other.branch &&
           hasUncommitted == other.hasUncommitted &&
-          isRepo == other.isRepo;
+          isRepo == other.isRepo &&
+          ahead == other.ahead &&
+          behind == other.behind;
 }
 
 class GitWorktree {
@@ -2405,6 +2710,34 @@ class HiddenAsset {
           title == other.title;
 }
 
+enum IdentityScope { effective, repo, global }
+
+class IgnoreResult {
+  final bool added;
+  final String pattern;
+  final String file;
+
+  const IgnoreResult({
+    required this.added,
+    required this.pattern,
+    required this.file,
+  });
+
+  @override
+  int get hashCode => added.hashCode ^ pattern.hashCode ^ file.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is IgnoreResult &&
+          runtimeType == other.runtimeType &&
+          added == other.added &&
+          pattern == other.pattern &&
+          file == other.file;
+}
+
+enum IgnoreScope { repo, global }
+
 class InstallAssetResult {
   final String assetId;
   final String title;
@@ -2495,7 +2828,49 @@ class InstalledGodotVersion {
           managedBy == other.managedBy;
 }
 
+class LargeStagedFile {
+  final String path;
+  final BigInt size;
+
+  const LargeStagedFile({required this.path, required this.size});
+
+  @override
+  int get hashCode => path.hashCode ^ size.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LargeStagedFile &&
+          runtimeType == other.runtimeType &&
+          path == other.path &&
+          size == other.size;
+}
+
 enum LoadStatus { missing, ok, recoveredFromBackup, corrupt }
+
+enum MergeChoice { ours, theirs, custom }
+
+class MergeResult {
+  final MergeState state;
+  final List<String> conflicts;
+
+  const MergeResult({required this.state, required this.conflicts});
+
+  @override
+  int get hashCode => state.hashCode ^ conflicts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MergeResult &&
+          runtimeType == other.runtimeType &&
+          state == other.state &&
+          conflicts == other.conflicts;
+}
+
+enum MergeState { clean, conflicts, upToDate, stopped }
+
+enum MergeStrategy { ff, noFf, squash }
 
 class MiseStatus {
   final bool available;
@@ -2593,6 +2968,102 @@ class NewsResponse {
           fromCache == other.fromCache;
 }
 
+class NodeChange {
+  final String path;
+  final String name;
+  final String? oldPath;
+  final String? oldName;
+  final String? type;
+  final String? instance;
+  final NodeChangeKind kind;
+  final List<PropChange> props;
+
+  const NodeChange({
+    required this.path,
+    required this.name,
+    this.oldPath,
+    this.oldName,
+    this.type,
+    this.instance,
+    required this.kind,
+    required this.props,
+  });
+
+  @override
+  int get hashCode =>
+      path.hashCode ^
+      name.hashCode ^
+      oldPath.hashCode ^
+      oldName.hashCode ^
+      type.hashCode ^
+      instance.hashCode ^
+      kind.hashCode ^
+      props.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NodeChange &&
+          runtimeType == other.runtimeType &&
+          path == other.path &&
+          name == other.name &&
+          oldPath == other.oldPath &&
+          oldName == other.oldName &&
+          type == other.type &&
+          instance == other.instance &&
+          kind == other.kind &&
+          props == other.props;
+}
+
+enum NodeChangeKind { added, removed, renamed, moved, changed }
+
+class NodeConflict {
+  final String path;
+  final String? key;
+  final ConflictKind kind;
+  final String? ours;
+  final String? theirs;
+  final String? base;
+  final String? oursRaw;
+  final String? theirsRaw;
+
+  const NodeConflict({
+    required this.path,
+    this.key,
+    required this.kind,
+    this.ours,
+    this.theirs,
+    this.base,
+    this.oursRaw,
+    this.theirsRaw,
+  });
+
+  @override
+  int get hashCode =>
+      path.hashCode ^
+      key.hashCode ^
+      kind.hashCode ^
+      ours.hashCode ^
+      theirs.hashCode ^
+      base.hashCode ^
+      oursRaw.hashCode ^
+      theirsRaw.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NodeConflict &&
+          runtimeType == other.runtimeType &&
+          path == other.path &&
+          key == other.key &&
+          kind == other.kind &&
+          ours == other.ours &&
+          theirs == other.theirs &&
+          base == other.base &&
+          oursRaw == other.oursRaw &&
+          theirsRaw == other.theirsRaw;
+}
+
 class OnyxStatus {
   final bool supported;
   final String? path;
@@ -2654,6 +3125,86 @@ class OpenTodo {
           projectId == other.projectId &&
           projectName == other.projectName &&
           todo == other.todo;
+}
+
+enum OperationState { idle, merging, rebasing, cherryPicking, reverting }
+
+class PrInfo {
+  final int number;
+  final String title;
+  final String url;
+  final PrState state;
+  final PrReview review;
+
+  const PrInfo({
+    required this.number,
+    required this.title,
+    required this.url,
+    required this.state,
+    required this.review,
+  });
+
+  @override
+  int get hashCode =>
+      number.hashCode ^
+      title.hashCode ^
+      url.hashCode ^
+      state.hashCode ^
+      review.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PrInfo &&
+          runtimeType == other.runtimeType &&
+          number == other.number &&
+          title == other.title &&
+          url == other.url &&
+          state == other.state &&
+          review == other.review;
+}
+
+enum PrReview { approved, changesRequested, pending, none }
+
+enum PrState { open, merged, closed, draft }
+
+class PrecommitResult {
+  final bool ok;
+  final int? exitCode;
+  final String outputTail;
+  final bool truncated;
+  final bool timedOut;
+  final String error;
+
+  const PrecommitResult({
+    required this.ok,
+    this.exitCode,
+    required this.outputTail,
+    required this.truncated,
+    required this.timedOut,
+    required this.error,
+  });
+
+  @override
+  int get hashCode =>
+      ok.hashCode ^
+      exitCode.hashCode ^
+      outputTail.hashCode ^
+      truncated.hashCode ^
+      timedOut.hashCode ^
+      error.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PrecommitResult &&
+          runtimeType == other.runtimeType &&
+          ok == other.ok &&
+          exitCode == other.exitCode &&
+          outputTail == other.outputTail &&
+          truncated == other.truncated &&
+          timedOut == other.timedOut &&
+          error == other.error;
 }
 
 class Project {
@@ -2894,6 +3445,24 @@ class ProjectTemplate {
           sourceAssetRevision == other.sourceAssetRevision;
 }
 
+class ProjectTimeSessions {
+  final List<TimeSessionSpan> sessions;
+  final List<DailyTime> daily;
+
+  const ProjectTimeSessions({required this.sessions, required this.daily});
+
+  @override
+  int get hashCode => sessions.hashCode ^ daily.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProjectTimeSessions &&
+          runtimeType == other.runtimeType &&
+          sessions == other.sessions &&
+          daily == other.daily;
+}
+
 class ProjectTodo {
   final String id;
   final String title;
@@ -3043,6 +3612,26 @@ class ProjectUpdate {
           path == other.path;
 }
 
+class PropChange {
+  final String key;
+  final String? old;
+  final String? new_;
+
+  const PropChange({required this.key, this.old, this.new_});
+
+  @override
+  int get hashCode => key.hashCode ^ old.hashCode ^ new_.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PropChange &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          old == other.old &&
+          new_ == other.new_;
+}
+
 class RateLimitInfo {
   final BigInt remaining;
   final BigInt limit;
@@ -3072,6 +3661,30 @@ class RateLimitInfo {
           limit == other.limit &&
           resetAt == other.resetAt &&
           usedToken == other.usedToken;
+}
+
+class RebaseProgress {
+  final int step;
+  final int total;
+  final String branch;
+
+  const RebaseProgress({
+    required this.step,
+    required this.total,
+    required this.branch,
+  });
+
+  @override
+  int get hashCode => step.hashCode ^ total.hashCode ^ branch.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RebaseProgress &&
+          runtimeType == other.runtimeType &&
+          step == other.step &&
+          total == other.total &&
+          branch == other.branch;
 }
 
 class ReclaimFailure {
@@ -3114,6 +3727,201 @@ class ReclaimResult {
           freedBytes == other.freedBytes &&
           removed == other.removed &&
           failed == other.failed;
+}
+
+enum RefKind { head, branch, remote, tag }
+
+class RefLabel {
+  final String hash;
+  final String name;
+  final RefKind kind;
+  final bool current;
+
+  const RefLabel({
+    required this.hash,
+    required this.name,
+    required this.kind,
+    required this.current,
+  });
+
+  @override
+  int get hashCode =>
+      hash.hashCode ^ name.hashCode ^ kind.hashCode ^ current.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RefLabel &&
+          runtimeType == other.runtimeType &&
+          hash == other.hash &&
+          name == other.name &&
+          kind == other.kind &&
+          current == other.current;
+}
+
+enum ReflogAction {
+  commit,
+  amend,
+  merge,
+  pull,
+  reset,
+  checkout,
+  rebase,
+  cherryPick,
+  revert,
+  other,
+}
+
+class ReflogEntry {
+  final String id;
+  final String hash;
+  final ReflogAction action;
+  final String message;
+  final PlatformInt64 timestamp;
+  final bool reversible;
+
+  const ReflogEntry({
+    required this.id,
+    required this.hash,
+    required this.action,
+    required this.message,
+    required this.timestamp,
+    required this.reversible,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      hash.hashCode ^
+      action.hashCode ^
+      message.hashCode ^
+      timestamp.hashCode ^
+      reversible.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReflogEntry &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          hash == other.hash &&
+          action == other.action &&
+          message == other.message &&
+          timestamp == other.timestamp &&
+          reversible == other.reversible;
+}
+
+class RemoteDetail {
+  final String name;
+  final String url;
+  final String pushUrl;
+
+  const RemoteDetail({
+    required this.name,
+    required this.url,
+    required this.pushUrl,
+  });
+
+  @override
+  int get hashCode => name.hashCode ^ url.hashCode ^ pushUrl.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteDetail &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          url == other.url &&
+          pushUrl == other.pushUrl;
+}
+
+class ResChange {
+  final ChangeKind kind;
+  final ResKind resKind;
+  final String id;
+  final String? type;
+  final String? path;
+  final List<PropChange> props;
+
+  const ResChange({
+    required this.kind,
+    required this.resKind,
+    required this.id,
+    this.type,
+    this.path,
+    required this.props,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      resKind.hashCode ^
+      id.hashCode ^
+      type.hashCode ^
+      path.hashCode ^
+      props.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ResChange &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          resKind == other.resKind &&
+          id == other.id &&
+          type == other.type &&
+          path == other.path &&
+          props == other.props;
+}
+
+enum ResKind { ext, sub, main }
+
+enum ResetMode { soft, mixed, hard }
+
+class ResetResult {
+  final String hash;
+  final String snapshotId;
+
+  const ResetResult({required this.hash, required this.snapshotId});
+
+  @override
+  int get hashCode => hash.hashCode ^ snapshotId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ResetResult &&
+          runtimeType == other.runtimeType &&
+          hash == other.hash &&
+          snapshotId == other.snapshotId;
+}
+
+class Resolution {
+  final String path;
+  final String? key;
+  final MergeChoice choice;
+  final String? custom;
+
+  const Resolution({
+    required this.path,
+    this.key,
+    required this.choice,
+    this.custom,
+  });
+
+  @override
+  int get hashCode =>
+      path.hashCode ^ key.hashCode ^ choice.hashCode ^ custom.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Resolution &&
+          runtimeType == other.runtimeType &&
+          path == other.path &&
+          key == other.key &&
+          choice == other.choice &&
+          custom == other.custom;
 }
 
 class RestorePreview {
@@ -3167,6 +3975,31 @@ class RestorePreview {
           projectScanDirs == other.projectScanDirs;
 }
 
+class RollbackResult {
+  final String safetySnapshotId;
+  final bool dirtyRestored;
+  final String note;
+
+  const RollbackResult({
+    required this.safetySnapshotId,
+    required this.dirtyRestored,
+    required this.note,
+  });
+
+  @override
+  int get hashCode =>
+      safetySnapshotId.hashCode ^ dirtyRestored.hashCode ^ note.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RollbackResult &&
+          runtimeType == other.runtimeType &&
+          safetySnapshotId == other.safetySnapshotId &&
+          dirtyRestored == other.dirtyRestored &&
+          note == other.note;
+}
+
 class RunningProjectInfo {
   final String id;
   final String name;
@@ -3202,6 +4035,24 @@ class RunningProjectInfo {
           console == other.console;
 }
 
+class SafeDiscardResult {
+  final String snapshotId;
+  final List<String> discarded;
+
+  const SafeDiscardResult({required this.snapshotId, required this.discarded});
+
+  @override
+  int get hashCode => snapshotId.hashCode ^ discarded.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SafeDiscardResult &&
+          runtimeType == other.runtimeType &&
+          snapshotId == other.snapshotId &&
+          discarded == other.discarded;
+}
+
 class ScanProjectsResult {
   final List<Project> added;
   final List<String> foundDismissed;
@@ -3218,6 +4069,123 @@ class ScanProjectsResult {
           runtimeType == other.runtimeType &&
           added == other.added &&
           foundDismissed == other.foundDismissed;
+}
+
+class SceneDiff {
+  final List<NodeChange> nodes;
+  final List<ResChange> resources;
+  final List<ConnChange> connections;
+  final String? fallbackReason;
+
+  const SceneDiff({
+    required this.nodes,
+    required this.resources,
+    required this.connections,
+    this.fallbackReason,
+  });
+
+  @override
+  int get hashCode =>
+      nodes.hashCode ^
+      resources.hashCode ^
+      connections.hashCode ^
+      fallbackReason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SceneDiff &&
+          runtimeType == other.runtimeType &&
+          nodes == other.nodes &&
+          resources == other.resources &&
+          connections == other.connections &&
+          fallbackReason == other.fallbackReason;
+}
+
+class SceneMerge {
+  final List<NodeChange> autoResolved;
+  final List<ResChange> autoResources;
+  final List<ConnChange> autoConnections;
+  final List<NodeConflict> conflicts;
+  final String? fallbackReason;
+
+  const SceneMerge({
+    required this.autoResolved,
+    required this.autoResources,
+    required this.autoConnections,
+    required this.conflicts,
+    this.fallbackReason,
+  });
+
+  @override
+  int get hashCode =>
+      autoResolved.hashCode ^
+      autoResources.hashCode ^
+      autoConnections.hashCode ^
+      conflicts.hashCode ^
+      fallbackReason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SceneMerge &&
+          runtimeType == other.runtimeType &&
+          autoResolved == other.autoResolved &&
+          autoResources == other.autoResources &&
+          autoConnections == other.autoConnections &&
+          conflicts == other.conflicts &&
+          fallbackReason == other.fallbackReason;
+}
+
+class SnapshotInfo {
+  final bool skipped;
+  final String reason;
+  final String id;
+  final String fromVersion;
+  final String toVersion;
+  final String commit;
+  final PlatformInt64 timestamp;
+  final bool hadChanges;
+  final String dirtySnapshotId;
+
+  const SnapshotInfo({
+    required this.skipped,
+    required this.reason,
+    required this.id,
+    required this.fromVersion,
+    required this.toVersion,
+    required this.commit,
+    required this.timestamp,
+    required this.hadChanges,
+    required this.dirtySnapshotId,
+  });
+
+  @override
+  int get hashCode =>
+      skipped.hashCode ^
+      reason.hashCode ^
+      id.hashCode ^
+      fromVersion.hashCode ^
+      toVersion.hashCode ^
+      commit.hashCode ^
+      timestamp.hashCode ^
+      hadChanges.hashCode ^
+      dirtySnapshotId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SnapshotInfo &&
+          runtimeType == other.runtimeType &&
+          skipped == other.skipped &&
+          reason == other.reason &&
+          id == other.id &&
+          fromVersion == other.fromVersion &&
+          toVersion == other.toVersion &&
+          commit == other.commit &&
+          timestamp == other.timestamp &&
+          hadChanges == other.hadChanges &&
+          dirtySnapshotId == other.dirtySnapshotId;
 }
 
 class StorageExportTemplates {
@@ -3416,6 +4384,41 @@ class StorageVersion {
           unused == other.unused;
 }
 
+class TagInfo {
+  final String name;
+  final String target;
+  final bool annotated;
+  final String message;
+  final PlatformInt64 timestamp;
+
+  const TagInfo({
+    required this.name,
+    required this.target,
+    required this.annotated,
+    required this.message,
+    required this.timestamp,
+  });
+
+  @override
+  int get hashCode =>
+      name.hashCode ^
+      target.hashCode ^
+      annotated.hashCode ^
+      message.hashCode ^
+      timestamp.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TagInfo &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          target == other.target &&
+          annotated == other.annotated &&
+          message == other.message &&
+          timestamp == other.timestamp;
+}
+
 class TemplateFile {
   final String name;
   final BigInt sizeBytes;
@@ -3602,6 +4605,24 @@ class TimeInsights {
           mostProductiveWeekday == other.mostProductiveWeekday &&
           thisMonthSeconds == other.thisMonthSeconds &&
           lastMonthSeconds == other.lastMonthSeconds;
+}
+
+class TimeSessionSpan {
+  final PlatformInt64 startMs;
+  final PlatformInt64 endMs;
+
+  const TimeSessionSpan({required this.startMs, required this.endMs});
+
+  @override
+  int get hashCode => startMs.hashCode ^ endMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TimeSessionSpan &&
+          runtimeType == other.runtimeType &&
+          startMs == other.startMs &&
+          endMs == other.endMs;
 }
 
 enum TodoArea { programming, art, audio, design, narrative, other }
@@ -3815,6 +4836,24 @@ class TodoSyncResult {
           updated == other.updated &&
           closedByCommits == other.closedByCommits &&
           gitAvailable == other.gitAvailable;
+}
+
+class UndoResult {
+  final String hash;
+  final ReflogAction action;
+
+  const UndoResult({required this.hash, required this.action});
+
+  @override
+  int get hashCode => hash.hashCode ^ action.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UndoResult &&
+          runtimeType == other.runtimeType &&
+          hash == other.hash &&
+          action == other.action;
 }
 
 class UserRepoInfo {

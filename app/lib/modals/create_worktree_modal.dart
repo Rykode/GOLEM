@@ -19,9 +19,21 @@ String worktreePathWithParent(String current, String parent) {
 }
 
 class CreateWorktreeModal extends StatefulWidget {
-  const CreateWorktreeModal({super.key, required this.repositoryPath, required this.onClose, required this.onCreated, this.pickFolder});
+  const CreateWorktreeModal({
+    super.key,
+    required this.repositoryPath,
+    required this.onClose,
+    required this.onCreated,
+    this.pickFolder,
+    this.existingBranch,
+  });
 
   final String repositoryPath;
+
+  /// A branch that already exists and should be checked out in the new worktree, instead of a new branch. git does that only
+  /// when the folder is named like the branch, so the path starts as a sibling of the repository with that name and the
+  /// folder name is checked before creating.
+  final String? existingBranch;
   final VoidCallback onClose;
   final VoidCallback onCreated;
   final Future<String?> Function()? pickFolder;
@@ -40,7 +52,11 @@ String? worktreePathError(String raw) {
 }
 
 class _CreateWorktreeModalState extends State<CreateWorktreeModal> {
-  late final TextEditingController _path = TextEditingController(text: defaultWorktreePath(widget.repositoryPath));
+  late final TextEditingController _path = TextEditingController(
+    text: widget.existingBranch == null
+        ? defaultWorktreePath(widget.repositoryPath)
+        : branchWorktreePath(widget.repositoryPath, widget.existingBranch!),
+  );
   final TextEditingController _branch = TextEditingController();
   final FocusNode _pathNode = FocusNode(debugLabel: 'CreateWorktreeModal path');
   bool _busy = false;
@@ -64,7 +80,12 @@ class _CreateWorktreeModalState extends State<CreateWorktreeModal> {
   Future<void> _create() async {
     final path = ghNormalizePath(_path.text);
     if (path.isEmpty || _busy) return;
-    final pathError = worktreePathError(path);
+    final existing = widget.existingBranch;
+    final pathError =
+        worktreePathError(path) ??
+        (existing != null && worktreeFolderName(path) != existing
+            ? ghTr('git:worktree_folder_must_match', args: {'branch': existing})
+            : null);
     if (pathError != null) {
       setState(() => _pathError = pathError);
       return;
@@ -74,7 +95,8 @@ class _CreateWorktreeModalState extends State<CreateWorktreeModal> {
       _error = null;
     });
     try {
-      final branch = _branch.text.trim();
+      // An existing branch is checked out by giving no branch: git takes the folder name as the branch to check out.
+      final branch = widget.existingBranch == null ? _branch.text.trim() : '';
       await GitApi.worktreeAdd(widget.repositoryPath, path, branch.isEmpty ? null : branch);
       widget.onCreated();
     } catch (e) {
@@ -102,16 +124,15 @@ class _CreateWorktreeModalState extends State<CreateWorktreeModal> {
       maxWidth: GhModalWidth.lg,
       onClose: _busy ? null : widget.onClose,
       initialFocus: _pathNode,
-      footer: [
-        const Spacer(),
-        GhButton(onPressed: _busy ? null : widget.onClose, label: ghTr('cancel')),
-        GhBusyButton(
+      footer: ghModalActions(
+        trailing: [GhButton(onPressed: _busy ? null : widget.onClose, label: ghTr('cancel'))],
+        primary: GhBusyButton(
           onPressed: _path.text.trim().isEmpty || _busy ? null : _create,
           busy: _busy,
           paddingX: 4,
           label: _busy ? ghTr('creating') : ghTr('git:add_worktree_btn'),
         ),
-      ],
+      ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(theme.space(6), 0, theme.space(6), theme.space(6)),
         child: Column(
@@ -136,17 +157,23 @@ class _CreateWorktreeModalState extends State<CreateWorktreeModal> {
               enabled: !_busy,
               onSubmitted: (_) => _create(),
             ),
-            GhLabelledField(
-              label: ghTr('git:worktree_branch_label'),
-              hint: ghTr('git:worktree_branch_hint'),
-              child: GhFieldInput(
-                controller: _branch,
-                enabled: !_busy,
-                textDirection: TextDirection.ltr,
-                placeholder: ghTr('git:worktree_branch_placeholder'),
-                onSubmitted: (_) => _create(),
+            if (widget.existingBranch case final branch?)
+              Text(
+                ghTr('git:worktree_checkout_branch', args: {'branch': branch}),
+                style: theme.text(size: GhTextSize.xs, color: theme.muted, lineHeight: 1.625),
+              )
+            else
+              GhLabelledField(
+                label: ghTr('git:worktree_branch_label'),
+                hint: ghTr('git:worktree_branch_hint'),
+                child: GhFieldInput(
+                  controller: _branch,
+                  enabled: !_busy,
+                  textDirection: TextDirection.ltr,
+                  placeholder: ghTr('git:worktree_branch_placeholder'),
+                  onSubmitted: (_) => _create(),
+                ),
               ),
-            ),
             if (_error != null) GhAlertBox(tone: GhAlertTone.danger, text: _error, strong: true),
           ],
         ),

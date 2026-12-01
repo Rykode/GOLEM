@@ -195,6 +195,11 @@ class _ReleaseNotesDraftModalState extends State<ReleaseNotesDraftModal> {
   );
 
   Widget _categoryToggle(GhTheme theme, DraftRow row) {
+    Color toneText(String c) => switch (c) {
+      'add' => theme.mintText,
+      'fix' => theme.dangerText,
+      _ => theme.accentBright,
+    };
     Color tone(String c) => switch (c) {
       'add' => theme.mint,
       'fix' => theme.danger,
@@ -231,7 +236,7 @@ class _ReleaseNotesDraftModalState extends State<ReleaseNotesDraftModal> {
                       ),
                       Text(
                         ghTr(c),
-                        style: theme.text(size: GhTextSize.xs, color: active ? tone(c) : theme.muted),
+                        style: theme.text(size: GhTextSize.xs, color: active ? toneText(c) : theme.muted),
                       ),
                     ],
                   ),
@@ -372,9 +377,7 @@ class _ReleaseNotesDraftModalState extends State<ReleaseNotesDraftModal> {
                           child: Text(
                             ghTr('changelog_draft_none'),
                             textAlign: TextAlign.center,
-                            style: theme
-                                .text(size: GhTextSize.xs, color: theme.mutedText(0.7))
-                                .copyWith(fontStyle: FontStyle.italic),
+                            style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.7)).copyWith(fontStyle: FontStyle.italic),
                           ),
                         ),
                       for (final row in _rows)
@@ -436,7 +439,7 @@ class _ReleaseNotesDraftModalState extends State<ReleaseNotesDraftModal> {
                               ),
                             ),
                             Text(
-                              draft.skipped[i].reason.toUpperCase(),
+                              draft.skipped[i].reason,
                               style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.4), letterSpacingEm: 0.025),
                             ),
                           ],
