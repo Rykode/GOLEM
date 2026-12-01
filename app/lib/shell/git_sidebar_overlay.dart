@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../design/design.dart';
 import '../motion/presence.dart';
 import '../src/rust/api/types.dart';
+import '../ui/feedback/toast_host.dart';
 import '../ui/shell/resize_knob.dart';
 
 @immutable
@@ -223,6 +224,22 @@ class _GitSidebarOverlayState extends State<GitSidebarOverlay> {
   });
 
   @override
+  void dispose() {
+    GhToastHost.endInset.value = 0;
+    super.dispose();
+  }
+
+  /// Toasts sit beside the sidebar instead of over its commit bar, as far as the window leaves room for them.
+  void _keepToastsClear(bool open, double sidebarWidth, double window, double inset) {
+    final target = open ? math.max(0.0, math.min(sidebarWidth + inset, window - _toastRoom)) : 0.0;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) GhToastHost.endInset.value = target;
+    });
+  }
+
+  static const double _toastRoom = 400;
+
+  @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -234,6 +251,7 @@ class _GitSidebarOverlayState extends State<GitSidebarOverlay> {
         _windowWidth = window.maxWidth;
         final expanded = _isExpanded;
         final width = _currentWidth;
+        _keepToastsClear(open, width, window.maxWidth, inset);
         final layout = GitSidebarLayout(
           expanded: expanded,
           canExpand: GitSidebarWidth.canExpand(_windowWidth),

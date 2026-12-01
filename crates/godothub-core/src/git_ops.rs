@@ -415,11 +415,11 @@ pub struct DiscardSnapshot {
 
 /// One record of `git status --porcelain=v1 -z`, paths relative to the repository root.
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct StatusEntry {
-    x: char,
-    y: char,
-    path: String,
-    orig: Option<String>,
+pub(crate) struct StatusEntry {
+    pub(crate) x: char,
+    pub(crate) y: char,
+    pub(crate) path: String,
+    pub(crate) orig: Option<String>,
 }
 
 impl StatusEntry {
@@ -518,7 +518,7 @@ fn literal_env<'a>(env: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
     all
 }
 
-fn parse_status(stdout: &str) -> Vec<StatusEntry> {
+pub(crate) fn parse_status(stdout: &str) -> Vec<StatusEntry> {
     let mut parts = stdout.split('\0');
     let mut entries = Vec::new();
     while let Some(token) = parts.next() {
@@ -2621,6 +2621,86 @@ pub async fn git_remote_set_url(path: String, name: String, url: String) -> Resu
     blocking(move || remote_set_url(&path, &name, &url, &[])).await
 }
 
+/// The diff of one file for partial staging: the working tree against the index (`staged` false) or the index
+/// against HEAD (`staged` true). Unlike `git_file_diff` it never falls back to the other side, and it is byte exact
+/// (lines keep their `\r`, `\ No newline at end of file` is a `no_newline` line), so a patch built from it applies.
+/// A file with no change on that side, or a binary one, comes back with no hunks.
+fn file_diff_side(
+    path: &str,
+    file: &str,
+    staged: bool,
+    env: &[(&str, &str)],
+) -> Result<crate::git::GitDiffResult, String> {
+    if !is_repo(path, env) {
+        return Err(NOT_A_REPO.into());
+    }
+    // suppressBlankEmpty would print an empty context line without its leading space, which a patch cannot replay;
+    // quotepath keeps non-ASCII names readable in the headers.
+    let mut args = vec![
+        "-c",
+        "core.quotepath=false",
+        "-c",
+        "diff.suppressBlankEmpty=false",
+        "diff",
+        "--no-color",
+        "--no-ext-diff",
+        "--no-textconv",
+        "-U3",
+    ];
+    if staged {
+        args.push("--cached");
+    }
+    args.extend(["--", file]);
+    let out = git_env(path, &args, &literal_env(env))?;
+    if !out.status.success() {
+        return Err(failure(&out, "Could not read the diff"));
+    }
+    Ok(crate::git::parse_diff_exact(&String::from_utf8_lossy(
+        &out.stdout,
+    )))
+}
+
+/// Applies `patch` to the index only (the working tree is never touched), or reverses it out of the index.
+/// The patch names files relative to the project folder; `--recount` lets the caller leave the hunk counts to git.
+fn stage_patch(path: &str, patch: &str, reverse: bool, env: &[(&str, &str)]) -> Result<(), String> {
+    if !patch.contains("@@ -") {
+        return Err("There is nothing selected to stage.".into());
+    }
+    let ctx = repo_ctx(path, env)?;
+    let directory = format!("--directory={}", ctx.prefix);
+    let mut args = vec!["apply", "--cached", "--recount", "--whitespace=nowarn"];
+    if reverse {
+        args.push("--reverse");
+    }
+    if !ctx.prefix.is_empty() {
+        args.push(&directory);
+    }
+    args.push("-");
+    let out = git_io(&ctx.top, &args, env, Some(patch.as_bytes()))?;
+    if out.status.success() {
+        return Ok(());
+    }
+    let what = if reverse {
+        "Could not unstage the selected changes (the file may have changed since the diff was loaded)"
+    } else {
+        "Could not stage the selected changes (the file may have changed since the diff was loaded)"
+    };
+    Err(failure(&out, what))
+}
+
+pub async fn git_file_diff_side(
+    path: String,
+    file_path: String,
+    staged: bool,
+) -> Result<crate::git::GitDiffResult, String> {
+    blocking(move || file_diff_side(&path, &file_path, staged, &[])).await
+}
+
+/// Stages (or, with `reverse`, unstages) the hunks and lines in `patch`, a unified diff of one file built by the UI.
+pub async fn git_stage_patch(path: String, patch: String, reverse: bool) -> Result<(), String> {
+    blocking(move || stage_patch(&path, &patch, reverse, &[])).await
+}
+
 #[cfg(test)]
 mod reflog_tests {
     use super::*;
@@ -4029,3 +4109,7 @@ mod reset_pick_ignore_tests;
 #[cfg(test)]
 #[path = "git_ops_fix1_tests.rs"]
 mod fix1_tests;
+
+#[cfg(test)]
+#[path = "git_ops_patch_tests.rs"]
+mod patch_tests;

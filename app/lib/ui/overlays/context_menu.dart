@@ -289,6 +289,7 @@ class GhContextMenuArea extends StatefulWidget {
     this.label,
     this.header,
     this.enabled = true,
+    this.dropBelow = false,
   });
 
   final List<GhMenuItem> Function() items;
@@ -297,6 +298,10 @@ class GhContextMenuArea extends StatefulWidget {
   final String? label;
   final Widget? header;
   final bool enabled;
+
+  /// Opens the menu under the area instead of at the pointer's height, so it never covers the area's own trailing
+  /// actions. Still at the pointer's horizontal position.
+  final bool dropBelow;
 
   @override
   State<GhContextMenuArea> createState() => _GhContextMenuAreaState();
@@ -315,6 +320,10 @@ class _GhContextMenuAreaState extends State<GhContextMenuArea> {
   int _generation = 0;
 
   void _open(Offset position) {
+    final box = context.findRenderObject();
+    if (widget.dropBelow && box is RenderBox && box.hasSize) {
+      position = Offset(position.dx, box.localToGlobal(Offset(0, box.size.height)).dy);
+    }
     setState(() {
       for (final menu in _menus) {
         menu.closing = true;

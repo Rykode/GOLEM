@@ -71,6 +71,15 @@ abstract final class GitApi {
 
   static Future<GitDiffResult> fileDiff(String path, String filePath) => rust.gitFileDiff(path: path, filePath: filePath);
 
+  /// One side of a file's diff, byte exact for building a patch: the working tree against the index, or (staged) the
+  /// index against HEAD. Never falls back to the other side.
+  static Future<GitDiffResult> fileDiffSide(String path, String filePath, {required bool staged}) =>
+      rust.gitFileDiffSide(path: path, filePath: filePath, staged: staged);
+
+  /// Stages the hunks and lines in a unified diff of one file, or with [reverse] unstages them.
+  static Future<void> stagePatch(String path, String patch, {required bool reverse}) =>
+      rust.gitStagePatch(path: path, patch: patch, reverse: reverse);
+
   static Future<void> undoCommit(String path) => rust.gitUndoCommit(path: path);
 
   static Future<void> undoPull(String path) => rust.gitUndoPull(path: path);

@@ -318,6 +318,26 @@ Future<void> gitRemoteSetUrl({
   url: url,
 );
 
+Future<GitDiffResult> gitFileDiffSide({
+  required String path,
+  required String filePath,
+  required bool staged,
+}) => RustLib.instance.api.crateApiGitGitFileDiffSide(
+  path: path,
+  filePath: filePath,
+  staged: staged,
+);
+
+Future<void> gitStagePatch({
+  required String path,
+  required String patch,
+  required bool reverse,
+}) => RustLib.instance.api.crateApiGitGitStagePatch(
+  path: path,
+  patch: patch,
+  reverse: reverse,
+);
+
 Future<ResetResult> gitReset({
   required String path,
   required String target,

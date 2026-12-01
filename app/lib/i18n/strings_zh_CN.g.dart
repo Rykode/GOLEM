@@ -1280,6 +1280,7 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get drop_stash => '丢弃贮藏';
 	@override String get merge_aborted => '合并已中止。工作目录已恢复。';
 	@override String get new_branch_btn => '+ 新建';
+	@override String get new_branch_label => 'New';
 	@override String get abort_merge => '中止合并';
 	@override String get merge_in_progress => '合并正在进行';
 	@override String get working_tree_clean => '工作区没有未提交更改。';
@@ -1375,7 +1376,6 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get restore => 'Restore';
 	@override String get restored_ok => 'Restored.';
 	@override String get history_discarded => 'Discarded changes';
-	@override String get history_discarded_files => '{{n}} files';
 	@override String get restore_busy => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.';
 	@override String get merge_into_current => 'Merge into current';
 	@override String get merge_dialog_title => 'Merge {{branch}} into {{current}}';
@@ -1495,6 +1495,36 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get delete_tag_title => 'Delete {{tag}}?';
 	@override String get delete_tag_desc => 'The tag is removed from this repository. The commit it points at stays.';
 	@override String get delete_tag_desc_annotated => 'The tag is removed from this repository, and its message goes with it: "{{message}}". The commit it points at stays.';
+	@override String get partial_stage => 'Stage selected ({{count}})';
+	@override String get partial_unstage => 'Unstage selected ({{count}})';
+	@override String get partial_clear => 'Clear selection';
+	@override String get partial_hunk => 'Select this hunk';
+	@override String get partial_line => 'Select line {{line}}';
+	@override String get partial_stale => 'The file changed on disk, so the selection was cleared.';
+	@override String get partial_staged_ok => 'Selected changes staged.';
+	@override String get partial_unstaged_ok => 'Selected changes unstaged.';
+	@override String get partial_side_unstaged => 'Not staged';
+	@override String get partial_side_staged => 'Staged';
+	@override String get partial_refused_untracked => 'This file is new to git. Stage the whole file with the + button, then you can unstage parts of it.';
+	@override String get partial_refused_added => 'This file was added to git, so it can only be staged or unstaged as a whole.';
+	@override String get partial_refused_deleted => 'A deleted file can only be staged or unstaged as a whole.';
+	@override String get partial_refused_renamed => 'A renamed file can only be staged or unstaged as a whole.';
+	@override String get partial_refused_conflicted => 'This file has a conflict. Resolve it first, then stage the file.';
+	@override String get partial_refused_no_text => 'There are no text lines to pick here (a binary file, or only a permission change). Use the row button to stage the whole file.';
+	@override String get split_action => 'Split into commits';
+	@override String get split_title => 'Split into commits';
+	@override String get split_desc => 'Each commit below takes its own files, in this order. Untick a commit to leave its files uncommitted. Nothing is deleted or discarded.';
+	@override String get split_commit_n => 'Commit {{n}}';
+	@override String get split_include => 'Include this commit';
+	@override String get split_message => 'Commit message';
+	@override String get split_merge_up => 'Merge into previous';
+	@override String get split_files => '{{count}} files';
+	@override String get split_more => '{{count}} more';
+	@override String get split_confirm => 'Make {{count}} commits';
+	@override String get split_done => 'Made {{count}} commits.';
+	@override String get split_left_unstaged => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.';
+	@override String get split_stopped => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.';
+	@override String get split_stopped_none => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.';
 }
 
 // Path: nav
@@ -3965,6 +3995,7 @@ extension on TranslationsZhCn {
 			'git.drop_stash' => '丢弃贮藏',
 			'git.merge_aborted' => '合并已中止。工作目录已恢复。',
 			'git.new_branch_btn' => '+ 新建',
+			'git.new_branch_label' => 'New',
 			'git.abort_merge' => '中止合并',
 			'git.merge_in_progress' => '合并正在进行',
 			'git.working_tree_clean' => '工作区没有未提交更改。',
@@ -4060,7 +4091,6 @@ extension on TranslationsZhCn {
 			'git.restore' => 'Restore',
 			'git.restored_ok' => 'Restored.',
 			'git.history_discarded' => 'Discarded changes',
-			'git.history_discarded_files' => '{{n}} files',
 			'git.restore_busy' => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.',
 			'git.merge_into_current' => 'Merge into current',
 			'git.merge_dialog_title' => 'Merge {{branch}} into {{current}}',
@@ -4182,6 +4212,36 @@ extension on TranslationsZhCn {
 			'git.delete_tag_title' => 'Delete {{tag}}?',
 			'git.delete_tag_desc' => 'The tag is removed from this repository. The commit it points at stays.',
 			'git.delete_tag_desc_annotated' => 'The tag is removed from this repository, and its message goes with it: "{{message}}". The commit it points at stays.',
+			'git.partial_stage' => 'Stage selected ({{count}})',
+			'git.partial_unstage' => 'Unstage selected ({{count}})',
+			'git.partial_clear' => 'Clear selection',
+			'git.partial_hunk' => 'Select this hunk',
+			'git.partial_line' => 'Select line {{line}}',
+			'git.partial_stale' => 'The file changed on disk, so the selection was cleared.',
+			'git.partial_staged_ok' => 'Selected changes staged.',
+			'git.partial_unstaged_ok' => 'Selected changes unstaged.',
+			'git.partial_side_unstaged' => 'Not staged',
+			'git.partial_side_staged' => 'Staged',
+			'git.partial_refused_untracked' => 'This file is new to git. Stage the whole file with the + button, then you can unstage parts of it.',
+			'git.partial_refused_added' => 'This file was added to git, so it can only be staged or unstaged as a whole.',
+			'git.partial_refused_deleted' => 'A deleted file can only be staged or unstaged as a whole.',
+			'git.partial_refused_renamed' => 'A renamed file can only be staged or unstaged as a whole.',
+			'git.partial_refused_conflicted' => 'This file has a conflict. Resolve it first, then stage the file.',
+			'git.partial_refused_no_text' => 'There are no text lines to pick here (a binary file, or only a permission change). Use the row button to stage the whole file.',
+			'git.split_action' => 'Split into commits',
+			'git.split_title' => 'Split into commits',
+			'git.split_desc' => 'Each commit below takes its own files, in this order. Untick a commit to leave its files uncommitted. Nothing is deleted or discarded.',
+			'git.split_commit_n' => 'Commit {{n}}',
+			'git.split_include' => 'Include this commit',
+			'git.split_message' => 'Commit message',
+			'git.split_merge_up' => 'Merge into previous',
+			'git.split_files' => '{{count}} files',
+			'git.split_more' => '{{count}} more',
+			'git.split_confirm' => 'Make {{count}} commits',
+			'git.split_done' => 'Made {{count}} commits.',
+			'git.split_left_unstaged' => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.',
+			'git.split_stopped' => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.',
+			'git.split_stopped_none' => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.',
 			'nav.dashboard' => '仪表盘',
 			'nav.projects' => '项目',
 			'nav.projects_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '项目', ), 
@@ -4591,6 +4651,8 @@ extension on TranslationsZhCn {
 			'settings.git_feat_scene_merge' => 'Scene merge',
 			'settings.git_feat_asset_preview' => 'Asset preview',
 			'settings.git_accounts_title' => 'Accounts',
+			_ => null,
+		} ?? switch (path) {
 			'todos.next_steps' => '事项列表',
 			'todos.saving_tasks' => '正在保存事项',
 			'todos.pending_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '${count} 个待处理', ), 
@@ -4621,8 +4683,6 @@ extension on TranslationsZhCn {
 			'todos.sort_by_status' => '按状态排序',
 			'todos.sort_by_due_date' => '按截止日期排序',
 			'todos.change_status' => '更改状态：{{status}}',
-			_ => null,
-		} ?? switch (path) {
 			'todos.overdue' => '已逾期',
 			'todos.mark_completed' => '将事项标记为已完成',
 			'todos.mark_not_completed' => '将事项标记为未完成',

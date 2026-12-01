@@ -35,7 +35,11 @@ List<GhMenuItem> gitCommitMenuItems(BuildContext context, GitRepoController git,
       GhMenuItem(
         id: 'reset-${mode.name}',
         label: gitTr('commit_reset_${mode.name}'),
-        icon: GhIcons.arrowUp,
+        icon: switch (mode) {
+          ResetMode.soft => GhIcons.chevronsLeft,
+          ResetMode.mixed => GhIcons.layoutList,
+          ResetMode.hard => GhIcons.bomb,
+        },
         danger: mode == ResetMode.hard,
         disabled: locked,
         dividerAfter: mode == ResetMode.hard,

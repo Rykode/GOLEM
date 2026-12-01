@@ -1192,7 +1192,8 @@ void main() {
       repo.diff = const GitDiffResult(hunks: []);
       await tester.tap(find.text('player.gd'));
       await base.settle(tester);
-      expect(find.text(g('diff_no_diff')), findsOneWidget);
+      // A modified file with no text hunks is a binary file or only a permission change: the pane says so.
+      expect(find.text(g('partial_refused_no_text')), findsOneWidget);
     });
 
     testWidgets('a diff load failure shows an error with retry', (tester) async {

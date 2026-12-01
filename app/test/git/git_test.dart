@@ -209,7 +209,7 @@ void main() {
       await tester.tap(find.text('main').first);
       await base.settle(tester, 4);
       expect(find.text('old'), findsOneWidget);
-      await tester.tap(find.text(g('new_branch_btn')));
+      await tester.tap(find.text(g('new_branch_label')));
       await base.settle(tester, 3);
       await tester.enterText(find.widgetWithText(TextField, g('new_branch_placeholder')).last, 'feature');
       await tester.testTextInput.receiveAction(TextInputAction.done);

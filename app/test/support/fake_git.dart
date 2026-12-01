@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:godothub/src/rust/api/types.dart';
 
 import 'fake_rust.dart';
@@ -83,6 +85,23 @@ class FakeGitRepo {
   String nextSnapshotId = 'snap1';
   GitAheadBehind aheadBehind;
   GitDiffResult diff = const GitDiffResult(hunks: []);
+
+  /// The staged side of the diff (what `fileDiffSide(staged: true)` returns); null serves [diff] for both sides.
+  GitDiffResult? stagedDiff;
+
+  /// Which side each `fileDiffSide` call asked for, as `staged:<file>` or `unstaged:<file>`.
+  final List<String> diffSides = [];
+
+  /// The patches `stagePatch` received, in order, and a hook that lets a test change [files] and [diff] the way git would.
+  final List<String> patches = [];
+  void Function(String patch, bool reverse)? onStagePatch;
+
+  /// When set, the next `stagePatch` calls fail with this message.
+  String? patchError;
+
+  /// While set, `stagePatch` / `fileDiffSide` wait for it before answering, so a test can act mid-call.
+  Completer<void>? patchGate;
+  Completer<void>? diffSideGate;
   final List<String> calls = [];
 
   /// How many of the next changed-files loads fail.
@@ -96,6 +115,44 @@ class FakeGitRepo {
 
   /// When set, commits and pushes fail with this git message.
   String? commitError;
+
+  /// Opt in: stage, unstage and commit change what [files] returns, like a real index. A commit with nothing staged fails.
+  /// Off (the default) leaves [files] as given and every handler only records its call.
+  bool simulateIndex = false;
+
+  /// With [simulateIndex]: the 1-based number of the commit that fails with [commitFailMessage] (the others succeed).
+  int? failCommitAt;
+  String commitFailMessage = 'pre-commit hook failed';
+
+  /// With [simulateIndex]: the file paths each successful commit contained, in order.
+  final List<List<String>> commitFiles = [];
+
+  final Set<String> _indexed = {};
+  var _commitNumber = 0;
+
+  static List<String> _halves(GitChangedFile f) => f.status.contains('R') ? f.path.split(' -> ') : [f.path];
+
+  Iterable<GitChangedFile> _matching(String path) => files.where((f) => path == '.' || _halves(f).contains(path));
+
+  List<GitChangedFile> _indexView() {
+    if (_indexed.isEmpty && !_seeded) {
+      _seeded = true;
+      for (final f in files) {
+        if (f.status.isNotEmpty && f.status[0] != ' ' && f.status[0] != '?') _indexed.add(f.path);
+      }
+    }
+    return [
+      for (final f in files)
+        if (_indexed.contains(f.path))
+          f.status[0] == ' ' || f.status[0] == '?' ? GitChangedFile(path: f.path, status: f.status == '??' ? 'A ' : 'M ') : f
+        else if (f.status[0] != ' ' && f.status[0] != '?' && f.status[0] != 'R')
+          GitChangedFile(path: f.path, status: f.status[0] == 'A' ? '??' : ' ${f.status[0]}')
+        else
+          f,
+    ];
+  }
+
+  bool _seeded = false;
   String? pushError;
 
   static ReflogEntry reflogEntry(
@@ -156,7 +213,7 @@ class FakeGitRepo {
           changedFilesFailures--;
           throw 'cannot read the index';
         }
-        return files;
+        return simulateIndex ? _indexView() : files;
       })
       ..on('crateApiGitGitListRemotes', ({required String path}) async => remotes)
       ..on('crateApiGitGitListBranches', ({required String path}) async => branches)
@@ -176,8 +233,20 @@ class FakeGitRepo {
       )
       ..on('crateApiGitGitMergeConflictFiles', ({required String path}) async => conflicts)
       ..on('crateApiGitGitWorktreeList', ({required String path}) async => worktrees)
-      ..on('crateApiGitGitStageFile', ({required String path, required String filePath}) => record('stage:$filePath'))
-      ..on('crateApiGitGitUnstageFile', ({required String path, required String filePath}) => record('unstage:$filePath'))
+      ..on('crateApiGitGitStageFile', ({required String path, required String filePath}) async {
+        calls.add('stage:$filePath');
+        if (simulateIndex) {
+          _indexView();
+          _indexed.addAll(_matching(filePath).map((f) => f.path));
+        }
+      })
+      ..on('crateApiGitGitUnstageFile', ({required String path, required String filePath}) async {
+        calls.add('unstage:$filePath');
+        if (simulateIndex) {
+          _indexView();
+          _indexed.removeAll(_matching(filePath).map((f) => f.path));
+        }
+      })
       ..on('crateApiGitGitDiscardFile', ({required String path, required String filePath}) => record('discard:$filePath'))
       ..on('crateApiGitGitDiscardSafe', ({required String path, required List<String> files}) async {
         calls.add('discard-safe:${files.join(',')}');
@@ -194,6 +263,21 @@ class FakeGitRepo {
       ..on('crateApiGitGitDiscardChanges', ({required String path, required bool removeUntracked}) => record('discard-all'))
       ..on('crateApiGitGitCommit', ({required String path, required String message, required bool amend}) async {
         if (commitError != null) throw commitError!;
+        if (simulateIndex) {
+          _indexView();
+          _commitNumber++;
+          if (_commitNumber == failCommitAt) throw commitFailMessage;
+          if (_indexed.isEmpty) throw 'nothing to commit';
+          commitFiles.add([
+            for (final f in files)
+              if (_indexed.contains(f.path)) f.path,
+          ]);
+          files = [
+            for (final f in files)
+              if (!_indexed.contains(f.path)) f,
+          ];
+          _indexed.clear();
+        }
         calls.add('commit:$message');
         _pushReflog(message.split('\n').first);
         return 'abc1234';
@@ -243,6 +327,24 @@ class FakeGitRepo {
           throw 'cannot read the diff';
         }
         return diff;
+      })
+      ..on('crateApiGitGitFileDiffSide', ({required String path, required String filePath, required bool staged}) async {
+        calls.add('diff:$filePath');
+        diffSides.add('${staged ? 'staged' : 'unstaged'}:$filePath');
+        await diffSideGate?.future;
+        if (fileDiffFailures > 0) {
+          fileDiffFailures--;
+          throw 'cannot read the diff';
+        }
+        return staged ? (stagedDiff ?? diff) : diff;
+      })
+      ..on('crateApiGitGitStagePatch', ({required String path, required String patch, required bool reverse}) async {
+        calls.add('patch:${reverse ? 'reverse' : 'forward'}');
+        patches.add(patch);
+        await patchGate?.future;
+        final error = patchError;
+        if (error != null) throw error;
+        onStagePatch?.call(patch, reverse);
       })
       ..on('crateApiGitGitReflog', ({required String path, required int limit}) async {
         calls.add('reflog');

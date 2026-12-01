@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/opener.dart';
 import '../design/design.dart';
+import '../logic/commit_groups.dart';
 import '../src/rust/api/types.dart';
 import '../ui/controls/text_input.dart';
+import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
 import '../ui/core/tooltip.dart';
@@ -16,7 +18,14 @@ import 'git_controller.dart';
 
 /// The commit composer pinned under the Changes list: the primary remote, the message and the Commit button.
 class GitCommitBar extends StatefulWidget {
-  const GitCommitBar({super.key, required this.controller, required this.message, required this.onCommit, this.onEditIdentity});
+  const GitCommitBar({
+    super.key,
+    required this.controller,
+    required this.message,
+    required this.onCommit,
+    this.onEditIdentity,
+    this.onSplit,
+  });
 
   final GitRepoController controller;
   final TextEditingController message;
@@ -26,6 +35,9 @@ class GitCommitBar extends StatefulWidget {
 
   /// Opens the identity form (the author line in the bar is its entry point).
   final VoidCallback? onEditIdentity;
+
+  /// Opens the split dialog with the suggested groups. Null when Split suggestions is off.
+  final ValueChanged<List<CommitGroup>>? onSplit;
 
   @override
   State<GitCommitBar> createState() => _GitCommitBarState();
@@ -74,12 +86,29 @@ class _GitCommitBarState extends State<GitCommitBar> {
     _changed();
   }
 
+  List<GitChangedFile>? _suggestedFor;
+  List<CommitGroup> _suggested = const [];
+
+  /// The suggested groups, worked out again only when the Changes list is a new one (the bar rebuilds on every notify).
+  List<CommitGroup> get _groups {
+    final git = widget.controller;
+    if (widget.onSplit == null || git.merging || git.operation != OperationState.idle || git.conflicts.isNotEmpty || git.branchProtected) {
+      return const [];
+    }
+    if (!identical(_suggestedFor, git.files)) {
+      _suggestedFor = git.files;
+      _suggested = suggestCommitGroups(git.files);
+    }
+    return _suggested;
+  }
+
   bool get _canCommit => _hasMessage && widget.controller.busy == null;
 
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
     final git = widget.controller;
+    final groups = _groups;
     final committing = git.busy == 'commit' || git.busy == 'commit-pr';
     final protected = git.branchProtected;
     final remote = git.remotesLoading ? null : git.remotes.firstOrNull;
@@ -141,6 +170,16 @@ class _GitCommitBarState extends State<GitCommitBar> {
               label: committing ? gitTr('committing') : gitTr('commit'),
             ),
           ),
+          if (groups.isNotEmpty)
+            GhButton(
+              key: const ValueKey('git-split-button'),
+              onPressed: git.busy == null ? () => widget.onSplit!(groups) : null,
+              icon: GhIcons.gitBranch,
+              label: gitTr('split_action'),
+              variant: GhButtonVariant.outline,
+              size: GhTextSize.xs,
+              expand: true,
+            ),
         ],
       ),
     );

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -18,6 +20,8 @@ class GitBranchMenuButton extends StatefulWidget {
   const GitBranchMenuButton({super.key, required this.controller});
 
   final GitRepoController controller;
+
+  static const double minMenuWidth = 260;
 
   @override
   State<GitBranchMenuButton> createState() => _GitBranchMenuButtonState();
@@ -111,6 +115,14 @@ class _GitBranchMenuButtonState extends State<GitBranchMenuButton> {
     ),
   );
 
+  /// At least [GitBranchMenuButton.minMenuWidth] so branch names are readable, but never wider than the window
+  /// allows from the trigger's start edge.
+  double _menuWidth(BuildContext context, Rect anchor) {
+    final window = MediaQuery.sizeOf(context).width;
+    final room = Directionality.of(context) == TextDirection.rtl ? anchor.right : window - anchor.left;
+    return math.min(math.max(anchor.width, GitBranchMenuButton.minMenuWidth), math.max(anchor.width, room - 8));
+  }
+
   Widget _menu(GhTheme theme, double width) {
     final query = _search.text.trim().toLowerCase();
     final branches = [
@@ -175,7 +187,7 @@ class _GitBranchMenuButtonState extends State<GitBranchMenuButton> {
                 children: [
                   GhIcon(GhIcons.plus, size: theme.space(3), color: theme.accent),
                   Text(
-                    gitTr('new_branch_btn'),
+                    gitTr('new_branch_label'),
                     style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: states.active ? theme.ink : theme.muted),
                   ),
                 ],
@@ -256,8 +268,12 @@ class _GitBranchMenuButtonState extends State<GitBranchMenuButton> {
           overlayLocation: OverlayChildLocation.rootOverlay,
           overlayChildBuilder: (context, info) {
             final anchor = MatrixUtils.transformRect(info.childPaintTransform, Offset.zero & info.childSize);
+            final width = _menuWidth(context, anchor);
+            final rtl = Directionality.of(context) == TextDirection.rtl;
             return Stack(
-              children: [Positioned(left: anchor.left, top: anchor.bottom + theme.space(1), child: _menu(theme, anchor.width))],
+              children: [
+                Positioned(left: rtl ? anchor.right - width : anchor.left, top: anchor.bottom + theme.space(1), child: _menu(theme, width)),
+              ],
             );
           },
           child: TapRegion(
@@ -417,6 +433,7 @@ class _GitBranchRowState extends State<GitBranchRow> {
     return GhContextMenuArea(
       enabled: _canMerge,
       compact: true,
+      dropBelow: true,
       items: () => [
         GhMenuItem(id: 'merge', label: gitTr('merge_into_current'), icon: GhIcons.node, disabled: _git.busy != null, onSelected: _merge),
       ],

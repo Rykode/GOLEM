@@ -250,6 +250,14 @@ pub async fn git_remote_set_url(path: String, name: String, url: String) -> Resu
     godothub_core::git_ops::git_remote_set_url(path, name, url).await.map_err(CoreError::from)
 }
 
+pub async fn git_file_diff_side(path: String, file_path: String, staged: bool) -> Result<GitDiffResult, CoreError> {
+    godothub_core::git_ops::git_file_diff_side(path, file_path, staged).await.map_err(CoreError::from)
+}
+
+pub async fn git_stage_patch(path: String, patch: String, reverse: bool) -> Result<(), CoreError> {
+    godothub_core::git_ops::git_stage_patch(path, patch, reverse).await.map_err(CoreError::from)
+}
+
 pub async fn git_reset(path: String, target: String, mode: ResetMode) -> Result<ResetResult, CoreError> {
     godothub_core::git_ops::git_reset(path, target, mode).await.map_err(CoreError::from)
 }

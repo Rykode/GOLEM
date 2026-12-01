@@ -37,6 +37,11 @@ List<DiffRow> buildDiffRows(GitDiffResult diff) {
     for (final l in h.lines) {
       final isAdd = l.kind == 'add';
       final isDel = l.kind == 'delete';
+      if (l.kind == 'no_newline') {
+        // `\ No newline at end of file` (partial staging diffs only): not a line, so it takes no numbers.
+        rows.add(DiffRow.line(kind: l.kind, content: l.content));
+        continue;
+      }
       rows.add(DiffRow.line(kind: l.kind, content: l.content, oldNum: isAdd ? null : oldLn, newNum: isDel ? null : newLn));
       if (isDel) {
         oldLn += 1;
@@ -131,7 +136,7 @@ class DiffRowView extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              row.content!,
+              row.content!.replaceAll('\r', ''),
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.clip,

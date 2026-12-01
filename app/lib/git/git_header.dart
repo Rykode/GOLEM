@@ -177,6 +177,7 @@ class GitStatusBlock extends StatelessWidget {
             ahead: canSync && !unpublished ? ahead : 0,
             behind: canSync && !unpublished ? behind : 0,
             menuEnabled: !remoteOff,
+            publish: action == GitSyncAction.publish,
           ),
           remote: remote,
           hasRemote: hasRemote,
@@ -261,6 +262,7 @@ class _SyncControl extends StatelessWidget {
     required this.ahead,
     required this.behind,
     required this.menuEnabled,
+    this.publish = false,
     this.expand = false,
   });
 
@@ -275,11 +277,29 @@ class _SyncControl extends StatelessWidget {
     ahead: ahead,
     behind: behind,
     menuEnabled: menuEnabled,
+    publish: publish,
     expand: true,
   );
 
   static TextStyle _labelStyle(GhTheme theme, Color color) =>
       theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: color).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+  /// Fill, border and text colour for a tinted (not publish, not disabled) Sync button.
+  (Color, Color, Color) _tone(GhTheme theme, bool hover) {
+    final (Color color, Color text) = switch ((ahead > 0, behind > 0)) {
+      (true, true) => (theme.danger, theme.dangerText),
+      (true, false) => (
+        theme.accent,
+        ghReadable(theme.accentBright, Color.alphaBlend(theme.accent.withValues(alpha: 0.16), theme.base), toward: theme.ink),
+      ),
+      (false, true) => (theme.mint, theme.mintText),
+      _ => (Colors.transparent, theme.ink),
+    };
+    if (color == Colors.transparent) {
+      return (hover ? theme.overlay : theme.raised, theme.outline.withValues(alpha: 0.5), theme.ink);
+    }
+    return (color.withValues(alpha: hover ? 0.24 : 0.16), color.withValues(alpha: 0.55), text);
+  }
 
   static double _glyph(BuildContext context, TextStyle style) => MediaQuery.textScalerOf(context).scale(style.fontSize ?? 12) * 0.85;
 
@@ -313,6 +333,9 @@ class _SyncControl extends StatelessWidget {
     }
     return content + theme.space(2.5) * 2 + 2 + theme.space(1) + theme.space(9) + 1;
   }
+
+  /// Publishing an unpublished branch: the one state that is a solid accent button.
+  final bool publish;
 
   final String label;
   final int ahead;
@@ -357,16 +380,24 @@ class _SyncControl extends StatelessWidget {
             excludeChildSemantics: true,
             rippleColor: theme.onAccent,
             builder: (context, states) {
-              final foreground = disabled ? theme.mutedText(0.4) : theme.onAccent;
+              final hover = states.highlighted;
+              // Publish is solid accent. Ahead, behind and diverged are tinted like the project card's branch chip
+              // (blue, green, red). Up to date is neutral.
+              final (Color fill, Color edge, Color ink) = disabled
+                  ? (theme.raised, theme.outline.withValues(alpha: 0.5), theme.mutedText(0.4))
+                  : publish
+                  ? (hover ? theme.accentHover : theme.accent, theme.outline.withValues(alpha: 0.5), theme.onAccent)
+                  : _tone(theme, hover);
+              final foreground = ink;
               final style = _labelStyle(theme, foreground);
               final glyph = _glyph(context, style);
               return GhAnimatedBox(
                 height: height,
                 padding: EdgeInsets.symmetric(horizontal: theme.space(2.5)),
                 alignment: Alignment.center,
-                color: disabled ? theme.raised : (states.highlighted ? theme.accentHover : theme.accent),
+                color: fill,
                 borderRadius: mainRadius,
-                border: Border.all(color: theme.outline.withValues(alpha: 0.5)),
+                border: Border.all(color: edge),
                 boxShadow: shadow,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

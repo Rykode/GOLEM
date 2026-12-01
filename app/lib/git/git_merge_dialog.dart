@@ -79,7 +79,7 @@ class _GitMergeDialogState extends State<GitMergeDialog> {
         color: selected ? theme.accent.withValues(alpha: 0.1) : (states.highlighted ? theme.raised : theme.base.withValues(alpha: 0.4)),
         borderRadius: BorderRadius.circular(theme.radiusItem),
         border: Border.all(color: selected ? theme.accent.withValues(alpha: 0.6) : theme.line.withValues(alpha: 0.6)),
-        padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(2.5)),
+        padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(2)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: theme.space(2.5),
@@ -91,7 +91,7 @@ class _GitMergeDialogState extends State<GitMergeDialog> {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: theme.space(0.5),
+                spacing: theme.space(0.25),
                 children: [
                   Text(
                     title,
@@ -131,10 +131,10 @@ class _GitMergeDialogState extends State<GitMergeDialog> {
         ),
       ],
       child: Padding(
-        padding: EdgeInsets.fromLTRB(theme.space(6), 0, theme.space(6), theme.space(6)),
+        padding: EdgeInsets.fromLTRB(theme.space(6), 0, theme.space(6), theme.space(4)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: theme.space(2.5),
+          spacing: theme.space(2),
           children: [
             Text(
               gitTr('merge_dialog_desc', args: args),

@@ -146,7 +146,7 @@ void main() {
       await tester.tap(find.text(g('history_of_actions')));
       await base.settle(tester, 4);
       expect(find.text(g('history_discarded')), findsOneWidget);
-      expect(find.text(ghTr('git:history_discarded_files', args: {'n': 3})), findsOneWidget);
+      expect(find.text(ghTr('file_count', count: 3)), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('git-snapshot-restore-1790000000')));
       await base.settle(tester);
       expect(repo.calls, contains('restore:1790000000'));

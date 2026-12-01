@@ -6,6 +6,7 @@ import '../api/events.dart';
 import '../api/git.dart';
 import '../api/git_auth.dart';
 import '../api/opener.dart';
+import '../logic/commit_groups.dart';
 import '../src/rust/api/types.dart';
 import '../state/app_lifecycle.dart';
 import '../state/app_signals.dart';
@@ -36,7 +37,7 @@ class GitUndoStale implements Exception {
 /// `sync`, `switch:<name>`, `create-branch`, `delete:<name>`, `publish:<name>`, `resolve:<kind>`, `abort-merge`,
 /// `undo-commit`, `undo-pull`, `undo`, `restore`, `disconnect`, `merge:<branch>`, `tag:create`, `tag:delete:<name>`, `tag:push:<name>`,
 /// `tag:delete-remote:<name>`, `remote:add`, `remote:remove:<name>`, `remote:rename:<name>`, `remote:url:<name>`, `reset`, `revert`,
-/// `cherry-pick`, `continue-operation`, `abort-operation`, `ignore`, `identity`.
+/// `cherry-pick`, `continue-operation`, `abort-operation`, `ignore`, `identity`, `stage-patch`, `unstage-patch`.
 class GitRepoController extends ChangeNotifier {
   GitRepoController({required this._project, this._gitStatus}) {
     _changes = AppEvents.of(AppEventKind.gitProjectChanged).listen((_) => _onRepoChanged());
@@ -520,6 +521,10 @@ class GitRepoController extends ChangeNotifier {
 
   Future<void> unstage(String file) => _fileOp('unstage:$file', (path) => GitApi.unstageFile(path, file));
 
+  /// Stages the hunks and lines in [patch] (a diff of one file), or unstages them when [reverse] is true.
+  Future<void> stagePatch(String patch, {required bool reverse}) =>
+      _fileOp(reverse ? 'unstage-patch' : 'stage-patch', (path) => GitApi.stagePatch(path, patch, reverse: reverse));
+
   Future<void> stageAll() => _fileOp('stage-all', (path) => GitApi.stageFile(path, '.'));
 
   Future<void> unstageAll() => _fileOp('unstage-all', (path) => GitApi.unstageFile(path, '.'));
@@ -596,6 +601,30 @@ class GitRepoController extends ChangeNotifier {
     _refreshLog(path, generation);
     _refreshAheadBehind(path, generation);
     await _offerUndo(path, generation);
+  });
+
+  /// Makes one commit per group (see [executeSplit]). Never throws for a failed group: the result says which landed.
+  /// Calls the API directly, so the staged-files shortcut in [commit] cannot sweep the other groups into the first commit.
+  Future<SplitCommitResult> splitCommit(List<CommitGroup> groups) => run('split', () async {
+    final generation = _generation;
+    final path = this.path;
+    final before = List<GitChangedFile>.of(_files);
+    final result = await executeSplit(
+      groups: groups,
+      before: before,
+      unstageAll: () => GitApi.unstageFile(path, '.'),
+      stage: (file) => GitApi.stageFile(path, file),
+      commit: (message) => GitApi.commit(path, message, false),
+    );
+    if (result.landed.isNotEmpty) _headChanged();
+    await _refreshChanges(path, generation);
+    _emitStatus();
+    if (result.landed.isNotEmpty) {
+      _refreshLog(path, generation);
+      _refreshAheadBehind(path, generation);
+      await _offerUndo(path, generation);
+    }
+    return result;
   });
 
   /// Commits on a new [branch], publishes it and opens a pull request against the current branch.

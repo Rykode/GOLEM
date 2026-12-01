@@ -3599,6 +3599,9 @@ class Translations$git$en_US {
 	/// en-US: '+ New'
 	String get new_branch_btn => '+ New';
 
+	/// en-US: 'New'
+	String get new_branch_label => 'New';
+
 	/// en-US: 'Abort merge'
 	String get abort_merge => 'Abort merge';
 
@@ -3883,9 +3886,6 @@ class Translations$git$en_US {
 
 	/// en-US: 'Discarded changes'
 	String get history_discarded => 'Discarded changes';
-
-	/// en-US: '{{n}} files'
-	String get history_discarded_files => '{{n}} files';
 
 	/// en-US: 'Couldn't restore yet because another Git operation is still running. Try again in a moment.'
 	String get restore_busy => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.';
@@ -4243,6 +4243,96 @@ class Translations$git$en_US {
 
 	/// en-US: 'The tag is removed from this repository, and its message goes with it: "{{message}}". The commit it points at stays.'
 	String get delete_tag_desc_annotated => 'The tag is removed from this repository, and its message goes with it: "{{message}}". The commit it points at stays.';
+
+	/// en-US: 'Stage selected ({{count}})'
+	String get partial_stage => 'Stage selected ({{count}})';
+
+	/// en-US: 'Unstage selected ({{count}})'
+	String get partial_unstage => 'Unstage selected ({{count}})';
+
+	/// en-US: 'Clear selection'
+	String get partial_clear => 'Clear selection';
+
+	/// en-US: 'Select this hunk'
+	String get partial_hunk => 'Select this hunk';
+
+	/// en-US: 'Select line {{line}}'
+	String get partial_line => 'Select line {{line}}';
+
+	/// en-US: 'The file changed on disk, so the selection was cleared.'
+	String get partial_stale => 'The file changed on disk, so the selection was cleared.';
+
+	/// en-US: 'Selected changes staged.'
+	String get partial_staged_ok => 'Selected changes staged.';
+
+	/// en-US: 'Selected changes unstaged.'
+	String get partial_unstaged_ok => 'Selected changes unstaged.';
+
+	/// en-US: 'Not staged'
+	String get partial_side_unstaged => 'Not staged';
+
+	/// en-US: 'Staged'
+	String get partial_side_staged => 'Staged';
+
+	/// en-US: 'This file is new to git. Stage the whole file with the + button, then you can unstage parts of it.'
+	String get partial_refused_untracked => 'This file is new to git. Stage the whole file with the + button, then you can unstage parts of it.';
+
+	/// en-US: 'This file was added to git, so it can only be staged or unstaged as a whole.'
+	String get partial_refused_added => 'This file was added to git, so it can only be staged or unstaged as a whole.';
+
+	/// en-US: 'A deleted file can only be staged or unstaged as a whole.'
+	String get partial_refused_deleted => 'A deleted file can only be staged or unstaged as a whole.';
+
+	/// en-US: 'A renamed file can only be staged or unstaged as a whole.'
+	String get partial_refused_renamed => 'A renamed file can only be staged or unstaged as a whole.';
+
+	/// en-US: 'This file has a conflict. Resolve it first, then stage the file.'
+	String get partial_refused_conflicted => 'This file has a conflict. Resolve it first, then stage the file.';
+
+	/// en-US: 'There are no text lines to pick here (a binary file, or only a permission change). Use the row button to stage the whole file.'
+	String get partial_refused_no_text => 'There are no text lines to pick here (a binary file, or only a permission change). Use the row button to stage the whole file.';
+
+	/// en-US: 'Split into commits'
+	String get split_action => 'Split into commits';
+
+	/// en-US: 'Split into commits'
+	String get split_title => 'Split into commits';
+
+	/// en-US: 'Each commit below takes its own files, in this order. Untick a commit to leave its files uncommitted. Nothing is deleted or discarded.'
+	String get split_desc => 'Each commit below takes its own files, in this order. Untick a commit to leave its files uncommitted. Nothing is deleted or discarded.';
+
+	/// en-US: 'Commit {{n}}'
+	String get split_commit_n => 'Commit {{n}}';
+
+	/// en-US: 'Include this commit'
+	String get split_include => 'Include this commit';
+
+	/// en-US: 'Commit message'
+	String get split_message => 'Commit message';
+
+	/// en-US: 'Merge into previous'
+	String get split_merge_up => 'Merge into previous';
+
+	/// en-US: '{{count}} files'
+	String get split_files => '{{count}} files';
+
+	/// en-US: '{{count}} more'
+	String get split_more => '{{count}} more';
+
+	/// en-US: 'Make {{count}} commits'
+	String get split_confirm => 'Make {{count}} commits';
+
+	/// en-US: 'Made {{count}} commits.'
+	String get split_done => 'Made {{count}} commits.';
+
+	/// en-US: '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.'
+	String get split_left_unstaged => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.';
+
+	/// en-US: 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.'
+	String get split_stopped => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.';
+
+	/// en-US: 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.'
+	String get split_stopped_none => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.';
 }
 
 // Path: nav
@@ -8600,6 +8690,7 @@ extension on Translations {
 			'git.drop_stash' => 'Drop stash',
 			'git.merge_aborted' => 'Merge aborted. Working directory restored.',
 			'git.new_branch_btn' => '+ New',
+			'git.new_branch_label' => 'New',
 			'git.abort_merge' => 'Abort merge',
 			'git.merge_in_progress' => 'Merge in progress',
 			'git.working_tree_clean' => 'Working tree clean.',
@@ -8695,7 +8786,6 @@ extension on Translations {
 			'git.restore' => 'Restore',
 			'git.restored_ok' => 'Restored.',
 			'git.history_discarded' => 'Discarded changes',
-			'git.history_discarded_files' => '{{n}} files',
 			'git.restore_busy' => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.',
 			'git.merge_into_current' => 'Merge into current',
 			'git.merge_dialog_title' => 'Merge {{branch}} into {{current}}',
@@ -8817,6 +8907,36 @@ extension on Translations {
 			'git.delete_tag_title' => 'Delete {{tag}}?',
 			'git.delete_tag_desc' => 'The tag is removed from this repository. The commit it points at stays.',
 			'git.delete_tag_desc_annotated' => 'The tag is removed from this repository, and its message goes with it: "{{message}}". The commit it points at stays.',
+			'git.partial_stage' => 'Stage selected ({{count}})',
+			'git.partial_unstage' => 'Unstage selected ({{count}})',
+			'git.partial_clear' => 'Clear selection',
+			'git.partial_hunk' => 'Select this hunk',
+			'git.partial_line' => 'Select line {{line}}',
+			'git.partial_stale' => 'The file changed on disk, so the selection was cleared.',
+			'git.partial_staged_ok' => 'Selected changes staged.',
+			'git.partial_unstaged_ok' => 'Selected changes unstaged.',
+			'git.partial_side_unstaged' => 'Not staged',
+			'git.partial_side_staged' => 'Staged',
+			'git.partial_refused_untracked' => 'This file is new to git. Stage the whole file with the + button, then you can unstage parts of it.',
+			'git.partial_refused_added' => 'This file was added to git, so it can only be staged or unstaged as a whole.',
+			'git.partial_refused_deleted' => 'A deleted file can only be staged or unstaged as a whole.',
+			'git.partial_refused_renamed' => 'A renamed file can only be staged or unstaged as a whole.',
+			'git.partial_refused_conflicted' => 'This file has a conflict. Resolve it first, then stage the file.',
+			'git.partial_refused_no_text' => 'There are no text lines to pick here (a binary file, or only a permission change). Use the row button to stage the whole file.',
+			'git.split_action' => 'Split into commits',
+			'git.split_title' => 'Split into commits',
+			'git.split_desc' => 'Each commit below takes its own files, in this order. Untick a commit to leave its files uncommitted. Nothing is deleted or discarded.',
+			'git.split_commit_n' => 'Commit {{n}}',
+			'git.split_include' => 'Include this commit',
+			'git.split_message' => 'Commit message',
+			'git.split_merge_up' => 'Merge into previous',
+			'git.split_files' => '{{count}} files',
+			'git.split_more' => '{{count}} more',
+			'git.split_confirm' => 'Make {{count}} commits',
+			'git.split_done' => 'Made {{count}} commits.',
+			'git.split_left_unstaged' => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.',
+			'git.split_stopped' => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.',
+			'git.split_stopped_none' => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.',
 			'nav.dashboard' => 'Dashboard',
 			'nav.projects' => 'Projects',
 			'nav.projects_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Project', other: 'Projects', ), 
@@ -9226,6 +9346,8 @@ extension on Translations {
 			'settings.git_feat_scene_merge' => 'Scene merge',
 			'settings.git_feat_asset_preview' => 'Asset preview',
 			'settings.git_accounts_title' => 'Accounts',
+			_ => null,
+		} ?? switch (path) {
 			'todos.next_steps' => 'Next steps',
 			'todos.saving_tasks' => 'Saving tasks',
 			'todos.pending_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} pending', other: '${count} pending', ), 
@@ -9256,8 +9378,6 @@ extension on Translations {
 			'todos.sort_by_status' => 'Sort by status',
 			'todos.sort_by_due_date' => 'Sort by due date',
 			'todos.change_status' => 'Change status: {{status}}',
-			_ => null,
-		} ?? switch (path) {
 			'todos.overdue' => 'Overdue',
 			'todos.mark_completed' => 'Mark task as completed',
 			'todos.mark_not_completed' => 'Mark task as not completed',

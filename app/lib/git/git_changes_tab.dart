@@ -19,14 +19,24 @@ typedef _Item = ({GitChangedFile? file, bool staged, int count});
 
 /// The Changes tab: a filter, then the Staged and Changes groups in one virtualized list.
 class GitChangesTab extends StatefulWidget {
-  const GitChangesTab({super.key, required this.controller, required this.onOpenDiff, required this.query, this.selectedPath});
+  const GitChangesTab({
+    super.key,
+    required this.controller,
+    required this.onOpenDiff,
+    required this.query,
+    this.selectedPath,
+    this.selectedStaged = false,
+  });
 
   final GitRepoController controller;
-  final ValueChanged<GitChangedFile> onOpenDiff;
+  final void Function(GitChangedFile file, bool staged) onOpenDiff;
   final TextEditingController query;
 
   /// The file whose diff is open in the expanded pane, highlighted in the list.
   final String? selectedPath;
+
+  /// Which of the two rows of a file with staged and unstaged changes is open.
+  final bool selectedStaged;
 
   @override
   State<GitChangesTab> createState() => _GitChangesTabState();
@@ -152,7 +162,7 @@ class _GitChangesTabState extends State<GitChangesTab> {
                       staged: item.staged,
                       controller: git,
                       onOpenDiff: widget.onOpenDiff,
-                      selected: file.path == widget.selectedPath,
+                      selected: file.path == widget.selectedPath && item.staged == widget.selectedStaged,
                     );
                   },
                 ),
@@ -209,7 +219,7 @@ class GitChangeRow extends StatelessWidget {
   final GitChangedFile file;
   final bool staged;
   final GitRepoController controller;
-  final ValueChanged<GitChangedFile> onOpenDiff;
+  final void Function(GitChangedFile file, bool staged) onOpenDiff;
   final bool selected;
 
   Future<void> _discard(BuildContext context) async {
@@ -258,7 +268,7 @@ class GitChangeRow extends StatelessWidget {
 
   Widget _row(BuildContext context, GhTheme theme, bool idle, String ch, Color color) {
     return GitHoverRow(
-      onPressed: () => onOpenDiff(file),
+      onPressed: () => onOpenDiff(file, staged),
       selected: selected,
       actions: [
         if (staged)

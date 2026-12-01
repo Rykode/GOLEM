@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api.dart';
 import '../api/git.dart';
 import '../design/design.dart';
+import '../logic/commit_groups.dart';
 import '../logic/git_features.dart';
 import '../logic/settings_copy.dart';
 import '../shell/git_sidebar_overlay.dart' show GitSidebarLayout;
@@ -28,6 +29,7 @@ import 'git_accounts_modal.dart';
 import 'git_actions.dart';
 import 'git_branch_menu.dart';
 import 'git_remotes_modal.dart';
+import 'git_split_dialog.dart';
 import 'git_branches_tab.dart';
 import 'git_changes_tab.dart';
 import 'git_commit_bar.dart';
@@ -99,8 +101,10 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   ({Offset position, bool visible, int key})? _menu;
   int _menuKey = 0;
   String? _diffPath;
+  bool _diffStaged = false;
   bool _undoOn = false;
   bool _safeOn = false;
+  bool _splitOn = false;
 
   String get _path => widget.project.path;
 
@@ -114,6 +118,16 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       if (f.path == path) return f;
     }
     return null;
+  }
+
+  /// The side of the open file that the pane shows. When the side the user opened has no changes left (its last hunk
+  /// was just staged or unstaged), it follows the changes to the other side.
+  bool get _diffSideStaged {
+    final file = _diffFile;
+    if (file == null) return _diffStaged;
+    if (_diffStaged && isStagedChange(file)) return true;
+    if (!_diffStaged && isUnstagedChange(file)) return false;
+    return isStagedChange(file);
   }
 
   List<GitBranchInfo> get _branches => _git.branches;
@@ -289,6 +303,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     _ok(gitTr('committed_ok'));
   }
 
+  void _split(List<CommitGroup> groups) => gitSplitFlow(context, _git, groups).ignore();
+
   void _editIdentity() => showGitIdentityModal(context, controller: _git).ignore();
 
   Future<void> _commitToPullRequest(String branch) async {
@@ -326,11 +342,14 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     (modal) => DiffViewerModal(title: title, fetchDiff: fetch, onClose: () => Navigator.of(modal).pop()),
   ).ignore();
 
-  void _openFileDiff(GitChangedFile file) {
+  void _openFileDiff(GitChangedFile file, bool staged) {
     if (widget.layout.expanded) {
-      setState(() => _diffPath = file.path);
+      setState(() {
+        _diffPath = file.path;
+        _diffStaged = staged;
+      });
     } else {
-      _openDiff(file.path, () => GitApi.fileDiff(_path, file.path));
+      _openDiff(file.path, () => staged ? GitApi.fileDiffSide(_path, file.path, staged: true) : GitApi.fileDiff(_path, file.path));
     }
   }
 
@@ -423,6 +442,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     );
     _undoOn = GitSidebar.featureOn(ref, GitFeature.undo);
     _safeOn = GitSidebar.featureOn(ref, GitFeature.safeDiscard);
+    _splitOn = GitSidebar.featureOn(ref, GitFeature.splitSuggestions);
     final settings = ref.watch(settingsProvider).value;
     return AnimatedBuilder(animation: _git, builder: (context, _) => _sidebar(context, settings));
   }
@@ -499,10 +519,17 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
             query: _query,
             onOpenDiff: _openFileDiff,
             selectedPath: widget.layout.expanded ? _diffFile?.path : null,
+            selectedStaged: _diffSideStaged,
           ),
         ),
         if (_undoOn) GitUndoBar(controller: _git, onUndo: _undoEntry),
-        GitCommitBar(controller: _git, message: _message, onCommit: _commit, onEditIdentity: _editIdentity),
+        GitCommitBar(
+          controller: _git,
+          message: _message,
+          onCommit: _commit,
+          onEditIdentity: _editIdentity,
+          onSplit: _splitOn ? _split : null,
+        ),
       ],
     ),
     GitTab.history => GitHistoryTab(controller: _git, onOpenCommit: _openCommit, historyReachable: _safeOn),
@@ -575,7 +602,14 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                       SizedBox(width: layout.listWidth, child: column),
                       VerticalDivider(width: 1, thickness: 1, color: theme.line),
                       Expanded(
-                        child: GitDiffPane(projectPath: _path, file: _diffFile, revision: _git.filesRevision),
+                        child: GitDiffPane(
+                          projectPath: _path,
+                          file: _diffFile,
+                          staged: _diffSideStaged,
+                          revision: _git.filesRevision,
+                          enabled: _git.busy == null,
+                          onStagePatch: (patch, {required reverse}) => _git.stagePatch(patch, reverse: reverse),
+                        ),
                       ),
                     ],
                   )

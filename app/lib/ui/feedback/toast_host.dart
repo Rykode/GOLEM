@@ -153,6 +153,9 @@ class GhToastHost extends StatefulWidget {
 
   static const leaveMarginTop = -9.0;
 
+  /// Extra space kept clear at the end edge of the window, for a panel (the git sidebar) that toasts must not cover.
+  static final ValueNotifier<double> endInset = ValueNotifier<double>(0);
+
   final GhToastStore? store;
   final Widget? child;
 
@@ -265,15 +268,18 @@ class _GhToastHostState extends State<GhToastHost> {
   Widget _stack(BuildContext context) {
     final theme = GhTheme.of(context);
     final ordered = _entries.values.toList()..sort((a, b) => a.item.id.compareTo(b.item.id));
-    return PositionedDirectional(
-      bottom: theme.space(4),
-      end: theme.space(4),
-      child: DefaultTextStyle(
-        style: theme.text(),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [for (var i = 0; i < ordered.length; i++) _toast(theme, ordered[i], i == 0)],
+    return ValueListenableBuilder<double>(
+      valueListenable: GhToastHost.endInset,
+      builder: (context, inset, _) => PositionedDirectional(
+        bottom: theme.space(4),
+        end: theme.space(4) + inset,
+        child: DefaultTextStyle(
+          style: theme.text(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [for (var i = 0; i < ordered.length; i++) _toast(theme, ordered[i], i == 0)],
+          ),
         ),
       ),
     );

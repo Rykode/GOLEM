@@ -5,6 +5,7 @@ import '../design/design.dart';
 import '../logic/locale.dart';
 import '../src/rust/api/types.dart';
 import '../ui/core/button.dart';
+import '../ui/core/i18n.dart';
 import '../ui/feedback/modal_shell.dart';
 import 'git_actions.dart';
 import 'git_controller.dart';
@@ -78,6 +79,7 @@ class GitUndoBar extends StatelessWidget {
                 key: const ValueKey('git-undo-button'),
                 onPressed: controller.busy == null ? () => onUndo(offer) : null,
                 label: undoActionLabel(offer.action),
+                variant: GhButtonVariant.outline,
                 size: GhTextSize.x2s,
                 paddingX: 2,
                 paddingY: 1,
@@ -150,7 +152,7 @@ class _GitHistorySheetState extends State<_GitHistorySheet> {
               spacing: theme.space(0.5),
               children: [
                 Text(
-                  gitTr('history_discarded_files', args: {'n': snapshot.fileCount}),
+                  ghTr('file_count', count: snapshot.fileCount),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.text(size: GhTextSize.xs, weight: GhWeight.medium, color: theme.ink),
@@ -166,6 +168,7 @@ class _GitHistorySheetState extends State<_GitHistorySheet> {
             key: ValueKey('git-snapshot-restore-${snapshot.id}'),
             onPressed: widget.controller.busy == null ? () => _restore(snapshot) : null,
             label: gitTr('restore'),
+            variant: GhButtonVariant.outline,
             size: GhTextSize.x3s,
             paddingX: 2,
             paddingY: 1,
@@ -262,6 +265,7 @@ class _GitHistorySheetState extends State<_GitHistorySheet> {
                 key: const ValueKey('git-history-undo'),
                 onPressed: entry.reversible && widget.controller.busy == null ? () => _undo(entry) : null,
                 label: undoActionLabel(entry.action),
+                variant: GhButtonVariant.outline,
                 size: GhTextSize.x3s,
                 paddingX: 2,
                 paddingY: 1,
