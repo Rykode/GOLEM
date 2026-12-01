@@ -676,6 +676,8 @@ pub struct _GitStatus {
     pub branch: Option<String>,
     pub has_uncommitted: bool,
     pub is_repo: bool,
+    pub ahead: Option<u32>,
+    pub behind: Option<u32>,
 }
 
 #[frb(mirror(GitWorktree))]

@@ -6,12 +6,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godothub/design/design.dart';
+import 'package:godothub/logic/git_chip_state.dart';
 import 'package:godothub/logic/settings_copy.dart';
 import 'package:godothub/modals/bulk_tag_modal.dart';
 import 'package:godothub/modals/category_manager_modal.dart';
 import 'package:godothub/modals/launch_args_modal.dart';
 import 'package:godothub/modals/tag_manager_modal.dart';
 import 'package:godothub/projects/category_sections.dart';
+import 'package:godothub/projects/git_branch_chip.dart';
 import 'package:godothub/projects/project_actions.dart' show ProjectCallbacks;
 import 'package:godothub/projects/project_card.dart';
 import 'package:godothub/projects/project_layouts.dart';
@@ -487,6 +489,52 @@ void main() {
     await pumpView(tester, viewSettings());
     expect(find.text('main'), findsOneWidget);
     expect(find.byType(ProjectCard), findsOneWidget);
+  });
+
+  testWidgets('list, grid and kanban branch chips show what needs doing next', (tester) async {
+    backend([project('a', 'Alpha'), project('b', 'Beta', order: 1), project('c', 'Gamma', order: 2)]);
+    rust.on(
+      'crateApiGitBatchGitStatus',
+      ({required List<String> paths}) async => {
+        'C:/games/a': const GitStatus(branch: 'main', hasUncommitted: false, isRepo: true, ahead: 2, behind: 0),
+        'C:/games/b': const GitStatus(branch: 'dev', hasUncommitted: false, isRepo: true, ahead: 0, behind: 1),
+        'C:/games/c': const GitStatus(branch: 'wip', hasUncommitted: false, isRepo: true, ahead: 2, behind: 1),
+      },
+    );
+    await pumpView(tester, viewSettings());
+    final theme = GhTheme.defaults();
+    GitChipState stateOf(String branch) =>
+        tester.widget<GitBranchChip>(find.ancestor(of: find.text(branch), matching: find.byType(GitBranchChip))).state;
+    for (final view in ['list', 'grid', 'kanban']) {
+      AppSignals.emit(switchViewSignal, view);
+      await settle(tester, 5);
+      expect(find.byType(GitBranchChip), findsNWidgets(3), reason: view);
+      expect(find.text('↑2'), findsOneWidget, reason: view);
+      expect(find.text('↓1'), findsOneWidget, reason: view);
+      expect(find.text('↑2 ↓1'), findsOneWidget, reason: view);
+      expect(stateOf('main'), GitChipState.ahead, reason: view);
+      expect(stateOf('dev'), GitChipState.behind, reason: view);
+      expect(stateOf('wip'), GitChipState.diverged, reason: view);
+      expect(tester.widget<Text>(find.text('↓1')).style?.color, theme.mintText, reason: view);
+    }
+  });
+
+  testWidgets('a long branch with uncommitted changes and both counts fits every view at the minimum window size', (tester) async {
+    backend([project('a', 'Alpha'), project('b', 'Beta', order: 1)]);
+    const branch = 'feature/a-very-long-branch-name-that-keeps-going-and-going';
+    rust.on(
+      'crateApiGitBatchGitStatus',
+      ({required List<String> paths}) async => {
+        for (final path in paths) path: const GitStatus(branch: branch, hasUncommitted: true, isRepo: true, ahead: 12, behind: 3),
+      },
+    );
+    await pumpView(tester, viewSettings(), size: const Size(1180, 680));
+    for (final view in ['list', 'grid', 'kanban']) {
+      AppSignals.emit(switchViewSignal, view);
+      await settle(tester, 5);
+      expect(tester.takeException(), isNull, reason: view);
+      expect(find.text('↑12 ↓3'), findsNWidgets(2), reason: view);
+    }
   });
 
   testWidgets('clicking a card toggles its todo panel and the menu opens project modals', (tester) async {

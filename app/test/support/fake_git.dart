@@ -31,6 +31,23 @@ class FakeGitRepo {
   GitDiffResult diff = const GitDiffResult(hunks: []);
   final List<String> calls = [];
 
+  /// How many of the next changed-files loads fail.
+  int changedFilesFailures = 0;
+
+  /// How many of the next file diff loads fail.
+  int fileDiffFailures = 0;
+
+  /// How many of the next log loads fail.
+  int logFailures = 0;
+
+  /// When set, commits and pushes fail with this git message.
+  String? commitError;
+  String? pushError;
+
+  static List<GitChangedFile> manyFiles(int count, {String status = ' M'}) => [
+    for (var i = 0; i < count; i++) GitChangedFile(path: 'file_${i.toString().padLeft(4, '0')}.gd', status: status),
+  ];
+
   void install(FakeRustApi rust) {
     Future<void> record(String call) async => calls.add(call);
     rust
@@ -39,10 +56,22 @@ class FakeGitRepo {
       ..on('crateApiGitAuthGetGitAuthState', () async => auth)
       ..on('crateApiGitAuthDisconnectGitAuth', ({required String provider}) => record('disconnect:$provider'))
       ..on('crateApiGitAuthGitBranchProtection', ({required String path}) async => protectedBranch)
-      ..on('crateApiGitGitChangedFiles', ({required String path}) async => files)
+      ..on('crateApiGitGitChangedFiles', ({required String path}) async {
+        if (changedFilesFailures > 0) {
+          changedFilesFailures--;
+          throw 'cannot read the index';
+        }
+        return files;
+      })
       ..on('crateApiGitGitListRemotes', ({required String path}) async => remotes)
       ..on('crateApiGitGitListBranches', ({required String path}) async => branches)
-      ..on('crateApiGitGitLogEntries', ({required String path}) async => commits)
+      ..on('crateApiGitGitLogEntries', ({required String path}) async {
+        if (logFailures > 0) {
+          logFailures--;
+          throw 'cannot read the log';
+        }
+        return commits;
+      })
       ..on('crateApiGitGitStashList', ({required String path}) async => stashes)
       ..on('crateApiGitGitAheadBehind', ({required String path}) async => aheadBehind)
       ..on('crateApiGitGitIsMerging', ({required String path}) async => merging)
@@ -53,6 +82,7 @@ class FakeGitRepo {
       ..on('crateApiGitGitDiscardFile', ({required String path, required String filePath}) => record('discard:$filePath'))
       ..on('crateApiGitGitDiscardChanges', ({required String path, required bool removeUntracked}) => record('discard-all'))
       ..on('crateApiGitGitCommit', ({required String path, required String message, required bool amend}) async {
+        if (commitError != null) throw commitError!;
         calls.add('commit:$message');
         return 'abc1234';
       })
@@ -67,6 +97,7 @@ class FakeGitRepo {
       ..on('crateApiGitGitDeleteBranch', ({required String path, required String name}) => record('delete:$name'))
       ..on('crateApiGitGitBranchPublish', ({required String path, required String name}) => record('publish:$name'))
       ..on('crateApiGitGitPush', ({required String path, bool? force}) async {
+        if (pushError != null) throw pushError!;
         calls.add(force == true ? 'push-force' : 'push');
         return '';
       })
@@ -86,7 +117,14 @@ class FakeGitRepo {
       ..on('crateApiGitGitStashPop', ({required String path, required BigInt index}) => record('pop:$index'))
       ..on('crateApiGitGitStashDrop', ({required String path, required BigInt index}) => record('drop:$index'))
       ..on('crateApiGitGitStashShow', ({required String path, required BigInt index}) async => diff)
-      ..on('crateApiGitGitFileDiff', ({required String path, required String filePath}) async => diff)
+      ..on('crateApiGitGitFileDiff', ({required String path, required String filePath}) async {
+        calls.add('diff:$filePath');
+        if (fileDiffFailures > 0) {
+          fileDiffFailures--;
+          throw 'cannot read the diff';
+        }
+        return diff;
+      })
       ..on('crateApiGitGitUndoCommit', ({required String path}) => record('undo-commit'))
       ..on('crateApiGitGitUndoPull', ({required String path}) => record('undo-pull'))
       ..on('crateApiGitGitAbortMerge', ({required String path}) => record('abort-merge'))

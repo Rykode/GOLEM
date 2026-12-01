@@ -48,12 +48,24 @@ class LaneCell {
 
 @immutable
 class GraphRow {
-  const GraphRow({required this.commit, required this.lane, required this.cells, required this.joins});
+  const GraphRow({required this.commit, required this.lane, required this.cells, required this.joins, this.topLanes, this.bottomLanes});
 
   final GitLogEntry commit;
   final int lane;
   final List<LaneCell> cells;
   final List<int> joins;
+
+  /// Lanes that already have a line coming in from the row above. Null means every drawn lane does.
+  final List<int>? topLanes;
+
+  /// Lanes that carry a line down into the row below. Null means every drawn lane does.
+  final List<int>? bottomLanes;
+
+  bool hasTop(int lane) => topLanes?.contains(lane) ?? cells[lane].type != LaneCellType.empty;
+
+  bool hasBottom(int lane) => bottomLanes?.contains(lane) ?? cells[lane].type != LaneCellType.empty;
+
+  bool get isMerge => commit.parents.length > 1;
 
   @override
   bool operator ==(Object other) =>
@@ -61,10 +73,19 @@ class GraphRow {
       identical(other.commit, commit) &&
       other.lane == lane &&
       listEquals(other.cells, cells) &&
-      listEquals(other.joins, joins);
+      listEquals(other.joins, joins) &&
+      listEquals(other.topLanes, topLanes) &&
+      listEquals(other.bottomLanes, bottomLanes);
 
   @override
-  int get hashCode => Object.hash(identityHashCode(commit), lane, Object.hashAll(cells), Object.hashAll(joins));
+  int get hashCode => Object.hash(
+    identityHashCode(commit),
+    lane,
+    Object.hashAll(cells),
+    Object.hashAll(joins),
+    topLanes == null ? null : Object.hashAll(topLanes!),
+    bottomLanes == null ? null : Object.hashAll(bottomLanes!),
+  );
 
   @override
   String toString() => 'GraphRow(${commit.hash}, lane: $lane, cells: $cells, joins: $joins)';
@@ -75,6 +96,7 @@ List<GraphRow> buildGraphRows(List<GitLogEntry> commits) {
   final rows = <GraphRow>[];
 
   for (final commit in commits) {
+    final tipsBefore = List<String?>.of(tips);
     final String? firstParent = commit.parents.isEmpty ? null : commit.parents[0];
 
     var lane = tips.indexWhere((t) => t == commit.hash);
@@ -107,12 +129,27 @@ List<GraphRow> buildGraphRows(List<GitLogEntry> commits) {
       joins.add(pLane);
     }
 
-    rows.add(GraphRow(commit: commit, lane: lane, cells: cells, joins: joins));
-
     tips[lane] = firstParent;
     for (final i in closes) {
       tips[i] = null;
     }
+
+    rows.add(
+      GraphRow(
+        commit: commit,
+        lane: lane,
+        cells: cells,
+        joins: joins,
+        topLanes: [
+          for (var i = 0; i < tipsBefore.length; i++)
+            if (tipsBefore[i] != null && (i != lane || tipsBefore[i] == commit.hash)) i,
+        ],
+        bottomLanes: [
+          for (var i = 0; i < tips.length; i++)
+            if (tips[i] != null) i,
+        ],
+      ),
+    );
     while (tips.isNotEmpty && tips.last == null) {
       tips.removeLast();
     }

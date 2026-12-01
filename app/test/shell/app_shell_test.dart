@@ -466,6 +466,135 @@ void main() {
       expect(gitSidebar('Space Game'), findsNothing);
     });
 
+    Finder resizeStrip() => find.descendant(
+      of: find.byType(GitSidebarOverlay),
+      matching: find.byWidgetPredicate((w) => w is MouseRegion && w.cursor == SystemMouseCursors.resizeColumn),
+    );
+
+    double panelWidth(WidgetTester tester) =>
+        tester.getSize(find.ancestor(of: gitSidebar('Space Game'), matching: find.byType(Container)).first).width;
+
+    Future<void> openGit(WidgetTester tester) async {
+      AppSignals.emit(showGitSidebarSignal, GitSidebarTarget(project: testProject('p1', 'Space Game')));
+      await settle(tester);
+    }
+
+    Future<void> dragStrip(WidgetTester tester, double dx) async {
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.down(tester.getCenter(resizeStrip()));
+      await gesture.moveBy(Offset(dx, 0));
+      await gesture.up();
+      await settle(tester);
+    }
+
+    testWidgets('expanded sidebar uses the expanded width and persists it', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      await pumpShell(tester, shellSettings(), size: const Size(1800, 900));
+      await openGit(tester);
+      expect(panelWidth(tester), 760);
+
+      await dragStrip(tester, -140);
+      expect(panelWidth(tester), 900);
+      expect(prefs.getItem(GitSidebarWidth.expandedPrefKey), '900');
+      expect(prefs.getItem(GitSidebarWidth.prefKey), isNull);
+
+      AppSignals.emit(showGitSidebarSignal, GitSidebarTarget(project: testProject('p1', 'Space Game')));
+      await settle(tester);
+      await openGit(tester);
+      expect(panelWidth(tester), 900);
+    });
+
+    testWidgets('a saved expanded width survives starting in a small window and growing back', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      prefs.setItem(GitSidebarWidth.expandedPrefKey, '900');
+      await pumpShell(tester, shellSettings(), size: const Size(1200, 900));
+      await openGit(tester);
+      expect(panelWidth(tester), 720);
+
+      tester.view.physicalSize = const Size(1800, 900);
+      await settle(tester);
+      expect(panelWidth(tester), 900);
+      expect(prefs.getItem(GitSidebarWidth.expandedPrefKey), '900');
+    });
+
+    testWidgets('a corrupt expanded width pref falls back to 760', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      prefs.setItem(GitSidebarWidth.expandedPrefKey, 'abc');
+      await pumpShell(tester, shellSettings());
+      await openGit(tester);
+      expect(panelWidth(tester), 760);
+    });
+
+    testWidgets('the expanded width is clamped to 60 percent of the window', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      prefs.setItem(GitSidebarWidth.expandedPrefKey, '1300');
+      await pumpShell(tester, shellSettings());
+      await openGit(tester);
+      expect(panelWidth(tester), 840);
+    });
+
+    testWidgets('expand is unavailable in a window under 1100 px', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      await pumpShell(tester, shellSettings(), size: const Size(1000, 800));
+      await openGit(tester);
+      expect(find.byKey(const ValueKey('git-expand-toggle')), findsNothing);
+      expect(panelWidth(tester), GitSidebarWidth.fallback);
+    });
+
+    testWidgets('the expand toggle widens and narrows the sidebar and remembers the choice', (tester) async {
+      fakeBackend();
+      await pumpShell(tester, shellSettings());
+      await openGit(tester);
+      expect(panelWidth(tester), GitSidebarWidth.fallback);
+      await tester.tap(find.byKey(const ValueKey('git-expand-toggle')));
+      await settle(tester);
+      expect(panelWidth(tester), 760);
+      expect(prefs.getItem(GitSidebarWidth.expandedFlagPrefKey), '1');
+      await tester.tap(find.byKey(const ValueKey('git-expand-toggle')));
+      await settle(tester);
+      expect(panelWidth(tester), GitSidebarWidth.fallback);
+      expect(prefs.getItem(GitSidebarWidth.expandedFlagPrefKey), '0');
+    });
+
+    testWidgets('double-click resets the expanded width to 760', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      prefs.setItem(GitSidebarWidth.expandedPrefKey, '900');
+      await pumpShell(tester, shellSettings(), size: const Size(1800, 900));
+      await openGit(tester);
+      expect(panelWidth(tester), 900);
+      final center = tester.getCenter(resizeStrip());
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.down(center);
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 100));
+      await gesture.down(center);
+      await gesture.up();
+      await settle(tester);
+      expect(panelWidth(tester), 760);
+      expect(prefs.getItem(GitSidebarWidth.expandedPrefKey), '760');
+    });
+
+    testWidgets('shrinking the window shrinks the expanded sidebar and a narrow window collapses it', (tester) async {
+      fakeBackend();
+      prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, '1');
+      prefs.setItem(GitSidebarWidth.expandedPrefKey, '900');
+      await pumpShell(tester, shellSettings(), size: const Size(1800, 900));
+      await openGit(tester);
+      expect(panelWidth(tester), 900);
+      tester.view.physicalSize = const Size(1200, 900);
+      await settle(tester);
+      expect(panelWidth(tester), 720);
+      tester.view.physicalSize = const Size(1000, 900);
+      await settle(tester);
+      expect(panelWidth(tester), GitSidebarWidth.fallback);
+    });
+
     testWidgets('escape closes the git sidebar and the palette', (tester) async {
       fakeBackend();
       await pumpShell(tester, shellSettings());

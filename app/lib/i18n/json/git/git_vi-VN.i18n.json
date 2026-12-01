@@ -1,6 +1,7 @@
 {
   "remove": "Xóa",
   "changes_title": "Thay đổi",
+  "branches_title": "Branches",
   "pull": "Pull",
   "push": "Push",
   "force_push": "Force",
@@ -49,6 +50,7 @@
   "switched_ok": "Đã chuyển sang {{branch}}.",
   "sync": "Sync",
   "diff_no_diff": "Không có diff cho file này.",
+  "diff_select_file": "Select a file to see its changes",
   "fetching": "Đang fetch…",
   "stashes_title": "Stash",
   "stash": "Stash",

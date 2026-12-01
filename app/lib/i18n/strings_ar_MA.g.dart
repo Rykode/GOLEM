@@ -1341,6 +1341,7 @@ class _Translations$git$ar_MA extends Translations$git$en_US {
 	// Translations
 	@override String get remove => 'أزل';
 	@override String get changes_title => 'التغييرات';
+	@override String get branches_title => 'Branches';
 	@override String get pull => 'اسحب';
 	@override String get push => 'ادفع';
 	@override String get force_push => 'أرغم';
@@ -1389,6 +1390,7 @@ class _Translations$git$ar_MA extends Translations$git$en_US {
 	@override String get switched_ok => 'بدل لـ {{branch}}.';
 	@override String get sync => 'زامن';
 	@override String get diff_no_diff => 'No diff available for this file.';
+	@override String get diff_select_file => 'Select a file to see its changes';
 	@override String get fetching => 'جاري جلب البيانات…';
 	@override String get stashes_title => 'المخفيات';
 	@override String get stash => 'أخفي';
@@ -4015,6 +4017,7 @@ extension on TranslationsArMa {
 			'dashboard.dashboard_activity_peak' => 'الذروة',
 			'git.remove' => 'أزل',
 			'git.changes_title' => 'التغييرات',
+			'git.branches_title' => 'Branches',
 			'git.pull' => 'اسحب',
 			'git.push' => 'ادفع',
 			'git.force_push' => 'أرغم',
@@ -4063,6 +4066,7 @@ extension on TranslationsArMa {
 			'git.switched_ok' => 'بدل لـ {{branch}}.',
 			'git.sync' => 'زامن',
 			'git.diff_no_diff' => 'No diff available for this file.',
+			'git.diff_select_file' => 'Select a file to see its changes',
 			'git.fetching' => 'جاري جلب البيانات…',
 			'git.stashes_title' => 'المخفيات',
 			'git.stash' => 'أخفي',
@@ -4214,10 +4218,10 @@ extension on TranslationsArMa {
 			'settings.app_version_label' => 'GodotHub v{{version}}',
 			'settings.landing_dashboard' => 'لوحة التحكم',
 			'settings.landing_projects' => 'المشاريع',
-			'settings.landing_versions' => 'الإصدارات',
-			'settings.landing_news' => 'أخبار Godot',
 			_ => null,
 		} ?? switch (path) {
+			'settings.landing_versions' => 'الإصدارات',
+			'settings.landing_news' => 'أخبار Godot',
 			'settings.screen_reader_label' => 'إشعارات قارئ الشاشة',
 			'settings.advanced' => 'متقدمة',
 			'settings.integrations' => 'التطبيقات المتصلة',
@@ -4728,10 +4732,10 @@ extension on TranslationsArMa {
 			'versions.mise_sync' => 'Sync',
 			'versions.mise_sync_title' => 'Import the Godot versions mise has installed so they show up here.',
 			'versions.mise_missing' => 'mise not found',
-			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
-			'versions.export_templates_installed' => 'Templates',
 			_ => null,
 		} ?? switch (path) {
+			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
+			'versions.export_templates_installed' => 'Templates',
 			'versions.export_templates_missing' => 'No templates',
 			'versions.export_templates_install' => 'Install export templates',
 			'versions.export_templates_remove' => 'Remove export templates',

@@ -1270,6 +1270,7 @@ class _Translations$git$pt_BR extends Translations$git$en_US {
 	// Translations
 	@override String get remove => 'Remover';
 	@override String get changes_title => 'Alterações';
+	@override String get branches_title => 'Branches';
 	@override String get pull => 'Pull';
 	@override String get push => 'Push';
 	@override String get force_push => 'Forçar push';
@@ -1318,6 +1319,7 @@ class _Translations$git$pt_BR extends Translations$git$en_US {
 	@override String get switched_ok => 'Agora em {{branch}}.';
 	@override String get sync => 'Sincronizar';
 	@override String get diff_no_diff => 'Nenhum diff disponível para este arquivo.';
+	@override String get diff_select_file => 'Select a file to see its changes';
 	@override String get fetching => 'Buscando…';
 	@override String get stashes_title => 'Stashes';
 	@override String get stash => 'Stash';
@@ -3852,6 +3854,7 @@ extension on TranslationsPtBr {
 			'dashboard.dashboard_activity_peak' => 'Pico',
 			'git.remove' => 'Remover',
 			'git.changes_title' => 'Alterações',
+			'git.branches_title' => 'Branches',
 			'git.pull' => 'Pull',
 			'git.push' => 'Push',
 			'git.force_push' => 'Forçar push',
@@ -3900,6 +3903,7 @@ extension on TranslationsPtBr {
 			'git.switched_ok' => 'Agora em {{branch}}.',
 			'git.sync' => 'Sincronizar',
 			'git.diff_no_diff' => 'Nenhum diff disponível para este arquivo.',
+			'git.diff_select_file' => 'Select a file to see its changes',
 			'git.fetching' => 'Buscando…',
 			'git.stashes_title' => 'Stashes',
 			'git.stash' => 'Stash',
@@ -4051,10 +4055,10 @@ extension on TranslationsPtBr {
 			'settings.app_version_label' => 'GodotHub v{{version}}',
 			'settings.landing_dashboard' => 'Painel',
 			'settings.landing_projects' => 'Projetos',
-			'settings.landing_versions' => 'Versões',
-			'settings.landing_news' => 'Notícias do Godot',
 			_ => null,
 		} ?? switch (path) {
+			'settings.landing_versions' => 'Versões',
+			'settings.landing_news' => 'Notícias do Godot',
 			'settings.screen_reader_label' => 'Avisos do leitor de tela',
 			'settings.advanced' => 'Avançado',
 			'settings.integrations' => 'Integrações',
@@ -4565,10 +4569,10 @@ extension on TranslationsPtBr {
 			'versions.mise_sync' => 'Sync',
 			'versions.mise_sync_title' => 'Import the Godot versions mise has installed so they show up here.',
 			'versions.mise_missing' => 'mise not found',
-			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
-			'versions.export_templates_installed' => 'Templates',
 			_ => null,
 		} ?? switch (path) {
+			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
+			'versions.export_templates_installed' => 'Templates',
 			'versions.export_templates_missing' => 'No templates',
 			'versions.export_templates_install' => 'Install export templates',
 			'versions.export_templates_remove' => 'Remove export templates',

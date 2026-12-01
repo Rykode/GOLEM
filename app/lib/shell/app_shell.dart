@@ -117,6 +117,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   String? _emittedTab;
   String _tab = 'projects';
   GitSidebarTarget? _git;
+  late bool _gitExpanded = _prefs.getItem(GitSidebarWidth.expandedFlagPrefKey) == '1';
   Route<Object?>? _paletteRoute;
   Route<Object?>? _bugReportRoute;
   bool _paletteOpen = false;
@@ -718,7 +719,15 @@ class _AppShellState extends ConsumerState<AppShell> {
             fixedKnob: settings.fixedSidebarResizeKnob,
             onClose: () => setState(() => _git = null),
             onWidthCommitted: (width) => _prefs.setItem(GitSidebarWidth.prefKey, '${width.round()}'),
-            builder: (context, target) => GitSidebar(
+            expanded: _gitExpanded,
+            initialExpandedWidth: GitSidebarWidth.parseExpanded(_prefs.getItem(GitSidebarWidth.expandedPrefKey)),
+            onExpandedWidthCommitted: (width) => _prefs.setItem(GitSidebarWidth.expandedPrefKey, '${width.round()}'),
+            onExpandedChanged: (value) {
+              setState(() => _gitExpanded = value);
+              _prefs.setItem(GitSidebarWidth.expandedFlagPrefKey, value ? '1' : '0');
+            },
+            builder: (context, target, layout) => GitSidebar(
+              layout: layout,
               project: target.project,
               gitStatus: target.gitStatus,
               connected: !cardLayout,

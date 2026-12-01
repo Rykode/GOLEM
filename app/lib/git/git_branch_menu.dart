@@ -1,0 +1,429 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+
+import '../design/design.dart';
+import '../src/rust/api/types.dart';
+import '../ui/controls/text_input.dart';
+import '../ui/core/i18n.dart';
+import '../ui/core/interaction.dart';
+import '../ui/feedback/toast.dart';
+import '../ui/shell/smooth_scroll.dart';
+import 'git_actions.dart';
+import 'git_controller.dart';
+
+class GitBranchMenuButton extends StatefulWidget {
+  const GitBranchMenuButton({super.key, required this.controller});
+
+  final GitRepoController controller;
+
+  @override
+  State<GitBranchMenuButton> createState() => _GitBranchMenuButtonState();
+}
+
+class _GitBranchMenuButtonState extends State<GitBranchMenuButton> {
+  final OverlayPortalController _portal = OverlayPortalController();
+  final Object _group = Object();
+  final TextEditingController _search = TextEditingController();
+  final TextEditingController _newBranch = TextEditingController();
+  bool _newBranchMode = false;
+  late String _path = widget.controller.path;
+
+  GitRepoController get _git => widget.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _git.addListener(_onController);
+    _search.addListener(_changed);
+    _newBranch.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(GitBranchMenuButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onController);
+      widget.controller.addListener(_onController);
+      _onController();
+    }
+  }
+
+  @override
+  void dispose() {
+    _git.removeListener(_onController);
+    _search.dispose();
+    _newBranch.dispose();
+    super.dispose();
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  /// A project switch must not leave the old project's menu or half-typed branch name open.
+  void _onController() {
+    if (_path == _git.path) return;
+    _path = _git.path;
+    // Deferred: this can run while the tree is building (didUpdateWidget), where hiding the portal or clearing a
+    // controller would notify listeners mid-build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_portal.isShowing) _portal.hide();
+      _search.clear();
+      _newBranch.clear();
+      setState(() => _newBranchMode = false);
+    });
+  }
+
+  void _toggle() {
+    if (_portal.isShowing) {
+      _close();
+    } else {
+      _portal.show();
+      setState(() {});
+    }
+  }
+
+  void _close() {
+    if (_portal.isShowing) _portal.hide();
+    _search.clear();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _create() async {
+    final name = _newBranch.text.trim();
+    if (name.isEmpty || _git.busy != null) return;
+    if (!await gitAct(() => _git.createBranch(name))) return;
+    if (!mounted) return;
+    _newBranch.clear();
+    setState(() => _newBranchMode = false);
+    ghToasts.pushToast(GhToastType.success, gitTr('branch_created'));
+  }
+
+  Widget _hint(GhTheme theme, String text) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(2)),
+    child: Text(
+      text,
+      style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.5)),
+    ),
+  );
+
+  Widget _menu(GhTheme theme, double width) {
+    final query = _search.text.trim().toLowerCase();
+    final branches = [
+      for (final b in _git.branches)
+        if (query.isEmpty || b.name.toLowerCase().contains(query)) b,
+    ];
+    final rows = <Widget>[];
+    if (_git.branchesLoading) {
+      rows.add(_hint(theme, ghTr('loading')));
+    } else if (branches.isEmpty) {
+      rows.add(_hint(theme, gitTr('no_branches')));
+    } else {
+      for (final b in branches) {
+        rows.add(GitBranchRow(key: ValueKey(b.name), controller: _git, branch: b, onBeforeSwitch: _close));
+      }
+    }
+    final footer = _newBranchMode
+        ? Row(
+            spacing: theme.space(1),
+            children: [
+              Expanded(
+                child: GhTextInput(
+                  controller: _newBranch,
+                  autofocus: true,
+                  size: GhTextSize.x2s,
+                  placeholder: gitTr('new_branch_placeholder'),
+                  onSubmitted: (_) => _create(),
+                  onKeyEvent: (node, event) {
+                    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
+                      _newBranch.clear();
+                      setState(() => _newBranchMode = false);
+                      return KeyEventResult.handled;
+                    }
+                    return KeyEventResult.ignored;
+                  },
+                  background: theme.base,
+                  borderColor: theme.outline.withValues(alpha: 0.5),
+                  focusBorderColor: theme.accentDim,
+                  borderRadius: BorderRadius.circular(theme.radiusItem),
+                  padding: EdgeInsets.symmetric(horizontal: theme.space(2), vertical: theme.space(1.5)),
+                ),
+              ),
+              GitIconAction(
+                tooltip: gitTr('new_branch_btn'),
+                icon: GhIcons.check,
+                hover: theme.mintText,
+                size: 3.5,
+                pad: 1.5,
+                onPressed: _newBranch.text.trim().isEmpty ? null : _create,
+              ),
+            ],
+          )
+        : GhPressable(
+            onPressed: () => setState(() => _newBranchMode = true),
+            borderRadius: BorderRadius.circular(theme.radiusItem),
+            builder: (context, states) => GhAnimatedBox(
+              color: states.active ? theme.raised : theme.raised.withValues(alpha: 0),
+              borderRadius: BorderRadius.circular(theme.radiusItem),
+              padding: EdgeInsets.symmetric(horizontal: theme.space(2), vertical: theme.space(1.5)),
+              child: Row(
+                spacing: theme.space(1.5),
+                children: [
+                  GhIcon(GhIcons.plus, size: theme.space(3), color: theme.accent),
+                  Text(
+                    gitTr('new_branch_btn'),
+                    style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: states.active ? theme.ink : theme.muted),
+                  ),
+                ],
+              ),
+            ),
+          );
+    return TapRegion(
+      groupId: _group,
+      onTapOutside: (_) => _close(),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: (node, event) {
+          if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
+            _close();
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: Material(
+          type: MaterialType.transparency,
+          child: Container(
+            width: width,
+            constraints: BoxConstraints(maxHeight: theme.space(64)),
+            padding: EdgeInsets.all(theme.space(1.5)),
+            decoration: BoxDecoration(
+              color: theme.overlay,
+              borderRadius: BorderRadius.circular(theme.radiusCard),
+              border: Border.all(color: theme.outline.withValues(alpha: 0.5)),
+              boxShadow: GhShadows.md(Colors.black.withValues(alpha: 0.1)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: theme.space(1),
+              children: [
+                GhTextInput(
+                  controller: _search,
+                  size: GhTextSize.x2s,
+                  placeholder: ghTr('search'),
+                  semanticLabel: ghTr('search'),
+                  background: theme.base,
+                  borderColor: theme.outline.withValues(alpha: 0.5),
+                  focusBorderColor: theme.accentDim,
+                  borderRadius: BorderRadius.circular(theme.radiusItem),
+                  padding: EdgeInsets.symmetric(horizontal: theme.space(2), vertical: theme.space(1.5)),
+                ),
+                Flexible(
+                  child: GhScrollView(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: rows),
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.only(top: theme.space(1)),
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: theme.outline.withValues(alpha: 0.4))),
+                  ),
+                  child: footer,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    return ListenableBuilder(
+      listenable: _git,
+      builder: (context, _) {
+        final open = _portal.isShowing;
+        final current = gitBusyArg(_git.busy, 'switch:') ?? _git.currentBranchName;
+        return OverlayPortal.overlayChildLayoutBuilder(
+          controller: _portal,
+          overlayLocation: OverlayChildLocation.rootOverlay,
+          overlayChildBuilder: (context, info) {
+            final anchor = MatrixUtils.transformRect(info.childPaintTransform, Offset.zero & info.childSize);
+            return Stack(
+              children: [Positioned(left: anchor.left, top: anchor.bottom + theme.space(1), child: _menu(theme, anchor.width))],
+            );
+          },
+          child: TapRegion(
+            groupId: _group,
+            child: GhPressable(
+              onPressed: _toggle,
+              expanded: open,
+              borderRadius: BorderRadius.circular(theme.radiusItem),
+              builder: (context, states) => GhAnimatedBox(
+                color: states.active ? theme.raised : theme.raised.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(theme.radiusItem),
+                border: Border.all(color: theme.outline.withValues(alpha: 0.5)),
+                padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(2)),
+                child: Row(
+                  spacing: theme.space(1.5),
+                  children: [
+                    GhIcon(GhIcons.gitBranch, size: theme.space(3), color: theme.accent),
+                    Expanded(
+                      child: Text(
+                        current,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, color: theme.ink),
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: open ? 0.5 : 0,
+                      duration: GhDurations.iconTransform,
+                      child: GhIcon(GhIcons.chevronDown, size: theme.space(3), color: theme.muted.withValues(alpha: 0.6)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A branch row with switch, publish and delete, shared by the branch menu and the Branches tab.
+class GitBranchRow extends StatefulWidget {
+  const GitBranchRow({super.key, required this.controller, required this.branch, this.onBeforeSwitch});
+
+  final GitRepoController controller;
+  final GitBranchInfo branch;
+
+  /// Called right before a switch starts, so a popup can close itself.
+  final VoidCallback? onBeforeSwitch;
+
+  @override
+  State<GitBranchRow> createState() => _GitBranchRowState();
+}
+
+class _GitBranchRowState extends State<GitBranchRow> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  GitRepoController get _git => widget.controller;
+
+  Future<void> _switch() async {
+    final name = widget.branch.name;
+    if (_git.busy != null || widget.branch.isCurrent) return;
+    widget.onBeforeSwitch?.call();
+    await gitAct(() => _git.switchBranch(name), gitTr('switched_ok', args: {'branch': name}));
+  }
+
+  Future<void> _delete() async {
+    if (_git.busy != null) return;
+    await gitAct(() => _git.deleteBranch(widget.branch.name), gitTr('branch_deleted'));
+  }
+
+  Future<void> _publish() async {
+    if (_git.busy != null) return;
+    await gitAct(() => _git.publishBranch(widget.branch.name), gitTr('branch_published'));
+  }
+
+  Widget content(GhTheme theme, String name, bool highlighted, bool switching) {
+    final current = widget.branch.isCurrent;
+    return GhAnimatedBox(
+      color: current
+          ? theme.accent.withValues(alpha: 0.1)
+          : (highlighted ? theme.raised.withValues(alpha: 0.6) : theme.raised.withValues(alpha: 0)),
+      borderRadius: BorderRadius.circular(theme.radiusItem),
+      padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1.5), theme.space(1), theme.space(1.5)),
+      child: Row(
+        spacing: theme.space(1.5),
+        children: [
+          GhIcon(GhIcons.gitBranch, size: theme.space(3), color: current ? theme.accent : theme.muted.withValues(alpha: 0.4)),
+          Expanded(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: current || highlighted ? theme.ink : theme.muted),
+            ),
+          ),
+          if (switching)
+            Text(
+              ghTr('git:switching'),
+              style: theme.text(size: GhTextSize.x3s, color: theme.mutedText(0.5)),
+            ),
+          if (current) GhIcon(GhIcons.check, size: theme.space(3), color: theme.accent),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final branch = widget.branch;
+    final name = branch.name;
+    final current = branch.isCurrent;
+    final idle = _git.busy == null;
+    final switching = gitBusyArg(_git.busy, 'switch:') == name;
+    final publishing = gitBusyArg(_git.busy, 'publish:') == name;
+    final deleting = gitBusyArg(_git.busy, 'delete:') == name;
+    final trailing = <Widget>[
+      if (!branch.hasUpstream && !GitRepoController.isDetachedLabel(name) && _git.remotes.isNotEmpty)
+        GitIconAction(
+          tooltip: gitTr('publish_branch'),
+          icon: GhIcons.arrowUp,
+          hover: theme.accent,
+          spin: publishing,
+          onPressed: idle ? _publish : null,
+        ),
+      if (!current)
+        GitIconAction(
+          tooltip: gitTr('delete_branch'),
+          icon: GhIcons.trash,
+          hover: theme.danger,
+          spin: deleting,
+          onPressed: idle ? _delete : null,
+        ),
+    ];
+    final reveal = !current && branch.hasUpstream;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (value) => setState(() => _focused = value),
+        child: Row(
+          children: [
+            Expanded(
+              child: current
+                  ? content(theme, name, true, switching)
+                  : GhPressable(
+                      onPressed: idle ? _switch : null,
+                      disabledOpacity: 0.4,
+                      disabledCursor: SystemMouseCursors.forbidden,
+                      borderRadius: BorderRadius.circular(theme.radiusItem),
+                      builder: (context, states) => content(theme, name, states.highlighted, switching),
+                    ),
+            ),
+            if (trailing.isNotEmpty)
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: theme.space(1)),
+                child: Opacity(
+                  opacity: !reveal || _hovered || _focused ? 1 : 0,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: trailing),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

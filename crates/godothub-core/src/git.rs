@@ -12,6 +12,8 @@ pub struct GitStatus {
     pub branch: Option<String>,
     pub has_uncommitted: bool,
     pub is_repo: bool,
+    pub ahead: Option<u32>,
+    pub behind: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -350,6 +352,8 @@ fn get_git_status_for_path(path: &str) -> GitStatus {
             branch: None,
             has_uncommitted: false,
             is_repo: false,
+            ahead: None,
+            behind: None,
         };
     }
 
@@ -360,6 +364,7 @@ fn get_git_status_for_path(path: &str) -> GitStatus {
             let stdout = git_helpers::output_stdout(&out);
             let mut branch: Option<String> = None;
             let mut has_uncommitted = false;
+            let mut tracking = (None, None);
 
             for (i, line) in stdout.lines().enumerate() {
                 let trimmed = line.trim();
@@ -368,19 +373,8 @@ fn get_git_status_for_path(path: &str) -> GitStatus {
                 }
                 if i == 0 && trimmed.starts_with("## ") {
                     let branch_info = &trimmed[3..];
-                    if !branch_info.starts_with("HEAD (no branch)") && !branch_info.is_empty() {
-                        let name = branch_info
-                            .split("...")
-                            .next()
-                            .unwrap_or(branch_info)
-                            .split('[')
-                            .next()
-                            .unwrap_or(branch_info)
-                            .trim();
-                        if !name.is_empty() {
-                            branch = Some(name.to_string());
-                        }
-                    }
+                    tracking = parse_branch_tracking(trimmed);
+                    branch = parse_branch_name(branch_info);
                 } else {
                     has_uncommitted = true;
                 }
@@ -389,14 +383,59 @@ fn get_git_status_for_path(path: &str) -> GitStatus {
                 branch,
                 has_uncommitted,
                 is_repo: true,
+                ahead: tracking.0,
+                behind: tracking.1,
             }
         }
         None => GitStatus {
             branch: None,
             has_uncommitted: false,
             is_repo: true,
+            ahead: None,
+            behind: None,
         },
     }
+}
+
+/// The branch name from the part after `## ` in `git status --porcelain --branch`. None for a detached HEAD.
+/// An unborn repo reports `No commits yet on <name>` (older git: `Initial commit on <name>`), which still names the branch.
+fn parse_branch_name(branch_info: &str) -> Option<String> {
+    let info = branch_info.trim();
+    if info.is_empty() || info.starts_with("HEAD (no branch)") {
+        return None;
+    }
+    let info = info
+        .strip_prefix("No commits yet on ")
+        .or_else(|| info.strip_prefix("Initial commit on "))
+        .unwrap_or(info);
+    let name = info.split("...").next().unwrap_or(info).split('[').next().unwrap_or(info).trim();
+    (!name.is_empty()).then(|| name.to_string())
+}
+
+/// Ahead/behind counts from the `## branch...upstream [ahead 2, behind 1]` line of
+/// `git status --porcelain --branch`. None when there is no upstream or it is gone.
+fn parse_branch_tracking(line: &str) -> (Option<u32>, Option<u32>) {
+    let info = line.trim();
+    let info = info.strip_prefix("## ").unwrap_or(info);
+    let Some((_, upstream)) = info.split_once("...") else {
+        return (None, None);
+    };
+    let Some(start) = upstream.find('[') else {
+        return (Some(0), Some(0));
+    };
+    let inner = upstream[start + 1..].trim_end().trim_end_matches(']');
+    if inner.trim() == "gone" {
+        return (None, None);
+    }
+    let (mut ahead, mut behind) = (0, 0);
+    for part in inner.split(',').map(str::trim) {
+        if let Some(n) = part.strip_prefix("ahead ") {
+            ahead = n.trim().parse().unwrap_or(0);
+        } else if let Some(n) = part.strip_prefix("behind ") {
+            behind = n.trim().parse().unwrap_or(0);
+        }
+    }
+    (Some(ahead), Some(behind))
 }
 
 pub async fn get_git_status(path: String) -> GitStatus {
@@ -406,6 +445,8 @@ pub async fn get_git_status(path: String) -> GitStatus {
             branch: None,
             has_uncommitted: false,
             is_repo: false,
+            ahead: None,
+            behind: None,
         })
 }
 
@@ -917,6 +958,14 @@ fn check_ignored_files(path: &str, files: &[GitChangedFile]) -> HashSet<String> 
     }
 }
 
+fn status_args(nested: bool) -> &'static [&'static str] {
+    if nested {
+        &["status", "--porcelain", "-uall", "--", "."]
+    } else {
+        &["status", "--porcelain", "-uall"]
+    }
+}
+
 pub async fn git_changed_files(path: String) -> Result<Vec<GitChangedFile>, String> {
     tokio::task::spawn_blocking(move || {
         if !check_is_repo(&path) {
@@ -935,12 +984,7 @@ pub async fn git_changed_files(path: String) -> Result<Vec<GitChangedFile>, Stri
         };
         let nested = matches!(&top, Some(t) if *t != project);
 
-        let args: &[&str] = if nested {
-            &["status", "--porcelain", "-uall", "--", "."]
-        } else {
-            &["status", "--porcelain"]
-        };
-        let stdout = git_helpers::git_cmd(&path, args).map_err(|e| e.to_string())?;
+        let stdout = git_helpers::git_cmd(&path, status_args(nested)).map_err(|e| e.to_string())?;
 
         let mut files = parse_changed_files(&stdout);
         if nested {
@@ -1697,4 +1741,125 @@ pub async fn git_worktree_remove(
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[cfg(test)]
+mod changed_files_tests {
+    use super::*;
+
+    fn temp_repo(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("godothub-git-test-{}-{}", name, std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        git_helpers::git_cmd(dir.to_str().unwrap(), ["init"]).unwrap();
+        dir
+    }
+
+    #[test]
+    fn status_args_list_every_untracked_file() {
+        assert!(status_args(false).contains(&"-uall"));
+        assert!(status_args(true).contains(&"-uall"));
+    }
+
+    #[test]
+    fn untracked_folders_list_their_files_not_just_the_folder() {
+        let dir = temp_repo("untracked");
+        fs::create_dir_all(dir.join("newdir/sub")).unwrap();
+        fs::write(dir.join("newdir/a.txt"), "a").unwrap();
+        fs::write(dir.join("newdir/sub/b.txt"), "b").unwrap();
+        let stdout = git_helpers::git_cmd(dir.to_str().unwrap(), status_args(false)).unwrap();
+        let paths: Vec<String> = parse_changed_files(&stdout).into_iter().map(|f| f.path).collect();
+        let _ = fs::remove_dir_all(&dir);
+        assert!(paths.contains(&"newdir/a.txt".to_string()), "got {paths:?}");
+        assert!(paths.contains(&"newdir/sub/b.txt".to_string()), "got {paths:?}");
+        assert!(!paths.iter().any(|p| p.ends_with('/')), "got {paths:?}");
+    }
+}
+
+#[cfg(test)]
+mod status_tracking_tests {
+    use super::*;
+
+    #[test]
+    fn parses_every_branch_line_shape() {
+        let cases: &[(&str, (Option<u32>, Option<u32>))] = &[
+            ("## main...origin/main", (Some(0), Some(0))),
+            ("## main...origin/main [ahead 2]", (Some(2), Some(0))),
+            ("## main...origin/main [behind 1]", (Some(0), Some(1))),
+            ("## main...origin/main [ahead 2, behind 1]", (Some(2), Some(1))),
+            ("## main...origin/main [ahead 12, behind 3]", (Some(12), Some(3))),
+            ("## main...origin/main [gone]", (None, None)),
+            ("## main", (None, None)),
+            ("## feature/x", (None, None)),
+            ("## feature/x...origin/feature/x [ahead 4]", (Some(4), Some(0))),
+            ("## HEAD (no branch)", (None, None)),
+            ("## No commits yet on main", (None, None)),
+        ];
+        for (line, expected) in cases {
+            assert_eq!(parse_branch_tracking(line), *expected, "line {line:?}");
+        }
+    }
+
+    #[test]
+    fn parses_the_branch_name_including_unborn_repos() {
+        let cases: &[(&str, Option<&str>)] = &[
+            ("main", Some("main")),
+            ("main...origin/main [ahead 2]", Some("main")),
+            ("feature/x...origin/feature/x [gone]", Some("feature/x")),
+            ("No commits yet on main", Some("main")),
+            ("No commits yet on main...origin/main [gone]", Some("main")),
+            ("Initial commit on dev", Some("dev")),
+            ("HEAD (no branch)", None),
+            ("", None),
+        ];
+        for (info, expected) in cases {
+            assert_eq!(parse_branch_name(info).as_deref(), *expected, "info {info:?}");
+        }
+    }
+
+    fn git(dir: &Path, args: &[&str]) {
+        let base = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"];
+        git_helpers::git_cmd(dir.to_str().unwrap(), base.iter().chain(args)).unwrap();
+    }
+
+    fn commit(dir: &Path, file: &str) {
+        fs::write(dir.join(file), file).unwrap();
+        git(dir, &["add", "."]);
+        git(dir, &["commit", "-m", file]);
+    }
+
+    #[test]
+    fn status_counts_commits_ahead_and_behind_a_real_upstream() {
+        let root = std::env::temp_dir().join(format!("godothub-git-tracking-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let remote = root.join("remote.git");
+        let (a, b) = (root.join("a"), root.join("b"));
+        git(&root, &["init", "--bare", remote.to_str().unwrap()]);
+        git(&root, &["clone", remote.to_str().unwrap(), a.to_str().unwrap()]);
+        commit(&a, "one.txt");
+        git(&a, &["push", "-u", "origin", "HEAD"]);
+
+        let synced = get_git_status_for_path(a.to_str().unwrap());
+        commit(&a, "two.txt");
+        let ahead = get_git_status_for_path(a.to_str().unwrap());
+
+        git(&root, &["clone", remote.to_str().unwrap(), b.to_str().unwrap()]);
+        commit(&b, "three.txt");
+        git(&b, &["push", "origin", "HEAD"]);
+        git(&a, &["fetch"]);
+        let diverged = get_git_status_for_path(a.to_str().unwrap());
+        git(&a, &["reset", "--hard", "@{u}"]);
+        let behind_after_reset = get_git_status_for_path(a.to_str().unwrap());
+        git(&a, &["reset", "--hard", "HEAD~1"]);
+        let behind = get_git_status_for_path(a.to_str().unwrap());
+        let _ = fs::remove_dir_all(&root);
+
+        assert_eq!((synced.ahead, synced.behind), (Some(0), Some(0)));
+        assert_eq!((ahead.ahead, ahead.behind), (Some(1), Some(0)));
+        assert_eq!((diverged.ahead, diverged.behind), (Some(1), Some(1)));
+        assert_eq!((behind_after_reset.ahead, behind_after_reset.behind), (Some(0), Some(0)));
+        assert_eq!((behind.ahead, behind.behind), (Some(0), Some(1)));
+        assert!(!behind.has_uncommitted);
+    }
 }

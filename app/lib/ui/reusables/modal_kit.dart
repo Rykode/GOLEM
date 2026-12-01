@@ -303,6 +303,7 @@ class GhBusyButton extends StatelessWidget {
     this.danger = false,
     this.icon,
     this.autofocus = false,
+    this.expand = false,
   });
 
   final VoidCallback? onPressed;
@@ -312,6 +313,9 @@ class GhBusyButton extends StatelessWidget {
   final bool danger;
   final FaIconData? icon;
   final bool autofocus;
+
+  /// Fills the width it is given and centres the label.
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -329,6 +333,7 @@ class GhBusyButton extends StatelessWidget {
             ? (states.active ? theme.dangerHover : theme.danger)
             : (states.active ? theme.accentHover : theme.accent),
         borderRadius: radius,
+        alignment: expand ? Alignment.center : null,
         padding: EdgeInsets.symmetric(horizontal: theme.space(paddingX), vertical: theme.space(2.5)),
         child: Row(
           mainAxisSize: MainAxisSize.min,

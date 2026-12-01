@@ -3422,6 +3422,9 @@ class Translations$git$en_US {
 	/// en-US: 'Changes'
 	String get changes_title => 'Changes';
 
+	/// en-US: 'Branches'
+	String get branches_title => 'Branches';
+
 	/// en-US: 'Pull'
 	String get pull => 'Pull';
 
@@ -3565,6 +3568,9 @@ class Translations$git$en_US {
 
 	/// en-US: 'No diff available for this file.'
 	String get diff_no_diff => 'No diff available for this file.';
+
+	/// en-US: 'Select a file to see its changes'
+	String get diff_select_file => 'Select a file to see its changes';
 
 	/// en-US: 'Fetching…'
 	String get fetching => 'Fetching…';
@@ -8043,6 +8049,7 @@ extension on Translations {
 			'dashboard.dashboard_activity_peak' => 'Peak',
 			'git.remove' => 'Remove',
 			'git.changes_title' => 'Changes',
+			'git.branches_title' => 'Branches',
 			'git.pull' => 'Pull',
 			'git.push' => 'Push',
 			'git.force_push' => 'Force',
@@ -8091,6 +8098,7 @@ extension on Translations {
 			'git.switched_ok' => 'Switched to {{branch}}.',
 			'git.sync' => 'Sync',
 			'git.diff_no_diff' => 'No diff available for this file.',
+			'git.diff_select_file' => 'Select a file to see its changes',
 			'git.fetching' => 'Fetching…',
 			'git.stashes_title' => 'Stashes',
 			'git.stash' => 'Stash',
@@ -8242,10 +8250,10 @@ extension on Translations {
 			'settings.app_version_label' => 'GodotHub v{{version}}',
 			'settings.landing_dashboard' => 'Dashboard',
 			'settings.landing_projects' => 'Projects',
-			'settings.landing_versions' => 'Versions',
-			'settings.landing_news' => 'Godot News',
 			_ => null,
 		} ?? switch (path) {
+			'settings.landing_versions' => 'Versions',
+			'settings.landing_news' => 'Godot News',
 			'settings.screen_reader_label' => 'Screen reader announcements',
 			'settings.advanced' => 'Advanced',
 			'settings.integrations' => 'Integrations',
@@ -8756,10 +8764,10 @@ extension on Translations {
 			'versions.mise_sync' => 'Sync',
 			'versions.mise_sync_title' => 'Import the Godot versions mise has installed so they show up here.',
 			'versions.mise_missing' => 'mise not found',
-			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
-			'versions.export_templates_installed' => 'Templates',
 			_ => null,
 		} ?? switch (path) {
+			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
+			'versions.export_templates_installed' => 'Templates',
 			'versions.export_templates_missing' => 'No templates',
 			'versions.export_templates_install' => 'Install export templates',
 			'versions.export_templates_remove' => 'Remove export templates',

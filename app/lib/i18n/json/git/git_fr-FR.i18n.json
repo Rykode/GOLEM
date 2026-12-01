@@ -1,6 +1,7 @@
 {
   "remove": "Supprimer",
   "changes_title": "Modifications",
+  "branches_title": "Branches",
   "pull": "Pull",
   "push": "Push",
   "force_push": "Force",
@@ -49,6 +50,7 @@
   "switched_ok": "Basculé sur {{branch}}.",
   "sync": "Sync",
   "diff_no_diff": "Aucun diff disponible pour ce fichier.",
+  "diff_select_file": "Select a file to see its changes",
   "fetching": "Fetch en cours…",
   "stashes_title": "Stashes",
   "stash": "Stash",

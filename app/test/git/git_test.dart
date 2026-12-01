@@ -80,6 +80,7 @@ void main() {
     base.rust = rust;
     UiPrefsStore.instance = UiPrefsStore(MemoryUiPrefsBackend());
     debugResetOpenTodos();
+    GitSidebar.lastTab = GitTab.changes;
     opened.clear();
     OpenerApi.debugOpenUrl = (url) async => opened.add(url);
   });
@@ -134,7 +135,7 @@ void main() {
       expect(find.text('me/game'), findsOneWidget);
       expect(find.text('GitHub'), findsOneWidget);
       expect(find.text('2'), findsWidgets);
-      expect(find.text('↑2'), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('git-sync-ahead')), matching: find.text('2')), findsOneWidget);
       await hover(tester, find.text('enemy.gd'));
       await tester.tap(labeled(g('stage_file')));
       await base.settle(tester);
@@ -150,7 +151,7 @@ void main() {
       var refreshed = 0;
       await base.pumpHost(tester, body: sidebar(onRefresh: () => refreshed++));
       await base.settle(tester);
-      final message = find.descendant(of: find.byType(GitSidebar), matching: find.byType(TextField)).first;
+      final message = find.descendant(of: find.byKey(const ValueKey('git-commit-message')), matching: find.byType(TextField));
       await tester.enterText(message, 'Add jump');
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -169,10 +170,10 @@ void main() {
       )..install(rust);
       await base.pumpHost(tester, body: sidebar());
       await base.settle(tester);
-      final message = find.descendant(of: find.byType(GitSidebar), matching: find.byType(TextField)).first;
+      final message = find.descendant(of: find.byKey(const ValueKey('git-commit-message')), matching: find.byType(TextField));
       await tester.enterText(message, 'Tune jump');
       await base.settle(tester, 3);
-      await tester.tap(find.text(g('commit')));
+      await tester.tap(find.byKey(const ValueKey('git-commit-button')));
       await base.settle(tester);
       expect(find.byType(ProtectedBranchModal), findsOneWidget);
       expect(
@@ -217,18 +218,21 @@ void main() {
       await base.drainToasts(tester);
     });
 
-    testWidgets('remote actions push and right-click asks to force push', (tester) async {
+    testWidgets('the sync button pushes and the sync menu asks to force push', (tester) async {
       final repo = FakeGitRepo(
         remotes: const [GitRemoteInfo(name: 'origin', webUrl: 'https://gitlab.com/me/game', repoName: 'me/game')],
+        aheadBehind: GitAheadBehind(ahead: BigInt.two, behind: BigInt.zero),
       )..install(rust);
       await base.pumpHost(tester, body: sidebar());
       await base.settle(tester);
       expect(find.text('GitLab'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel(g('push')));
+      await tester.tap(find.byKey(const ValueKey('git-sync-button')));
       await base.settle(tester);
-      expect(repo.calls, contains('push'));
-      await tester.pump(const Duration(seconds: 2));
-      await tester.tap(find.bySemanticsLabel(g('push')), buttons: kSecondaryButton);
+      expect(repo.calls, containsAllInOrder(['pull', 'push']));
+      await base.drainToasts(tester);
+      await tester.tap(find.byKey(const ValueKey('git-sync-menu')));
+      await base.settle(tester, 4);
+      await tester.tap(find.text(g('force_push')));
       await base.settle(tester);
       expect(find.text(g('force_push_confirm_title').toUpperCase()), findsOneWidget);
       await tester.tap(find.text(g('force_push')).last);
@@ -243,7 +247,7 @@ void main() {
       )..install(rust);
       await base.pumpHost(tester, body: sidebar());
       await base.settle(tester);
-      await tester.tap(find.text(g('changes_title')).first, buttons: kSecondaryButton);
+      await tester.tap(find.byKey(const ValueKey('git-tab-changes')), buttons: kSecondaryButton);
       await base.settle(tester, 4);
       await tester.tap(find.text(g('discard_all')));
       await base.settle(tester);
@@ -263,6 +267,9 @@ void main() {
       await tester.tap(find.text(g('use_theirs')));
       await base.settle(tester);
       expect(repo.calls, contains('theirs:scene.tscn'));
+      await base.drainToasts(tester);
+      await tester.tap(find.byKey(const ValueKey('git-tab-branches')));
+      await base.settle(tester, 4);
       expect(find.text('WIP on main'), findsOneWidget);
       await hover(tester, find.text('WIP on main'));
       await tester.tap(labeled(g('apply_stash')));

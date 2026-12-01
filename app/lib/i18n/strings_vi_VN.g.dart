@@ -1222,6 +1222,7 @@ class _Translations$git$vi_VN extends Translations$git$en_US {
 	// Translations
 	@override String get remove => 'Xóa';
 	@override String get changes_title => 'Thay đổi';
+	@override String get branches_title => 'Branches';
 	@override String get pull => 'Pull';
 	@override String get push => 'Push';
 	@override String get force_push => 'Force';
@@ -1270,6 +1271,7 @@ class _Translations$git$vi_VN extends Translations$git$en_US {
 	@override String get switched_ok => 'Đã chuyển sang {{branch}}.';
 	@override String get sync => 'Sync';
 	@override String get diff_no_diff => 'Không có diff cho file này.';
+	@override String get diff_select_file => 'Select a file to see its changes';
 	@override String get fetching => 'Đang fetch…';
 	@override String get stashes_title => 'Stash';
 	@override String get stash => 'Stash';
@@ -3742,6 +3744,7 @@ extension on TranslationsViVn {
 			'dashboard.dashboard_activity_peak' => 'Đỉnh',
 			'git.remove' => 'Xóa',
 			'git.changes_title' => 'Thay đổi',
+			'git.branches_title' => 'Branches',
 			'git.pull' => 'Pull',
 			'git.push' => 'Push',
 			'git.force_push' => 'Force',
@@ -3790,6 +3793,7 @@ extension on TranslationsViVn {
 			'git.switched_ok' => 'Đã chuyển sang {{branch}}.',
 			'git.sync' => 'Sync',
 			'git.diff_no_diff' => 'Không có diff cho file này.',
+			'git.diff_select_file' => 'Select a file to see its changes',
 			'git.fetching' => 'Đang fetch…',
 			'git.stashes_title' => 'Stash',
 			'git.stash' => 'Stash',
@@ -3941,10 +3945,10 @@ extension on TranslationsViVn {
 			'settings.app_version_label' => 'GodotHub v{{version}}',
 			'settings.landing_dashboard' => 'Dashboard',
 			'settings.landing_projects' => 'Projects',
-			'settings.landing_versions' => 'Versions',
-			'settings.landing_news' => 'Godot News',
 			_ => null,
 		} ?? switch (path) {
+			'settings.landing_versions' => 'Versions',
+			'settings.landing_news' => 'Godot News',
 			'settings.screen_reader_label' => 'Thông báo trình đọc màn hình',
 			'settings.advanced' => 'Nâng cao',
 			'settings.integrations' => 'Tích hợp',
@@ -4455,10 +4459,10 @@ extension on TranslationsViVn {
 			'versions.mise_sync' => 'Sync',
 			'versions.mise_sync_title' => 'Import the Godot versions mise has installed so they show up here.',
 			'versions.mise_missing' => 'mise not found',
-			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
-			'versions.export_templates_installed' => 'Templates',
 			_ => null,
 		} ?? switch (path) {
+			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
+			'versions.export_templates_installed' => 'Templates',
 			'versions.export_templates_missing' => 'No templates',
 			'versions.export_templates_install' => 'Install export templates',
 			'versions.export_templates_remove' => 'Remove export templates',

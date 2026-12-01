@@ -1270,6 +1270,7 @@ class _Translations$git$fr_FR extends Translations$git$en_US {
 	// Translations
 	@override String get remove => 'Supprimer';
 	@override String get changes_title => 'Modifications';
+	@override String get branches_title => 'Branches';
 	@override String get pull => 'Pull';
 	@override String get push => 'Push';
 	@override String get force_push => 'Force';
@@ -1318,6 +1319,7 @@ class _Translations$git$fr_FR extends Translations$git$en_US {
 	@override String get switched_ok => 'Basculé sur {{branch}}.';
 	@override String get sync => 'Sync';
 	@override String get diff_no_diff => 'Aucun diff disponible pour ce fichier.';
+	@override String get diff_select_file => 'Select a file to see its changes';
 	@override String get fetching => 'Fetch en cours…';
 	@override String get stashes_title => 'Stashes';
 	@override String get stash => 'Stash';
@@ -3852,6 +3854,7 @@ extension on TranslationsFrFr {
 			'dashboard.dashboard_activity_peak' => 'Pic',
 			'git.remove' => 'Supprimer',
 			'git.changes_title' => 'Modifications',
+			'git.branches_title' => 'Branches',
 			'git.pull' => 'Pull',
 			'git.push' => 'Push',
 			'git.force_push' => 'Force',
@@ -3900,6 +3903,7 @@ extension on TranslationsFrFr {
 			'git.switched_ok' => 'Basculé sur {{branch}}.',
 			'git.sync' => 'Sync',
 			'git.diff_no_diff' => 'Aucun diff disponible pour ce fichier.',
+			'git.diff_select_file' => 'Select a file to see its changes',
 			'git.fetching' => 'Fetch en cours…',
 			'git.stashes_title' => 'Stashes',
 			'git.stash' => 'Stash',
@@ -4051,10 +4055,10 @@ extension on TranslationsFrFr {
 			'settings.app_version_label' => 'GodotHub v{{version}}',
 			'settings.landing_dashboard' => 'Dashboard',
 			'settings.landing_projects' => 'Projects',
-			'settings.landing_versions' => 'Versions',
-			'settings.landing_news' => 'Godot News',
 			_ => null,
 		} ?? switch (path) {
+			'settings.landing_versions' => 'Versions',
+			'settings.landing_news' => 'Godot News',
 			'settings.screen_reader_label' => 'Annonces du lecteur d\'écran',
 			'settings.advanced' => 'Avancé',
 			'settings.integrations' => 'Intégrations',
@@ -4565,10 +4569,10 @@ extension on TranslationsFrFr {
 			'versions.mise_sync' => 'Sync',
 			'versions.mise_sync_title' => 'Import the Godot versions mise has installed so they show up here.',
 			'versions.mise_missing' => 'mise not found',
-			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
-			'versions.export_templates_installed' => 'Templates',
 			_ => null,
 		} ?? switch (path) {
+			'versions.mise_uninstall_desc' => 'mise will uninstall {{tag}} from its own store. Projects that pin it in mise.toml will need it installed again.',
+			'versions.export_templates_installed' => 'Templates',
 			'versions.export_templates_missing' => 'No templates',
 			'versions.export_templates_install' => 'Install export templates',
 			'versions.export_templates_remove' => 'Remove export templates',

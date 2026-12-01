@@ -1,6 +1,7 @@
 {
   "remove": "削除",
   "changes_title": "変更",
+  "branches_title": "Branches",
   "pull": "プル",
   "push": "プッシュ",
   "force_push": "強制",
@@ -49,6 +50,7 @@
   "switched_ok": "{{branch}} に切り替えました。",
   "sync": "同期",
   "diff_no_diff": "このファイルの差分はありません。",
+  "diff_select_file": "Select a file to see its changes",
   "fetching": "フェッチ中…",
   "stashes_title": "スタッシュ",
   "stash": "スタッシュ",

@@ -2265,16 +2265,24 @@ class GitStatus {
   final String? branch;
   final bool hasUncommitted;
   final bool isRepo;
+  final int? ahead;
+  final int? behind;
 
   const GitStatus({
     this.branch,
     required this.hasUncommitted,
     required this.isRepo,
+    this.ahead,
+    this.behind,
   });
 
   @override
   int get hashCode =>
-      branch.hashCode ^ hasUncommitted.hashCode ^ isRepo.hashCode;
+      branch.hashCode ^
+      hasUncommitted.hashCode ^
+      isRepo.hashCode ^
+      ahead.hashCode ^
+      behind.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2283,7 +2291,9 @@ class GitStatus {
           runtimeType == other.runtimeType &&
           branch == other.branch &&
           hasUncommitted == other.hasUncommitted &&
-          isRepo == other.isRepo;
+          isRepo == other.isRepo &&
+          ahead == other.ahead &&
+          behind == other.behind;
 }
 
 class GitWorktree {

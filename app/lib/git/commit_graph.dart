@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../api/opener.dart';
@@ -6,50 +8,100 @@ import '../logic/git_graph.dart';
 import '../src/rust/api/types.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
+import '../ui/core/tooltip.dart';
+import '../ui/core/ui_settings.dart';
 import '../ui/feedback/toast.dart';
-import '../ui/shell/smooth_scroll.dart';
 
 class RowGraphPainter extends CustomPainter {
-  RowGraphPainter({required this.row, required this.surface, this.height = rowH});
+  RowGraphPainter({required this.row, required this.surface, this.height = rowH, this.highlighted = false, this.rtl = false});
 
   final GraphRow row;
   final Color surface;
   final double height;
+  final bool highlighted;
+  final bool rtl;
+
+  static double laneX(int lane) => lane * laneW + laneW / 2;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final line = Paint()
-      ..strokeWidth = 1.6
-      ..style = PaintingStyle.stroke;
+    final mid = height / 2;
+    double laneX(int lane) => rtl ? size.width - RowGraphPainter.laneX(lane) : RowGraphPainter.laneX(lane);
+    final nodeX = laneX(row.lane);
+
+    Paint stroke(int lane, double alpha) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.butt
+      ..color = colorFromHex(colorFor(lane)).withValues(alpha: alpha);
+
+    void vertical(int lane, double from, double to, double alpha) {
+      canvas.drawLine(Offset(laneX(lane), from), Offset(laneX(lane), to), stroke(lane, alpha));
+    }
+
+    void curve(int lane, Offset from, Offset to, double alpha) {
+      final dy = to.dy - from.dy;
+      final path = Path()
+        ..moveTo(from.dx, from.dy)
+        ..cubicTo(from.dx, from.dy + dy * 0.65, to.dx, to.dy - dy * 0.65, to.dx, to.dy);
+      canvas.drawPath(path, stroke(lane, alpha));
+    }
+
     for (var i = 0; i < row.cells.length; i++) {
-      final cell = row.cells[i];
-      if (cell.type == LaneCellType.empty) continue;
-      final x = i * laneW + laneW / 2;
-      final color = colorFromHex(colorFor(cell.lane!));
-      final isDot = cell.type == LaneCellType.dot;
-      canvas.drawLine(Offset(x, 0), Offset(x, height), line..color = color.withValues(alpha: isDot ? 0.9 : 0.45));
-      if (isDot) {
-        canvas.drawCircle(Offset(x, height / 2), dotR, Paint()..color = color);
-        canvas.drawCircle(
-          Offset(x, height / 2),
-          dotR,
-          Paint()
-            ..color = surface
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        );
+      if (row.cells[i].type == LaneCellType.empty) continue;
+      final top = row.hasTop(i);
+      final bottom = row.hasBottom(i);
+      if (i == row.lane) {
+        if (top) vertical(i, 0, mid, 0.9);
+        if (bottom) vertical(i, mid, height, 0.9);
+        continue;
+      }
+      final joined = row.joins.contains(i);
+      if (joined && top && !bottom) {
+        curve(i, Offset(laneX(i), 0), Offset(nodeX, mid), 0.9);
+      } else if (joined && bottom) {
+        if (top) vertical(i, 0, height, 0.9);
+        curve(i, Offset(nodeX, mid), Offset(laneX(i), height), 0.9);
+      } else {
+        if (top && bottom) {
+          vertical(i, 0, height, 0.9);
+        } else if (top) {
+          vertical(i, 0, mid, 0.9);
+        } else if (bottom) {
+          vertical(i, mid, height, 0.9);
+        }
       }
     }
-    for (final j in row.joins) {
-      final x1 = row.lane * laneW + laneW / 2;
-      final x2 = j * laneW + laneW / 2;
-      canvas.drawLine(Offset(x1, height / 2), Offset(x2, height / 2), line..color = colorFromHex(colorFor(j)).withValues(alpha: 0.45));
+
+    final color = colorFromHex(colorFor(row.lane));
+    final center = Offset(nodeX, mid);
+    if (highlighted) {
+      canvas.drawCircle(center, dotR + 5, Paint()..color = color.withValues(alpha: 0.28));
+    }
+    final grow = highlighted ? 1.0 : 0.0;
+    if (row.isMerge) {
+      canvas.drawCircle(center, dotR + 0.5 + grow, Paint()..color = surface);
+      canvas.drawCircle(
+        center,
+        dotR - 0.5 + grow,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.2,
+      );
+    } else {
+      canvas.drawCircle(center, dotR + 1.5 + grow, Paint()..color = surface);
+      canvas.drawCircle(center, dotR + grow, Paint()..color = color);
     }
   }
 
   @override
   bool shouldRepaint(RowGraphPainter oldDelegate) =>
-      oldDelegate.row != row || oldDelegate.surface != surface || oldDelegate.height != height;
+      oldDelegate.row != row ||
+      oldDelegate.surface != surface ||
+      oldDelegate.height != height ||
+      oldDelegate.highlighted != highlighted ||
+      oldDelegate.rtl != rtl;
 }
 
 class CommitGraph extends StatefulWidget {
@@ -86,85 +138,149 @@ class _CommitGraphState extends State<CommitGraph> {
     }
     final remote = widget.remoteUrl;
     final base = remote == null || remote.isEmpty ? null : remote.replaceFirst(RegExp(r'/+$'), '');
-    return GhScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final row in _rows) _row(theme, row, base)]),
+    final lanes = _rows.fold<int>(1, (most, row) => row.cells.length > most ? row.cells.length : most);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cap = constraints.hasBoundedWidth ? math.max(laneW, constraints.maxWidth * 0.45) : double.infinity;
+        final graphWidth = math.min(lanes * laneW, cap);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (final row in _rows) _row(theme, row, base, graphWidth)],
+        );
+      },
     );
   }
 
-  Widget _row(GhTheme theme, GraphRow row, String? base) {
+  Widget _row(GhTheme theme, GraphRow row, String? base, double graphWidth) {
     final c = row.commit;
     final url = base != null ? '$base/commit/${c.hash}' : null;
     final open = widget.onOpenDetails;
     final clickable = open != null || url != null;
     final rowHeight = rowH * theme.fontScale.clamp(1.0, 1.5);
     final meta = [c.author, c.date].where((part) => part.isNotEmpty).join(' · ');
-    return Row(
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    void activate() {
+      if (open != null) {
+        open(c.hash);
+      } else {
+        OpenerApi.openUrl(url!).catchError((Object error) => ghToasts.pushToast(GhToastType.error, '$error'));
+      }
+    }
+
+    return GhTooltip(
       key: ValueKey(c.hash),
+      content: _card(theme, row),
+      side: GhSide.left,
+      maxWidth: 320,
+      delay: const Duration(milliseconds: 120),
+      child: GhPressable(
+        onPressed: !clickable ? null : activate,
+        disabledOpacity: null,
+        cursor: clickable ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        borderRadius: BorderRadius.circular(theme.radiusMd),
+        excludeChildSemantics: true,
+        semanticLabel: [c.message, c.author, c.date, shortHash(c.hash)].where((part) => part.isNotEmpty).join(', '),
+        builder: (context, states) => GhAnimatedBox(
+          height: rowHeight,
+          color: states.highlighted && clickable ? theme.raised.withValues(alpha: 0.6) : theme.raised.withValues(alpha: 0),
+          borderRadius: BorderRadius.circular(theme.radiusMd),
+          padding: EdgeInsetsDirectional.only(end: theme.space(2)),
+          child: Row(
+            spacing: theme.space(1.5),
+            children: [
+              ClipRect(
+                child: CustomPaint(
+                  size: Size(graphWidth, rowHeight),
+                  painter: RowGraphPainter(row: row, surface: theme.surface, height: rowHeight, highlighted: states.highlighted, rtl: rtl),
+                ),
+              ),
+              Text(
+                shortHash(c.hash),
+                style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, mono: true, color: theme.accentBright),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      c.message,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.text(size: GhTextSize.xs, color: theme.ink, lineHeight: 1.375),
+                    ),
+                    if (meta.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: theme.space(0.5)),
+                        child: Text(
+                          meta,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.text(size: GhTextSize.x3s, color: theme.muted),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _card(GhTheme theme, GraphRow row) {
+    final c = row.commit;
+    final lane = colorFromHex(colorFor(row.lane));
+    final muted = ghReadable(theme.muted, theme.raised, toward: theme.ink);
+    final hashColor = ghReadable(theme.accentBright, theme.raised, toward: theme.ink);
+    Widget meta(FaIconData icon, String text) => Row(
       mainAxisSize: MainAxisSize.min,
       spacing: theme.space(1.5),
       children: [
-        CustomPaint(
-          size: Size((row.cells.isEmpty ? 1 : row.cells.length) * laneW, rowHeight),
-          painter: RowGraphPainter(row: row, surface: theme.surface, height: rowHeight),
-        ),
-        GhPressable(
-          onPressed: !clickable
-              ? null
-              : () {
-                  if (open != null) {
-                    open(c.hash);
-                  } else {
-                    OpenerApi.openUrl(url!).catchError((Object error) => ghToasts.pushToast(GhToastType.error, '$error'));
-                  }
-                },
-          disabledOpacity: null,
-          cursor: clickable ? SystemMouseCursors.click : SystemMouseCursors.basic,
-          borderRadius: BorderRadius.circular(theme.radiusMd),
-          semanticLabel: c.message,
-          builder: (context, states) => GhAnimatedBox(
-            height: rowHeight,
-            color: states.active && clickable ? theme.raised.withValues(alpha: 0.6) : theme.raised.withValues(alpha: 0),
-            borderRadius: BorderRadius.circular(theme.radiusMd),
-            padding: EdgeInsetsDirectional.only(end: theme.space(2)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: theme.space(2),
-              children: [
-                Text(
-                  shortHash(c.hash),
-                  style: theme.text(size: GhTextSize.x3s, weight: GhWeight.semibold, mono: true, color: theme.accentBright),
-                ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 180),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        c.message,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.text(size: GhTextSize.xs, color: theme.ink, lineHeight: 1.375),
-                      ),
-                      if (meta.isNotEmpty)
-                        Padding(
-                          padding: EdgeInsets.only(top: theme.space(0.5)),
-                          child: Text(
-                            meta,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.text(size: GhTextSize.x3s, color: theme.muted),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        GhIcon(icon, size: theme.space(3), color: muted),
+        Flexible(
+          child: Text(
+            text,
+            style: theme.text(size: GhTextSize.x2s, color: muted),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: theme.space(1.5),
+      children: [
+        Text(
+          c.message,
+          maxLines: 6,
+          overflow: TextOverflow.ellipsis,
+          style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, lineHeight: 1.4),
+        ),
+        if (c.author.isNotEmpty) meta(GhIcons.user, c.author),
+        if (c.date.isNotEmpty) meta(GhIcons.clock, c.date),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: theme.space(1.5),
+          children: [
+            Container(
+              width: theme.space(2),
+              height: theme.space(2),
+              decoration: BoxDecoration(color: lane, shape: BoxShape.circle),
+            ),
+            Flexible(
+              child: Text(
+                c.hash.length > 12 ? c.hash.substring(0, 12) : c.hash,
+                style: theme.text(size: GhTextSize.x2s, weight: GhWeight.semibold, mono: true, color: hashColor),
+              ),
+            ),
+          ],
+        ),
+        if (c.parents.isNotEmpty) meta(GhIcons.gitBranch, c.parents.map(shortHash).join(' + ')),
       ],
     );
   }

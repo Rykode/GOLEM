@@ -10148,6 +10148,8 @@ const _: fn() = || {
         let _: Option<String> = GitStatus.branch;
         let _: bool = GitStatus.has_uncommitted;
         let _: bool = GitStatus.is_repo;
+        let _: Option<u32> = GitStatus.ahead;
+        let _: Option<u32> = GitStatus.behind;
     }
     {
         let GitWorktree = None::<crate::api::types::GitWorktree>.unwrap();
@@ -12161,10 +12163,14 @@ impl SseDecode for crate::api::types::GitStatus {
         let mut var_branch = <Option<String>>::sse_decode(deserializer);
         let mut var_hasUncommitted = <bool>::sse_decode(deserializer);
         let mut var_isRepo = <bool>::sse_decode(deserializer);
+        let mut var_ahead = <Option<u32>>::sse_decode(deserializer);
+        let mut var_behind = <Option<u32>>::sse_decode(deserializer);
         return crate::api::types::GitStatus {
             branch: var_branch,
             has_uncommitted: var_hasUncommitted,
             is_repo: var_isRepo,
+            ahead: var_ahead,
+            behind: var_behind,
         };
     }
 }
@@ -17519,6 +17525,8 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::types::GitStatus> 
             self.0.branch.into_into_dart().into_dart(),
             self.0.has_uncommitted.into_into_dart().into_dart(),
             self.0.is_repo.into_into_dart().into_dart(),
+            self.0.ahead.into_into_dart().into_dart(),
+            self.0.behind.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -20220,6 +20228,8 @@ impl SseEncode for crate::api::types::GitStatus {
         <Option<String>>::sse_encode(self.branch, serializer);
         <bool>::sse_encode(self.has_uncommitted, serializer);
         <bool>::sse_encode(self.is_repo, serializer);
+        <Option<u32>>::sse_encode(self.ahead, serializer);
+        <Option<u32>>::sse_encode(self.behind, serializer);
     }
 }
 

@@ -10497,12 +10497,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   GitStatus dco_decode_git_status(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return GitStatus(
       branch: dco_decode_opt_String(arr[0]),
       hasUncommitted: dco_decode_bool(arr[1]),
       isRepo: dco_decode_bool(arr[2]),
+      ahead: dco_decode_opt_box_autoadd_u_32(arr[3]),
+      behind: dco_decode_opt_box_autoadd_u_32(arr[4]),
     );
   }
 
@@ -13970,10 +13972,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_branch = sse_decode_opt_String(deserializer);
     var var_hasUncommitted = sse_decode_bool(deserializer);
     var var_isRepo = sse_decode_bool(deserializer);
+    var var_ahead = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_behind = sse_decode_opt_box_autoadd_u_32(deserializer);
     return GitStatus(
       branch: var_branch,
       hasUncommitted: var_hasUncommitted,
       isRepo: var_isRepo,
+      ahead: var_ahead,
+      behind: var_behind,
     );
   }
 
@@ -17940,6 +17946,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.branch, serializer);
     sse_encode_bool(self.hasUncommitted, serializer);
     sse_encode_bool(self.isRepo, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.ahead, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.behind, serializer);
   }
 
   @protected

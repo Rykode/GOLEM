@@ -24,6 +24,7 @@ import '../ui/core/ui_settings.dart' show GhSide;
 import '../ui/overlays/dropdown.dart';
 import '../ui/overlays/menu.dart';
 import '../ui/reusables/open_button.dart';
+import 'git_branch_chip.dart';
 import 'project_actions.dart';
 import 'project_icon.dart';
 import 'project_missing_notice.dart';
@@ -317,7 +318,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
             child: GhIcon(GhIcons.spinner, size: theme.space(3), color: theme.muted),
           ),
         ),
-      if (hasGit) _gitButton(context, theme, gitStatus!),
+      if (hasGit) _gitButton(gitStatus!),
     ];
     final timeChildren = <Widget>[
       if (options.showTime) ..._timeButton(context, theme),
@@ -831,47 +832,12 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
     return button;
   }
 
-  Widget _gitButton(BuildContext context, GhTheme theme, GitStatus status) {
-    final tr = context.tr.common;
-    final dirty = status.hasUncommitted;
-    final radius = BorderRadius.circular(theme.radiusMd);
-    final branch = status.branch ?? '';
-    return GhPressable(
+  Widget _gitButton(GitStatus status) {
+    return GitBranchChip(
+      status: status,
+      style: GitBranchChipStyle.button,
       onPressed: widget.preview ? null : widget.callbacks.onShowGitSidebar,
       disabledOpacity: null,
-      semanticLabel: tr.git_sidebar,
-      tooltip: '$branch · ${dirty ? tr.git_uncommitted : tr.git_clean}',
-      borderRadius: radius,
-      builder: (context, states) {
-        final hover = states.active;
-        final color = dirty ? theme.amber : (hover ? theme.ink : theme.muted);
-        return GhAnimatedBox(
-          color: dirty ? theme.amber.withValues(alpha: hover ? 0.15 : 0.1) : theme.raised,
-          borderRadius: radius,
-          padding: EdgeInsets.symmetric(horizontal: theme.space(2), vertical: theme.space(1)),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: theme.space(1.5),
-            children: [
-              GhIcon(GhIcons.gitBranch, size: theme.space(3), color: color),
-              Flexible(
-                child: Text(
-                  branch.isNotEmpty ? branch : tr.git_sidebar,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.text(size: GhTextSize.x2s, color: color),
-                ),
-              ),
-              if (dirty)
-                Container(
-                  width: theme.space(1.5),
-                  height: theme.space(1.5),
-                  decoration: BoxDecoration(color: theme.amber, shape: BoxShape.circle),
-                ),
-            ],
-          ),
-        );
-      },
     );
   }
 

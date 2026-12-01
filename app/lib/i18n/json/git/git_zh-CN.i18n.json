@@ -1,6 +1,7 @@
 {
   "remove": "移除",
   "changes_title": "更改",
+  "branches_title": "Branches",
   "pull": "拉取",
   "push": "推送",
   "force_push": "强制推送",
@@ -49,6 +50,7 @@
   "switched_ok": "已切换到 {{branch}}。",
   "sync": "同步",
   "diff_no_diff": "此文件没有可用的差异。",
+  "diff_select_file": "Select a file to see its changes",
   "fetching": "正在获取…",
   "stashes_title": "贮藏",
   "stash": "贮藏",

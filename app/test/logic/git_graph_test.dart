@@ -181,6 +181,43 @@ void main() {
       );
     });
 
+    test('rows record which lanes enter from above and leave below', () {
+      final rows = buildGraphRows([
+        _c('M', ['A', 'F']),
+        _c('F', ['E']),
+        _c('A', ['B']),
+        _c('E', ['B']),
+        _c('B'),
+      ]);
+      expect(rows[0].topLanes, <int>[]);
+      expect(rows[0].bottomLanes, [0, 1]);
+      expect(rows[0].isMerge, isTrue);
+      expect(rows[1].topLanes, [0, 1]);
+      expect(rows[1].bottomLanes, [0, 1]);
+      expect(rows[4].topLanes, [0, 1]);
+      expect(rows[4].bottomLanes, <int>[]);
+      expect(rows[4].isMerge, isFalse);
+    });
+
+    test('a merge that borrows its first parent lane has no line from above', () {
+      final rows = buildGraphRows([
+        _c('X', ['P']),
+        _c('M', ['P', 'Q']),
+        _c('Q', ['P']),
+        _c('P'),
+      ]);
+      expect(rows[1].lane, 0);
+      expect(rows[1].hasTop(0), isFalse);
+      expect(rows[1].hasBottom(0), isTrue);
+    });
+
+    test('lanes default to drawn when a row has no recorded entry or exit lanes', () {
+      final row = GraphRow(commit: _c('A'), lane: 0, cells: [_d(0), _e, _l(2)], joins: const []);
+      expect(row.hasTop(0), isTrue);
+      expect(row.hasBottom(1), isFalse);
+      expect(row.hasTop(2), isTrue);
+    });
+
     test('graph rows compare by commit identity and layout', () {
       final commit = _c('A');
       final a = GraphRow(commit: commit, lane: 0, cells: [_d(0)], joins: const []);
