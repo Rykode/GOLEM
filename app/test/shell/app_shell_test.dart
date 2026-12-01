@@ -559,7 +559,7 @@ void main() {
       await pumpShell(tester, shellSettings());
       expect(pill(), findsOneWidget);
 
-      await tester.tap(find.byWidgetPredicate((w) => w is GhPressable && w.semanticLabel == 'Dismiss Flint announcement'));
+      await tester.tap(find.byWidgetPredicate((w) => w is GhPressable && w.semanticLabel == 'Dismiss GodotDen announcement'));
       await settle(tester);
       expect(pill(), findsNothing);
       expect(find.text(Rebrand.headline), findsNothing);

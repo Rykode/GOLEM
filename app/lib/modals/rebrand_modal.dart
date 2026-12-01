@@ -16,8 +16,8 @@ import '../ui/shell/smooth_scroll.dart';
 
 const _amber = Color(0xFFFFB347);
 const _mint = Color(0xFF4ADE80);
-const _heroColors = [Color(0xFF2563EB), Color(0xFF60A5FA)];
-const _nameColors = [Color(0xFF1D4ED8), Color(0xFF38A9F5)];
+const _heroColor = Color(0xFF3574F0);
+const _logoAsset = 'assets/brand/godotden-logo.png';
 const _likeColors = [Color(0xFF0EA371), Color(0xFF047857)];
 const _dislikeColors = [Color(0xFFF43F5E), Color(0xFFBE123C)];
 
@@ -117,7 +117,7 @@ class _RebrandModalState extends State<RebrandModal> {
             padding: EdgeInsets.all(pad),
             child: Center(
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 460, maxHeight: viewport.height * 0.9 - pad * 2),
+                constraints: BoxConstraints(maxWidth: 580, maxHeight: viewport.height * 0.9 - pad * 2),
                 child: Semantics(
                   scopesRoute: true,
                   namesRoute: true,
@@ -152,7 +152,7 @@ class _RebrandModalState extends State<RebrandModal> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _hero(theme),
+          Padding(padding: EdgeInsets.all(theme.space(2)), child: _hero(theme)),
           Flexible(child: GhScrollView(child: _body(theme))),
           _footer(theme),
         ],
@@ -161,76 +161,29 @@ class _RebrandModalState extends State<RebrandModal> {
   }
 
   Widget _hero(GhTheme theme) {
-    return SizedBox(
-      height: 140,
-      child: Stack(
-        children: [
-          // The art fades itself to transparent so the modal surface shows through. An overlay painted on top left a seam line.
-          Positioned.fill(
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (rect) => const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
-                stops: [0, 0.4, 1],
-              ).createShader(rect),
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: _heroColors),
-                ),
-              ),
-            ),
-          ),
-          Positioned(top: theme.space(3), right: theme.space(3), child: _CloseButton(onPressed: _close)),
-          Align(
-            alignment: const Alignment(0, -0.2),
-            child: Padding(padding: EdgeInsets.symmetric(horizontal: theme.space(10)), child: _names(theme)),
-          ),
-        ],
+    return Container(
+      height: 150,
+      decoration: BoxDecoration(color: _heroColor, borderRadius: BorderRadius.circular(theme.radiusItem)),
+      child: Center(
+        child: Padding(padding: EdgeInsets.symmetric(horizontal: theme.space(8)), child: _names(theme)),
       ),
     );
   }
 
   Widget _names(GhTheme theme) {
-    final pill = BorderRadius.circular(999);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: theme.space(3),
+        spacing: theme.space(7),
         children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(2)),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.2),
-              borderRadius: pill,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-            ),
-            child: Text(
-              Rebrand.oldName,
-              style: theme
-                  .text(size: GhTextSize.lg, weight: GhWeight.semibold, color: Colors.white.withValues(alpha: 0.8))
-                  .copyWith(decoration: TextDecoration.lineThrough, decorationColor: Colors.white.withValues(alpha: 0.7), decorationThickness: 2),
-            ),
+          Text(Rebrand.oldName, style: theme.text(size: GhTextSize.x2l, weight: GhWeight.bold, color: Colors.white)),
+          Transform.flip(
+            flipX: rtl,
+            child: const CustomPaint(size: Size(30, 24), painter: _ArrowPainter()),
           ),
-          GhIcon(Directionality.of(context) == TextDirection.rtl ? GhIcons.chevronLeft : GhIcons.chevronRight, size: 22, color: Colors.white),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: theme.space(5), vertical: theme.space(2)),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: pill,
-              boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: 0.4), blurRadius: 28)],
-            ),
-            child: ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: (rect) => const LinearGradient(colors: _nameColors).createShader(rect),
-              child: Text(
-                Rebrand.newName,
-                style: theme.text(size: GhTextSize.x2l, weight: GhWeight.bold, color: Colors.white),
-              ),
-            ),
-          ),
+          Image.asset(_logoAsset, height: 52, semanticLabel: Rebrand.newName, filterQuality: FilterQuality.high),
         ],
       ),
     );
@@ -340,6 +293,32 @@ class _RebrandModalState extends State<RebrandModal> {
   }
 }
 
+class _ArrowPainter extends CustomPainter {
+  const _ArrowPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final y = size.height / 2;
+    canvas.drawLine(Offset(1.5, y), Offset(size.width - 1.5, y), paint);
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width * 0.56, 1.5)
+        ..lineTo(size.width - 1.5, y)
+        ..lineTo(size.width * 0.56, size.height - 1.5),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class _Point extends StatelessWidget {
   const _Point({required this.color, required this.title, required this.body});
 
@@ -400,18 +379,20 @@ class _VoteButton extends StatelessWidget {
       semanticLabel: label,
       excludeChildSemantics: true,
       builder: (context, states) {
-        final lit = selected || (!locked && states.active);
+        final raised = !locked && states.active;
         return AnimatedOpacity(
           duration: const Duration(milliseconds: 200),
           opacity: locked && !selected ? 0.3 : 1,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
+            curve: Curves.easeOut,
+            transform: Matrix4.translationValues(0, raised ? -2 : 0, 0),
             padding: EdgeInsets.symmetric(vertical: theme.space(3)),
             decoration: BoxDecoration(
               borderRadius: radius,
               gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
               border: Border.all(color: selected ? Colors.white : Colors.white.withValues(alpha: 0.0), width: 2),
-              boxShadow: lit ? [BoxShadow(color: colors.first.withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 4))] : const [],
+              boxShadow: raised ? [BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 8, offset: const Offset(0, 5))] : const [],
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -427,30 +408,6 @@ class _VoteButton extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _CloseButton extends StatelessWidget {
-  const _CloseButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return GhPressable(
-      key: const ValueKey('rebrand-close'),
-      onPressed: onPressed,
-      borderRadius: BorderRadius.circular(16),
-      semanticLabel: 'Close',
-      builder: (context, states) => AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        width: 32,
-        height: 32,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: states.active ? 0.3 : 0.18)),
-        child: const GhIcon(GhIcons.x, size: 16, color: Colors.white),
-      ),
     );
   }
 }

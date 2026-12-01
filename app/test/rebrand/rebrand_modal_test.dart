@@ -61,7 +61,7 @@ void main() {
     expect(votes, ['dislike']);
   });
 
-  testWidgets('Got it, the close button, Escape and the backdrop all close it', (tester) async {
+  testWidgets('Got it, Escape and the backdrop all close it', (tester) async {
     var closed = 0;
     await open(tester, onClose: () => closed++);
     await tester.tap(find.byKey(const ValueKey('rebrand-got-it')));
@@ -69,19 +69,15 @@ void main() {
     expect(closed, 1);
 
     await open(tester, onClose: () => closed++);
-    await tester.tap(find.byKey(const ValueKey('rebrand-close')));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await base.settle(tester);
     expect(closed, 2);
 
     await open(tester, onClose: () => closed++);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await base.settle(tester);
-    expect(closed, 3);
-
-    await open(tester, onClose: () => closed++);
     await tester.tapAt(const Offset(5, 5));
     await base.settle(tester);
-    expect(closed, 4);
+    expect(closed, 3);
+    expect(find.byKey(const ValueKey('rebrand-close')), findsNothing);
   });
 
   testWidgets('counts as an open dialog while shown and releases it on close', (tester) async {

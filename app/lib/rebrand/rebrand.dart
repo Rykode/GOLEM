@@ -5,23 +5,24 @@ import '../survey/survey.dart';
 
 abstract final class Rebrand {
   static const oldName = 'GodotHub';
-  static const newName = 'Flint';
+  static const newName = 'GodotDen';
 
-  static const pillLabel = 'Say hello to $newName';  static const headline = "We're moving from $oldName to $newName.";
+  static const pillLabel = 'Say hello to $newName';
+  static const headline = 'What this means';
   static const whyTitle = 'Why change it?';
   static const why =
       "Lots of other tools use the $oldName name or something close to it, so it's easy to mix us up with them. "
       "We wanted a name that's properly ours, easy to remember and easy to find. "
-      '$newName felt right: a small spark that gets things going, which is what a launcher does.';
-  static const sameTitle = 'What it means for you';
+      "$newName felt right: a den is a cosy place that's yours, where your projects, Godot versions and tools all live.";
+  static const sameTitle = 'What stays the same';
   static const same =
-      "Not much, honestly. This will happen slowly, and we'll be fully $newName around v2.0. "
-      "Your projects, Godot versions and settings stay just as they are, and there's nothing you need to do.";
+      "Your projects, Godot versions and settings stay just as they are. "
+      "This will happen slowly, and we'll be fully $newName around v2.0, so there's nothing you need to do.";
   static const voteQuestion = 'So, what do you think of the name?';
   static const voteThanks = 'Thanks, that really helps!';
 
-  static const seenKey = 'rebrand_flint_seen';
-  static const surveyId = 'rebrand-flint';
+  static const seenKey = 'rebrand_godotden_seen';
+  static const surveyId = 'rebrand-godotden';
   static const likeId = 'like';
   static const dislikeId = 'dislike';
 }
@@ -49,7 +50,7 @@ void markRebrandSeen([UiPrefsStore? prefs]) => (prefs ?? UiPrefsStore.instance).
 
 void resetRebrandSeen([UiPrefsStore? prefs]) => (prefs ?? UiPrefsStore.instance).removeItem(Rebrand.seenKey);
 
-/// Best effort: the vote is only counted if the survey server has a `rebrand-flint` survey. Never throws.
+/// Best effort: the vote is only counted if the survey server has a `rebrand-godotden` survey. Never throws.
 Future<void> sendRebrandVote(String vote, {required String appVersion, UiPrefsStore? prefs, String endpoint = surveyEndpoint}) async {
   try {
     await sendSurvey(

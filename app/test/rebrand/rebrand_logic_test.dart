@@ -27,7 +27,7 @@ void main() {
   });
 
   group('vote', () {
-    test('posts a survey response for rebrand-flint with the chosen option', () async {
+    test('posts a survey response for rebrand-godotden with the chosen option', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => server.close(force: true));
       final received = Completer<Map<String, Object?>>();
@@ -41,7 +41,7 @@ void main() {
 
       final body = await received.future.timeout(const Duration(seconds: 5));
       expect(body['v'], 2);
-      expect(body['surveyId'], 'rebrand-flint');
+      expect(body['surveyId'], 'rebrand-godotden');
       expect(body['answers'], {'vote': 'dislike'});
       expect(body['appVersion'], '1.6.5');
       expect(body['installId'], matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')));
@@ -76,7 +76,7 @@ void main() {
     });
 
     test('the relay survey file matches the survey the app votes on', () {
-      final file = File('../workers/survey-relay/surveys/rebrand-flint.json');
+      final file = File('../workers/survey-relay/surveys/rebrand-godotden.json');
       final parsed = Survey.tryParse(jsonDecode(file.readAsStringSync()))!;
       expect(parsed.id, rebrandVoteSurvey.id);
       expect(parsed.title, rebrandVoteSurvey.title);
