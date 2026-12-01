@@ -56,6 +56,22 @@
       "text": "Git: stage or unstage single hunks or lines from the diff, and split a large set of changes into several commits grouped by scenes, scripts, assets and config"
     },
     {
+      "category": "add",
+      "text": "Git: see each branch's pull request and check status (GitHub and GitLab), and which branches are checked out in a worktree, with Open in Godot and Create worktree from a branch row"
+    },
+    {
+      "category": "add",
+      "text": "Git: Godot scenes and resources show as node changes instead of text, with a Scene and Text toggle, and merge conflicts in .tscn and .tres files can be resolved node by node"
+    },
+    {
+      "category": "add",
+      "text": "Git: preview changed images before and after, warn before committing a file over 50 MB, and blame, rebase and branch and tag labels on the commit graph"
+    },
+    {
+      "category": "add",
+      "text": "Git: an optional check that runs before each commit, a snapshot you can roll back to before changing a project's Godot version, and an estimate of the time you worked between commits"
+    },
+    {
       "category": "fix",
       "text": "Text is easier to read on light themes: dim and status-coloured text, text on light accent buttons, console logs and menu dividers"
     },
