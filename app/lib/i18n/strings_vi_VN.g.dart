@@ -1236,7 +1236,6 @@ class _Translations$git$vi_VN extends Translations$git$en_US {
 	@override String get new_branch_placeholder => 'Tên branch';
 	@override String get delete_branch => 'Xóa branch';
 	@override String get publish_branch => 'Publish branch';
-	@override String get publish_branch_to => 'Publish branch to {{remote}}';
 	@override String get branch_published => 'Đã publish branch.';
 	@override String get use_ours => 'Dùng bản của ta (ours)';
 	@override String get use_theirs => 'Dùng bản của họ (theirs)';
@@ -1329,15 +1328,6 @@ class _Translations$git$vi_VN extends Translations$git$en_US {
 	@override String get worktree_discard_changes => 'Discard uncommitted changes';
 	@override String get worktree_discard_warning => 'This worktree has uncommitted changes. Removing it with this option will permanently discard them.';
 	@override String get discard_dialog_title => 'Discard changes?';
-	@override String get discard_dialog_tracked_desc => 'This reverts all tracked files to the last commit.';
-	@override String get discard_dialog_untracked_heading => 'These untracked files would be permanently deleted ({{n}}):';
-	@override String get discard_dialog_no_untracked => 'No untracked files will be affected.';
-	@override String get discard_opt_tracked => 'Discard tracked changes';
-	@override String get discard_opt_tracked_hint => 'Reverts tracked files. Leaves untracked files untouched.';
-	@override String get discard_opt_untracked => 'Also remove untracked files';
-	@override String get discard_opt_untracked_hint => 'Permanently deletes the files listed above. This cannot be undone.';
-	@override String get discard_opt_stash => 'Stash everything instead';
-	@override String get discard_opt_stash_hint => 'Saves tracked and untracked changes to a stash you can restore later.';
 	@override String get protected_branch_tooltip => '{{branch}} is protected on the remote';
 	@override String get protected_branch_title => 'Protected branch';
 	@override String get protected_branch_desc => '{{branch}} is protected on the remote, so pushing commits to it directly may be rejected. Commit anyway, or move these changes to a new branch and open a pull request.';
@@ -1374,7 +1364,7 @@ class _Translations$git$vi_VN extends Translations$git$en_US {
 	@override String get history_action_other => 'Other';
 	@override String get history_empty => 'Nothing here yet.';
 	@override String get history_load_failed => 'Couldn\'t read the history of actions.';
-	@override String get restore => 'Restore';
+	@override String get restore_discarded => 'Restore';
 	@override String get restored_ok => 'Restored.';
 	@override String get history_discarded => 'Discarded changes';
 	@override String get restore_busy => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.';
@@ -1395,7 +1385,6 @@ class _Translations$git$vi_VN extends Translations$git$en_US {
 	@override String get merge_conflicts_found => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.';
 	@override String get merge_squash_conflicts => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.';
 	@override String get tags_title => 'Tags';
-	@override String get no_tags => 'No tags yet';
 	@override String get new_tag => 'New tag';
 	@override String get tag_name_placeholder => 'Tag name';
 	@override String get tag_message_placeholder => 'Message (optional, makes it an annotated tag)';
@@ -1472,8 +1461,6 @@ class _Translations$git$vi_VN extends Translations$git$en_US {
 	@override String get identity_title => 'Git identity';
 	@override String get identity_desc => 'Your name and email are attached to every commit you make.';
 	@override String get identity_prompt_desc => 'Git needs your name and email before it can make a commit.';
-	@override String get identity_name => 'Name';
-	@override String get identity_email => 'Email';
 	@override String get identity_name_placeholder => 'Your name';
 	@override String get identity_email_placeholder => 'you@example.com';
 	@override String get identity_scope_global => 'All repositories';
@@ -1526,6 +1513,7 @@ class _Translations$git$vi_VN extends Translations$git$en_US {
 	@override String get split_left_unstaged => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.';
 	@override String get split_stopped => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.';
 	@override String get split_stopped_none => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.';
+	@override String get split_skipped_empty => '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.';
 	@override String get pr_state_open => 'Open';
 	@override String get pr_state_draft => 'Draft';
 	@override String get pr_state_merged => 'Merged';
@@ -1906,7 +1894,6 @@ class _Translations$settings$vi_VN extends Translations$settings$en_US {
 	@override String get at_once => '{{count}} cùng lúc';
 	@override String get animation_speed_label => 'Animation speed';
 	@override String get scroll_reveal_label => 'Scroll reveal';
-	@override String get card_tilt_label => 'Card tilt on hover';
 	@override String get click_ripple_label => 'Click ripple';
 	@override String get press_bounce_label => 'Press bounce';
 	@override String get show_splash_label => 'Show splash screen on startup';
@@ -1930,18 +1917,11 @@ class _Translations$settings$vi_VN extends Translations$settings$en_US {
 	@override String get entrance_scale => 'Phóng to';
 	@override String get entrance_none => 'Không';
 	@override String get custom_css_label => 'CSS tùy chỉnh';
-	@override String get custom_css_placeholder => '/* Kiểu tùy chỉnh của bạn, vd. */\n.card { border-radius: 4px !important; }';
-	@override String get custom_css_apply => 'Áp dụng CSS';
-	@override String get custom_css_applied => 'Đã áp dụng CSS';
 	@override String get animation_threshold_label => 'Ngưỡng hoạt ảnh danh sách';
 	@override String get time_tracking_title => 'Sao lưu theo dõi thời gian';
 	@override String get export_stats_btn => 'Xuất thống kê…';
 	@override String get import_stats_btn => 'Nhập thống kê…';
 	@override String get stats_exported => 'Đã xuất thống kê thời gian.';
-	@override String get clear_stats_confirm_title => 'Xóa tất cả dữ liệu thời gian?';
-	@override String get clear_stats_confirm_desc => 'Thao tác này xóa vĩnh viễn mọi lịch sử theo dõi thời gian, bản ghi phiên và tổng theo dự án. Không thể hoàn tác.';
-	@override String get clear_stats_confirm_btn => 'Xóa tất cả';
-	@override String get stats_cleared => 'Đã xóa dữ liệu thời gian.';
 	@override String get settings_backup_title => 'Sao lưu cài đặt';
 	@override String get export_settings_btn => 'Xuất cài đặt';
 	@override String get import_settings_btn => 'Nhập cài đặt';
@@ -2040,11 +2020,9 @@ class _Translations$settings$vi_VN extends Translations$settings$en_US {
 	@override String get credits_licenses => 'Open Source Licenses';
 	@override String get credits_contributors => 'Người đóng góp';
 	@override String get experimental => 'Experimental';
-	@override String get customize_view_label => 'Customize View button';
 	@override String get fixed_sidebar_resize_knob_label => 'Fixed sidebar resize knob';
 	@override String get desktop_notifications_label => 'Desktop notifications';
 	@override String get colored_titlebar_buttons_label => 'Colored window buttons';
-	@override String get project_todos_label => 'Project Next Steps';
 	@override String get mise_label => 'Use mise for Godot versions';
 	@override String get mise_detected => 'Detected mise {{version}}';
 	@override String get mise_not_found => 'mise was not found on your PATH, so this stays off until you install it.';
@@ -2290,7 +2268,6 @@ class _Translations$versions$vi_VN extends Translations$versions$en_US {
 	@override String get channel => 'Kênh';
 	@override String get fetch_error => 'Không thể tải các phiên bản hiện có.';
 	@override String get paused_dot => 'Đã tạm dừng · ';
-	@override String get available_title => 'PHIÊN BẢN HIỆN CÓ';
 	@override String get no_versions_match => 'Không có phiên bản đã cài đặt nào khớp';
 	@override String get no_available_versions_match => 'Không có phiên bản hiện có nào khớp';
 	@override String get open => 'Mở';
@@ -2421,7 +2398,6 @@ class _Translations$versions$vi_VN extends Translations$versions$en_US {
 	@override String get export_templates_refresh => 'Refresh available templates';
 	@override String get download_failed_title => 'Tải xuống thất bại';
 	@override String get download_failed_asset_label => 'Tệp';
-	@override String get download_failed_error_label => 'Chi tiết lỗi';
 	@override String get download_failed_copy => 'Sao chép chi tiết';
 	@override String get download_failed_hint => 'Nguyên nhân thường gặp: mạng hoặc proxy bị chặn, phần mềm diệt virus chặn tải xuống, thư mục tải xuống không tồn tại hoặc chỉ đọc, hoặc dung lượng ổ đĩa thấp.';
 	@override String get custom_build_badge => 'Custom build';
@@ -4095,7 +4071,6 @@ extension on TranslationsViVn {
 			'git.new_branch_placeholder' => 'Tên branch',
 			'git.delete_branch' => 'Xóa branch',
 			'git.publish_branch' => 'Publish branch',
-			'git.publish_branch_to' => 'Publish branch to {{remote}}',
 			'git.branch_published' => 'Đã publish branch.',
 			'git.use_ours' => 'Dùng bản của ta (ours)',
 			'git.use_theirs' => 'Dùng bản của họ (theirs)',
@@ -4188,15 +4163,6 @@ extension on TranslationsViVn {
 			'git.worktree_discard_changes' => 'Discard uncommitted changes',
 			'git.worktree_discard_warning' => 'This worktree has uncommitted changes. Removing it with this option will permanently discard them.',
 			'git.discard_dialog_title' => 'Discard changes?',
-			'git.discard_dialog_tracked_desc' => 'This reverts all tracked files to the last commit.',
-			'git.discard_dialog_untracked_heading' => 'These untracked files would be permanently deleted ({{n}}):',
-			'git.discard_dialog_no_untracked' => 'No untracked files will be affected.',
-			'git.discard_opt_tracked' => 'Discard tracked changes',
-			'git.discard_opt_tracked_hint' => 'Reverts tracked files. Leaves untracked files untouched.',
-			'git.discard_opt_untracked' => 'Also remove untracked files',
-			'git.discard_opt_untracked_hint' => 'Permanently deletes the files listed above. This cannot be undone.',
-			'git.discard_opt_stash' => 'Stash everything instead',
-			'git.discard_opt_stash_hint' => 'Saves tracked and untracked changes to a stash you can restore later.',
 			'git.protected_branch_tooltip' => '{{branch}} is protected on the remote',
 			'git.protected_branch_title' => 'Protected branch',
 			'git.protected_branch_desc' => '{{branch}} is protected on the remote, so pushing commits to it directly may be rejected. Commit anyway, or move these changes to a new branch and open a pull request.',
@@ -4233,7 +4199,7 @@ extension on TranslationsViVn {
 			'git.history_action_other' => 'Other',
 			'git.history_empty' => 'Nothing here yet.',
 			'git.history_load_failed' => 'Couldn\'t read the history of actions.',
-			'git.restore' => 'Restore',
+			'git.restore_discarded' => 'Restore',
 			'git.restored_ok' => 'Restored.',
 			'git.history_discarded' => 'Discarded changes',
 			'git.restore_busy' => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.',
@@ -4254,7 +4220,6 @@ extension on TranslationsViVn {
 			'git.merge_conflicts_found' => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.',
 			'git.merge_squash_conflicts' => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.',
 			'git.tags_title' => 'Tags',
-			'git.no_tags' => 'No tags yet',
 			'git.new_tag' => 'New tag',
 			'git.tag_name_placeholder' => 'Tag name',
 			'git.tag_message_placeholder' => 'Message (optional, makes it an annotated tag)',
@@ -4282,8 +4247,6 @@ extension on TranslationsViVn {
 			'git.remote_removed' => 'Remote removed.',
 			'git.remote_remove' => 'Remove remote',
 			'git.remote_remove_title' => 'Remove {{remote}}?',
-			_ => null,
-		} ?? switch (path) {
 			'git.remote_remove_desc' => 'Its remote-tracking branches and settings are removed from this repository. Your local branches and commits stay.',
 			'git.remote_save' => 'Save changes',
 			'git.remote_name_placeholder' => 'origin',
@@ -4295,6 +4258,8 @@ extension on TranslationsViVn {
 			'git.commit_reset_soft' => 'Reset to here (soft)',
 			'git.commit_reset_mixed' => 'Reset to here (mixed)',
 			'git.commit_reset_hard' => 'Reset to here (hard)',
+			_ => null,
+		} ?? switch (path) {
 			'git.commit_copy_hash' => 'Copy hash',
 			'git.hash_copied' => 'Hash copied.',
 			'git.reverted_ok' => 'Commit reverted.',
@@ -4333,8 +4298,6 @@ extension on TranslationsViVn {
 			'git.identity_title' => 'Git identity',
 			'git.identity_desc' => 'Your name and email are attached to every commit you make.',
 			'git.identity_prompt_desc' => 'Git needs your name and email before it can make a commit.',
-			'git.identity_name' => 'Name',
-			'git.identity_email' => 'Email',
 			'git.identity_name_placeholder' => 'Your name',
 			'git.identity_email_placeholder' => 'you@example.com',
 			'git.identity_scope_global' => 'All repositories',
@@ -4387,6 +4350,7 @@ extension on TranslationsViVn {
 			'git.split_left_unstaged' => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.',
 			'git.split_stopped' => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.',
 			'git.split_stopped_none' => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.',
+			'git.split_skipped_empty' => '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.',
 			'git.pr_state_open' => 'Open',
 			'git.pr_state_draft' => 'Draft',
 			'git.pr_state_merged' => 'Merged',
@@ -4732,7 +4696,6 @@ extension on TranslationsViVn {
 			'settings.at_once' => '{{count}} cùng lúc',
 			'settings.animation_speed_label' => 'Animation speed',
 			'settings.scroll_reveal_label' => 'Scroll reveal',
-			'settings.card_tilt_label' => 'Card tilt on hover',
 			'settings.click_ripple_label' => 'Click ripple',
 			'settings.press_bounce_label' => 'Press bounce',
 			'settings.show_splash_label' => 'Show splash screen on startup',
@@ -4756,18 +4719,11 @@ extension on TranslationsViVn {
 			'settings.entrance_scale' => 'Phóng to',
 			'settings.entrance_none' => 'Không',
 			'settings.custom_css_label' => 'CSS tùy chỉnh',
-			'settings.custom_css_placeholder' => '/* Kiểu tùy chỉnh của bạn, vd. */\n.card { border-radius: 4px !important; }',
-			'settings.custom_css_apply' => 'Áp dụng CSS',
-			'settings.custom_css_applied' => 'Đã áp dụng CSS',
 			'settings.animation_threshold_label' => 'Ngưỡng hoạt ảnh danh sách',
 			'settings.time_tracking_title' => 'Sao lưu theo dõi thời gian',
 			'settings.export_stats_btn' => 'Xuất thống kê…',
 			'settings.import_stats_btn' => 'Nhập thống kê…',
 			'settings.stats_exported' => 'Đã xuất thống kê thời gian.',
-			'settings.clear_stats_confirm_title' => 'Xóa tất cả dữ liệu thời gian?',
-			'settings.clear_stats_confirm_desc' => 'Thao tác này xóa vĩnh viễn mọi lịch sử theo dõi thời gian, bản ghi phiên và tổng theo dự án. Không thể hoàn tác.',
-			'settings.clear_stats_confirm_btn' => 'Xóa tất cả',
-			'settings.stats_cleared' => 'Đã xóa dữ liệu thời gian.',
 			'settings.settings_backup_title' => 'Sao lưu cài đặt',
 			'settings.export_settings_btn' => 'Xuất cài đặt',
 			'settings.import_settings_btn' => 'Nhập cài đặt',
@@ -4796,8 +4752,6 @@ extension on TranslationsViVn {
 			'settings.restore_modal_preview_desc' => 'Bản sao lưu gist của bạn chứa:',
 			'settings.restore_modal_workspaces' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, other: 'workspace', ), 
 			'settings.restore_modal_workspaces_one' => 'workspace',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_workspaces_other' => 'workspace',
 			'settings.restore_modal_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('vi'))(count, other: 'dự án', ), 
 			'settings.restore_modal_projects_one' => 'dự án',
@@ -4818,6 +4772,8 @@ extension on TranslationsViVn {
 			'settings.restore_modal_warning' => 'Thao tác này sẽ ghi đè cài đặt và dữ liệu workspace hiện tại. Bạn cần khởi động lại ứng dụng để áp dụng thay đổi.',
 			'settings.restore_modal_apply_btn' => 'Áp dụng & Khởi động lại',
 			'settings.restore_modal_done_title' => 'Đã khôi phục sao lưu',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => 'Nhấn nút bên dưới để khởi động lại và áp dụng mọi thay đổi.',
 			'settings.settings_exported' => 'Đã xuất cài đặt.',
 			'settings.settings_imported' => 'Đã nhập cài đặt.',
@@ -4856,11 +4812,9 @@ extension on TranslationsViVn {
 			'settings.credits_licenses' => 'Open Source Licenses',
 			'settings.credits_contributors' => 'Người đóng góp',
 			'settings.experimental' => 'Experimental',
-			'settings.customize_view_label' => 'Customize View button',
 			'settings.fixed_sidebar_resize_knob_label' => 'Fixed sidebar resize knob',
 			'settings.desktop_notifications_label' => 'Desktop notifications',
 			'settings.colored_titlebar_buttons_label' => 'Colored window buttons',
-			'settings.project_todos_label' => 'Project Next Steps',
 			'settings.mise_label' => 'Use mise for Godot versions',
 			'settings.mise_detected' => 'Detected mise {{version}}',
 			'settings.mise_not_found' => 'mise was not found on your PATH, so this stays off until you install it.',
@@ -5070,7 +5024,6 @@ extension on TranslationsViVn {
 			'versions.channel' => 'Kênh',
 			'versions.fetch_error' => 'Không thể tải các phiên bản hiện có.',
 			'versions.paused_dot' => 'Đã tạm dừng · ',
-			'versions.available_title' => 'PHIÊN BẢN HIỆN CÓ',
 			'versions.no_versions_match' => 'Không có phiên bản đã cài đặt nào khớp',
 			'versions.no_available_versions_match' => 'Không có phiên bản hiện có nào khớp',
 			'versions.open' => 'Mở',
@@ -5186,7 +5139,6 @@ extension on TranslationsViVn {
 			'versions.export_templates_refresh' => 'Refresh available templates',
 			'versions.download_failed_title' => 'Tải xuống thất bại',
 			'versions.download_failed_asset_label' => 'Tệp',
-			'versions.download_failed_error_label' => 'Chi tiết lỗi',
 			'versions.download_failed_copy' => 'Sao chép chi tiết',
 			'versions.download_failed_hint' => 'Nguyên nhân thường gặp: mạng hoặc proxy bị chặn, phần mềm diệt virus chặn tải xuống, thư mục tải xuống không tồn tại hoặc chỉ đọc, hoặc dung lượng ổ đĩa thấp.',
 			'versions.custom_build_badge' => 'Custom build',

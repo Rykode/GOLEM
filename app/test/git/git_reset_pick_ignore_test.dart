@@ -313,7 +313,7 @@ void main() {
       await pick(tester, 'commit_reset_hard');
       await tester.tap(find.text(g('reset_hard_confirm')));
       await base.settle(tester, 4);
-      await tester.tap(find.text(g('restore')));
+      await tester.tap(find.text(g('restore_discarded')));
       await base.settle(tester, 4);
       expect(repo.calls, contains('restore:1790000000'));
       await base.drainToasts(tester);

@@ -1235,7 +1235,6 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get new_branch_placeholder => '分支名称';
 	@override String get delete_branch => '删除分支';
 	@override String get publish_branch => '发布分支';
-	@override String get publish_branch_to => '将分支发布到 {{remote}}';
 	@override String get branch_published => '分支已发布。';
 	@override String get use_ours => '使用我方版本';
 	@override String get use_theirs => '使用对方版本';
@@ -1328,15 +1327,6 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get worktree_discard_changes => '丢弃未提交的更改';
 	@override String get worktree_discard_warning => '此工作树有未提交的更改。使用此选项删除它将永久丢弃这些更改。';
 	@override String get discard_dialog_title => '丢弃更改？';
-	@override String get discard_dialog_tracked_desc => '这会将所有已跟踪文件还原到上一次提交。';
-	@override String get discard_dialog_untracked_heading => '以下未跟踪文件将被永久删除（{{n}}）：';
-	@override String get discard_dialog_no_untracked => '不会影响任何未跟踪文件。';
-	@override String get discard_opt_tracked => '丢弃已跟踪的更改';
-	@override String get discard_opt_tracked_hint => '还原已跟踪文件，不影响未跟踪文件。';
-	@override String get discard_opt_untracked => '同时移除未跟踪文件';
-	@override String get discard_opt_untracked_hint => '永久删除上方列出的文件。此操作无法撤销。';
-	@override String get discard_opt_stash => '改为全部贮藏';
-	@override String get discard_opt_stash_hint => '将已跟踪和未跟踪的更改保存到贮藏中，稍后可以恢复。';
 	@override String get protected_branch_tooltip => '{{branch}} 是远程受保护分支';
 	@override String get protected_branch_title => '受保护分支';
 	@override String get protected_branch_desc => '{{branch}} 是远程受保护分支，直接向其推送提交可能会被拒绝。仍要提交，或将更改移至新分支并打开拉取请求。';
@@ -1373,7 +1363,7 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get history_action_other => 'Other';
 	@override String get history_empty => 'Nothing here yet.';
 	@override String get history_load_failed => 'Couldn\'t read the history of actions.';
-	@override String get restore => 'Restore';
+	@override String get restore_discarded => 'Restore';
 	@override String get restored_ok => 'Restored.';
 	@override String get history_discarded => 'Discarded changes';
 	@override String get restore_busy => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.';
@@ -1394,7 +1384,6 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get merge_conflicts_found => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.';
 	@override String get merge_squash_conflicts => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.';
 	@override String get tags_title => 'Tags';
-	@override String get no_tags => 'No tags yet';
 	@override String get new_tag => 'New tag';
 	@override String get tag_name_placeholder => 'Tag name';
 	@override String get tag_message_placeholder => 'Message (optional, makes it an annotated tag)';
@@ -1471,8 +1460,6 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get identity_title => 'Git identity';
 	@override String get identity_desc => 'Your name and email are attached to every commit you make.';
 	@override String get identity_prompt_desc => 'Git needs your name and email before it can make a commit.';
-	@override String get identity_name => 'Name';
-	@override String get identity_email => 'Email';
 	@override String get identity_name_placeholder => 'Your name';
 	@override String get identity_email_placeholder => 'you@example.com';
 	@override String get identity_scope_global => 'All repositories';
@@ -1525,6 +1512,7 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get split_left_unstaged => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.';
 	@override String get split_stopped => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.';
 	@override String get split_stopped_none => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.';
+	@override String get split_skipped_empty => '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.';
 	@override String get pr_state_open => 'Open';
 	@override String get pr_state_draft => 'Draft';
 	@override String get pr_state_merged => 'Merged';
@@ -1905,7 +1893,6 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get at_once => '同时 {{count}} 个';
 	@override String get animation_speed_label => '动画速度';
 	@override String get scroll_reveal_label => '滚动显现';
-	@override String get card_tilt_label => '悬停时卡片倾斜';
 	@override String get click_ripple_label => '点击时波纹';
 	@override String get press_bounce_label => '按下时回弹';
 	@override String get show_splash_label => '启动时显示启动画面';
@@ -1929,18 +1916,11 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get entrance_scale => '缩放';
 	@override String get entrance_none => '无';
 	@override String get custom_css_label => '自定义 CSS';
-	@override String get custom_css_placeholder => '/* 你的自定义样式，例如 */\n.card { border-radius: 4px !important; }';
-	@override String get custom_css_apply => '应用 CSS';
-	@override String get custom_css_applied => 'CSS 已应用';
 	@override String get animation_threshold_label => '列表动画阈值';
 	@override String get time_tracking_title => '时间统计备份';
 	@override String get export_stats_btn => '导出统计…';
 	@override String get import_stats_btn => '导入统计…';
 	@override String get stats_exported => '时间统计已导出。';
-	@override String get clear_stats_confirm_title => '清除所有时间数据？';
-	@override String get clear_stats_confirm_desc => '这将永久删除所有时间跟踪历史、会话记录和每个项目的总计。此操作不可撤销。';
-	@override String get clear_stats_confirm_btn => '全部清除';
-	@override String get stats_cleared => '时间数据已清除。';
 	@override String get settings_backup_title => '备份设置';
 	@override String get export_settings_btn => '导出设置';
 	@override String get import_settings_btn => '导入设置';
@@ -2039,11 +2019,9 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get credits_licenses => '开源许可';
 	@override String get credits_contributors => '贡献者';
 	@override String get experimental => '实验性';
-	@override String get customize_view_label => '自定义视图按钮';
 	@override String get fixed_sidebar_resize_knob_label => '固定侧边栏调整手柄';
 	@override String get desktop_notifications_label => '桌面通知';
 	@override String get colored_titlebar_buttons_label => '彩色窗口按钮';
-	@override String get project_todos_label => '项目后续步骤';
 	@override String get mise_label => '使用 mise 管理 Godot 版本';
 	@override String get mise_detected => '检测到 mise {{version}}';
 	@override String get mise_not_found => '在 PATH 中未找到 mise，因此在安装它之前此功能保持关闭状态。';
@@ -2289,7 +2267,6 @@ class _Translations$versions$zh_CN extends Translations$versions$en_US {
 	@override String get channel => '通道';
 	@override String get fetch_error => '无法获取可用版本。';
 	@override String get paused_dot => '已暂停 · ';
-	@override String get available_title => '可用版本';
 	@override String get no_versions_match => '没有匹配的已安装版本';
 	@override String get no_available_versions_match => '没有匹配的可下载版本';
 	@override String get open => '打开';
@@ -2419,7 +2396,6 @@ class _Translations$versions$zh_CN extends Translations$versions$en_US {
 	@override String get export_templates_refresh => '刷新可用模板';
 	@override String get download_failed_title => '下载失败';
 	@override String get download_failed_asset_label => '文件';
-	@override String get download_failed_error_label => '错误详情';
 	@override String get download_failed_copy => '复制详情';
 	@override String get download_failed_hint => '常见原因：网络或代理被阻塞，防病毒软件阻止下载，下载文件夹缺失或只读，或磁盘空间不足。';
 	@override String get custom_build_badge => '自定义构建';
@@ -4093,7 +4069,6 @@ extension on TranslationsZhCn {
 			'git.new_branch_placeholder' => '分支名称',
 			'git.delete_branch' => '删除分支',
 			'git.publish_branch' => '发布分支',
-			'git.publish_branch_to' => '将分支发布到 {{remote}}',
 			'git.branch_published' => '分支已发布。',
 			'git.use_ours' => '使用我方版本',
 			'git.use_theirs' => '使用对方版本',
@@ -4186,15 +4161,6 @@ extension on TranslationsZhCn {
 			'git.worktree_discard_changes' => '丢弃未提交的更改',
 			'git.worktree_discard_warning' => '此工作树有未提交的更改。使用此选项删除它将永久丢弃这些更改。',
 			'git.discard_dialog_title' => '丢弃更改？',
-			'git.discard_dialog_tracked_desc' => '这会将所有已跟踪文件还原到上一次提交。',
-			'git.discard_dialog_untracked_heading' => '以下未跟踪文件将被永久删除（{{n}}）：',
-			'git.discard_dialog_no_untracked' => '不会影响任何未跟踪文件。',
-			'git.discard_opt_tracked' => '丢弃已跟踪的更改',
-			'git.discard_opt_tracked_hint' => '还原已跟踪文件，不影响未跟踪文件。',
-			'git.discard_opt_untracked' => '同时移除未跟踪文件',
-			'git.discard_opt_untracked_hint' => '永久删除上方列出的文件。此操作无法撤销。',
-			'git.discard_opt_stash' => '改为全部贮藏',
-			'git.discard_opt_stash_hint' => '将已跟踪和未跟踪的更改保存到贮藏中，稍后可以恢复。',
 			'git.protected_branch_tooltip' => '{{branch}} 是远程受保护分支',
 			'git.protected_branch_title' => '受保护分支',
 			'git.protected_branch_desc' => '{{branch}} 是远程受保护分支，直接向其推送提交可能会被拒绝。仍要提交，或将更改移至新分支并打开拉取请求。',
@@ -4231,7 +4197,7 @@ extension on TranslationsZhCn {
 			'git.history_action_other' => 'Other',
 			'git.history_empty' => 'Nothing here yet.',
 			'git.history_load_failed' => 'Couldn\'t read the history of actions.',
-			'git.restore' => 'Restore',
+			'git.restore_discarded' => 'Restore',
 			'git.restored_ok' => 'Restored.',
 			'git.history_discarded' => 'Discarded changes',
 			'git.restore_busy' => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.',
@@ -4252,7 +4218,6 @@ extension on TranslationsZhCn {
 			'git.merge_conflicts_found' => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.',
 			'git.merge_squash_conflicts' => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.',
 			'git.tags_title' => 'Tags',
-			'git.no_tags' => 'No tags yet',
 			'git.new_tag' => 'New tag',
 			'git.tag_name_placeholder' => 'Tag name',
 			'git.tag_message_placeholder' => 'Message (optional, makes it an annotated tag)',
@@ -4280,8 +4245,6 @@ extension on TranslationsZhCn {
 			'git.remote_removed' => 'Remote removed.',
 			'git.remote_remove' => 'Remove remote',
 			'git.remote_remove_title' => 'Remove {{remote}}?',
-			_ => null,
-		} ?? switch (path) {
 			'git.remote_remove_desc' => 'Its remote-tracking branches and settings are removed from this repository. Your local branches and commits stay.',
 			'git.remote_save' => 'Save changes',
 			'git.remote_name_placeholder' => 'origin',
@@ -4293,6 +4256,8 @@ extension on TranslationsZhCn {
 			'git.commit_reset_soft' => 'Reset to here (soft)',
 			'git.commit_reset_mixed' => 'Reset to here (mixed)',
 			'git.commit_reset_hard' => 'Reset to here (hard)',
+			_ => null,
+		} ?? switch (path) {
 			'git.commit_copy_hash' => 'Copy hash',
 			'git.hash_copied' => 'Hash copied.',
 			'git.reverted_ok' => 'Commit reverted.',
@@ -4331,8 +4296,6 @@ extension on TranslationsZhCn {
 			'git.identity_title' => 'Git identity',
 			'git.identity_desc' => 'Your name and email are attached to every commit you make.',
 			'git.identity_prompt_desc' => 'Git needs your name and email before it can make a commit.',
-			'git.identity_name' => 'Name',
-			'git.identity_email' => 'Email',
 			'git.identity_name_placeholder' => 'Your name',
 			'git.identity_email_placeholder' => 'you@example.com',
 			'git.identity_scope_global' => 'All repositories',
@@ -4385,6 +4348,7 @@ extension on TranslationsZhCn {
 			'git.split_left_unstaged' => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.',
 			'git.split_stopped' => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.',
 			'git.split_stopped_none' => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.',
+			'git.split_skipped_empty' => '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.',
 			'git.pr_state_open' => 'Open',
 			'git.pr_state_draft' => 'Draft',
 			'git.pr_state_merged' => 'Merged',
@@ -4730,7 +4694,6 @@ extension on TranslationsZhCn {
 			'settings.at_once' => '同时 {{count}} 个',
 			'settings.animation_speed_label' => '动画速度',
 			'settings.scroll_reveal_label' => '滚动显现',
-			'settings.card_tilt_label' => '悬停时卡片倾斜',
 			'settings.click_ripple_label' => '点击时波纹',
 			'settings.press_bounce_label' => '按下时回弹',
 			'settings.show_splash_label' => '启动时显示启动画面',
@@ -4754,18 +4717,11 @@ extension on TranslationsZhCn {
 			'settings.entrance_scale' => '缩放',
 			'settings.entrance_none' => '无',
 			'settings.custom_css_label' => '自定义 CSS',
-			'settings.custom_css_placeholder' => '/* 你的自定义样式，例如 */\n.card { border-radius: 4px !important; }',
-			'settings.custom_css_apply' => '应用 CSS',
-			'settings.custom_css_applied' => 'CSS 已应用',
 			'settings.animation_threshold_label' => '列表动画阈值',
 			'settings.time_tracking_title' => '时间统计备份',
 			'settings.export_stats_btn' => '导出统计…',
 			'settings.import_stats_btn' => '导入统计…',
 			'settings.stats_exported' => '时间统计已导出。',
-			'settings.clear_stats_confirm_title' => '清除所有时间数据？',
-			'settings.clear_stats_confirm_desc' => '这将永久删除所有时间跟踪历史、会话记录和每个项目的总计。此操作不可撤销。',
-			'settings.clear_stats_confirm_btn' => '全部清除',
-			'settings.stats_cleared' => '时间数据已清除。',
 			'settings.settings_backup_title' => '备份设置',
 			'settings.export_settings_btn' => '导出设置',
 			'settings.import_settings_btn' => '导入设置',
@@ -4794,8 +4750,6 @@ extension on TranslationsZhCn {
 			'settings.restore_modal_preview_desc' => '你的 gist 备份包含：',
 			'settings.restore_modal_workspaces' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '个工作区', ), 
 			'settings.restore_modal_workspaces_one' => '个工作区',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_workspaces_other' => '个工作区',
 			'settings.restore_modal_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '个项目', ), 
 			'settings.restore_modal_projects_one' => '个项目',
@@ -4816,6 +4770,8 @@ extension on TranslationsZhCn {
 			'settings.restore_modal_warning' => '这将覆盖你当前的设置和工作区数据。你需要重启应用才能使更改生效。',
 			'settings.restore_modal_apply_btn' => '应用并重启',
 			'settings.restore_modal_done_title' => '备份已恢复',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => '点击下方按钮重启以应用所有更改。',
 			'settings.settings_exported' => '设置已导出。',
 			'settings.settings_imported' => '设置已导入。',
@@ -4854,11 +4810,9 @@ extension on TranslationsZhCn {
 			'settings.credits_licenses' => '开源许可',
 			'settings.credits_contributors' => '贡献者',
 			'settings.experimental' => '实验性',
-			'settings.customize_view_label' => '自定义视图按钮',
 			'settings.fixed_sidebar_resize_knob_label' => '固定侧边栏调整手柄',
 			'settings.desktop_notifications_label' => '桌面通知',
 			'settings.colored_titlebar_buttons_label' => '彩色窗口按钮',
-			'settings.project_todos_label' => '项目后续步骤',
 			'settings.mise_label' => '使用 mise 管理 Godot 版本',
 			'settings.mise_detected' => '检测到 mise {{version}}',
 			'settings.mise_not_found' => '在 PATH 中未找到 mise，因此在安装它之前此功能保持关闭状态。',
@@ -5068,7 +5022,6 @@ extension on TranslationsZhCn {
 			'versions.channel' => '通道',
 			'versions.fetch_error' => '无法获取可用版本。',
 			'versions.paused_dot' => '已暂停 · ',
-			'versions.available_title' => '可用版本',
 			'versions.no_versions_match' => '没有匹配的已安装版本',
 			'versions.no_available_versions_match' => '没有匹配的可下载版本',
 			'versions.open' => '打开',
@@ -5184,7 +5137,6 @@ extension on TranslationsZhCn {
 			'versions.export_templates_refresh' => '刷新可用模板',
 			'versions.download_failed_title' => '下载失败',
 			'versions.download_failed_asset_label' => '文件',
-			'versions.download_failed_error_label' => '错误详情',
 			'versions.download_failed_copy' => '复制详情',
 			'versions.download_failed_hint' => '常见原因：网络或代理被阻塞，防病毒软件阻止下载，下载文件夹缺失或只读，或磁盘空间不足。',
 			'versions.custom_build_badge' => '自定义构建',

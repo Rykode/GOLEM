@@ -173,7 +173,7 @@ class _GitHistorySheetState extends State<_GitHistorySheet> {
           GhButton(
             key: ValueKey('git-snapshot-restore-${snapshot.id}'),
             onPressed: widget.controller.busy == null ? () => _restore(snapshot) : null,
-            label: gitTr('restore'),
+            label: gitTr('restore_discarded'),
             variant: GhButtonVariant.outline,
             size: GhTextSize.x3s,
             paddingX: 2,

@@ -10,7 +10,7 @@ void main() {
 
   const fast = Duration(milliseconds: 5);
 
-  GhToastItem? restoreToast() => ghToasts.toasts.where((t) => t.action?.label == gitTr('restore')).firstOrNull;
+  GhToastItem? restoreToast() => ghToasts.toasts.where((t) => t.action?.label == gitTr('restore_discarded')).firstOrNull;
 
   Future<void> idle() => Future<void>.delayed(const Duration(milliseconds: 150));
 
@@ -80,7 +80,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 500));
       final error = ghToasts.toasts.where((t) => t.type == GhToastType.error).single;
       expect(error.message, gitTr('restore_busy'));
-      expect(error.action?.label, gitTr('restore'));
+      expect(error.action?.label, gitTr('restore_discarded'));
     });
 
     test('a discard that fails after the snapshot offers Restore on the error toast', () async {
@@ -93,7 +93,7 @@ void main() {
       expect(ok, isFalse);
       final toast = ghToasts.toasts.single;
       expect(toast.type, GhToastType.error);
-      expect(toast.action?.label, gitTr('restore'));
+      expect(toast.action?.label, gitTr('restore_discarded'));
       toast.action!.onClick();
       await idle();
       expect(restored, ['1790000000-1']);

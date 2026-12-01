@@ -1236,7 +1236,6 @@ class _Translations$git$ja_JP extends Translations$git$en_US {
 	@override String get new_branch_placeholder => 'ブランチ名';
 	@override String get delete_branch => 'ブランチを削除';
 	@override String get publish_branch => 'ブランチを公開';
-	@override String get publish_branch_to => '{{remote}} にブランチを公開';
 	@override String get branch_published => 'ブランチを公開しました。';
 	@override String get use_ours => 'こちら側の変更を採用';
 	@override String get use_theirs => '相手側の変更を採用';
@@ -1329,15 +1328,6 @@ class _Translations$git$ja_JP extends Translations$git$en_US {
 	@override String get worktree_discard_changes => 'コミットされていない変更を破棄';
 	@override String get worktree_discard_warning => 'このワークツリーにはコミットされていない変更があります。このオプションで削除すると、変更は完全に破棄されます。';
 	@override String get discard_dialog_title => '変更を破棄しますか？';
-	@override String get discard_dialog_tracked_desc => '追跡済みのすべてのファイルを最後のコミットの状態に戻します。';
-	@override String get discard_dialog_untracked_heading => '以下の未追跡ファイルは完全に削除されます（{{n}} 件）:';
-	@override String get discard_dialog_no_untracked => '未追跡ファイルへの影響はありません。';
-	@override String get discard_opt_tracked => '追跡済みファイルの変更を破棄';
-	@override String get discard_opt_tracked_hint => '追跡済みファイルを元に戻します。未追跡ファイルは変更されません。';
-	@override String get discard_opt_untracked => '未追跡ファイルも削除';
-	@override String get discard_opt_untracked_hint => '上記のファイルを完全に削除します。この操作は元に戻せません。';
-	@override String get discard_opt_stash => '代わりにすべてをスタッシュ';
-	@override String get discard_opt_stash_hint => '追跡済みファイルと未追跡ファイルの変更をスタッシュに保存し、あとで復元できるようにします。';
 	@override String get protected_branch_tooltip => '{{branch}} はリモートで保護されています';
 	@override String get protected_branch_title => '保護されたブランチ';
 	@override String get protected_branch_desc => '{{branch}} はリモートで保護されているため、直接プッシュすると拒否される場合があります。このままコミットするか、変更を新しいブランチに移してプルリクエストを作成してください。';
@@ -1374,7 +1364,7 @@ class _Translations$git$ja_JP extends Translations$git$en_US {
 	@override String get history_action_other => 'Other';
 	@override String get history_empty => 'Nothing here yet.';
 	@override String get history_load_failed => 'Couldn\'t read the history of actions.';
-	@override String get restore => 'Restore';
+	@override String get restore_discarded => 'Restore';
 	@override String get restored_ok => 'Restored.';
 	@override String get history_discarded => 'Discarded changes';
 	@override String get restore_busy => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.';
@@ -1395,7 +1385,6 @@ class _Translations$git$ja_JP extends Translations$git$en_US {
 	@override String get merge_conflicts_found => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.';
 	@override String get merge_squash_conflicts => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.';
 	@override String get tags_title => 'Tags';
-	@override String get no_tags => 'No tags yet';
 	@override String get new_tag => 'New tag';
 	@override String get tag_name_placeholder => 'Tag name';
 	@override String get tag_message_placeholder => 'Message (optional, makes it an annotated tag)';
@@ -1472,8 +1461,6 @@ class _Translations$git$ja_JP extends Translations$git$en_US {
 	@override String get identity_title => 'Git identity';
 	@override String get identity_desc => 'Your name and email are attached to every commit you make.';
 	@override String get identity_prompt_desc => 'Git needs your name and email before it can make a commit.';
-	@override String get identity_name => 'Name';
-	@override String get identity_email => 'Email';
 	@override String get identity_name_placeholder => 'Your name';
 	@override String get identity_email_placeholder => 'you@example.com';
 	@override String get identity_scope_global => 'All repositories';
@@ -1526,6 +1513,7 @@ class _Translations$git$ja_JP extends Translations$git$en_US {
 	@override String get split_left_unstaged => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.';
 	@override String get split_stopped => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.';
 	@override String get split_stopped_none => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.';
+	@override String get split_skipped_empty => '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.';
 	@override String get pr_state_open => 'Open';
 	@override String get pr_state_draft => 'Draft';
 	@override String get pr_state_merged => 'Merged';
@@ -1906,7 +1894,6 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get at_once => '同時に {{count}} 件';
 	@override String get animation_speed_label => 'アニメーションの速度';
 	@override String get scroll_reveal_label => 'スクロール時の表示アニメーション';
-	@override String get card_tilt_label => 'ホバー時にカードを傾ける';
 	@override String get click_ripple_label => 'クリック時の波紋';
 	@override String get press_bounce_label => '押下時のバウンド効果';
 	@override String get show_splash_label => '起動時にスプラッシュ画面を表示';
@@ -1930,18 +1917,11 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get entrance_scale => 'スケール';
 	@override String get entrance_none => 'なし';
 	@override String get custom_css_label => 'カスタム CSS';
-	@override String get custom_css_placeholder => '/* 独自のスタイル。例: */\n.card { border-radius: 4px !important; }';
-	@override String get custom_css_apply => 'CSS を適用';
-	@override String get custom_css_applied => 'CSS を適用しました';
 	@override String get animation_threshold_label => '一覧のアニメーションのしきい値';
 	@override String get time_tracking_title => '作業時間のバックアップ';
 	@override String get export_stats_btn => '統計をエクスポート…';
 	@override String get import_stats_btn => '統計をインポート…';
 	@override String get stats_exported => '作業時間の統計をエクスポートしました。';
-	@override String get clear_stats_confirm_title => 'すべての時間データを消去しますか？';
-	@override String get clear_stats_confirm_desc => '作業時間の履歴、セッションの記録、プロジェクトごとの合計をすべて完全に削除します。この操作は取り消せません。';
-	@override String get clear_stats_confirm_btn => 'すべて消去';
-	@override String get stats_cleared => '時間データを消去しました。';
 	@override String get settings_backup_title => '設定のバックアップ';
 	@override String get export_settings_btn => '設定をエクスポート';
 	@override String get import_settings_btn => '設定をインポート';
@@ -2040,11 +2020,9 @@ class _Translations$settings$ja_JP extends Translations$settings$en_US {
 	@override String get credits_licenses => 'オープンソースライセンス';
 	@override String get credits_contributors => 'コントリビューター';
 	@override String get experimental => '試験的機能';
-	@override String get customize_view_label => '「ビューをカスタマイズ」ボタン';
 	@override String get fixed_sidebar_resize_knob_label => 'サイドバーのリサイズハンドルを固定';
 	@override String get desktop_notifications_label => 'デスクトップ通知';
 	@override String get colored_titlebar_buttons_label => '色付きのウィンドウボタン';
-	@override String get project_todos_label => 'プロジェクトの次のステップ';
 	@override String get mise_label => 'Godot のバージョン管理に mise を使用';
 	@override String get mise_detected => 'mise {{version}} を検出しました';
 	@override String get mise_not_found => 'PATH 上に mise が見つかりません。mise をインストールするまでこの設定はオフのままになります。';
@@ -2290,7 +2268,6 @@ class _Translations$versions$ja_JP extends Translations$versions$en_US {
 	@override String get channel => 'チャンネル';
 	@override String get fetch_error => '利用可能なバージョンを取得できませんでした。';
 	@override String get paused_dot => '一時停止中 · ';
-	@override String get available_title => '利用可能なバージョン';
 	@override String get no_versions_match => '一致するインストール済みバージョンはありません';
 	@override String get no_available_versions_match => '一致する利用可能なバージョンはありません';
 	@override String get open => '開く';
@@ -2421,7 +2398,6 @@ class _Translations$versions$ja_JP extends Translations$versions$en_US {
 	@override String get export_templates_refresh => '利用可能なテンプレートを再読み込み';
 	@override String get download_failed_title => 'ダウンロードに失敗しました';
 	@override String get download_failed_asset_label => 'ファイル';
-	@override String get download_failed_error_label => 'エラーの詳細';
 	@override String get download_failed_copy => '詳細をコピー';
 	@override String get download_failed_hint => 'よくある原因: ネットワークやプロキシのブロック、アンチウイルスによるダウンロードのブロック、ダウンロードフォルダーが存在しないか読み取り専用、またはディスク容量不足。';
 	@override String get custom_build_badge => 'カスタムビルド';
@@ -4095,7 +4071,6 @@ extension on TranslationsJaJp {
 			'git.new_branch_placeholder' => 'ブランチ名',
 			'git.delete_branch' => 'ブランチを削除',
 			'git.publish_branch' => 'ブランチを公開',
-			'git.publish_branch_to' => '{{remote}} にブランチを公開',
 			'git.branch_published' => 'ブランチを公開しました。',
 			'git.use_ours' => 'こちら側の変更を採用',
 			'git.use_theirs' => '相手側の変更を採用',
@@ -4188,15 +4163,6 @@ extension on TranslationsJaJp {
 			'git.worktree_discard_changes' => 'コミットされていない変更を破棄',
 			'git.worktree_discard_warning' => 'このワークツリーにはコミットされていない変更があります。このオプションで削除すると、変更は完全に破棄されます。',
 			'git.discard_dialog_title' => '変更を破棄しますか？',
-			'git.discard_dialog_tracked_desc' => '追跡済みのすべてのファイルを最後のコミットの状態に戻します。',
-			'git.discard_dialog_untracked_heading' => '以下の未追跡ファイルは完全に削除されます（{{n}} 件）:',
-			'git.discard_dialog_no_untracked' => '未追跡ファイルへの影響はありません。',
-			'git.discard_opt_tracked' => '追跡済みファイルの変更を破棄',
-			'git.discard_opt_tracked_hint' => '追跡済みファイルを元に戻します。未追跡ファイルは変更されません。',
-			'git.discard_opt_untracked' => '未追跡ファイルも削除',
-			'git.discard_opt_untracked_hint' => '上記のファイルを完全に削除します。この操作は元に戻せません。',
-			'git.discard_opt_stash' => '代わりにすべてをスタッシュ',
-			'git.discard_opt_stash_hint' => '追跡済みファイルと未追跡ファイルの変更をスタッシュに保存し、あとで復元できるようにします。',
 			'git.protected_branch_tooltip' => '{{branch}} はリモートで保護されています',
 			'git.protected_branch_title' => '保護されたブランチ',
 			'git.protected_branch_desc' => '{{branch}} はリモートで保護されているため、直接プッシュすると拒否される場合があります。このままコミットするか、変更を新しいブランチに移してプルリクエストを作成してください。',
@@ -4233,7 +4199,7 @@ extension on TranslationsJaJp {
 			'git.history_action_other' => 'Other',
 			'git.history_empty' => 'Nothing here yet.',
 			'git.history_load_failed' => 'Couldn\'t read the history of actions.',
-			'git.restore' => 'Restore',
+			'git.restore_discarded' => 'Restore',
 			'git.restored_ok' => 'Restored.',
 			'git.history_discarded' => 'Discarded changes',
 			'git.restore_busy' => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.',
@@ -4254,7 +4220,6 @@ extension on TranslationsJaJp {
 			'git.merge_conflicts_found' => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.',
 			'git.merge_squash_conflicts' => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.',
 			'git.tags_title' => 'Tags',
-			'git.no_tags' => 'No tags yet',
 			'git.new_tag' => 'New tag',
 			'git.tag_name_placeholder' => 'Tag name',
 			'git.tag_message_placeholder' => 'Message (optional, makes it an annotated tag)',
@@ -4282,8 +4247,6 @@ extension on TranslationsJaJp {
 			'git.remote_removed' => 'Remote removed.',
 			'git.remote_remove' => 'Remove remote',
 			'git.remote_remove_title' => 'Remove {{remote}}?',
-			_ => null,
-		} ?? switch (path) {
 			'git.remote_remove_desc' => 'Its remote-tracking branches and settings are removed from this repository. Your local branches and commits stay.',
 			'git.remote_save' => 'Save changes',
 			'git.remote_name_placeholder' => 'origin',
@@ -4295,6 +4258,8 @@ extension on TranslationsJaJp {
 			'git.commit_reset_soft' => 'Reset to here (soft)',
 			'git.commit_reset_mixed' => 'Reset to here (mixed)',
 			'git.commit_reset_hard' => 'Reset to here (hard)',
+			_ => null,
+		} ?? switch (path) {
 			'git.commit_copy_hash' => 'Copy hash',
 			'git.hash_copied' => 'Hash copied.',
 			'git.reverted_ok' => 'Commit reverted.',
@@ -4333,8 +4298,6 @@ extension on TranslationsJaJp {
 			'git.identity_title' => 'Git identity',
 			'git.identity_desc' => 'Your name and email are attached to every commit you make.',
 			'git.identity_prompt_desc' => 'Git needs your name and email before it can make a commit.',
-			'git.identity_name' => 'Name',
-			'git.identity_email' => 'Email',
 			'git.identity_name_placeholder' => 'Your name',
 			'git.identity_email_placeholder' => 'you@example.com',
 			'git.identity_scope_global' => 'All repositories',
@@ -4387,6 +4350,7 @@ extension on TranslationsJaJp {
 			'git.split_left_unstaged' => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.',
 			'git.split_stopped' => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.',
 			'git.split_stopped_none' => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.',
+			'git.split_skipped_empty' => '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.',
 			'git.pr_state_open' => 'Open',
 			'git.pr_state_draft' => 'Draft',
 			'git.pr_state_merged' => 'Merged',
@@ -4732,7 +4696,6 @@ extension on TranslationsJaJp {
 			'settings.at_once' => '同時に {{count}} 件',
 			'settings.animation_speed_label' => 'アニメーションの速度',
 			'settings.scroll_reveal_label' => 'スクロール時の表示アニメーション',
-			'settings.card_tilt_label' => 'ホバー時にカードを傾ける',
 			'settings.click_ripple_label' => 'クリック時の波紋',
 			'settings.press_bounce_label' => '押下時のバウンド効果',
 			'settings.show_splash_label' => '起動時にスプラッシュ画面を表示',
@@ -4756,18 +4719,11 @@ extension on TranslationsJaJp {
 			'settings.entrance_scale' => 'スケール',
 			'settings.entrance_none' => 'なし',
 			'settings.custom_css_label' => 'カスタム CSS',
-			'settings.custom_css_placeholder' => '/* 独自のスタイル。例: */\n.card { border-radius: 4px !important; }',
-			'settings.custom_css_apply' => 'CSS を適用',
-			'settings.custom_css_applied' => 'CSS を適用しました',
 			'settings.animation_threshold_label' => '一覧のアニメーションのしきい値',
 			'settings.time_tracking_title' => '作業時間のバックアップ',
 			'settings.export_stats_btn' => '統計をエクスポート…',
 			'settings.import_stats_btn' => '統計をインポート…',
 			'settings.stats_exported' => '作業時間の統計をエクスポートしました。',
-			'settings.clear_stats_confirm_title' => 'すべての時間データを消去しますか？',
-			'settings.clear_stats_confirm_desc' => '作業時間の履歴、セッションの記録、プロジェクトごとの合計をすべて完全に削除します。この操作は取り消せません。',
-			'settings.clear_stats_confirm_btn' => 'すべて消去',
-			'settings.stats_cleared' => '時間データを消去しました。',
 			'settings.settings_backup_title' => '設定のバックアップ',
 			'settings.export_settings_btn' => '設定をエクスポート',
 			'settings.import_settings_btn' => '設定をインポート',
@@ -4796,8 +4752,6 @@ extension on TranslationsJaJp {
 			'settings.restore_modal_preview_desc' => 'gist のバックアップには次の内容が含まれています:',
 			'settings.restore_modal_workspaces' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: 'ワークスペース', ), 
 			'settings.restore_modal_workspaces_one' => 'ワークスペース',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_workspaces_other' => 'ワークスペース',
 			'settings.restore_modal_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, other: 'プロジェクト', ), 
 			'settings.restore_modal_projects_one' => 'プロジェクト',
@@ -4818,6 +4772,8 @@ extension on TranslationsJaJp {
 			'settings.restore_modal_warning' => '現在の設定とワークスペースのデータが上書きされます。変更を反映するにはアプリの再起動が必要です。',
 			'settings.restore_modal_apply_btn' => '適用して再起動',
 			'settings.restore_modal_done_title' => 'バックアップを復元しました',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => '下のボタンをクリックして再起動し、すべての変更を適用してください。',
 			'settings.settings_exported' => '設定をエクスポートしました。',
 			'settings.settings_imported' => '設定をインポートしました。',
@@ -4856,11 +4812,9 @@ extension on TranslationsJaJp {
 			'settings.credits_licenses' => 'オープンソースライセンス',
 			'settings.credits_contributors' => 'コントリビューター',
 			'settings.experimental' => '試験的機能',
-			'settings.customize_view_label' => '「ビューをカスタマイズ」ボタン',
 			'settings.fixed_sidebar_resize_knob_label' => 'サイドバーのリサイズハンドルを固定',
 			'settings.desktop_notifications_label' => 'デスクトップ通知',
 			'settings.colored_titlebar_buttons_label' => '色付きのウィンドウボタン',
-			'settings.project_todos_label' => 'プロジェクトの次のステップ',
 			'settings.mise_label' => 'Godot のバージョン管理に mise を使用',
 			'settings.mise_detected' => 'mise {{version}} を検出しました',
 			'settings.mise_not_found' => 'PATH 上に mise が見つかりません。mise をインストールするまでこの設定はオフのままになります。',
@@ -5070,7 +5024,6 @@ extension on TranslationsJaJp {
 			'versions.channel' => 'チャンネル',
 			'versions.fetch_error' => '利用可能なバージョンを取得できませんでした。',
 			'versions.paused_dot' => '一時停止中 · ',
-			'versions.available_title' => '利用可能なバージョン',
 			'versions.no_versions_match' => '一致するインストール済みバージョンはありません',
 			'versions.no_available_versions_match' => '一致する利用可能なバージョンはありません',
 			'versions.open' => '開く',
@@ -5186,7 +5139,6 @@ extension on TranslationsJaJp {
 			'versions.export_templates_refresh' => '利用可能なテンプレートを再読み込み',
 			'versions.download_failed_title' => 'ダウンロードに失敗しました',
 			'versions.download_failed_asset_label' => 'ファイル',
-			'versions.download_failed_error_label' => 'エラーの詳細',
 			'versions.download_failed_copy' => '詳細をコピー',
 			'versions.download_failed_hint' => 'よくある原因: ネットワークやプロキシのブロック、アンチウイルスによるダウンロードのブロック、ダウンロードフォルダーが存在しないか読み取り専用、またはディスク容量不足。',
 			'versions.custom_build_badge' => 'カスタムビルド',

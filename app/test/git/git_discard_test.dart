@@ -65,7 +65,7 @@ void main() {
     await base.settle(tester);
   }
 
-  GhToastItem? restoreToast() => ghToasts.toasts.where((t) => t.action?.label == g('restore')).firstOrNull;
+  GhToastItem? restoreToast() => ghToasts.toasts.where((t) => t.action?.label == g('restore_discarded')).firstOrNull;
 
   group('safe discard', () {
     testWidgets("discard shows a 'Restore' toast for 10 s and Restore puts the files back", (tester) async {
@@ -75,7 +75,7 @@ void main() {
       expect(repo.calls, isNot(contains('discard:enemy.gd')), reason: 'the old command is not used');
       final toast = restoreToast();
       expect(toast, isNotNull);
-      expect(find.text(g('restore')), findsOneWidget);
+      expect(find.text(g('restore_discarded')), findsOneWidget);
 
       // base.settle already let 1.2 s pass.
       await tester.pump(const Duration(seconds: 8));
@@ -87,7 +87,7 @@ void main() {
     testWidgets('tapping Restore restores the snapshot', (tester) async {
       final repo = await pump(tester, FakeGitRepo(files: oneFile));
       await discardRow(tester);
-      await tester.tap(find.text(g('restore')));
+      await tester.tap(find.text(g('restore_discarded')));
       await base.settle(tester);
       expect(repo.calls, contains('restore:snap1'));
       await base.drainToasts(tester);

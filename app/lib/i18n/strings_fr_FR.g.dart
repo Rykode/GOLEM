@@ -1284,7 +1284,6 @@ class _Translations$git$fr_FR extends Translations$git$en_US {
 	@override String get new_branch_placeholder => 'Nom de la branche';
 	@override String get delete_branch => 'Supprimer la branche';
 	@override String get publish_branch => 'Publier la branche';
-	@override String get publish_branch_to => 'Publish branch to {{remote}}';
 	@override String get branch_published => 'Branche publiée.';
 	@override String get use_ours => 'Version locale';
 	@override String get use_theirs => 'Version entrante';
@@ -1377,15 +1376,6 @@ class _Translations$git$fr_FR extends Translations$git$en_US {
 	@override String get worktree_discard_changes => 'Discard uncommitted changes';
 	@override String get worktree_discard_warning => 'This worktree has uncommitted changes. Removing it with this option will permanently discard them.';
 	@override String get discard_dialog_title => 'Discard changes?';
-	@override String get discard_dialog_tracked_desc => 'This reverts all tracked files to the last commit.';
-	@override String get discard_dialog_untracked_heading => 'These untracked files would be permanently deleted ({{n}}):';
-	@override String get discard_dialog_no_untracked => 'No untracked files will be affected.';
-	@override String get discard_opt_tracked => 'Discard tracked changes';
-	@override String get discard_opt_tracked_hint => 'Reverts tracked files. Leaves untracked files untouched.';
-	@override String get discard_opt_untracked => 'Also remove untracked files';
-	@override String get discard_opt_untracked_hint => 'Permanently deletes the files listed above. This cannot be undone.';
-	@override String get discard_opt_stash => 'Stash everything instead';
-	@override String get discard_opt_stash_hint => 'Saves tracked and untracked changes to a stash you can restore later.';
 	@override String get protected_branch_tooltip => '{{branch}} is protected on the remote';
 	@override String get protected_branch_title => 'Protected branch';
 	@override String get protected_branch_desc => '{{branch}} is protected on the remote, so pushing commits to it directly may be rejected. Commit anyway, or move these changes to a new branch and open a pull request.';
@@ -1422,7 +1412,7 @@ class _Translations$git$fr_FR extends Translations$git$en_US {
 	@override String get history_action_other => 'Other';
 	@override String get history_empty => 'Nothing here yet.';
 	@override String get history_load_failed => 'Couldn\'t read the history of actions.';
-	@override String get restore => 'Restore';
+	@override String get restore_discarded => 'Restore';
 	@override String get restored_ok => 'Restored.';
 	@override String get history_discarded => 'Discarded changes';
 	@override String get restore_busy => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.';
@@ -1443,7 +1433,6 @@ class _Translations$git$fr_FR extends Translations$git$en_US {
 	@override String get merge_conflicts_found => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.';
 	@override String get merge_squash_conflicts => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.';
 	@override String get tags_title => 'Tags';
-	@override String get no_tags => 'No tags yet';
 	@override String get new_tag => 'New tag';
 	@override String get tag_name_placeholder => 'Tag name';
 	@override String get tag_message_placeholder => 'Message (optional, makes it an annotated tag)';
@@ -1520,8 +1509,6 @@ class _Translations$git$fr_FR extends Translations$git$en_US {
 	@override String get identity_title => 'Git identity';
 	@override String get identity_desc => 'Your name and email are attached to every commit you make.';
 	@override String get identity_prompt_desc => 'Git needs your name and email before it can make a commit.';
-	@override String get identity_name => 'Name';
-	@override String get identity_email => 'Email';
 	@override String get identity_name_placeholder => 'Your name';
 	@override String get identity_email_placeholder => 'you@example.com';
 	@override String get identity_scope_global => 'All repositories';
@@ -1574,6 +1561,7 @@ class _Translations$git$fr_FR extends Translations$git$en_US {
 	@override String get split_left_unstaged => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.';
 	@override String get split_stopped => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.';
 	@override String get split_stopped_none => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.';
+	@override String get split_skipped_empty => '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.';
 	@override String get pr_state_open => 'Open';
 	@override String get pr_state_draft => 'Draft';
 	@override String get pr_state_merged => 'Merged';
@@ -1962,7 +1950,6 @@ class _Translations$settings$fr_FR extends Translations$settings$en_US {
 	@override String get at_once => '{{count}} à la fois';
 	@override String get animation_speed_label => 'Animation speed';
 	@override String get scroll_reveal_label => 'Scroll reveal';
-	@override String get card_tilt_label => 'Card tilt on hover';
 	@override String get click_ripple_label => 'Click ripple';
 	@override String get press_bounce_label => 'Press bounce';
 	@override String get show_splash_label => 'Show splash screen on startup';
@@ -1986,18 +1973,11 @@ class _Translations$settings$fr_FR extends Translations$settings$en_US {
 	@override String get entrance_scale => 'Zoom';
 	@override String get entrance_none => 'Aucune';
 	@override String get custom_css_label => 'CSS personnalisé';
-	@override String get custom_css_placeholder => '/* Vos styles personnalisés, ex. */\n.card { border-radius: 4px !important; }';
-	@override String get custom_css_apply => 'Appliquer le CSS';
-	@override String get custom_css_applied => 'CSS appliqué';
 	@override String get animation_threshold_label => 'Seuil d\'animation des listes';
 	@override String get time_tracking_title => 'Sauvegarde du suivi du temps';
 	@override String get export_stats_btn => 'Exporter les stats…';
 	@override String get import_stats_btn => 'Importer des stats…';
 	@override String get stats_exported => 'Statistiques de temps exportées.';
-	@override String get clear_stats_confirm_title => 'Effacer toutes les données de temps ?';
-	@override String get clear_stats_confirm_desc => 'Cela supprime définitivement tout l\'historique de suivi du temps, les enregistrements de sessions et les totaux par projet. Cette action est irréversible.';
-	@override String get clear_stats_confirm_btn => 'Tout effacer';
-	@override String get stats_cleared => 'Données de temps effacées.';
 	@override String get settings_backup_title => 'Sauvegarde des paramètres';
 	@override String get export_settings_btn => 'Exporter les paramètres';
 	@override String get import_settings_btn => 'Importer des paramètres';
@@ -2108,11 +2088,9 @@ class _Translations$settings$fr_FR extends Translations$settings$en_US {
 	@override String get credits_licenses => 'Open Source Licenses';
 	@override String get credits_contributors => 'Contributeurs';
 	@override String get experimental => 'Experimental';
-	@override String get customize_view_label => 'Customize View button';
 	@override String get fixed_sidebar_resize_knob_label => 'Fixed sidebar resize knob';
 	@override String get desktop_notifications_label => 'Desktop notifications';
 	@override String get colored_titlebar_buttons_label => 'Colored window buttons';
-	@override String get project_todos_label => 'Project Next Steps';
 	@override String get mise_label => 'Use mise for Godot versions';
 	@override String get mise_detected => 'Detected mise {{version}}';
 	@override String get mise_not_found => 'mise was not found on your PATH, so this stays off until you install it.';
@@ -2376,7 +2354,6 @@ class _Translations$versions$fr_FR extends Translations$versions$en_US {
 	@override String get channel => 'Canal';
 	@override String get fetch_error => 'Impossible de récupérer les versions disponibles.';
 	@override String get paused_dot => 'En pause · ';
-	@override String get available_title => 'VERSIONS DISPONIBLES';
 	@override String get no_versions_match => 'Aucune version installée ne correspond';
 	@override String get no_available_versions_match => 'Aucune version disponible ne correspond';
 	@override String get open => 'Ouvrir';
@@ -2521,7 +2498,6 @@ class _Translations$versions$fr_FR extends Translations$versions$en_US {
 	@override String get export_templates_refresh => 'Refresh available templates';
 	@override String get download_failed_title => 'Échec du téléchargement';
 	@override String get download_failed_asset_label => 'Fichier';
-	@override String get download_failed_error_label => 'Détails de l\'erreur';
 	@override String get download_failed_copy => 'Copier les détails';
 	@override String get download_failed_hint => 'Causes fréquentes : un réseau ou un proxy bloqué, un antivirus qui bloque le téléchargement, un dossier de téléchargement manquant ou en lecture seule, ou un espace disque insuffisant.';
 	@override String get custom_build_badge => 'Custom build';
@@ -4205,7 +4181,6 @@ extension on TranslationsFrFr {
 			'git.new_branch_placeholder' => 'Nom de la branche',
 			'git.delete_branch' => 'Supprimer la branche',
 			'git.publish_branch' => 'Publier la branche',
-			'git.publish_branch_to' => 'Publish branch to {{remote}}',
 			'git.branch_published' => 'Branche publiée.',
 			'git.use_ours' => 'Version locale',
 			'git.use_theirs' => 'Version entrante',
@@ -4298,15 +4273,6 @@ extension on TranslationsFrFr {
 			'git.worktree_discard_changes' => 'Discard uncommitted changes',
 			'git.worktree_discard_warning' => 'This worktree has uncommitted changes. Removing it with this option will permanently discard them.',
 			'git.discard_dialog_title' => 'Discard changes?',
-			'git.discard_dialog_tracked_desc' => 'This reverts all tracked files to the last commit.',
-			'git.discard_dialog_untracked_heading' => 'These untracked files would be permanently deleted ({{n}}):',
-			'git.discard_dialog_no_untracked' => 'No untracked files will be affected.',
-			'git.discard_opt_tracked' => 'Discard tracked changes',
-			'git.discard_opt_tracked_hint' => 'Reverts tracked files. Leaves untracked files untouched.',
-			'git.discard_opt_untracked' => 'Also remove untracked files',
-			'git.discard_opt_untracked_hint' => 'Permanently deletes the files listed above. This cannot be undone.',
-			'git.discard_opt_stash' => 'Stash everything instead',
-			'git.discard_opt_stash_hint' => 'Saves tracked and untracked changes to a stash you can restore later.',
 			'git.protected_branch_tooltip' => '{{branch}} is protected on the remote',
 			'git.protected_branch_title' => 'Protected branch',
 			'git.protected_branch_desc' => '{{branch}} is protected on the remote, so pushing commits to it directly may be rejected. Commit anyway, or move these changes to a new branch and open a pull request.',
@@ -4343,7 +4309,7 @@ extension on TranslationsFrFr {
 			'git.history_action_other' => 'Other',
 			'git.history_empty' => 'Nothing here yet.',
 			'git.history_load_failed' => 'Couldn\'t read the history of actions.',
-			'git.restore' => 'Restore',
+			'git.restore_discarded' => 'Restore',
 			'git.restored_ok' => 'Restored.',
 			'git.history_discarded' => 'Discarded changes',
 			'git.restore_busy' => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.',
@@ -4364,7 +4330,6 @@ extension on TranslationsFrFr {
 			'git.merge_conflicts_found' => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.',
 			'git.merge_squash_conflicts' => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.',
 			'git.tags_title' => 'Tags',
-			'git.no_tags' => 'No tags yet',
 			'git.new_tag' => 'New tag',
 			'git.tag_name_placeholder' => 'Tag name',
 			'git.tag_message_placeholder' => 'Message (optional, makes it an annotated tag)',
@@ -4392,8 +4357,6 @@ extension on TranslationsFrFr {
 			'git.remote_removed' => 'Remote removed.',
 			'git.remote_remove' => 'Remove remote',
 			'git.remote_remove_title' => 'Remove {{remote}}?',
-			_ => null,
-		} ?? switch (path) {
 			'git.remote_remove_desc' => 'Its remote-tracking branches and settings are removed from this repository. Your local branches and commits stay.',
 			'git.remote_save' => 'Save changes',
 			'git.remote_name_placeholder' => 'origin',
@@ -4405,6 +4368,8 @@ extension on TranslationsFrFr {
 			'git.commit_reset_soft' => 'Reset to here (soft)',
 			'git.commit_reset_mixed' => 'Reset to here (mixed)',
 			'git.commit_reset_hard' => 'Reset to here (hard)',
+			_ => null,
+		} ?? switch (path) {
 			'git.commit_copy_hash' => 'Copy hash',
 			'git.hash_copied' => 'Hash copied.',
 			'git.reverted_ok' => 'Commit reverted.',
@@ -4443,8 +4408,6 @@ extension on TranslationsFrFr {
 			'git.identity_title' => 'Git identity',
 			'git.identity_desc' => 'Your name and email are attached to every commit you make.',
 			'git.identity_prompt_desc' => 'Git needs your name and email before it can make a commit.',
-			'git.identity_name' => 'Name',
-			'git.identity_email' => 'Email',
 			'git.identity_name_placeholder' => 'Your name',
 			'git.identity_email_placeholder' => 'you@example.com',
 			'git.identity_scope_global' => 'All repositories',
@@ -4497,6 +4460,7 @@ extension on TranslationsFrFr {
 			'git.split_left_unstaged' => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.',
 			'git.split_stopped' => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.',
 			'git.split_stopped_none' => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.',
+			'git.split_skipped_empty' => '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.',
 			'git.pr_state_open' => 'Open',
 			'git.pr_state_draft' => 'Draft',
 			'git.pr_state_merged' => 'Merged',
@@ -4842,7 +4806,6 @@ extension on TranslationsFrFr {
 			'settings.at_once' => '{{count}} à la fois',
 			'settings.animation_speed_label' => 'Animation speed',
 			'settings.scroll_reveal_label' => 'Scroll reveal',
-			'settings.card_tilt_label' => 'Card tilt on hover',
 			'settings.click_ripple_label' => 'Click ripple',
 			'settings.press_bounce_label' => 'Press bounce',
 			'settings.show_splash_label' => 'Show splash screen on startup',
@@ -4866,18 +4829,11 @@ extension on TranslationsFrFr {
 			'settings.entrance_scale' => 'Zoom',
 			'settings.entrance_none' => 'Aucune',
 			'settings.custom_css_label' => 'CSS personnalisé',
-			'settings.custom_css_placeholder' => '/* Vos styles personnalisés, ex. */\n.card { border-radius: 4px !important; }',
-			'settings.custom_css_apply' => 'Appliquer le CSS',
-			'settings.custom_css_applied' => 'CSS appliqué',
 			'settings.animation_threshold_label' => 'Seuil d\'animation des listes',
 			'settings.time_tracking_title' => 'Sauvegarde du suivi du temps',
 			'settings.export_stats_btn' => 'Exporter les stats…',
 			'settings.import_stats_btn' => 'Importer des stats…',
 			'settings.stats_exported' => 'Statistiques de temps exportées.',
-			'settings.clear_stats_confirm_title' => 'Effacer toutes les données de temps ?',
-			'settings.clear_stats_confirm_desc' => 'Cela supprime définitivement tout l\'historique de suivi du temps, les enregistrements de sessions et les totaux par projet. Cette action est irréversible.',
-			'settings.clear_stats_confirm_btn' => 'Tout effacer',
-			'settings.stats_cleared' => 'Données de temps effacées.',
 			'settings.settings_backup_title' => 'Sauvegarde des paramètres',
 			'settings.export_settings_btn' => 'Exporter les paramètres',
 			'settings.import_settings_btn' => 'Importer des paramètres',
@@ -4906,8 +4862,6 @@ extension on TranslationsFrFr {
 			'settings.restore_modal_preview_desc' => 'Votre sauvegarde gist contient :',
 			'settings.restore_modal_workspaces' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(count, one: 'espace de travail', many: 'workspaces', other: 'espaces de travail', ), 
 			'settings.restore_modal_workspaces_one' => 'espace de travail',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_workspaces_other' => 'espaces de travail',
 			'settings.restore_modal_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(count, one: 'projet', many: 'projects', other: 'projets', ), 
 			'settings.restore_modal_projects_one' => 'projet',
@@ -4928,6 +4882,8 @@ extension on TranslationsFrFr {
 			'settings.restore_modal_warning' => 'Cela écrasera vos paramètres actuels et les données de votre espace de travail. Vous devrez redémarrer l\'application pour appliquer les changements.',
 			'settings.restore_modal_apply_btn' => 'Appliquer et redémarrer',
 			'settings.restore_modal_done_title' => 'Sauvegarde restaurée',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => 'Cliquez sur le bouton ci-dessous pour redémarrer et appliquer tous les changements.',
 			'settings.settings_exported' => 'Paramètres exportés.',
 			'settings.settings_imported' => 'Paramètres importés.',
@@ -4966,11 +4922,9 @@ extension on TranslationsFrFr {
 			'settings.credits_licenses' => 'Open Source Licenses',
 			'settings.credits_contributors' => 'Contributeurs',
 			'settings.experimental' => 'Experimental',
-			'settings.customize_view_label' => 'Customize View button',
 			'settings.fixed_sidebar_resize_knob_label' => 'Fixed sidebar resize knob',
 			'settings.desktop_notifications_label' => 'Desktop notifications',
 			'settings.colored_titlebar_buttons_label' => 'Colored window buttons',
-			'settings.project_todos_label' => 'Project Next Steps',
 			'settings.mise_label' => 'Use mise for Godot versions',
 			'settings.mise_detected' => 'Detected mise {{version}}',
 			'settings.mise_not_found' => 'mise was not found on your PATH, so this stays off until you install it.',
@@ -5180,7 +5134,6 @@ extension on TranslationsFrFr {
 			'versions.channel' => 'Canal',
 			'versions.fetch_error' => 'Impossible de récupérer les versions disponibles.',
 			'versions.paused_dot' => 'En pause · ',
-			'versions.available_title' => 'VERSIONS DISPONIBLES',
 			'versions.no_versions_match' => 'Aucune version installée ne correspond',
 			'versions.no_available_versions_match' => 'Aucune version disponible ne correspond',
 			'versions.open' => 'Ouvrir',
@@ -5296,7 +5249,6 @@ extension on TranslationsFrFr {
 			'versions.export_templates_refresh' => 'Refresh available templates',
 			'versions.download_failed_title' => 'Échec du téléchargement',
 			'versions.download_failed_asset_label' => 'Fichier',
-			'versions.download_failed_error_label' => 'Détails de l\'erreur',
 			'versions.download_failed_copy' => 'Copier les détails',
 			'versions.download_failed_hint' => 'Causes fréquentes : un réseau ou un proxy bloqué, un antivirus qui bloque le téléchargement, un dossier de téléchargement manquant ou en lecture seule, ou un espace disque insuffisant.',
 			'versions.custom_build_badge' => 'Custom build',

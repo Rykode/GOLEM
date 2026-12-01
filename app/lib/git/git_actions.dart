@@ -69,7 +69,7 @@ const gitRestoreToastMs = 10000;
 /// Runs a discard that returns the snapshot it saved. With a snapshot, the success toast stays 10 seconds and has a
 /// Restore button that calls [restore]. Returns whether the discard succeeded.
 Future<bool> gitDiscardAct(Future<String?> Function() discard, Future<void> Function(String id) restore, String success) async {
-  GhToastAction restoreAction(String id) => GhToastAction(label: gitTr('restore'), onClick: () => _restoreFromToast(id, restore));
+  GhToastAction restoreAction(String id) => GhToastAction(label: gitTr('restore_discarded'), onClick: () => _restoreFromToast(id, restore));
   String? snapshot;
   final ok = await gitAct(() async => snapshot = await discard(), null, (e) {
     final id = snapshotIdInError('$e');
@@ -92,7 +92,7 @@ Duration gitRestoreWait = const Duration(seconds: 60);
 /// doing nothing. If the wait runs out the toast comes back with the same button.
 Future<void> _restoreFromToast(String id, Future<void> Function(String id) restore) {
   late GhToastAction again;
-  again = GhToastAction(label: gitTr('restore'), onClick: () => _restoreFromToast(id, restore));
+  again = GhToastAction(label: gitTr('restore_discarded'), onClick: () => _restoreFromToast(id, restore));
   return gitActWhenFree(
     () => restore(id),
     success: gitTr('restored_ok'),

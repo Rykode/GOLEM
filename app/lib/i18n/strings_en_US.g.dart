@@ -3464,9 +3464,6 @@ class Translations$git$en_US {
 	/// en-US: 'Publish branch'
 	String get publish_branch => 'Publish branch';
 
-	/// en-US: 'Publish branch to {{remote}}'
-	String get publish_branch_to => 'Publish branch to {{remote}}';
-
 	/// en-US: 'Branch published.'
 	String get branch_published => 'Branch published.';
 
@@ -3743,33 +3740,6 @@ class Translations$git$en_US {
 	/// en-US: 'Discard changes?'
 	String get discard_dialog_title => 'Discard changes?';
 
-	/// en-US: 'This reverts all tracked files to the last commit.'
-	String get discard_dialog_tracked_desc => 'This reverts all tracked files to the last commit.';
-
-	/// en-US: 'These untracked files would be permanently deleted ({{n}}):'
-	String get discard_dialog_untracked_heading => 'These untracked files would be permanently deleted ({{n}}):';
-
-	/// en-US: 'No untracked files will be affected.'
-	String get discard_dialog_no_untracked => 'No untracked files will be affected.';
-
-	/// en-US: 'Discard tracked changes'
-	String get discard_opt_tracked => 'Discard tracked changes';
-
-	/// en-US: 'Reverts tracked files. Leaves untracked files untouched.'
-	String get discard_opt_tracked_hint => 'Reverts tracked files. Leaves untracked files untouched.';
-
-	/// en-US: 'Also remove untracked files'
-	String get discard_opt_untracked => 'Also remove untracked files';
-
-	/// en-US: 'Permanently deletes the files listed above. This cannot be undone.'
-	String get discard_opt_untracked_hint => 'Permanently deletes the files listed above. This cannot be undone.';
-
-	/// en-US: 'Stash everything instead'
-	String get discard_opt_stash => 'Stash everything instead';
-
-	/// en-US: 'Saves tracked and untracked changes to a stash you can restore later.'
-	String get discard_opt_stash_hint => 'Saves tracked and untracked changes to a stash you can restore later.';
-
 	/// en-US: '{{branch}} is protected on the remote'
 	String get protected_branch_tooltip => '{{branch}} is protected on the remote';
 
@@ -3879,7 +3849,7 @@ class Translations$git$en_US {
 	String get history_load_failed => 'Couldn\'t read the history of actions.';
 
 	/// en-US: 'Restore'
-	String get restore => 'Restore';
+	String get restore_discarded => 'Restore';
 
 	/// en-US: 'Restored.'
 	String get restored_ok => 'Restored.';
@@ -3940,9 +3910,6 @@ class Translations$git$en_US {
 
 	/// en-US: 'Tags'
 	String get tags_title => 'Tags';
-
-	/// en-US: 'No tags yet'
-	String get no_tags => 'No tags yet';
 
 	/// en-US: 'New tag'
 	String get new_tag => 'New tag';
@@ -4172,12 +4139,6 @@ class Translations$git$en_US {
 	/// en-US: 'Git needs your name and email before it can make a commit.'
 	String get identity_prompt_desc => 'Git needs your name and email before it can make a commit.';
 
-	/// en-US: 'Name'
-	String get identity_name => 'Name';
-
-	/// en-US: 'Email'
-	String get identity_email => 'Email';
-
 	/// en-US: 'Your name'
 	String get identity_name_placeholder => 'Your name';
 
@@ -4333,6 +4294,9 @@ class Translations$git$en_US {
 
 	/// en-US: 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.'
 	String get split_stopped_none => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.';
+
+	/// en-US: '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.'
+	String get split_skipped_empty => '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.';
 
 	/// en-US: 'Open'
 	String get pr_state_open => 'Open';
@@ -5408,9 +5372,6 @@ class Translations$settings$en_US {
 	/// en-US: 'Scroll reveal'
 	String get scroll_reveal_label => 'Scroll reveal';
 
-	/// en-US: 'Card tilt on hover'
-	String get card_tilt_label => 'Card tilt on hover';
-
 	/// en-US: 'Click ripple'
 	String get click_ripple_label => 'Click ripple';
 
@@ -5480,15 +5441,6 @@ class Translations$settings$en_US {
 	/// en-US: 'Custom CSS'
 	String get custom_css_label => 'Custom CSS';
 
-	/// en-US: '/* Your custom styles, e.g. */ .card { border-radius: 4px !important; }'
-	String get custom_css_placeholder => '/* Your custom styles, e.g. */\n.card { border-radius: 4px !important; }';
-
-	/// en-US: 'Apply CSS'
-	String get custom_css_apply => 'Apply CSS';
-
-	/// en-US: 'CSS applied'
-	String get custom_css_applied => 'CSS applied';
-
 	/// en-US: 'List animation threshold'
 	String get animation_threshold_label => 'List animation threshold';
 
@@ -5503,18 +5455,6 @@ class Translations$settings$en_US {
 
 	/// en-US: 'Time stats exported.'
 	String get stats_exported => 'Time stats exported.';
-
-	/// en-US: 'Clear all time data?'
-	String get clear_stats_confirm_title => 'Clear all time data?';
-
-	/// en-US: 'This permanently deletes all time tracking history, session records, and per-project totals. This cannot be undone.'
-	String get clear_stats_confirm_desc => 'This permanently deletes all time tracking history, session records, and per-project totals. This cannot be undone.';
-
-	/// en-US: 'Clear all'
-	String get clear_stats_confirm_btn => 'Clear all';
-
-	/// en-US: 'Time data cleared.'
-	String get stats_cleared => 'Time data cleared.';
 
 	/// en-US: 'Backup settings'
 	String get settings_backup_title => 'Backup settings';
@@ -5792,9 +5732,6 @@ class Translations$settings$en_US {
 	/// en-US: 'Experimental'
 	String get experimental => 'Experimental';
 
-	/// en-US: 'Customize View button'
-	String get customize_view_label => 'Customize View button';
-
 	/// en-US: 'Fixed sidebar resize knob'
 	String get fixed_sidebar_resize_knob_label => 'Fixed sidebar resize knob';
 
@@ -5803,9 +5740,6 @@ class Translations$settings$en_US {
 
 	/// en-US: 'Colored window buttons'
 	String get colored_titlebar_buttons_label => 'Colored window buttons';
-
-	/// en-US: 'Project next steps'
-	String get project_todos_label => 'Project next steps';
 
 	/// en-US: 'Use mise for Godot versions'
 	String get mise_label => 'Use mise for Godot versions';
@@ -6479,9 +6413,6 @@ class Translations$versions$en_US {
 	/// en-US: 'Paused · '
 	String get paused_dot => 'Paused · ';
 
-	/// en-US: 'AVAILABLE VERSIONS'
-	String get available_title => 'AVAILABLE VERSIONS';
-
 	/// en-US: 'No installed versions match'
 	String get no_versions_match => 'No installed versions match';
 
@@ -6847,9 +6778,6 @@ class Translations$versions$en_US {
 
 	/// en-US: 'File'
 	String get download_failed_asset_label => 'File';
-
-	/// en-US: 'Error details'
-	String get download_failed_error_label => 'Error details';
 
 	/// en-US: 'Copy details'
 	String get download_failed_copy => 'Copy details';
@@ -9074,7 +9002,6 @@ extension on Translations {
 			'git.new_branch_placeholder' => 'Branch name',
 			'git.delete_branch' => 'Delete branch',
 			'git.publish_branch' => 'Publish branch',
-			'git.publish_branch_to' => 'Publish branch to {{remote}}',
 			'git.branch_published' => 'Branch published.',
 			'git.use_ours' => 'Use ours',
 			'git.use_theirs' => 'Use theirs',
@@ -9167,15 +9094,6 @@ extension on Translations {
 			'git.worktree_discard_changes' => 'Discard uncommitted changes',
 			'git.worktree_discard_warning' => 'This worktree has uncommitted changes. Removing it with this option will permanently discard them.',
 			'git.discard_dialog_title' => 'Discard changes?',
-			'git.discard_dialog_tracked_desc' => 'This reverts all tracked files to the last commit.',
-			'git.discard_dialog_untracked_heading' => 'These untracked files would be permanently deleted ({{n}}):',
-			'git.discard_dialog_no_untracked' => 'No untracked files will be affected.',
-			'git.discard_opt_tracked' => 'Discard tracked changes',
-			'git.discard_opt_tracked_hint' => 'Reverts tracked files. Leaves untracked files untouched.',
-			'git.discard_opt_untracked' => 'Also remove untracked files',
-			'git.discard_opt_untracked_hint' => 'Permanently deletes the files listed above. This cannot be undone.',
-			'git.discard_opt_stash' => 'Stash everything instead',
-			'git.discard_opt_stash_hint' => 'Saves tracked and untracked changes to a stash you can restore later.',
 			'git.protected_branch_tooltip' => '{{branch}} is protected on the remote',
 			'git.protected_branch_title' => 'Protected branch',
 			'git.protected_branch_desc' => '{{branch}} is protected on the remote, so pushing commits to it directly may be rejected. Commit anyway, or move these changes to a new branch and open a pull request.',
@@ -9212,7 +9130,7 @@ extension on Translations {
 			'git.history_action_other' => 'Other',
 			'git.history_empty' => 'Nothing here yet.',
 			'git.history_load_failed' => 'Couldn\'t read the history of actions.',
-			'git.restore' => 'Restore',
+			'git.restore_discarded' => 'Restore',
 			'git.restored_ok' => 'Restored.',
 			'git.history_discarded' => 'Discarded changes',
 			'git.restore_busy' => 'Couldn\'t restore yet because another Git operation is still running. Try again in a moment.',
@@ -9233,7 +9151,6 @@ extension on Translations {
 			'git.merge_conflicts_found' => 'The merge stopped on conflicts in {{count}} file(s). Resolve them in the merge banner.',
 			'git.merge_squash_conflicts' => 'The squash hit conflicts in {{count}} file(s), so nothing was changed. Try a merge commit instead.',
 			'git.tags_title' => 'Tags',
-			'git.no_tags' => 'No tags yet',
 			'git.new_tag' => 'New tag',
 			'git.tag_name_placeholder' => 'Tag name',
 			'git.tag_message_placeholder' => 'Message (optional, makes it an annotated tag)',
@@ -9261,8 +9178,6 @@ extension on Translations {
 			'git.remote_removed' => 'Remote removed.',
 			'git.remote_remove' => 'Remove remote',
 			'git.remote_remove_title' => 'Remove {{remote}}?',
-			_ => null,
-		} ?? switch (path) {
 			'git.remote_remove_desc' => 'Its remote-tracking branches and settings are removed from this repository. Your local branches and commits stay.',
 			'git.remote_save' => 'Save changes',
 			'git.remote_name_placeholder' => 'origin',
@@ -9274,6 +9189,8 @@ extension on Translations {
 			'git.commit_reset_soft' => 'Reset to here (soft)',
 			'git.commit_reset_mixed' => 'Reset to here (mixed)',
 			'git.commit_reset_hard' => 'Reset to here (hard)',
+			_ => null,
+		} ?? switch (path) {
 			'git.commit_copy_hash' => 'Copy hash',
 			'git.hash_copied' => 'Hash copied.',
 			'git.reverted_ok' => 'Commit reverted.',
@@ -9312,8 +9229,6 @@ extension on Translations {
 			'git.identity_title' => 'Git identity',
 			'git.identity_desc' => 'Your name and email are attached to every commit you make.',
 			'git.identity_prompt_desc' => 'Git needs your name and email before it can make a commit.',
-			'git.identity_name' => 'Name',
-			'git.identity_email' => 'Email',
 			'git.identity_name_placeholder' => 'Your name',
 			'git.identity_email_placeholder' => 'you@example.com',
 			'git.identity_scope_global' => 'All repositories',
@@ -9366,6 +9281,7 @@ extension on Translations {
 			'git.split_left_unstaged' => '{{count}} partly staged files were left unstaged. Their changes are still in your working tree.',
 			'git.split_stopped' => 'Stopped at "{{message}}": {{error}} Made {{count}} commits so far: {{landed}}. The rest is still in your working tree.',
 			'git.split_stopped_none' => 'Stopped at "{{message}}": {{error}} No commits were made, and your changes are untouched.',
+			'git.split_skipped_empty' => '{{count}} group(s) had nothing real to commit (often only line endings) and were left alone.',
 			'git.pr_state_open' => 'Open',
 			'git.pr_state_draft' => 'Draft',
 			'git.pr_state_merged' => 'Merged',
@@ -9711,7 +9627,6 @@ extension on Translations {
 			'settings.at_once' => '{{count}} at once',
 			'settings.animation_speed_label' => 'Animation speed',
 			'settings.scroll_reveal_label' => 'Scroll reveal',
-			'settings.card_tilt_label' => 'Card tilt on hover',
 			'settings.click_ripple_label' => 'Click ripple',
 			'settings.press_bounce_label' => 'Press bounce',
 			'settings.show_splash_label' => 'Show splash screen on startup',
@@ -9735,18 +9650,11 @@ extension on Translations {
 			'settings.entrance_scale' => 'Scale',
 			'settings.entrance_none' => 'None',
 			'settings.custom_css_label' => 'Custom CSS',
-			'settings.custom_css_placeholder' => '/* Your custom styles, e.g. */\n.card { border-radius: 4px !important; }',
-			'settings.custom_css_apply' => 'Apply CSS',
-			'settings.custom_css_applied' => 'CSS applied',
 			'settings.animation_threshold_label' => 'List animation threshold',
 			'settings.time_tracking_title' => 'Time tracking backup',
 			'settings.export_stats_btn' => 'Export stats…',
 			'settings.import_stats_btn' => 'Import stats…',
 			'settings.stats_exported' => 'Time stats exported.',
-			'settings.clear_stats_confirm_title' => 'Clear all time data?',
-			'settings.clear_stats_confirm_desc' => 'This permanently deletes all time tracking history, session records, and per-project totals. This cannot be undone.',
-			'settings.clear_stats_confirm_btn' => 'Clear all',
-			'settings.stats_cleared' => 'Time data cleared.',
 			'settings.settings_backup_title' => 'Backup settings',
 			'settings.export_settings_btn' => 'Export settings',
 			'settings.import_settings_btn' => 'Import settings',
@@ -9775,8 +9683,6 @@ extension on Translations {
 			'settings.restore_modal_preview_desc' => 'Your gist backup contains:',
 			'settings.restore_modal_workspaces' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'workspace', other: 'workspaces', ), 
 			'settings.restore_modal_workspaces_one' => 'workspace',
-			_ => null,
-		} ?? switch (path) {
 			'settings.restore_modal_workspaces_other' => 'workspaces',
 			'settings.restore_modal_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'project', other: 'projects', ), 
 			'settings.restore_modal_projects_one' => 'project',
@@ -9797,6 +9703,8 @@ extension on Translations {
 			'settings.restore_modal_warning' => 'This will overwrite your current settings and workspace data. You\'ll need to restart the app to apply changes.',
 			'settings.restore_modal_apply_btn' => 'Apply & Restart',
 			'settings.restore_modal_done_title' => 'Backup restored',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_done_hint' => 'Click the button below to restart and apply all changes.',
 			'settings.settings_exported' => 'Settings exported.',
 			'settings.settings_imported' => 'Settings imported.',
@@ -9835,11 +9743,9 @@ extension on Translations {
 			'settings.credits_licenses' => 'Open source licenses',
 			'settings.credits_contributors' => 'Contributors',
 			'settings.experimental' => 'Experimental',
-			'settings.customize_view_label' => 'Customize View button',
 			'settings.fixed_sidebar_resize_knob_label' => 'Fixed sidebar resize knob',
 			'settings.desktop_notifications_label' => 'Desktop notifications',
 			'settings.colored_titlebar_buttons_label' => 'Colored window buttons',
-			'settings.project_todos_label' => 'Project next steps',
 			'settings.mise_label' => 'Use mise for Godot versions',
 			'settings.mise_detected' => 'Detected mise {{version}}',
 			'settings.mise_not_found' => 'mise was not found on your PATH, so this stays off until you install it.',
@@ -10049,7 +9955,6 @@ extension on Translations {
 			'versions.channel' => 'Channel',
 			'versions.fetch_error' => 'Couldn\'t fetch available versions.',
 			'versions.paused_dot' => 'Paused · ',
-			'versions.available_title' => 'AVAILABLE VERSIONS',
 			'versions.no_versions_match' => 'No installed versions match',
 			'versions.no_available_versions_match' => 'No available versions match',
 			'versions.open' => 'Open',
@@ -10165,7 +10070,6 @@ extension on Translations {
 			'versions.export_templates_refresh' => 'Refresh available templates',
 			'versions.download_failed_title' => 'Download failed',
 			'versions.download_failed_asset_label' => 'File',
-			'versions.download_failed_error_label' => 'Error details',
 			'versions.download_failed_copy' => 'Copy details',
 			'versions.download_failed_hint' => 'Common causes: a blocked network or proxy, antivirus blocking the download, a missing or read-only download folder, or low disk space.',
 			'versions.custom_build_badge' => 'Custom build',

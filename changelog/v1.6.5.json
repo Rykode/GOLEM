@@ -138,6 +138,14 @@
     {
       "category": "fix",
       "text": "Git: files with non-English names such as café.txt show correctly in the Changes list and diffs"
+    },
+    {
+      "category": "fix",
+      "text": "Git: new files in new folders show their contents in the diff instead of a load error, and Split into commits skips groups that only differ by line endings instead of stopping with a long error"
+    },
+    {
+      "category": "fix",
+      "text": "Git: the work-time chips on History no longer blink on refresh, and long error toasts are cut to a readable size"
     }
   ],
   "created_at": 1796428800

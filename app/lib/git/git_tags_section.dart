@@ -250,7 +250,7 @@ class _GitTagsSectionState extends State<GitTagsSection> {
               ),
             if (noCommits) _hint(theme, gitTr('tag_no_commits')),
             if (_git.tags.isEmpty && !_git.tagsLoading && !noCommits)
-              _hint(theme, gitTr('no_tags'))
+              _hint(theme, ghTr('common:no_tags'))
             else
               for (final tag in _git.tags) _row(theme, tag),
           ],
