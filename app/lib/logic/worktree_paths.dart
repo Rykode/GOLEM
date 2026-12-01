@@ -23,6 +23,28 @@ String worktreeProjectPath(String projectPath, String currentRoot, String nextRo
   return projectPath.contains(r'\') ? joined.replaceAll('/', r'\') : joined;
 }
 
+/// The last folder name of [path], whatever the separators.
+String worktreeFolderName(String path) {
+  final slashed = _slashed(path);
+  return slashed.substring(slashed.lastIndexOf('/') + 1);
+}
+
+/// Where a worktree for the existing branch [branch] goes by default: a sibling of the repository, named like the branch.
+/// git only checks out an existing branch when the folder has the branch's name, so the name is the branch itself.
+String branchWorktreePath(String repositoryPath, String branch) {
+  final path = _slashed(repositoryPath);
+  final joined = '${path.substring(0, path.lastIndexOf('/') + 1)}$branch';
+  return repositoryPath.contains(r'\') ? joined.replaceAll('/', r'\') : joined;
+}
+
+final _unusableFolderChars = RegExp(r'[\\/:*?"<>|\s\x00-\x1f]');
+final _reservedFolderNames = RegExp(r'^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)', caseSensitive: false);
+
+/// A branch name that can be a worktree folder name as it is, on every system: a slash would become two folders, and
+/// Windows refuses some characters, reserved device names and a trailing dot (git allows all of them in branch names).
+bool branchFitsWorktreeFolder(String branch) =>
+    branch.isNotEmpty && !branch.contains(_unusableFolderChars) && !_reservedFolderNames.hasMatch(branch) && !branch.endsWith('.');
+
 String defaultWorktreePath(String projectPath) {
   final path = _slashed(projectPath);
   final split = path.lastIndexOf('/');
