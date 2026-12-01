@@ -13,6 +13,7 @@ import '../ui/core/ui_settings.dart';
 import '../ui/feedback/toast.dart';
 import '../ui/overlays/context_menu.dart';
 import '../ui/overlays/menu.dart';
+import 'ref_chips.dart';
 
 class RowGraphPainter extends CustomPainter {
   RowGraphPainter({required this.row, required this.surface, this.height = rowH, this.highlighted = false, this.rtl = false});
@@ -107,14 +108,20 @@ class RowGraphPainter extends CustomPainter {
 }
 
 class CommitGraph extends StatefulWidget {
-  const CommitGraph({super.key, required this.commits, this.remoteUrl, this.onOpenDetails, this.menuItems});
+  const CommitGraph({super.key, required this.commits, this.remoteUrl, this.onOpenDetails, this.menuItems, this.trailing, this.refs});
 
   final List<GitLogEntry> commits;
+
+  /// Branch, remote, tag and HEAD labels by full commit hash; they show as chips before the commit message.
+  final Map<String, List<RefLabel>>? refs;
   final String? remoteUrl;
   final ValueChanged<String>? onOpenDetails;
 
   /// The right-click menu of a commit row; null means rows have no menu.
   final List<GhMenuItem> Function(GitLogEntry commit)? menuItems;
+
+  /// A small widget at the end of a commit row, such as the play time chip.
+  final Widget Function(GitLogEntry commit)? trailing;
 
   @override
   State<CommitGraph> createState() => _CommitGraphState();
@@ -220,12 +227,21 @@ class _CommitGraphState extends State<CommitGraph> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        c.message,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.text(size: GhTextSize.xs, color: theme.ink, lineHeight: 1.375),
-                      ),
+                      if (widget.refs?[c.hash] case final labels? when labels.isNotEmpty)
+                        LayoutBuilder(
+                          builder: (context, box) => Row(
+                            spacing: theme.space(1.5),
+                            children: [
+                              ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
+                                child: RefChips(refs: labels, visible: box.maxWidth < 260 ? 1 : refChipsVisible),
+                              ),
+                              Expanded(child: _message(theme, c)),
+                            ],
+                          ),
+                        )
+                      else
+                        _message(theme, c),
                       if (meta.isNotEmpty)
                         Padding(
                           padding: EdgeInsets.only(top: theme.space(0.5)),
@@ -239,6 +255,7 @@ class _CommitGraphState extends State<CommitGraph> {
                     ],
                   ),
                 ),
+                if (widget.trailing != null) widget.trailing!(c),
               ],
             ),
           ),
@@ -246,6 +263,13 @@ class _CommitGraphState extends State<CommitGraph> {
       ),
     );
   }
+
+  Widget _message(GhTheme theme, GitLogEntry c) => Text(
+    c.message,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: theme.text(size: GhTextSize.xs, color: theme.ink, lineHeight: 1.375),
+  );
 
   Widget _card(GhTheme theme, GraphRow row) {
     final c = row.commit;

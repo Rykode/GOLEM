@@ -19,6 +19,12 @@ Future<List<(String, BigInt)>> getProjectActivity({
   projectId: projectId,
 );
 
+Future<ProjectTimeSessions> getProjectTimeSessions({
+  required String projectPath,
+}) => RustLib.instance.api.crateApiTimeStatsGetProjectTimeSessions(
+  projectPath: projectPath,
+);
+
 Future<TimeInsights> getTimeInsights() =>
     RustLib.instance.api.crateApiTimeStatsGetTimeInsights();
 

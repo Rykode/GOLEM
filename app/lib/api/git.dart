@@ -19,6 +19,9 @@ abstract final class GitApi {
 
   static Future<List<GitLogEntry>> logEntries(String path) => rust.gitLogEntries(path: path);
 
+  /// The time and parents of each of [hashes]; a hash the repository does not have is left out.
+  static Future<List<CommitTime>> commitTimes(String path, List<String> hashes) => rust.gitCommitTimes(path: path, hashes: hashes);
+
   static Future<List<GitRemoteInfo>> listRemotes(String path) => rust.gitListRemotes(path: path);
 
   static Future<GitAheadBehind?> aheadBehind(String path) => rust.gitAheadBehind(path: path);
@@ -80,6 +83,27 @@ abstract final class GitApi {
   /// empty string for a missing file. A file that cannot be parsed comes back with `fallbackReason`, not as an error.
   static Future<SceneDiff> sceneDiff(String path, String file, String revA, String revB) =>
       rust.gitSceneDiff(path: path, file: file, revA: revA, revB: revB);
+
+  /// One version of a file for the asset preview: a commit-ish, `:0` (index), `WORKTREE` (disk) or an empty string for a
+  /// missing file. Over 25 MB the bytes are left out; a Git LFS pointer is reported with the real size.
+  static Future<BlobInfo> blobAt(String path, String file, String rev) => rust.gitBlobAt(path: path, file: file, rev: rev);
+
+  /// Staged files of at least [threshold] bytes, biggest first. A file Git LFS tracks is staged as a small pointer.
+  static Future<List<LargeStagedFile>> largeStaged(String path, int threshold) =>
+      rust.gitLargeStaged(path: path, threshold: BigInt.from(threshold));
+
+  /// Changed files of at least [threshold] bytes that a commit of everything would add (Git LFS filtered files are left out).
+  /// For the commit that stages everything because nothing is staged.
+  static Future<List<LargeStagedFile>> largePending(String path, int threshold) =>
+      rust.gitLargePending(path: path, threshold: BigInt.from(threshold));
+
+  /// Three-way merge preview of a conflicted scene file. A file that cannot be merged by node comes back with
+  /// `fallbackReason`, not as an error.
+  static Future<SceneMerge> sceneMergePreview(String path, String file) => rust.gitSceneMergePreview(path: path, file: file);
+
+  /// Writes the merged scene for [resolutions] and stages it. Throws when it cannot (the file is left as it was).
+  static Future<void> sceneMergeApply(String path, String file, List<Resolution> resolutions) =>
+      rust.gitSceneMergeApply(path: path, file: file, resolutions: resolutions);
 
   /// Stages the hunks and lines in a unified diff of one file, or with [reverse] unstages them.
   static Future<void> stagePatch(String path, String patch, {required bool reverse}) =>
@@ -177,4 +201,42 @@ abstract final class GitApi {
 
   static Future<void> identitySet(String path, IdentityScope scope, String name, String email) =>
       rust.gitIdentitySet(path: path, scope: scope, name: name, email: email);
+
+  /// Before opening a project with another Godot version: tags HEAD and saves uncommitted work. [SnapshotInfo.skipped] is
+  /// true (never an error) for a folder that is not a git repository or has no commit yet.
+  static Future<SnapshotInfo> snapshotForUpgrade(String path, String from, String to) =>
+      rust.gitSnapshotForUpgrade(path: path, from: from, to: to);
+
+  /// The version snapshots of the project, newest first.
+  static Future<List<SnapshotInfo>> upgradeSnapshots(String path) => rust.gitListUpgradeSnapshots(path: path);
+
+  /// Puts the project back to [snapshotId] (a [SnapshotInfo.id]). The tree as it is now is saved first.
+  static Future<RollbackResult> rollbackUpgrade(String path, String snapshotId) =>
+      rust.gitRollbackUpgrade(path: path, snapshotId: snapshotId);
+
+  /// Runs the pre-commit check [command] in the project folder; 0 seconds means the 60 second default. The command is only
+  /// ever this argument. A command that cannot run comes back as a result with [PrecommitResult.error] set.
+  static Future<PrecommitResult> runPrecommit(String path, String command, {int timeoutSecs = 60}) =>
+      rust.runPrecommit(path: path, command: command, timeoutSecs: timeoutSecs);
+
+  /// Who last changed each line of [file] (relative to the project) as of [rev]. An empty [rev] blames the working tree.
+  static Future<List<BlameRange>> blame(String path, String file, [String rev = '']) => rust.gitBlame(path: path, file: file, rev: rev);
+
+  /// Rebases the current branch onto [onto]. Refused while tracked files have uncommitted changes unless [autostash]. A
+  /// conflict leaves the repository `OperationState.rebasing`; use [operationContinue] / [operationAbort] / [rebaseSkip].
+  static Future<MergeResult> rebase(String path, String onto, {bool autostash = false}) =>
+      rust.gitRebase(path: path, onto: onto, autostash: autostash);
+
+  static Future<MergeResult> rebaseContinue(String path) => rust.gitRebaseContinue(path: path);
+
+  /// Drops the commit the rebase stopped on and goes on.
+  static Future<MergeResult> rebaseSkip(String path) => rust.gitRebaseSkip(path: path);
+
+  static Future<void> rebaseAbort(String path) => rust.gitRebaseAbort(path: path);
+
+  /// The step a rebase in progress is on; null when none is.
+  static Future<RebaseProgress?> rebaseProgress(String path) => rust.gitRebaseProgress(path: path);
+
+  /// HEAD, branch, remote branch and tag labels for the graph (full commit hashes). Version snapshot tags are left out.
+  static Future<List<RefLabel>> logRefs(String path) => rust.gitLogRefs(path: path);
 }

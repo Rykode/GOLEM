@@ -150,9 +150,12 @@ class DiffRowView extends StatelessWidget {
 }
 
 class DiffBodySliver extends StatelessWidget {
-  const DiffBodySliver({super.key, required this.rows});
+  const DiffBodySliver({super.key, required this.rows, this.gutter});
 
   final List<DiffRow> rows;
+
+  /// A cell placed before each row, such as the blame gutter. It has to be as tall as its row.
+  final Widget Function(BuildContext context, int index)? gutter;
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +165,14 @@ class DiffBodySliver extends StatelessWidget {
       sliver: SliverVariedExtentList.builder(
         itemCount: rows.length,
         itemExtentBuilder: (index, _) => index < rows.length ? rows[index].heightFor(theme) : null,
-        itemBuilder: (context, index) => DiffRowView(row: rows[index]),
+        itemBuilder: (context, index) => gutter == null
+            ? DiffRowView(row: rows[index])
+            : Row(
+                children: [
+                  gutter!(context, index),
+                  Expanded(child: DiffRowView(row: rows[index])),
+                ],
+              ),
       ),
     );
   }

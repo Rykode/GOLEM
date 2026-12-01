@@ -81,9 +81,12 @@ Color _changeKindColor(GhTheme theme, ChangeKind kind) =>
 
 /// The scene-level diff of one file: nodes, resources and signal connections, grouped.
 class SceneDiffView extends StatelessWidget {
-  const SceneDiffView({super.key, required this.diff});
+  const SceneDiffView({super.key, required this.diff, this.embedded = false});
 
   final SceneDiff diff;
+
+  /// Lays the cards out in a plain column, for a view inside another scrollable.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +114,7 @@ class SceneDiffView extends StatelessWidget {
         items.add(_ConnectionCard(change: diff.connections[i], index: i));
       }
     }
+    if (embedded) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: items);
     return ListView.builder(
       key: const ValueKey('scene-diff-list'),
       padding: EdgeInsetsDirectional.fromSTEB(theme.space(3), theme.space(2), theme.space(3), theme.space(4)),

@@ -23,10 +23,12 @@ Future<MergeStrategy?> showGitMergeDialog(BuildContext context, {required String
 Future<void> gitMergeInto(BuildContext context, GitRepoController git, String branch) async {
   if (git.busy != null || git.merging || git.detached) return;
   final current = git.currentBranchName;
-  final strategy = await showGitMergeDialog(context, branch: branch, current: current);
-  if (strategy == null || !context.mounted) return;
+  // The branch popup closes itself before this runs, which unmounts the row that called it: keep to the navigator's context.
+  final stable = Navigator.of(context, rootNavigator: true).context;
+  final strategy = await showGitMergeDialog(stable, branch: branch, current: current);
+  if (strategy == null || !stable.mounted) return;
   // A squash stages only; every other merge may need to write a merge commit.
-  if (strategy != MergeStrategy.squash && !await gitEnsureIdentity(context, git)) return;
+  if (strategy != MergeStrategy.squash && !await gitEnsureIdentity(stable, git)) return;
   MergeResult? result;
   final ok = await gitAct(() async => result = await git.merge(branch, strategy));
   final done = result;

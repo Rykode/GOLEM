@@ -114,7 +114,7 @@ impl SceneDiff {
 // normalisation
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Mode {
+pub(crate) enum Mode {
     /// Whitespace-free, ids replaced by stable keys: equal strings mean equal values.
     Compare,
     /// Readable: whitespace collapsed, resource ids replaced by path / type.
@@ -124,14 +124,14 @@ enum Mode {
 }
 
 /// Per document lookup used while normalising values.
-struct Ctx<'a> {
-    ext: HashMap<&'a str, &'a str>,
+pub(crate) struct Ctx<'a> {
+    pub(crate) ext: HashMap<&'a str, &'a str>,
     /// sub id -> (type, canonical key when sub resources are paired)
-    sub: HashMap<&'a str, (&'a str, String)>,
+    pub(crate) sub: HashMap<&'a str, (&'a str, String)>,
 }
 
 impl<'a> Ctx<'a> {
-    fn new(doc: &'a GodotDoc) -> Self {
+    pub(crate) fn new(doc: &'a GodotDoc) -> Self {
         let ext = doc
             .ext_resources
             .iter()
@@ -147,7 +147,7 @@ impl<'a> Ctx<'a> {
 }
 
 /// Parses `( "id" )` or `( 1 )` starting at `i` (just after the identifier). Returns the id and the index after `)`.
-fn parse_ref(chars: &[char], mut i: usize) -> Option<(String, usize)> {
+pub(crate) fn parse_ref(chars: &[char], mut i: usize) -> Option<(String, usize)> {
     let skip = |i: &mut usize| {
         while *i < chars.len() && chars[*i].is_whitespace() {
             *i += 1;
@@ -186,7 +186,7 @@ fn parse_ref(chars: &[char], mut i: usize) -> Option<(String, usize)> {
     Some((id, i + 1))
 }
 
-fn normalise(value: &str, ctx: &Ctx, mode: Mode) -> String {
+pub(crate) fn normalise(value: &str, ctx: &Ctx, mode: Mode) -> String {
     let chars: Vec<char> = value.chars().collect();
     let mut out = String::with_capacity(value.len());
     let mut i = 0;
@@ -267,7 +267,7 @@ fn normalise(value: &str, ctx: &Ctx, mode: Mode) -> String {
     out
 }
 
-fn display(value: &str, ctx: &Ctx) -> String {
+pub(crate) fn display(value: &str, ctx: &Ctx) -> String {
     clip(normalise(value, ctx, Mode::Display))
 }
 
@@ -287,7 +287,7 @@ fn display_pair(old: &str, ca: &Ctx, new: &str, cb: &Ctx) -> (String, String) {
     (clip(o), clip(n))
 }
 
-fn clip(s: String) -> String {
+pub(crate) fn clip(s: String) -> String {
     if s.chars().count() > MAX_DISPLAY {
         let cut: String = s.chars().take(MAX_DISPLAY).collect();
         format!("{cut}…")
@@ -296,7 +296,7 @@ fn clip(s: String) -> String {
     }
 }
 
-fn prop_map<'a>(props: &'a Props) -> BTreeMap<&'a str, &'a str> {
+pub(crate) fn prop_map<'a>(props: &'a Props) -> BTreeMap<&'a str, &'a str> {
     let mut m = BTreeMap::new();
     for (k, v) in props {
         if !k.is_empty() {
@@ -362,7 +362,7 @@ fn push_opt(out: &mut Vec<PropChange>, key: &str, old: Option<String>, new: Opti
 // nodes
 
 /// Godot-style node key: `.` for the root, `Child` for its children, `Child/Grand` deeper.
-fn node_key(n: &Node) -> String {
+pub(crate) fn node_key(n: &Node) -> String {
     match n.parent.as_deref() {
         None => ".".to_string(),
         Some(".") => n.name.clone(),
@@ -386,7 +386,7 @@ fn node_instance(n: &Node, ctx: &Ctx, mode: Mode) -> Option<String> {
     n.instance.as_ref().map(|i| normalise(i, ctx, mode))
 }
 
-fn node_instance_path(n: &Node, ctx: &Ctx) -> Option<String> {
+pub(crate) fn node_instance_path(n: &Node, ctx: &Ctx) -> Option<String> {
     let i = n.instance.as_ref()?;
     let s = normalise(i, ctx, Mode::Display);
     // ExtResource("res://x.tscn") -> res://x.tscn
@@ -398,14 +398,14 @@ fn node_instance_path(n: &Node, ctx: &Ctx) -> Option<String> {
     )
 }
 
-fn sorted_groups(n: &Node) -> Vec<String> {
+pub(crate) fn sorted_groups(n: &Node) -> Vec<String> {
     let mut g = n.groups.clone();
     g.sort();
     g
 }
 
 /// Everything that identifies what a node is, besides its place in the tree: type, instance, groups, properties.
-fn node_signature(n: &Node, ctx: &Ctx) -> String {
+pub(crate) fn node_signature(n: &Node, ctx: &Ctx) -> String {
     let mut s = format!(
         "{}|{}|{:?}",
         n.type_.clone().unwrap_or_default(),
@@ -696,7 +696,7 @@ fn diff_editable(
 // ---------------------------------------------------------------------------------------------------------
 // resources
 
-fn content_hash(ty: &str, props: &Props, ctx: &Ctx) -> u64 {
+pub(crate) fn content_hash(ty: &str, props: &Props, ctx: &Ctx) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     ty.hash(&mut h);
     for (k, v) in prop_map(props) {
@@ -1026,7 +1026,7 @@ pub fn diff_texts(a: Option<&str>, b: Option<&str>) -> SceneDiff {
     diff_docs(da.as_ref().unwrap_or(&empty), db.as_ref().unwrap_or(&empty))
 }
 
-fn empty_like(doc: &GodotDoc) -> GodotDoc {
+pub(crate) fn empty_like(doc: &GodotDoc) -> GodotDoc {
     GodotDoc {
         header: doc.header.clone(),
         ext_resources: Vec::new(),

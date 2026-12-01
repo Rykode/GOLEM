@@ -6,6 +6,7 @@ import 'package:godothub/git/asset_preview.dart';
 import 'package:godothub/git/git_commit_bar.dart';
 import 'package:godothub/git/git_sidebar.dart';
 import 'package:godothub/logic/asset_header.dart';
+import 'package:godothub/logic/format_bytes.dart';
 import 'package:godothub/logic/settings_copy.dart';
 import 'package:godothub/shell/git_sidebar_overlay.dart';
 import 'package:godothub/src/rust/api/types.dart';
@@ -250,6 +251,28 @@ void main() {
       expect(tester.getTopLeft(a).dx, greaterThan(tester.getTopLeft(b).dx), reason: 'side by side at 460');
     });
 
+    testWidgets('an image with more than 64 megapixels in its header is not decoded and says so', (tester) async {
+      final huge = png(2, 2);
+      // IHDR width and height sit at bytes 16 to 23, big endian: 20000 x 20000 is 400 megapixels.
+      final header = ByteData.sublistView(huge);
+      header.setUint32(16, 20000);
+      header.setUint32(20, 20000);
+      await pump(tester, host(preview('a.png')), blobs: {'a.png:HEAD': blob(huge), 'a.png::0': blob(png(8, 8))});
+      expect(find.byKey(const ValueKey('asset-note')), findsOneWidget);
+      expect(
+        find.text(g('asset_too_many_pixels', {'width': '20000', 'height': '20000', 'size': formatBytes(huge.length)})),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byKey(const ValueKey('asset-before')), matching: find.byKey(const ValueKey('asset-image'))),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: find.byKey(const ValueKey('asset-after')), matching: find.byKey(const ValueKey('asset-image'))),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('stacks the panels at narrow widths', (tester) async {
       await pump(tester, host(preview('a.png'), width: 280), blobs: {'a.png:HEAD': blob(png(4, 4)), 'a.png::0': blob(png(8, 8))});
       final b = tester.getTopLeft(find.byKey(const ValueKey('asset-before')));
@@ -484,6 +507,23 @@ void main() {
       expect(find.text(g('asset_large_one', {'file': 'art/huge.psd', 'size': '80.0 MB'})), findsOneWidget);
       expect(repo.largeCalls, [BigInt.from(gitLargeFileBytes)]);
       expect(find.byKey(const ValueKey('git-commit-button')), findsOneWidget, reason: 'the commit is still possible');
+    });
+
+    testWidgets('with nothing staged the warning measures everything the commit will stage', (tester) async {
+      final repo = FakeGitRepo(
+        files: const [GitChangedFile(path: 'art/huge.psd', status: '??')],
+      )..largePending = [LargeStagedFile(path: 'art/huge.psd', size: BigInt.from(80 * 1024 * 1024))];
+      repo.install(rust);
+      await tester.pumpWidget(const SizedBox());
+      await base.pumpHost(
+        tester,
+        settings: copySettings(baseSettings, setupComplete: true, gitAssetPreview: true),
+        body: sidebar(width: 1000, scale: 1, direction: TextDirection.ltr, expanded: true),
+      );
+      await base.settle(tester);
+      expect(find.byKey(const ValueKey('git-large-warning')), findsOneWidget);
+      expect(repo.pendingCalls, [BigInt.from(gitLargeFileBytes)]);
+      expect(repo.largeCalls, isEmpty);
     });
 
     testWidgets('several files are counted and the biggest is named', (tester) async {

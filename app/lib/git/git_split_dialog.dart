@@ -23,12 +23,19 @@ Future<List<CommitGroup>?> showGitSplitDialog(BuildContext context, List<CommitG
 );
 
 /// The commit bar's "Split into commits" flow: ask, check the identity, commit the chosen groups in order and report.
-/// Returns true when every chosen group landed.
-Future<bool> gitSplitFlow(BuildContext context, GitRepoController git, List<CommitGroup> groups) async {
+/// [precommit] is the project check, run once before the first commit; false stops the split. Returns true when every chosen group landed.
+Future<bool> gitSplitFlow(
+  BuildContext context,
+  GitRepoController git,
+  List<CommitGroup> groups, {
+  Future<bool> Function()? precommit,
+}) async {
   if (git.busy != null || groups.isEmpty) return false;
   final chosen = await showGitSplitDialog(context, groups);
   if (chosen == null || chosen.isEmpty || !context.mounted) return false;
   if (!await gitEnsureIdentity(context, git)) return false;
+  // One check before the whole split (the files are the same across the groups), not one per commit.
+  if (precommit != null && !await precommit()) return false;
   SplitCommitResult? result;
   final ran = await gitAct(() async => result = await git.splitCommit(chosen));
   final done = result;

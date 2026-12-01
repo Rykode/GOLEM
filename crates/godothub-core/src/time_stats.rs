@@ -737,6 +737,62 @@ pub fn get_project_activity(app: AppHandle, project_id: String) -> Vec<(String, 
     out
 }
 
+/// One tracked work session, in UTC epoch milliseconds.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimeSessionSpan {
+    pub start_ms: i64,
+    pub end_ms: i64,
+}
+
+/// Seconds tracked on one local day (`YYYY-MM-DD`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DailyTime {
+    pub date: String,
+    pub seconds: u64,
+}
+
+/// What a project tracked: the recent sessions (kept 30 days, at most 200), oldest first, and the daily totals that are kept for good.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProjectTimeSessions {
+    pub sessions: Vec<TimeSessionSpan>,
+    pub daily: Vec<DailyTime>,
+}
+
+fn time_sessions_in(dir: &Path, projects: &[Project], project_path: &str) -> ProjectTimeSessions {
+    let wanted = crate::projects::native_path(project_path);
+    let file = match projects.iter().find(|p| !p.missing && Path::new(&p.path) == Path::new(&wanted)) {
+        Some(p) => project_history(dir, reachable_root(projects, &p.id), &p.id),
+        // A folder GodotHub does not list (a worktree, say) still keeps its own file.
+        None => persist::read_json_opt::<ProjectTimeFile>(&project_file_path(Path::new(&wanted))).unwrap_or_default(),
+    };
+    let mut sessions: Vec<TimeSessionSpan> = file
+        .sessions
+        .iter()
+        .filter(|s| s.seconds > 0)
+        .map(|s| {
+            let start_ms = i64::try_from(s.start_ms).unwrap_or(i64::MAX);
+            TimeSessionSpan { start_ms, end_ms: start_ms.saturating_add(i64::try_from(s.seconds).unwrap_or(0).saturating_mul(1000)) }
+        })
+        .collect();
+    sessions.sort_by_key(|s| s.start_ms);
+    let daily = file
+        .daily
+        .iter()
+        .filter(|(_, seconds)| **seconds > 0)
+        .map(|(date, seconds)| DailyTime { date: date.clone(), seconds: *seconds })
+        .collect();
+    ProjectTimeSessions { sessions, daily }
+}
+
+/// The sessions and daily totals tracked in the project folder at [`project_path`]; empty when it has no time file.
+pub fn get_project_time_sessions(app: AppHandle, project_path: String) -> ProjectTimeSessions {
+    time_sessions_in(
+        &crate::workspace::active_workspace_dir(&app),
+        &crate::projects::read_projects(&app),
+        &project_path,
+    )
+}
+
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct TimeInsights {
     pub total_seconds: u64,
@@ -1232,5 +1288,43 @@ mod storage_tests {
         record_session(&sb.app, "game", hour_ago(), 15);
         crate::backup::apply_workspace_backup_in(&sb.dir(), backup).unwrap();
         assert_eq!(stored(&game).unwrap().total_seconds(), 80);
+    }
+
+    #[test]
+    fn time_sessions_lists_sessions_and_daily_totals_of_a_project_folder() {
+        let sb = sandbox("sessions-api");
+        let game = sb.folder("game");
+        sb.register(&[("game", &game)]);
+        let start = hour_ago();
+        record_session(&sb.app, "game", start, 600);
+
+        let out = get_project_time_sessions(sb.app.clone(), game.to_string_lossy().to_string());
+        assert_eq!(out.sessions, vec![TimeSessionSpan { start_ms: start as i64, end_ms: start as i64 + 600_000 }]);
+        assert_eq!(out.daily.iter().map(|d| d.seconds).sum::<u64>(), 600);
+        assert!(out.daily.iter().all(|d| d.date.len() == 10));
+    }
+
+    #[test]
+    fn time_sessions_is_empty_when_there_is_no_time_file() {
+        let sb = sandbox("sessions-missing");
+        let game = sb.folder("game");
+        sb.register(&[("game", &game)]);
+        let listed = get_project_time_sessions(sb.app.clone(), game.to_string_lossy().to_string());
+        assert_eq!(listed, ProjectTimeSessions::default());
+        let unlisted = get_project_time_sessions(sb.app.clone(), sb.root.join("nowhere").to_string_lossy().to_string());
+        assert_eq!(unlisted, ProjectTimeSessions::default());
+    }
+
+    #[test]
+    fn time_sessions_reads_the_file_of_a_folder_that_is_not_listed() {
+        let sb = sandbox("sessions-unlisted");
+        let game = sb.folder("game");
+        sb.register(&[("game", &game)]);
+        record_session(&sb.app, "game", hour_ago(), 300);
+        sb.register(&[]);
+
+        let out = get_project_time_sessions(sb.app.clone(), game.to_string_lossy().to_string());
+        assert_eq!(out.sessions.len(), 1);
+        assert_eq!(out.sessions[0].end_ms - out.sessions[0].start_ms, 300_000);
     }
 }

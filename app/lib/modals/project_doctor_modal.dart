@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/events.dart';
 import '../api/projects.dart';
 import '../api/versions.dart';
 import '../design/design.dart';
+import '../git/git_snapshot_banner.dart';
+import '../logic/git_features.dart';
 import '../logic/format_bytes.dart';
 import '../logic/export_template_catalog.dart';
 import 'export_templates_modal.dart';
@@ -13,6 +16,7 @@ import '../src/rust/api/dto.dart' as dto;
 import '../src/rust/api/types.dart';
 import '../state/app_signals.dart';
 import '../state/keyboard_shortcuts.dart' show setTabSignal;
+import '../state/settings.dart' show defaultSettings, settingsProvider;
 import '../state/projects.dart' show projectHealthChangedSignal;
 import '../ui/core/button.dart';
 import '../ui/core/i18n.dart';
@@ -184,7 +188,24 @@ class _ProjectDoctorModalState extends State<ProjectDoctorModal> {
   });
 
   Future<void> _bind(String tag) => _run('binding', () async {
-    await ProjectsApi.update(widget.project.id, ProjectUpdate(godotVersion: tag));
+    final project = widget.project;
+    // Same safety snapshot offer as changing the version from the project card.
+    var featureOn = false;
+    try {
+      final container = ProviderScope.containerOf(context, listen: false);
+      featureOn = gitFeatureOn(container.read(settingsProvider).value ?? defaultSettings, GitFeature.versionSnapshot);
+    } catch (_) {}
+    final changed = await gitChangeVersionWithSnapshot(
+      context,
+      projectId: project.id,
+      projectName: project.name,
+      path: project.path,
+      from: project.godotVersion,
+      to: tag,
+      featureOn: featureOn && tag != project.godotVersion,
+      apply: () => ProjectsApi.update(project.id, ProjectUpdate(godotVersion: tag)),
+    );
+    if (!changed || !mounted) return;
     _changed();
     await _scan();
   });

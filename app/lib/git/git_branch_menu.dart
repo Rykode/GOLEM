@@ -19,6 +19,7 @@ import 'git_actions.dart';
 import 'git_controller.dart';
 import 'git_merge_dialog.dart';
 import 'git_pr_status.dart';
+import 'git_rebase.dart';
 import 'git_worktree_branches.dart';
 
 class GitBranchMenuButton extends StatefulWidget {
@@ -361,6 +362,14 @@ class _GitBranchRowState extends State<GitBranchRow> {
     await gitMergeInto(context, _git, widget.branch.name);
   }
 
+  bool get _canRebase => _canMerge;
+
+  Future<void> _rebase() async {
+    if (_git.busy != null || !_canRebase) return;
+    widget.onBeforeSwitch?.call();
+    await gitRebaseOnto(context, _git, widget.branch.name);
+  }
+
   /// Whether a worktree can be made for this branch: it is not checked out anywhere, and its name can be a folder name,
   /// which is how git picks an existing branch for a new worktree.
   bool get _canCreateWorktree =>
@@ -495,12 +504,14 @@ class _GitBranchRowState extends State<GitBranchRow> {
     ];
     final reveal = !current && branch.hasUpstream;
     return GhContextMenuArea(
-      enabled: _canMerge || (inWorktree != null && _git.onSwitchProject != null) || _canCreateWorktree,
+      enabled: _canMerge || _canRebase || (inWorktree != null && _git.onSwitchProject != null) || _canCreateWorktree,
       compact: true,
       dropBelow: true,
       items: () => [
         if (_canMerge)
           GhMenuItem(id: 'merge', label: gitTr('merge_into_current'), icon: GhIcons.node, disabled: _git.busy != null, onSelected: _merge),
+        if (_canRebase)
+          GhMenuItem(id: 'rebase', label: gitTr('rebase_onto'), icon: GhIcons.gitBranch, disabled: _git.busy != null, onSelected: _rebase),
         if (_git.worktreeOf(name) case final other?)
           GhMenuItem(
             id: 'open-worktree',

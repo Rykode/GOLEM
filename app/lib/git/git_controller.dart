@@ -67,7 +67,7 @@ class GitUndoStale implements Exception {
 /// `sync`, `switch:<name>`, `create-branch`, `delete:<name>`, `publish:<name>`, `resolve:<kind>`, `abort-merge`,
 /// `undo-commit`, `undo-pull`, `undo`, `restore`, `disconnect`, `merge:<branch>`, `tag:create`, `tag:delete:<name>`, `tag:push:<name>`,
 /// `tag:delete-remote:<name>`, `remote:add`, `remote:remove:<name>`, `remote:rename:<name>`, `remote:url:<name>`, `reset`, `revert`,
-/// `cherry-pick`, `continue-operation`, `abort-operation`, `ignore`, `identity`, `stage-patch`, `unstage-patch`.
+/// `cherry-pick`, `continue-operation`, `abort-operation`, `rebase:<onto>`, `rebase-skip`, `ignore`, `identity`, `stage-patch`, `unstage-patch`.
 class GitRepoController extends ChangeNotifier {
   GitRepoController({required this._project, this._gitStatus}) {
     _changes = AppEvents.of(AppEventKind.gitProjectChanged).listen((_) => _onRepoChanged());
@@ -81,6 +81,7 @@ class GitRepoController extends ChangeNotifier {
   bool _autoFetchEnabled = false;
   bool _undoEnabled = false;
   bool _safeDiscardEnabled = false;
+  bool _sceneMergeEnabled = false;
   ReflogEntry? _undoOffer;
   bool _disposed = false;
   int _generation = 0;
@@ -122,6 +123,10 @@ class GitRepoController extends ChangeNotifier {
   GitAheadBehind? _aheadBehind;
   bool _merging = false;
   OperationState _operation = OperationState.idle;
+  RebaseProgress? _rebaseProgress;
+  String? _rebaseOnto;
+  List<RefLabel> _refs = const [];
+  Map<String, List<RefLabel>> _refsByHash = const {};
   GitIdentity? _identity;
   List<String> _conflicts = const [];
   bool _branchProtected = false;
@@ -152,6 +157,15 @@ class GitRepoController extends ChangeNotifier {
 
   /// What is half done: a merge, rebase, cherry-pick or revert. [merging] is true for any of them.
   OperationState get operation => _operation;
+
+  /// Which step of a rebase is being applied, or null when no rebase is in progress.
+  RebaseProgress? get rebaseProgress => _rebaseProgress;
+
+  /// The ref the rebase in progress was started onto from this sidebar; null when it was started elsewhere.
+  String? get rebaseOnto => _rebaseOnto;
+
+  /// Branch, remote, tag and HEAD labels per full commit hash, for the History graph.
+  Map<String, List<RefLabel>> get refsByHash => _refsByHash;
 
   /// The identity git would commit with, or null while unknown (a failed lookup never blocks a commit).
   GitIdentity? get identity => _identity;
@@ -240,6 +254,7 @@ class GitRepoController extends ChangeNotifier {
       _quiet(GitApi.operationState(path)),
       _quiet(GitApi.mergeConflictFiles(path)),
       _quiet(GitApi.listTags(path)),
+      _quiet(GitApi.logRefs(path)),
     ]);
     if (!_live(generation)) return;
     if (results[0] case final List<GitChangedFile> v) {
@@ -262,6 +277,12 @@ class GitRepoController extends ChangeNotifier {
     if (results[6] case final OperationState v) _setOperation(v);
     if (results[7] case final List<String> v) _conflicts = v;
     if (results[8] case final List<TagInfo> v) _tags = v;
+    if (results[9] case final List<RefLabel> v) _setRefs(v);
+    if (_operation == OperationState.rebasing) {
+      final progress = await _quiet(GitApi.rebaseProgress(path));
+      if (!_live(generation)) return;
+      _rebaseProgress = progress;
+    }
     _tagsLoading = false;
     _changesLoading = false;
     _remotesLoading = false;
@@ -306,6 +327,10 @@ class GitRepoController extends ChangeNotifier {
     _aheadBehind = null;
     _merging = false;
     _operation = OperationState.idle;
+    _rebaseProgress = null;
+    _rebaseOnto = null;
+    _refs = const [];
+    _refsByHash = const {};
     _identity = null;
     _conflicts = const [];
     _protectionKey = '';
@@ -437,6 +462,7 @@ class GitRepoController extends ChangeNotifier {
       _tagsLoading = false;
       _notify();
     } catch (_) {}
+    await _refreshRefs(path, generation);
   }
 
   Future<void> _refreshRemotes(String path, int generation) async {
@@ -507,6 +533,33 @@ class GitRepoController extends ChangeNotifier {
       _commitsError = true;
       _notify();
     }
+    await _refreshRefs(path, generation);
+  }
+
+  /// Reads the branch, remote and tag labels again. A failed read keeps the labels already there.
+  Future<void> _refreshRefs(String path, int generation) async {
+    if (!_live(generation)) return;
+    final value = await _quiet(GitApi.logRefs(path));
+    if (value == null || !_live(generation)) return;
+    final before = _refs;
+    _setRefs(value);
+    if (!identical(before, _refs)) _notify();
+  }
+
+  void _setRefs(List<RefLabel> value) {
+    if (_refs.length == value.length) {
+      var same = true;
+      for (var i = 0; i < value.length && same; i++) {
+        same = _refs[i] == value[i];
+      }
+      if (same) return;
+    }
+    _refs = value;
+    final byHash = <String, List<RefLabel>>{};
+    for (final ref in value) {
+      (byHash[ref.hash] ??= []).add(ref);
+    }
+    _refsByHash = byHash;
   }
 
   Future<void> retryCommits() async {
@@ -546,6 +599,10 @@ class GitRepoController extends ChangeNotifier {
   void _setOperation(OperationState state) {
     _operation = state;
     _merging = state != OperationState.idle;
+    if (state != OperationState.rebasing) {
+      _rebaseProgress = null;
+      _rebaseOnto = null;
+    }
   }
 
   /// Reads the identity again. A read: it never takes the operation lock and never throws.
@@ -570,6 +627,11 @@ class GitRepoController extends ChangeNotifier {
       if (!_live(generation)) return;
       _setOperation(results[0] as OperationState);
       _conflicts = results[1] as List<String>;
+      if (_operation == OperationState.rebasing) {
+        final progress = await _quiet(GitApi.rebaseProgress(path));
+        if (!_live(generation)) return;
+        _rebaseProgress = progress;
+      }
       _notify();
     } catch (_) {}
   }
@@ -584,6 +646,7 @@ class GitRepoController extends ChangeNotifier {
     _syncProtection();
     _syncPrPoll();
     unawaited(refreshWorktrees());
+    unawaited(_refreshRefs(path, generation));
   }
 
   void _syncProtection() {
@@ -806,6 +869,25 @@ class GitRepoController extends ChangeNotifier {
   bool get safeDiscardEnabled => _safeDiscardEnabled;
 
   void setSafeDiscardEnabled(bool enabled) => _safeDiscardEnabled = enabled;
+
+  /// Whether "Resolve by node" is offered on conflicted scene files (Settings → Git, Scene merge).
+  bool get sceneMergeEnabled => _sceneMergeEnabled;
+
+  void setSceneMergeEnabled(bool enabled) {
+    if (_sceneMergeEnabled == enabled) return;
+    _sceneMergeEnabled = enabled;
+    _notify();
+  }
+
+  /// Writes the merged scene for [resolutions] and stages it, so the file leaves the conflict list. Throws what the
+  /// core says when nothing could be written; the file is then untouched.
+  Future<void> applySceneMerge(String file, List<Resolution> resolutions) => run('scene-merge', () async {
+    final generation = _generation;
+    final path = this.path;
+    await GitApi.sceneMergeApply(path, file, resolutions);
+    await _refreshMergeState(path, generation);
+    await _refreshChanges(path, generation);
+  });
 
   /// Returns the snapshot id that [restoreSnapshot] takes, or null when nothing was saved (Safe discard off, or nothing to discard).
   Future<String?> discardFile(String file) => _discard('discard:$file', [file]);
@@ -1212,6 +1294,41 @@ class GitRepoController extends ChangeNotifier {
     } finally {
       await _refreshAfterOperation(path, generation);
     }
+  });
+
+  /// Replays the current branch's commits on top of [onto]. [autostash] keeps uncommitted work out of the way and puts it
+  /// back afterwards; without it git refuses while tracked files have changes. A conflict leaves the repository rebasing,
+  /// so the banner takes over.
+  Future<MergeResult> rebase(String onto, {bool autostash = false}) => run('rebase:$onto', () async {
+    final generation = _generation;
+    final path = this.path;
+    final MergeResult result;
+    try {
+      result = await GitApi.rebase(path, onto, autostash: autostash);
+    } catch (_) {
+      await _failedSequence(path, generation);
+      rethrow;
+    }
+    await _afterHeadChange(path, generation);
+    await _refreshMergeState(path, generation);
+    if (_live(generation) && _operation == OperationState.rebasing) _rebaseOnto = onto;
+    if (result.state == MergeState.clean) await _offerUndo(path, generation);
+    return result;
+  });
+
+  /// Drops the commit the rebase stopped on and goes on with the next one.
+  Future<MergeResult> rebaseSkip() => run('rebase-skip', () async {
+    final generation = _generation;
+    final path = this.path;
+    final MergeResult result;
+    try {
+      result = await GitApi.rebaseSkip(path);
+    } catch (_) {
+      await _failedSequence(path, generation);
+      rethrow;
+    }
+    await _afterSequence(path, generation, result);
+    return result;
   });
 
   Future<void> _afterSequence(String path, int generation, MergeResult result) async {

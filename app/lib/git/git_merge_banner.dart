@@ -12,6 +12,8 @@ import '../ui/shell/smooth_scroll.dart';
 import 'git_actions.dart';
 import 'git_controller.dart';
 import 'git_identity_modal.dart';
+import 'git_rebase.dart';
+import 'scene_merge_view.dart';
 
 /// Shown while a merge, rebase, cherry-pick or revert is half done. It names the operation, lists the conflicts and
 /// offers to abort it (and to continue a cherry-pick or revert once nothing conflicts any more).
@@ -46,7 +48,8 @@ class GitMergeBanner extends StatelessWidget {
       final theme = GhTheme.of(context);
       final locked = controller.busy != null;
       final operation = controller.operation;
-      final sequence = operation == OperationState.cherryPicking || operation == OperationState.reverting;
+      final rebasing = operation == OperationState.rebasing;
+      final sequence = operation == OperationState.cherryPicking || operation == OperationState.reverting || rebasing;
       Future<void> gitContinue(BuildContext context, String suffix) async {
         MergeResult? result;
         if (!await gitEnsureIdentity(context, controller)) return;
@@ -54,7 +57,12 @@ class GitMergeBanner extends StatelessWidget {
         if (!ok) return;
         final done = result;
         if (done != null && done.state == MergeState.conflicts) {
-          ghToasts.pushToast(GhToastType.error, gitTr('${suffix}_conflicts_found', args: {'count': done.conflicts.length}));
+          ghToasts.pushToast(
+            GhToastType.error,
+            suffix == 'rebase'
+                ? gitRebaseConflictText(controller, done)
+                : gitTr('${suffix}_conflicts_found', args: {'count': done.conflicts.length}),
+          );
         } else {
           ghToasts.pushToast(GhToastType.success, gitTr('${suffix}_continued'));
         }
@@ -66,6 +74,27 @@ class GitMergeBanner extends StatelessWidget {
         OperationState.rebasing => 'rebase',
         _ => 'merge',
       };
+      final progress = controller.rebaseProgress;
+      final onto = controller.rebaseOnto;
+      final title = rebasing && progress != null && progress.total > 0 && progress.branch.isNotEmpty
+          ? gitTr(
+              onto == null ? 'rebase_progress_plain' : 'rebase_progress',
+              args: {'branch': progress.branch, 'onto': onto ?? '', 'step': progress.step, 'total': progress.total},
+            )
+          : gitTr('${suffix}_in_progress');
+      Future<void> skip(BuildContext context) async {
+        MergeResult? result;
+        if (!await gitEnsureIdentity(context, controller)) return;
+        final ok = await gitAct(() async => result = await controller.rebaseSkip());
+        if (!ok) return;
+        final done = result;
+        if (done != null && done.state == MergeState.conflicts) {
+          ghToasts.pushToast(GhToastType.error, gitRebaseConflictText(controller, done));
+        } else {
+          ghToasts.pushToast(GhToastType.success, gitTr(done?.state == MergeState.clean ? 'rebase_continued' : 'rebase_skipped'));
+        }
+      }
+
       Widget continueButton(BuildContext context) {
         final button = GhButton(
           key: const ValueKey('git-operation-continue'),
@@ -100,8 +129,9 @@ class GitMergeBanner extends StatelessWidget {
                 GhIcon(GhIcons.alertTriangle, size: theme.space(3.5), color: theme.amberText),
                 Expanded(
                   child: Text(
-                    gitTr('${suffix}_in_progress'),
-                    maxLines: 1,
+                    title,
+                    key: const ValueKey('git-operation-title'),
+                    maxLines: rebasing ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.text(size: GhTextSize.xs, weight: GhWeight.semibold, color: theme.amberText),
                   ),
@@ -134,6 +164,16 @@ class GitMergeBanner extends StatelessWidget {
                               resolve('ours', file, gitTr('use_ours')),
                               resolve('theirs', file, gitTr('use_theirs')),
                               resolve('manual', file, gitTr('i_resolved')),
+                              if (canResolveByNode(controller, file))
+                                GhButton(
+                                  key: ValueKey('git-resolve-by-node:$file'),
+                                  onPressed: locked ? null : () => showSceneMerge(context, controller, file),
+                                  label: gitTr('scene_merge_action'),
+                                  variant: GhButtonVariant.primary,
+                                  size: GhTextSize.x3s,
+                                  paddingX: 2,
+                                  paddingY: 1,
+                                ),
                             ],
                           ),
                         ],
@@ -147,6 +187,16 @@ class GitMergeBanner extends StatelessWidget {
               runSpacing: theme.space(1.5),
               children: [
                 if (sequence) continueButton(context),
+                if (rebasing)
+                  GhButton(
+                    key: const ValueKey('git-operation-skip'),
+                    onPressed: locked ? null : () => skip(context),
+                    label: gitTr('skip_rebase'),
+                    variant: GhButtonVariant.outline,
+                    size: GhTextSize.x3s,
+                    paddingX: 2.5,
+                    paddingY: 1.5,
+                  ),
                 GhButton(
                   key: const ValueKey('git-operation-abort'),
                   onPressed: locked ? null : () => abort(context, suffix),

@@ -2,13 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/git.dart';
 import '../design/design.dart';
+import '../logic/blame.dart';
 import '../logic/git_patch.dart';
+import '../ui/core/button.dart';
+import 'blame_gutter.dart';
 import '../modals/diff_viewer_modal.dart' show DiffEmpty, DiffSkeleton;
 import '../src/rust/api/types.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/tooltip.dart';
 import '../ui/reusables/state_panel.dart';
 import 'diff_body.dart';
+import '../logic/asset_header.dart';
+import 'asset_preview.dart';
 import 'git_actions.dart';
 import 'git_partial_stage.dart';
 import 'scene_diff_view.dart';
@@ -25,6 +30,9 @@ class GitDiffPane extends StatefulWidget {
     this.onStagePatch,
     this.enabled = true,
     this.sceneDiff = false,
+    this.assetPreview = false,
+    this.onOpenCommit,
+    this.blameRev,
   });
 
   final String projectPath;
@@ -45,8 +53,28 @@ class GitDiffPane extends StatefulWidget {
   /// Shows `.tscn` / `.tres` files as a scene diff (nodes, resources, connections) with a Scene | Text switch.
   final bool sceneDiff;
 
+  /// Shows images, audio and other binary files as a before and after preview instead of an empty text diff.
+  final bool assetPreview;
+
+  /// Opens a commit; clicking a range in the blame gutter calls it with the commit's hash.
+  final ValueChanged<String>? onOpenCommit;
+
+  /// Blames this revision and matches rows by their new line number, for a diff whose right side is that revision.
+  /// Null blames the work tree behind the unstaged side and HEAD behind the staged side.
+  final String? blameRev;
+
   @override
   State<GitDiffPane> createState() => _GitDiffPaneState();
+}
+
+/// Whether a changed file has history to blame on this side of its diff: not a new file, and not one deleted on disk.
+bool canBlameFile(GitChangedFile file, {required bool staged}) {
+  final status = file.status;
+  if (status.contains('?') || status.contains('U') || status.contains('R') || status.contains('C')) return false;
+  if (status.length < 2) return !status.contains('A') && !status.contains('D');
+  final index = status[0];
+  final tree = status[1];
+  return staged ? index != 'A' : tree != 'D' && !(index == 'A' && tree == ' ');
 }
 
 class _GitDiffPaneState extends State<GitDiffPane> {
@@ -66,6 +94,56 @@ class _GitDiffPaneState extends State<GitDiffPane> {
 
   bool get _stale => _loadedToken < _staleUntil;
 
+  final Set<String> _blameFiles = {};
+  BlameIndex? _blameIndex;
+  String? _blameError;
+  int _blameToken = 0;
+
+  String get _blameRevision => widget.blameRev ?? (widget.staged ? 'HEAD' : '');
+  bool get _blameUsesOld => widget.blameRev == null && widget.staged;
+
+  bool get _blameOn {
+    final file = widget.file;
+    return file != null && _blameFiles.contains(file.path) && canBlameFile(file, staged: widget.staged);
+  }
+
+  void _toggleBlame() {
+    final file = widget.file;
+    if (file == null) return;
+    setState(() {
+      if (!_blameFiles.remove(file.path)) _blameFiles.add(file.path);
+      _blameIndex = null;
+      _blameError = null;
+    });
+    _loadBlame();
+  }
+
+  void _loadBlame({bool silent = false}) {
+    final token = ++_blameToken;
+    final file = widget.file;
+    if (!silent) {
+      _blameIndex = null;
+      _blameError = null;
+    }
+    if (file == null || !_blameOn) return;
+    GitApi.blame(widget.projectPath, file.path, _blameRevision).then(
+      (ranges) {
+        if (!mounted || token != _blameToken) return;
+        setState(() {
+          _blameIndex = BlameIndex(ranges);
+          _blameError = null;
+        });
+      },
+      onError: (Object e) {
+        if (!mounted || token != _blameToken) return;
+        setState(() {
+          _blameIndex = null;
+          _blameError = '$e';
+        });
+      },
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -80,14 +158,17 @@ class _GitDiffPaneState extends State<GitDiffPane> {
         oldWidget.file?.status != widget.file?.status ||
         oldWidget.staged != widget.staged) {
       _load();
+      _loadBlame();
     } else if (oldWidget.revision != widget.revision && widget.file != null) {
       _load(silent: true);
+      if (_blameOn) _loadBlame(silent: true);
     }
   }
 
   @override
   void dispose() {
     _token++;
+    _blameToken++;
     super.dispose();
   }
 
@@ -180,17 +261,42 @@ class _GitDiffPaneState extends State<GitDiffPane> {
     }
     final scene = widget.sceneDiff && isSceneFile(file.path);
     final showScene = scene && SceneDiffMode.scene;
-    final refusal = _loading || _error != null || showScene ? null : partialRefusal(file, _rows, staged: widget.staged);
-    final canPick = refusal == null && widget.onStagePatch != null && !_loading && _error == null && _rows.isNotEmpty && !showScene;
+    final asset = widget.assetPreview && isAssetFile(file.path);
+    final blameAvailable = !showScene && !asset && canBlameFile(file, staged: widget.staged);
+    final blameShown = blameAvailable && _blameOn;
+    final refusal = _loading || _error != null || showScene || asset || blameShown
+        ? null
+        : partialRefusal(file, _rows, staged: widget.staged);
+    final canPick =
+        refusal == null &&
+        widget.onStagePatch != null &&
+        !_loading &&
+        _error == null &&
+        _rows.isNotEmpty &&
+        !showScene &&
+        !asset &&
+        !blameShown;
+    final blameIndex = _blameIndex;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _header(theme, file),
+        _header(theme, file, blameAvailable: blameAvailable),
         if (scene) SceneModeBar(scene: showScene, onChanged: (v) => setState(() => SceneDiffMode.scene = v)),
+        if (blameShown && _blameError != null) GitPartialNote(text: gitTr('blame_failed', args: {'error': _blameError})),
+        if (blameShown && blameIndex != null && blameIndex.tooLarge) GitPartialNote(text: gitTr('blame_too_large')),
         if (_selectionDropped && !showScene) GitPartialNote(text: gitTr('partial_stale')),
         if (refusal != null && _rows.isNotEmpty) GitPartialNote(text: partialRefusalText(refusal)),
         Expanded(
-          child: showScene
+          child: asset
+              ? AssetPreview(
+                  projectPath: widget.projectPath,
+                  file: file.path,
+                  // Same sides as the text diff: staged is HEAD against the index, unstaged is the index against disk.
+                  revA: widget.staged ? 'HEAD' : sceneRevIndex,
+                  revB: widget.staged ? sceneRevIndex : sceneRevWorktree,
+                  revision: widget.revision,
+                )
+              : showScene
               ? SceneDiffBody(
                   projectPath: widget.projectPath,
                   file: file.path,
@@ -201,7 +307,7 @@ class _GitDiffPaneState extends State<GitDiffPane> {
                   // An unreadable scene falls back to the plain text diff, in whatever state that is in.
                   textBuilder: (context) => _textBody(theme, null, false),
                 )
-              : _textBody(theme, refusal, canPick),
+              : _textBody(theme, refusal, canPick, blame: blameShown && blameIndex != null && !blameIndex.tooLarge ? blameIndex : null),
         ),
         if (canPick)
           GitPartialBar(
@@ -215,7 +321,7 @@ class _GitDiffPaneState extends State<GitDiffPane> {
     );
   }
 
-  Widget _textBody(GhTheme theme, PatchRefusal? refusal, bool canPick) {
+  Widget _textBody(GhTheme theme, PatchRefusal? refusal, bool canPick, {BlameIndex? blame}) {
     return _error != null
         ? Center(
             child: SingleChildScrollView(
@@ -239,12 +345,18 @@ class _GitDiffPaneState extends State<GitDiffPane> {
                         _selectionDropped = false;
                       }),
                     )
-                  : DiffBodySliver(rows: _rows),
+                  : DiffBodySliver(
+                      rows: _rows,
+                      gutter: blame == null
+                          ? null
+                          : (context, i) =>
+                                blameGutterFor(context, blame, _rows, i, useOld: _blameUsesOld, onOpenCommit: widget.onOpenCommit),
+                    ),
             ],
           );
   }
 
-  Widget _header(GhTheme theme, GitChangedFile file) {
+  Widget _header(GhTheme theme, GitChangedFile file, {bool blameAvailable = false}) {
     final status = file.status.trim();
     final raw = status.isEmpty ? ' ' : status[status.length - 1];
     final shown = file.status.length > 1 ? file.status[widget.staged ? 0 : 1] : raw;
@@ -287,6 +399,16 @@ class _GitDiffPaneState extends State<GitDiffPane> {
             maxLines: 1,
             style: theme.text(size: GhTextSize.x2s, weight: GhWeight.medium, color: theme.mutedText(0.6)),
           ),
+          if (blameAvailable)
+            GhButton(
+              key: const ValueKey('git-blame-toggle'),
+              onPressed: _toggleBlame,
+              label: gitTr('blame'),
+              variant: _blameOn ? GhButtonVariant.primary : GhButtonVariant.outline,
+              size: GhTextSize.x3s,
+              paddingX: 2,
+              paddingY: 0.75,
+            ),
           if (showCounts) ...[
             Text(
               '+${_counts.adds}',

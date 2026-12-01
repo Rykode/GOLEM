@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/git.dart';
 import '../design/design.dart';
+import '../git/commit_playtime.dart';
 import '../git/diff_body.dart';
 import '../git/scene_diff_view.dart';
 import '../logic/git_features.dart';
@@ -149,6 +150,10 @@ class _CommitDetailsModalState extends State<CommitDetailsModal> {
                   ],
                 ),
               ),
+            ),
+          if (details != null)
+            SliverToBoxAdapter(
+              child: CommitPlaytimeDetail(projectPath: widget.projectPath, hash: widget.hash),
             ),
           if (_error != null)
             SliverToBoxAdapter(

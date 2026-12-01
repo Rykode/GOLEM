@@ -43,6 +43,10 @@ pub async fn git_log_entries(path: String) -> Result<Vec<GitLogEntry>, CoreError
     godothub_core::git::git_log_entries(path).await.map_err(CoreError::from)
 }
 
+pub async fn git_commit_times(path: String, hashes: Vec<String>) -> Result<Vec<CommitTime>, CoreError> {
+    godothub_core::git::git_commit_times(path, hashes).await.map_err(CoreError::from)
+}
+
 pub async fn git_list_remotes(path: String) -> Result<Vec<GitRemoteInfo>, CoreError> {
     godothub_core::git::git_list_remotes(path).await.map_err(CoreError::from)
 }
@@ -302,4 +306,87 @@ pub async fn git_identity_set(path: String, scope: IdentityScope, name: String, 
 /// for "absent"). Problems come back as `fallback_reason`, never as an error.
 pub async fn git_scene_diff(path: String, file: String, rev_a: String, rev_b: String) -> SceneDiff {
     godothub_core::scene_diff::git_scene_diff(path, file, rev_a, rev_b).await
+}
+
+/// One version of a file for the asset preview: a commit-ish, `:0` (index), `WORKTREE` (disk) or empty for "absent".
+/// Files above 25 MB come back without bytes, and a Git LFS pointer is reported instead of shown.
+pub async fn git_blob_at(path: String, file: String, rev: String) -> Result<BlobInfo, CoreError> {
+    godothub_core::git_blob::git_blob_at(path, file, rev).await.map_err(CoreError::from)
+}
+
+/// Staged files of at least `threshold` bytes (Git LFS pointers are small, so tracked files never show up).
+pub async fn git_large_staged(path: String, threshold: u64) -> Result<Vec<LargeStagedFile>, CoreError> {
+    godothub_core::git_blob::git_large_staged(path, threshold).await.map_err(CoreError::from)
+}
+
+/// Changed files of at least `threshold` bytes that a commit of everything would add (for when nothing is staged and Commit
+/// stages it all). Files Git LFS filters are left out.
+pub async fn git_large_pending(path: String, threshold: u64) -> Result<Vec<LargeStagedFile>, CoreError> {
+    godothub_core::git_blob::git_large_pending(path, threshold).await.map_err(CoreError::from)
+}
+
+/// Three-way merge preview of a conflicted `.tscn`/`.tres` (base, ours and theirs come from the index stages).
+/// A file that cannot be merged by node comes back with `fallback_reason`, never as an error.
+pub async fn git_scene_merge_preview(path: String, file: String) -> SceneMerge {
+    godothub_core::scene_merge::git_scene_merge_preview(path, file).await
+}
+
+/// Writes the merged file for the given resolutions (backing up the conflict-marker file first) and stages it.
+pub async fn git_scene_merge_apply(path: String, file: String, resolutions: Vec<Resolution>) -> Result<(), CoreError> {
+    godothub_core::scene_merge::git_scene_merge_apply(path, file, resolutions).await.map_err(CoreError::from)
+}
+
+/// Tags HEAD (`godothub/pre-<to>-<yyyymmdd-hhmm>`) and saves uncommitted changes before a Godot version change. A project
+/// that is not a git repository comes back with `skipped` set, never as an error.
+pub async fn git_snapshot_for_upgrade(path: String, from: String, to: String) -> Result<SnapshotInfo, CoreError> {
+    godothub_core::version_snapshot::git_snapshot_for_upgrade(path, from, to).await.map_err(CoreError::from)
+}
+
+/// The version snapshots of the project, newest first.
+pub async fn git_list_upgrade_snapshots(path: String) -> Result<Vec<SnapshotInfo>, CoreError> {
+    godothub_core::version_snapshot::git_list_upgrade_snapshots(path).await.map_err(CoreError::from)
+}
+
+/// Puts the project back to a version snapshot (`SnapshotInfo.id`). What is in the tree now is saved first.
+pub async fn git_rollback_upgrade(path: String, snapshot_id: String) -> Result<RollbackResult, CoreError> {
+    godothub_core::version_snapshot::git_rollback_upgrade(path, snapshot_id).await.map_err(CoreError::from)
+}
+
+/// Runs the pre-commit check command in the project folder (0 seconds means the 60 second default). The command is only
+/// ever the argument. A command that cannot run comes back as a result with `error` set.
+pub async fn run_precommit(path: String, command: String, timeout_secs: u32) -> Result<PrecommitResult, CoreError> {
+    godothub_core::precommit::run_precommit(path, command, timeout_secs).await.map_err(CoreError::from)
+}
+
+/// Who last changed each line of `file` as of `rev` (empty or `WORKTREE` blames the working tree).
+pub async fn git_blame(path: String, file: String, rev: String) -> Result<Vec<BlameRange>, CoreError> {
+    godothub_core::git_blame_rebase::git_blame(path, file, rev).await.map_err(CoreError::from)
+}
+
+/// Rebases the current branch onto `onto`. Refused with uncommitted tracked changes unless `autostash`. A conflict leaves
+/// the repository `Rebasing` (see `git_operation_state`).
+pub async fn git_rebase(path: String, onto: String, autostash: bool) -> Result<MergeResult, CoreError> {
+    godothub_core::git_blame_rebase::git_rebase(path, onto, autostash).await.map_err(CoreError::from)
+}
+
+pub async fn git_rebase_continue(path: String) -> Result<MergeResult, CoreError> {
+    godothub_core::git_blame_rebase::git_rebase_continue(path).await.map_err(CoreError::from)
+}
+
+pub async fn git_rebase_skip(path: String) -> Result<MergeResult, CoreError> {
+    godothub_core::git_blame_rebase::git_rebase_skip(path).await.map_err(CoreError::from)
+}
+
+pub async fn git_rebase_abort(path: String) -> Result<(), CoreError> {
+    godothub_core::git_blame_rebase::git_rebase_abort(path).await.map_err(CoreError::from)
+}
+
+/// The step a rebase in progress is on, or none.
+pub async fn git_rebase_progress(path: String) -> Result<Option<RebaseProgress>, CoreError> {
+    godothub_core::git_blame_rebase::git_rebase_progress(path).await.map_err(CoreError::from)
+}
+
+/// HEAD, branch, remote branch and tag labels for the commit graph.
+pub async fn git_log_refs(path: String) -> Result<Vec<RefLabel>, CoreError> {
+    godothub_core::git_blame_rebase::git_log_refs(path).await.map_err(CoreError::from)
 }

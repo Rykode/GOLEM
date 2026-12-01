@@ -4447,6 +4447,324 @@ class Translations$git$en_US {
 
 	/// en-US: 'another folder'
 	String get worktree_unknown_folder => 'another folder';
+
+	/// en-US: 'Resolve by node'
+	String get scene_merge_action => 'Resolve by node';
+
+	/// en-US: '{{done}} of {{total}} resolved'
+	String get scene_merge_progress => '{{done}} of {{total}} resolved';
+
+	/// en-US: 'Apply'
+	String get scene_merge_apply => 'Apply';
+
+	/// en-US: 'Conflicts'
+	String get scene_merge_conflicts => 'Conflicts';
+
+	/// en-US: 'Merged on their own'
+	String get scene_merge_auto => 'Merged on their own';
+
+	/// en-US: 'Ours'
+	String get scene_merge_ours => 'Ours';
+
+	/// en-US: 'Theirs'
+	String get scene_merge_theirs => 'Theirs';
+
+	/// en-US: 'Base'
+	String get scene_merge_base => 'Base';
+
+	/// en-US: 'Custom'
+	String get scene_merge_custom => 'Custom';
+
+	/// en-US: 'Deleted'
+	String get scene_merge_deleted => 'Deleted';
+
+	/// en-US: 'Not set'
+	String get scene_merge_unset => 'Not set';
+
+	/// en-US: 'Result'
+	String get scene_merge_result => 'Result';
+
+	/// en-US: 'Value as written in the scene file'
+	String get scene_merge_custom_placeholder => 'Value as written in the scene file';
+
+	/// en-US: 'This file can't be merged by node. Use the text conflict options instead.'
+	String get scene_merge_fallback => 'This file can\'t be merged by node. Use the text conflict options instead.';
+
+	/// en-US: 'Nothing clashes. Apply writes the merged scene.'
+	String get scene_merge_clean => 'Nothing clashes. Apply writes the merged scene.';
+
+	/// en-US: 'The file with conflict markers is saved to .godothub/merge-backup first.'
+	String get scene_merge_backup => 'The file with conflict markers is saved to .godothub/merge-backup first.';
+
+	/// en-US: 'Whole node'
+	String get scene_merge_kind_node => 'Whole node';
+
+	/// en-US: 'Scene header'
+	String get scene_merge_kind_header => 'Scene header';
+
+	/// en-US: 'Sub resource'
+	String get scene_merge_kind_sub => 'Sub resource';
+
+	/// en-US: 'Resource'
+	String get scene_merge_kind_resource => 'Resource';
+
+	/// en-US: 'Connection'
+	String get scene_merge_kind_connection => 'Connection';
+
+	/// en-US: 'Merged {{file}}'
+	String get scene_merge_applied => 'Merged {{file}}';
+
+	/// en-US: 'Before'
+	String get asset_before => 'Before';
+
+	/// en-US: 'After'
+	String get asset_after => 'After';
+
+	/// en-US: 'Deleted file: only the earlier version exists.'
+	String get asset_only_before => 'Deleted file: only the earlier version exists.';
+
+	/// en-US: 'New file: there is no earlier version.'
+	String get asset_only_after => 'New file: there is no earlier version.';
+
+	/// en-US: 'This file does not exist on either side.'
+	String get asset_nothing => 'This file does not exist on either side.';
+
+	/// en-US: 'Size change {{delta}}'
+	String get asset_size_change => 'Size change {{delta}}';
+
+	/// en-US: '{{w}} × {{h}} px'
+	String get asset_dims => '{{w}} × {{h}} px';
+
+	/// en-US: 'Duration {{time}}'
+	String get asset_duration => 'Duration {{time}}';
+
+	/// en-US: 'Duration unknown'
+	String get asset_duration_unknown => 'Duration unknown';
+
+	/// en-US: 'Too large to preview ({{size}}, the limit is {{limit}}). The file itself is unchanged.'
+	String get asset_too_large => 'Too large to preview ({{size}}, the limit is {{limit}}). The file itself is unchanged.';
+
+	/// en-US: 'Stored with Git LFS. The real file is {{size}} and is not in this repository, so there is nothing to preview.'
+	String get asset_lfs => 'Stored with Git LFS. The real file is {{size}} and is not in this repository, so there is nothing to preview.';
+
+	/// en-US: 'No preview for this file type. Sizes only.'
+	String get asset_no_preview => 'No preview for this file type. Sizes only.';
+
+	/// en-US: 'This SVG is too large to preview. Sizes only.'
+	String get asset_svg_skipped => 'This SVG is too large to preview. Sizes only.';
+
+	/// en-US: 'This image can't be shown.'
+	String get asset_decode_failed => 'This image can\'t be shown.';
+
+	/// en-US: '{{file}} is {{size}}. Git hosts can reject files over 50 MB. Track it with Git LFS before committing.'
+	String get asset_large_one => '{{file}} is {{size}}. Git hosts can reject files over 50 MB. Track it with Git LFS before committing.';
+
+	/// en-US: '{{count}} staged files are over 50 MB, the largest is {{file}} ({{size}}). Git hosts can reject them. Track them with Git LFS before committing.'
+	String get asset_large_many => '{{count}} staged files are over 50 MB, the largest is {{file}} ({{size}}). Git hosts can reject them. Track them with Git LFS before committing.';
+
+	/// en-US: '≈ {{time}}'
+	String get playtime_approx => '≈ {{time}}';
+
+	/// en-US: 'Tracked play time: {{time}}'
+	String get playtime_detail => 'Tracked play time: {{time}}';
+
+	/// en-US: 'Time tracked in GodotHub between the previous commit ({{from}}) and this commit ({{to}}).'
+	String get playtime_tip_between => 'Time tracked in GodotHub between the previous commit ({{from}}) and this commit ({{to}}).';
+
+	/// en-US: 'Time tracked in GodotHub from the first tracked day up to this commit ({{to}}).'
+	String get playtime_tip_first => 'Time tracked in GodotHub from the first tracked day up to this commit ({{to}}).';
+
+	/// en-US: 'Approximate: older sessions are only kept as daily totals, so the time is split by day.'
+	String get playtime_tip_approx => 'Approximate: older sessions are only kept as daily totals, so the time is split by day.';
+
+	/// en-US: 'The window is longer than 14 days, so only its last 14 days are counted.'
+	String get playtime_tip_capped => 'The window is longer than 14 days, so only its last 14 days are counted.';
+
+	/// en-US: 'Running check…'
+	String get precommit_running => 'Running check…';
+
+	/// en-US: 'Cancel'
+	String get precommit_cancel => 'Cancel';
+
+	/// en-US: 'Pre-commit check failed'
+	String get precommit_failed => 'Pre-commit check failed';
+
+	/// en-US: 'The pre-commit check could not run'
+	String get precommit_not_run => 'The pre-commit check could not run';
+
+	/// en-US: 'Exit code {{code}}'
+	String get precommit_exit_code => 'Exit code {{code}}';
+
+	/// en-US: 'The check did not finish within {{seconds}} seconds and was stopped.'
+	String get precommit_timed_out => 'The check did not finish within {{seconds}} seconds and was stopped.';
+
+	/// en-US: 'The command printed nothing.'
+	String get precommit_no_output => 'The command printed nothing.';
+
+	/// en-US: 'Commit anyway'
+	String get precommit_commit_anyway => 'Commit anyway';
+
+	/// en-US: 'Close'
+	String get precommit_close => 'Close';
+
+	/// en-US: 'Copy output'
+	String get precommit_copy => 'Copy output';
+
+	/// en-US: 'Output copied'
+	String get precommit_copied => 'Output copied';
+
+	/// en-US: 'Change Godot version'
+	String get snapshot_dialog_title => 'Change Godot version';
+
+	/// en-US: '{{name}} will switch from Godot {{from}} to Godot {{to}}. The newer editor can convert project files in ways older versions cannot open.'
+	String get snapshot_dialog_desc => '{{name}} will switch from Godot {{from}} to Godot {{to}}. The newer editor can convert project files in ways older versions cannot open.';
+
+	/// en-US: '{{name}} will switch to Godot {{to}}. The newer editor can convert project files in ways older versions cannot open.'
+	String get snapshot_dialog_desc_no_from => '{{name}} will switch to Godot {{to}}. The newer editor can convert project files in ways older versions cannot open.';
+
+	/// en-US: 'Create a snapshot first'
+	String get snapshot_dialog_checkbox => 'Create a snapshot first';
+
+	/// en-US: 'Marks the current commit and keeps any uncommitted work, so you can roll back. Nothing is committed.'
+	String get snapshot_dialog_hint => 'Marks the current commit and keeps any uncommitted work, so you can roll back. Nothing is committed.';
+
+	/// en-US: 'Change version'
+	String get snapshot_dialog_confirm => 'Change version';
+
+	/// en-US: 'Could not save a snapshot, so the version was changed without one.'
+	String get snapshot_failed => 'Could not save a snapshot, so the version was changed without one.';
+
+	/// en-US: 'Snapshot saved before the switch to Godot {{to}}'
+	String get snapshot_banner_saved => 'Snapshot saved before the switch to Godot {{to}}';
+
+	/// en-US: 'Roll back'
+	String get snapshot_roll_back => 'Roll back';
+
+	/// en-US: 'Roll back this upgrade?'
+	String get snapshot_rollback_title => 'Roll back this upgrade?';
+
+	/// en-US: 'The project files go back to how they were when the snapshot was taken ({{when}}). Tracked files the upgrade changed or added are restored or removed; files git does not track are left alone. The uncommitted work you had then is put back. A safety snapshot of the current files is taken first, so you can undo this. The project's Godot version setting is not changed. Close Godot first if it is open on this project, or it may write over the restored files.'
+	String get snapshot_rollback_desc => 'The project files go back to how they were when the snapshot was taken ({{when}}). Tracked files the upgrade changed or added are restored or removed; files git does not track are left alone. The uncommitted work you had then is put back. A safety snapshot of the current files is taken first, so you can undo this. The project\'s Godot version setting is not changed. Close Godot first if it is open on this project, or it may write over the restored files.';
+
+	/// en-US: 'Roll back'
+	String get snapshot_rollback_confirm => 'Roll back';
+
+	/// en-US: 'Rolled back. A safety snapshot of the previous files was saved.'
+	String get snapshot_rollback_done => 'Rolled back. A safety snapshot of the previous files was saved.';
+
+	/// en-US: 'Godot upgrades'
+	String get history_upgrades => 'Godot upgrades';
+
+	/// en-US: 'Before Godot {{to}}'
+	String get history_upgrade_title => 'Before Godot {{to}}';
+
+	/// en-US: 'From Godot {{from}}'
+	String get history_upgrade_from => 'From Godot {{from}}';
+
+	/// en-US: 'Blame'
+	String get blame => 'Blame';
+
+	/// en-US: 'Not committed yet'
+	String get blame_uncommitted => 'Not committed yet';
+
+	/// en-US: 'Could not read the blame: {{error}}'
+	String get blame_failed => 'Could not read the blame: {{error}}';
+
+	/// en-US: 'This file is too long to blame here.'
+	String get blame_too_large => 'This file is too long to blame here.';
+
+	/// en-US: 'now'
+	String get blame_age_now => 'now';
+
+	/// en-US: '{{n}}m'
+	String get blame_age_minutes => '{{n}}m';
+
+	/// en-US: '{{n}}h'
+	String get blame_age_hours => '{{n}}h';
+
+	/// en-US: '{{n}}d'
+	String get blame_age_days => '{{n}}d';
+
+	/// en-US: '{{n}}mo'
+	String get blame_age_months => '{{n}}mo';
+
+	/// en-US: '{{n}}y'
+	String get blame_age_years => '{{n}}y';
+
+	/// en-US: 'HEAD, the commit you are on'
+	String get ref_tip_head => 'HEAD, the commit you are on';
+
+	/// en-US: 'Current branch {{name}}'
+	String get ref_tip_current_branch => 'Current branch {{name}}';
+
+	/// en-US: 'Branch {{name}}'
+	String get ref_tip_branch => 'Branch {{name}}';
+
+	/// en-US: 'Remote branch {{name}}'
+	String get ref_tip_remote => 'Remote branch {{name}}';
+
+	/// en-US: 'Tag {{name}}'
+	String get ref_tip_tag => 'Tag {{name}}';
+
+	/// en-US: 'Rebase onto…'
+	String get rebase_onto => 'Rebase onto…';
+
+	/// en-US: 'Rebase {{current}} onto {{branch}}'
+	String get rebase_dialog_title => 'Rebase {{current}} onto {{branch}}';
+
+	/// en-US: 'Replays the commits of {{current}} on top of {{branch}}, one after the other. The commits are rewritten, so a branch you already pushed needs a force push afterwards.'
+	String get rebase_dialog_desc => 'Replays the commits of {{current}} on top of {{branch}}, one after the other. The commits are rewritten, so a branch you already pushed needs a force push afterwards.';
+
+	/// en-US: 'Rebase'
+	String get rebase_confirm => 'Rebase';
+
+	/// en-US: 'You have uncommitted changes. A rebase can't run over them, so turn on auto-stash to set them aside, or commit or stash them first.'
+	String get rebase_dirty => 'You have uncommitted changes. A rebase can\'t run over them, so turn on auto-stash to set them aside, or commit or stash them first.';
+
+	/// en-US: 'Auto-stash my changes'
+	String get rebase_autostash => 'Auto-stash my changes';
+
+	/// en-US: 'Saves your uncommitted changes first and puts them back when the rebase is done.'
+	String get rebase_autostash_desc => 'Saves your uncommitted changes first and puts them back when the rebase is done.';
+
+	/// en-US: 'Rebased {{branch}} onto {{onto}}.'
+	String get rebased_ok => 'Rebased {{branch}} onto {{onto}}.';
+
+	/// en-US: '{{branch}} is already on top of {{onto}}. Nothing to rebase.'
+	String get rebase_up_to_date => '{{branch}} is already on top of {{onto}}. Nothing to rebase.';
+
+	/// en-US: 'The rebase stopped on conflicts in {{count}} file(s). Resolve them in the banner above, or abort.'
+	String get rebase_conflicts_found => 'The rebase stopped on conflicts in {{count}} file(s). Resolve them in the banner above, or abort.';
+
+	/// en-US: 'The rebase stopped, and nothing conflicts. Continue or abort in the banner above.'
+	String get rebase_stopped => 'The rebase stopped, and nothing conflicts. Continue or abort in the banner above.';
+
+	/// en-US: 'Rebasing {{branch}} onto {{onto}} (step {{step}}/{{total}})'
+	String get rebase_progress => 'Rebasing {{branch}} onto {{onto}} (step {{step}}/{{total}})';
+
+	/// en-US: 'Rebasing {{branch}} (step {{step}}/{{total}})'
+	String get rebase_progress_plain => 'Rebasing {{branch}} (step {{step}}/{{total}})';
+
+	/// en-US: 'Continue rebase'
+	String get continue_rebase => 'Continue rebase';
+
+	/// en-US: 'Skip commit'
+	String get skip_rebase => 'Skip commit';
+
+	/// en-US: 'Rebase finished.'
+	String get rebase_continued => 'Rebase finished.';
+
+	/// en-US: 'Commit skipped.'
+	String get rebase_skipped => 'Commit skipped.';
+
+	/// en-US: 'The project or branch changed while the check ran, so nothing was committed.'
+	String get precommit_context_changed => 'The project or branch changed while the check ran, so nothing was committed.';
+
+	/// en-US: 'The rebase finished, but putting your stashed changes back conflicted in {{count}} file(s). Your stash is kept. Fix the conflict markers in those files, or run stash pop again.'
+	String get rebase_stash_conflict => 'The rebase finished, but putting your stashed changes back conflicted in {{count}} file(s). Your stash is kept. Fix the conflict markers in those files, or run stash pop again.';
+
+	/// en-US: '{{width}} x {{height}} pixels, {{size}}. Too large to preview here.'
+	String get asset_too_many_pixels => '{{width}} x {{height}} pixels, {{size}}. Too large to preview here.';
 }
 
 // Path: nav
@@ -5702,9 +6020,6 @@ class Translations$settings$en_US {
 	/// en-US: 'Version snapshots'
 	String get git_feat_version_snapshot => 'Version snapshots';
 
-	/// en-US: 'Repository hygiene checks'
-	String get git_feat_hygiene_checks => 'Repository hygiene checks';
-
 	/// en-US: 'Split commit suggestions'
 	String get git_feat_split_suggestions => 'Split commit suggestions';
 
@@ -5717,11 +6032,11 @@ class Translations$settings$en_US {
 	/// en-US: 'Pre-commit command'
 	String get git_precommit_command_label => 'Pre-commit command';
 
-	/// en-US: 'e.g. dart analyze'
-	String get git_precommit_command_placeholder => 'e.g. dart analyze';
+	/// en-US: 'godot --headless --path . --quit'
+	String get git_precommit_command_placeholder => 'godot --headless --path . --quit';
 
-	/// en-US: 'Runs before every commit; a failure blocks it.'
-	String get git_precommit_hint => 'Runs before every commit; a failure blocks it.';
+	/// en-US: 'Runs in the project folder before every commit; a failure blocks it. The command has to finish on its own: the example loads the project and quits. Leave it empty to skip the check. If godot is not on your PATH, use the full path to your Godot executable.'
+	String get git_precommit_hint => 'Runs in the project folder before every commit; a failure blocks it. The command has to finish on its own: the example loads the project and quits. Leave it empty to skip the check. If godot is not on your PATH, use the full path to your Godot executable.';
 
 	/// en-US: 'Scene diff'
 	String get git_feat_scene_diff => 'Scene diff';
@@ -9089,6 +9404,112 @@ extension on Translations {
 			'git.switch_refused_worktree' => 'Can\'t switch to {{branch}}: it is checked out in the worktree at {{path}}. Switch to that worktree instead, or remove it first.',
 			'git.delete_refused_worktree' => 'Can\'t delete {{branch}}: it is checked out in the worktree at {{path}}. Remove that worktree first.',
 			'git.worktree_unknown_folder' => 'another folder',
+			'git.scene_merge_action' => 'Resolve by node',
+			'git.scene_merge_progress' => '{{done}} of {{total}} resolved',
+			'git.scene_merge_apply' => 'Apply',
+			'git.scene_merge_conflicts' => 'Conflicts',
+			'git.scene_merge_auto' => 'Merged on their own',
+			'git.scene_merge_ours' => 'Ours',
+			'git.scene_merge_theirs' => 'Theirs',
+			'git.scene_merge_base' => 'Base',
+			'git.scene_merge_custom' => 'Custom',
+			'git.scene_merge_deleted' => 'Deleted',
+			'git.scene_merge_unset' => 'Not set',
+			'git.scene_merge_result' => 'Result',
+			'git.scene_merge_custom_placeholder' => 'Value as written in the scene file',
+			'git.scene_merge_fallback' => 'This file can\'t be merged by node. Use the text conflict options instead.',
+			'git.scene_merge_clean' => 'Nothing clashes. Apply writes the merged scene.',
+			'git.scene_merge_backup' => 'The file with conflict markers is saved to .godothub/merge-backup first.',
+			'git.scene_merge_kind_node' => 'Whole node',
+			'git.scene_merge_kind_header' => 'Scene header',
+			'git.scene_merge_kind_sub' => 'Sub resource',
+			'git.scene_merge_kind_resource' => 'Resource',
+			'git.scene_merge_kind_connection' => 'Connection',
+			'git.scene_merge_applied' => 'Merged {{file}}',
+			'git.asset_before' => 'Before',
+			'git.asset_after' => 'After',
+			'git.asset_only_before' => 'Deleted file: only the earlier version exists.',
+			'git.asset_only_after' => 'New file: there is no earlier version.',
+			'git.asset_nothing' => 'This file does not exist on either side.',
+			'git.asset_size_change' => 'Size change {{delta}}',
+			'git.asset_dims' => '{{w}} × {{h}} px',
+			'git.asset_duration' => 'Duration {{time}}',
+			'git.asset_duration_unknown' => 'Duration unknown',
+			'git.asset_too_large' => 'Too large to preview ({{size}}, the limit is {{limit}}). The file itself is unchanged.',
+			'git.asset_lfs' => 'Stored with Git LFS. The real file is {{size}} and is not in this repository, so there is nothing to preview.',
+			'git.asset_no_preview' => 'No preview for this file type. Sizes only.',
+			'git.asset_svg_skipped' => 'This SVG is too large to preview. Sizes only.',
+			'git.asset_decode_failed' => 'This image can\'t be shown.',
+			'git.asset_large_one' => '{{file}} is {{size}}. Git hosts can reject files over 50 MB. Track it with Git LFS before committing.',
+			'git.asset_large_many' => '{{count}} staged files are over 50 MB, the largest is {{file}} ({{size}}). Git hosts can reject them. Track them with Git LFS before committing.',
+			'git.playtime_approx' => '≈ {{time}}',
+			'git.playtime_detail' => 'Tracked play time: {{time}}',
+			'git.playtime_tip_between' => 'Time tracked in GodotHub between the previous commit ({{from}}) and this commit ({{to}}).',
+			'git.playtime_tip_first' => 'Time tracked in GodotHub from the first tracked day up to this commit ({{to}}).',
+			'git.playtime_tip_approx' => 'Approximate: older sessions are only kept as daily totals, so the time is split by day.',
+			'git.playtime_tip_capped' => 'The window is longer than 14 days, so only its last 14 days are counted.',
+			'git.precommit_running' => 'Running check…',
+			'git.precommit_cancel' => 'Cancel',
+			'git.precommit_failed' => 'Pre-commit check failed',
+			'git.precommit_not_run' => 'The pre-commit check could not run',
+			'git.precommit_exit_code' => 'Exit code {{code}}',
+			'git.precommit_timed_out' => 'The check did not finish within {{seconds}} seconds and was stopped.',
+			'git.precommit_no_output' => 'The command printed nothing.',
+			'git.precommit_commit_anyway' => 'Commit anyway',
+			'git.precommit_close' => 'Close',
+			'git.precommit_copy' => 'Copy output',
+			'git.precommit_copied' => 'Output copied',
+			'git.snapshot_dialog_title' => 'Change Godot version',
+			'git.snapshot_dialog_desc' => '{{name}} will switch from Godot {{from}} to Godot {{to}}. The newer editor can convert project files in ways older versions cannot open.',
+			'git.snapshot_dialog_desc_no_from' => '{{name}} will switch to Godot {{to}}. The newer editor can convert project files in ways older versions cannot open.',
+			'git.snapshot_dialog_checkbox' => 'Create a snapshot first',
+			'git.snapshot_dialog_hint' => 'Marks the current commit and keeps any uncommitted work, so you can roll back. Nothing is committed.',
+			'git.snapshot_dialog_confirm' => 'Change version',
+			'git.snapshot_failed' => 'Could not save a snapshot, so the version was changed without one.',
+			'git.snapshot_banner_saved' => 'Snapshot saved before the switch to Godot {{to}}',
+			'git.snapshot_roll_back' => 'Roll back',
+			'git.snapshot_rollback_title' => 'Roll back this upgrade?',
+			'git.snapshot_rollback_desc' => 'The project files go back to how they were when the snapshot was taken ({{when}}). Tracked files the upgrade changed or added are restored or removed; files git does not track are left alone. The uncommitted work you had then is put back. A safety snapshot of the current files is taken first, so you can undo this. The project\'s Godot version setting is not changed. Close Godot first if it is open on this project, or it may write over the restored files.',
+			'git.snapshot_rollback_confirm' => 'Roll back',
+			'git.snapshot_rollback_done' => 'Rolled back. A safety snapshot of the previous files was saved.',
+			'git.history_upgrades' => 'Godot upgrades',
+			'git.history_upgrade_title' => 'Before Godot {{to}}',
+			'git.history_upgrade_from' => 'From Godot {{from}}',
+			'git.blame' => 'Blame',
+			'git.blame_uncommitted' => 'Not committed yet',
+			'git.blame_failed' => 'Could not read the blame: {{error}}',
+			'git.blame_too_large' => 'This file is too long to blame here.',
+			'git.blame_age_now' => 'now',
+			'git.blame_age_minutes' => '{{n}}m',
+			'git.blame_age_hours' => '{{n}}h',
+			'git.blame_age_days' => '{{n}}d',
+			'git.blame_age_months' => '{{n}}mo',
+			'git.blame_age_years' => '{{n}}y',
+			'git.ref_tip_head' => 'HEAD, the commit you are on',
+			'git.ref_tip_current_branch' => 'Current branch {{name}}',
+			'git.ref_tip_branch' => 'Branch {{name}}',
+			'git.ref_tip_remote' => 'Remote branch {{name}}',
+			'git.ref_tip_tag' => 'Tag {{name}}',
+			'git.rebase_onto' => 'Rebase onto…',
+			'git.rebase_dialog_title' => 'Rebase {{current}} onto {{branch}}',
+			'git.rebase_dialog_desc' => 'Replays the commits of {{current}} on top of {{branch}}, one after the other. The commits are rewritten, so a branch you already pushed needs a force push afterwards.',
+			'git.rebase_confirm' => 'Rebase',
+			'git.rebase_dirty' => 'You have uncommitted changes. A rebase can\'t run over them, so turn on auto-stash to set them aside, or commit or stash them first.',
+			'git.rebase_autostash' => 'Auto-stash my changes',
+			'git.rebase_autostash_desc' => 'Saves your uncommitted changes first and puts them back when the rebase is done.',
+			'git.rebased_ok' => 'Rebased {{branch}} onto {{onto}}.',
+			'git.rebase_up_to_date' => '{{branch}} is already on top of {{onto}}. Nothing to rebase.',
+			'git.rebase_conflicts_found' => 'The rebase stopped on conflicts in {{count}} file(s). Resolve them in the banner above, or abort.',
+			'git.rebase_stopped' => 'The rebase stopped, and nothing conflicts. Continue or abort in the banner above.',
+			'git.rebase_progress' => 'Rebasing {{branch}} onto {{onto}} (step {{step}}/{{total}})',
+			'git.rebase_progress_plain' => 'Rebasing {{branch}} (step {{step}}/{{total}})',
+			'git.continue_rebase' => 'Continue rebase',
+			'git.skip_rebase' => 'Skip commit',
+			'git.rebase_continued' => 'Rebase finished.',
+			'git.rebase_skipped' => 'Commit skipped.',
+			'git.precommit_context_changed' => 'The project or branch changed while the check ran, so nothing was committed.',
+			'git.rebase_stash_conflict' => 'The rebase finished, but putting your stashed changes back conflicted in {{count}} file(s). Your stash is kept. Fix the conflict markers in those files, or run stash pop again.',
+			'git.asset_too_many_pixels' => '{{width}} x {{height}} pixels, {{size}}. Too large to preview here.',
 			'nav.dashboard' => 'Dashboard',
 			'nav.projects' => 'Projects',
 			'nav.projects_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'Project', other: 'Projects', ), 
@@ -9354,6 +9775,8 @@ extension on Translations {
 			'settings.restore_modal_preview_desc' => 'Your gist backup contains:',
 			'settings.restore_modal_workspaces' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'workspace', other: 'workspaces', ), 
 			'settings.restore_modal_workspaces_one' => 'workspace',
+			_ => null,
+		} ?? switch (path) {
 			'settings.restore_modal_workspaces_other' => 'workspaces',
 			'settings.restore_modal_projects' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: 'project', other: 'projects', ), 
 			'settings.restore_modal_projects_one' => 'project',
@@ -9460,8 +9883,6 @@ extension on Translations {
 			'settings.setup_profile_minimal_desc' => 'Just projects and Godot versions. The lightest, fastest setup.',
 			'settings.setup_profile_essentials' => 'Essentials',
 			'settings.setup_profile_essentials_desc' => 'Adds the Asset Store, templates, and categories.',
-			_ => null,
-		} ?? switch (path) {
 			'settings.setup_profile_studio' => 'Studio',
 			'settings.setup_profile_studio_desc' => 'Essentials plus the dashboard, vault, storage, and workspaces.',
 			'settings.setup_profile_complete' => 'Everything',
@@ -9489,13 +9910,12 @@ extension on Translations {
 			'settings.git_feat_undo' => 'Undo git actions',
 			'settings.git_feat_safe_discard' => 'Safe discard',
 			'settings.git_feat_version_snapshot' => 'Version snapshots',
-			'settings.git_feat_hygiene_checks' => 'Repository hygiene checks',
 			'settings.git_feat_split_suggestions' => 'Split commit suggestions',
 			'settings.git_feat_playtime_links' => 'Playtime links in commits',
 			'settings.git_feat_precommit_check' => 'Pre-commit check',
 			'settings.git_precommit_command_label' => 'Pre-commit command',
-			'settings.git_precommit_command_placeholder' => 'e.g. dart analyze',
-			'settings.git_precommit_hint' => 'Runs before every commit; a failure blocks it.',
+			'settings.git_precommit_command_placeholder' => 'godot --headless --path . --quit',
+			'settings.git_precommit_hint' => 'Runs in the project folder before every commit; a failure blocks it. The command has to finish on its own: the example loads the project and quits. Leave it empty to skip the check. If godot is not on your PATH, use the full path to your Godot executable.',
 			'settings.git_feat_scene_diff' => 'Scene diff',
 			'settings.git_feat_scene_merge' => 'Scene merge',
 			'settings.git_feat_asset_preview' => 'Asset preview',

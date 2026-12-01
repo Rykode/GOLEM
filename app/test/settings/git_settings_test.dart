@@ -39,7 +39,6 @@ const _labelKeys = <GitFeature, String>{
   GitFeature.safeDiscard: 'git_feat_safe_discard',
   GitFeature.splitSuggestions: 'git_feat_split_suggestions',
   GitFeature.prStatus: 'git_feat_pr_status',
-  GitFeature.hygieneChecks: 'git_feat_hygiene_checks',
   GitFeature.assetPreview: 'git_feat_asset_preview',
   GitFeature.versionSnapshot: 'git_feat_version_snapshot',
   GitFeature.playtimeLinks: 'git_feat_playtime_links',
@@ -48,6 +47,9 @@ const _labelKeys = <GitFeature, String>{
   GitFeature.sceneDiff: 'git_feat_scene_diff',
   GitFeature.sceneMerge: 'git_feat_scene_merge',
 };
+
+/// Every feature that has a switch. Hygiene checks has none while the feature does not exist; its setting stays for compatibility.
+final _switched = GitFeature.values.where((f) => f != GitFeature.hygieneChecks).toList();
 
 Finder switchFor(GitFeature f) => find.byWidgetPredicate((w) => w is GhToggle && w.label == ts(_labelKeys[f]!));
 
@@ -135,13 +137,18 @@ void main() {
   });
 
   test('every feature has its own label key', () {
-    expect(_labelKeys.keys.toSet(), GitFeature.values.toSet());
-    expect(_labelKeys.values.toSet().length, GitFeature.values.length);
+    expect(_labelKeys.keys.toSet(), _switched.toSet());
+    expect(_labelKeys.values.toSet().length, _switched.length);
+  });
+
+  testWidgets('there is no switch for the repository hygiene setting, which has no feature behind it', (tester) async {
+    await pumpGit(tester);
+    expect(find.byWidgetPredicate((w) => w is GhToggle && w.label == ts('git_feat_hygiene_checks')), findsNothing);
   });
 
   testWidgets('each feature switch toggles its field and persists', (tester) async {
     final (saved, _) = await pumpGit(tester);
-    for (final f in GitFeature.values) {
+    for (final f in _switched) {
       final before = gitFeatureOn(saved.isEmpty ? copySettings(baseSettings, setupComplete: true) : saved.last, f);
       expect(switchFor(f), findsOneWidget, reason: '$f');
       expect(tester.widget<GhToggle>(switchFor(f)).checked, before, reason: '$f shows its value');
@@ -156,7 +163,7 @@ void main() {
     container.read(sectionSearchProvider.notifier).setQuery('undo');
     await base.settle(tester, 3);
     expect(switchFor(GitFeature.undo), findsOneWidget);
-    for (final f in GitFeature.values.where((f) => f != GitFeature.undo)) {
+    for (final f in _switched.where((f) => f != GitFeature.undo)) {
       expect(switchFor(f), findsNothing, reason: '$f');
     }
   });

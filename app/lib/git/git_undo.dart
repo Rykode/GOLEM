@@ -9,6 +9,7 @@ import '../ui/core/i18n.dart';
 import '../ui/feedback/modal_shell.dart';
 import 'git_actions.dart';
 import 'git_controller.dart';
+import 'git_snapshot_banner.dart';
 
 /// Actions that [GitUndoBar] and the history sheet can take back.
 bool isUndoableAction(ReflogAction action) => switch (action) {
@@ -96,15 +97,20 @@ Future<void> showGitHistorySheet(
   BuildContext context, {
   required GitRepoController controller,
   required Future<String?> Function(ReflogEntry entry) onUndo,
+  bool upgradesEnabled = false,
 }) => showGhModal<void>(
   context,
-  (modal) => _GitHistorySheet(controller: controller, onUndo: onUndo, onClose: () => Navigator.of(modal).pop()),
+  (modal) =>
+      _GitHistorySheet(controller: controller, onUndo: onUndo, onClose: () => Navigator.of(modal).pop(), upgradesEnabled: upgradesEnabled),
 );
 
 class _GitHistorySheet extends StatefulWidget {
-  const _GitHistorySheet({required this.controller, required this.onUndo, required this.onClose});
+  const _GitHistorySheet({required this.controller, required this.onUndo, required this.onClose, this.upgradesEnabled = false});
 
   final GitRepoController controller;
+
+  /// Whether the sheet lists the Godot upgrade snapshots (Version snapshot is on).
+  final bool upgradesEnabled;
 
   /// Returns why the undo failed, or null when it worked.
   final Future<String?> Function(ReflogEntry entry) onUndo;
@@ -306,6 +312,15 @@ class _GitHistorySheetState extends State<_GitHistorySheet> {
               ),
             ),
           _snapshotsSection(theme),
+          if (widget.upgradesEnabled)
+            GitUpgradeSnapshotsSection(
+              path: widget.controller.path,
+              enabled: true,
+              onRolledBack: () {
+                widget.controller.refreshAll().ignore();
+                widget.onClose();
+              },
+            ),
         ],
       ),
     );

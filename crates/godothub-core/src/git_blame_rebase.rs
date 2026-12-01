@@ -432,6 +432,10 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         sh(&dir, &["init", "-q"]);
         sh(&dir, &["checkout", "-q", "-b", "main"]);
+        // The code under test runs plain git (rebase --continue, stash), and a CI machine has no global identity.
+        sh(&dir, &["config", "user.name", "t"]);
+        sh(&dir, &["config", "user.email", "t@t"]);
+        sh(&dir, &["config", "commit.gpgsign", "false"]);
         dir
     }
 

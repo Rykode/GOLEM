@@ -49,12 +49,12 @@ pub struct UndoResult {
 
 const NOT_A_REPO: &str = "Not a git repository";
 
-fn git_env(path: &str, args: &[&str], env: &[(&str, &str)]) -> Result<Output, String> {
+pub(crate) fn git_env(path: &str, args: &[&str], env: &[(&str, &str)]) -> Result<Output, String> {
     git_io(path, args, env, None)
 }
 
 /// Runs git, optionally feeding `input` to its stdin.
-fn git_io(
+pub(crate) fn git_io(
     path: &str,
     args: &[&str],
     env: &[(&str, &str)],
@@ -83,13 +83,13 @@ fn git_io(
     out
 }
 
-fn is_repo(path: &str, env: &[(&str, &str)]) -> bool {
+pub(crate) fn is_repo(path: &str, env: &[(&str, &str)]) -> bool {
     git_env(path, &["rev-parse", "--git-dir"], env)
         .map(|o| o.status.success())
         .unwrap_or(false)
 }
 
-fn has_head(path: &str, env: &[(&str, &str)]) -> bool {
+pub(crate) fn has_head(path: &str, env: &[(&str, &str)]) -> bool {
     git_env(path, &["rev-parse", "--verify", "-q", "HEAD"], env)
         .map(|o| o.status.success())
         .unwrap_or(false)
@@ -195,7 +195,7 @@ fn on_remote(path: &str, hash: &str, env: &[(&str, &str)]) -> bool {
 }
 
 /// A merge, cherry-pick, revert or rebase is half done. A failed lookup counts as in progress (conservative).
-fn operation_in_progress(path: &str, env: &[(&str, &str)]) -> bool {
+pub(crate) fn operation_in_progress(path: &str, env: &[(&str, &str)]) -> bool {
     [
         "MERGE_HEAD",
         "CHERRY_PICK_HEAD",
@@ -503,7 +503,7 @@ fn scrub_credentials(text: &str) -> String {
     out
 }
 
-fn failure(out: &Output, what: &str) -> String {
+pub(crate) fn failure(out: &Output, what: &str) -> String {
     let detail = scrub_credentials(git_helpers::output_stderr(out).trim());
     if detail.is_empty() {
         what.to_string()
@@ -512,7 +512,7 @@ fn failure(out: &Output, what: &str) -> String {
     }
 }
 
-fn literal_env<'a>(env: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
+pub(crate) fn literal_env<'a>(env: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
     let mut all = env.to_vec();
     all.push(("GIT_LITERAL_PATHSPECS", "1"));
     all
@@ -777,14 +777,14 @@ fn worktree_entries(
     Ok(entries)
 }
 
-fn now_secs() -> i64 {
+pub(crate) fn now_secs() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
         .unwrap_or(0)
 }
 
-fn commit_env<'a>(env: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
+pub(crate) fn commit_env<'a>(env: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
     let mut all = env.to_vec();
     all.extend([
         ("GIT_AUTHOR_NAME", "GodotHub"),
@@ -874,7 +874,7 @@ pub fn snapshot_before(path: &str, label: &str) -> Result<Option<String>, String
     snapshot_before_env(path, label, &[])
 }
 
-fn snapshot_before_env(
+pub(crate) fn snapshot_before_env(
     path: &str,
     label: &str,
     env: &[(&str, &str)],
@@ -1218,7 +1218,7 @@ fn read_tree_entries(
     Ok(parse_tree_records(&out.stdout, false))
 }
 
-fn restore_snapshot(path: &str, id: &str, env: &[(&str, &str)]) -> Result<Vec<String>, String> {
+pub(crate) fn restore_snapshot(path: &str, id: &str, env: &[(&str, &str)]) -> Result<Vec<String>, String> {
     let ctx = repo_ctx(path, env)?;
     if !valid_snapshot_id(id) {
         return Err("That snapshot is not valid.".into());
@@ -1390,23 +1390,23 @@ pub struct RemoteDetail {
     pub push_url: String,
 }
 
-fn bad_name(name: &str) -> bool {
+pub(crate) fn bad_name(name: &str) -> bool {
     name.trim().is_empty() || name.starts_with('-') || name.chars().any(|c| c.is_control())
 }
 
-fn rev_ok(path: &str, spec: &str, env: &[(&str, &str)]) -> bool {
+pub(crate) fn rev_ok(path: &str, spec: &str, env: &[(&str, &str)]) -> bool {
     git_env(path, &["rev-parse", "--verify", "-q", spec], env)
         .map(|o| o.status.success())
         .unwrap_or(false)
 }
 
-fn git_ok(path: &str, args: &[&str], env: &[(&str, &str)]) -> bool {
+pub(crate) fn git_ok(path: &str, args: &[&str], env: &[(&str, &str)]) -> bool {
     git_env(path, args, env)
         .map(|o| o.status.success())
         .unwrap_or(false)
 }
 
-fn unmerged_files(path: &str, env: &[(&str, &str)]) -> Vec<String> {
+pub(crate) fn unmerged_files(path: &str, env: &[(&str, &str)]) -> Vec<String> {
     let Ok(out) = git_env(path, &["diff", "--name-only", "--diff-filter=U", "-z"], env) else {
         return Vec::new();
     };
@@ -1895,7 +1895,7 @@ fn state_file_exists(path: &str, name: &str, env: &[(&str, &str)]) -> bool {
     }
 }
 
-fn operation_state(path: &str, env: &[(&str, &str)]) -> Result<OperationState, String> {
+pub(crate) fn operation_state(path: &str, env: &[(&str, &str)]) -> Result<OperationState, String> {
     if !is_repo(path, env) {
         return Err(NOT_A_REPO.into());
     }
@@ -1913,7 +1913,7 @@ fn operation_state(path: &str, env: &[(&str, &str)]) -> Result<OperationState, S
     })
 }
 
-fn head_hash(path: &str, env: &[(&str, &str)]) -> String {
+pub(crate) fn head_hash(path: &str, env: &[(&str, &str)]) -> String {
     git_env(path, &["rev-parse", "--verify", "-q", "HEAD"], env)
         .ok()
         .filter(|o| o.status.success())
@@ -1922,7 +1922,7 @@ fn head_hash(path: &str, env: &[(&str, &str)]) -> String {
 }
 
 /// The full hash of the commit `rev` names, or a plain message when there is none.
-fn resolve_commit(path: &str, rev: &str, env: &[(&str, &str)]) -> Result<String, String> {
+pub(crate) fn resolve_commit(path: &str, rev: &str, env: &[(&str, &str)]) -> Result<String, String> {
     let rev = rev.trim();
     if bad_name(rev) {
         return Err("That is not a valid commit.".into());
@@ -2096,7 +2096,7 @@ fn parent_count(path: &str, hash: &str, env: &[(&str, &str)]) -> usize {
 }
 
 /// `GIT_EDITOR=true` so a continue or a merge-message prompt never waits for an editor nobody can see.
-fn sequence_env<'a>(env: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
+pub(crate) fn sequence_env<'a>(env: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
     let mut all = env.to_vec();
     all.push(("GIT_EDITOR", "true"));
     all.push(("GIT_SEQUENCE_EDITOR", "true"));
@@ -2234,12 +2234,13 @@ fn start_sequence(
     settle(path, sequence, &out, &before, &all)
 }
 
-fn continue_operation(path: &str, env: &[(&str, &str)]) -> Result<MergeResult, String> {
+pub(crate) fn continue_operation(path: &str, env: &[(&str, &str)]) -> Result<MergeResult, String> {
     let sequence = match operation_state(path, env)? {
         OperationState::CherryPicking => Sequence::CherryPick,
         OperationState::Reverting => Sequence::Revert,
+        OperationState::Rebasing => return crate::git_blame_rebase::rebase_continue(path, env),
         OperationState::Idle => return Err("Nothing is in progress.".into()),
-        _ => return Err("Only a cherry-pick or a revert can be continued here.".into()),
+        _ => return Err("Only a cherry-pick, a revert or a rebase can be continued here.".into()),
     };
     let all = sequence_env(env);
     let before = head_hash(path, env);
@@ -2552,7 +2553,7 @@ pub async fn git_identity_set(
     blocking(move || identity_set(&path, scope, &name, &email, &[])).await
 }
 
-async fn blocking<T: Send + 'static>(
+pub(crate) async fn blocking<T: Send + 'static>(
     f: impl FnOnce() -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
     tokio::task::spawn_blocking(f)
@@ -3452,12 +3453,17 @@ mod discard_tests {
         commit_file(&dir, "a.txt", b"side\n");
         sh(&dir, &["checkout", "-q", "-"]);
         commit_file(&dir, "a.txt", b"main\n");
+        // A CI machine has no global identity, and without one git fails before it reaches the conflict.
         let merge = git_helpers::git_command()
-            .args(["merge", "side"])
+            .args(["-c", "user.name=t", "-c", "user.email=t@t", "merge", "side"])
             .current_dir(&dir)
             .output()
             .unwrap();
         assert!(!merge.status.success());
+        assert!(
+            String::from_utf8_lossy(&merge.stdout).contains("CONFLICT"),
+            "the merge must stop on a conflict"
+        );
         let err = discard_safe(dir.to_str().unwrap(), &[], &[]).unwrap_err();
         assert!(err.contains("a.txt"));
         assert!(list_snapshots(dir.to_str().unwrap(), &[])

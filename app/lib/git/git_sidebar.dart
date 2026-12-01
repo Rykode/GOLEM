@@ -35,6 +35,7 @@ import 'git_changes_tab.dart';
 import 'git_commit_bar.dart';
 import 'git_identity_modal.dart';
 import 'git_controller.dart';
+import 'git_precommit_runner.dart';
 import 'git_diff_pane.dart';
 import 'git_header.dart';
 import 'git_history_tab.dart';
@@ -94,6 +95,7 @@ final Map<String, String> _commitDrafts = {};
 
 class _GitSidebarState extends ConsumerState<GitSidebar> {
   final TextEditingController _message = TextEditingController();
+  final GitPrecommitRunner _precommit = GitPrecommitRunner();
   final TextEditingController _query = TextEditingController();
   late final GitRepoController _git = GitRepoController(project: widget.project, gitStatus: widget.gitStatus)
     ..onHeadChanged = (() => widget.onRefresh())
@@ -105,8 +107,10 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   bool _diffStaged = false;
   bool _undoOn = false;
   bool _safeOn = false;
+  bool _upgradeOn = false;
   bool _splitOn = false;
   bool _sceneOn = false;
+  bool _assetOn = false;
 
   String get _path => widget.project.path;
 
@@ -154,6 +158,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
     _git.setSafeDiscardEnabled(_safeOn);
     _git.setPrStatusEnabled(gitFeatureOn(ref.read(settingsProvider).value ?? defaultSettings, GitFeature.prStatus));
     _git.setWorktreeBranchesEnabled(gitFeatureOn(ref.read(settingsProvider).value ?? defaultSettings, GitFeature.worktreeBranches));
+    _git.setSceneMergeEnabled(gitFeatureOn(ref.read(settingsProvider).value ?? defaultSettings, GitFeature.sceneMerge));
     _git.start();
   }
 
@@ -167,6 +172,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
 
   @override
   void dispose() {
+    _precommit.dispose();
     _git.dispose();
     _message.dispose();
     _query.dispose();
@@ -199,6 +205,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
   }
 
   void _resetForProject() {
+    // A check (or its failure panel) belongs to the project it ran in: drop it so nothing commits on the new one.
+    _precommit.reset();
     setState(() {
       _menu = null;
       _diffPath = null;
@@ -297,26 +305,60 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       _openProtectedPrompt();
       return;
     }
-    final path = _path;
+    final target = _commitTarget();
+    if (!await _precommitGate(target)) return;
     try {
       await _git.commit(msg);
     } catch (e) {
       if (!isBusyError(e)) _fail(e);
       return;
     }
-    _clearDraft(path);
+    _clearDraft(target.path);
     _ok(gitTr('committed_ok'));
   }
 
-  void _split(List<CommitGroup> groups) => gitSplitFlow(context, _git, groups).ignore();
+  /// The project and branch a commit was started for. Taken before anything is awaited.
+  ({String path, String? branch}) _commitTarget() => (path: _path, branch: _git.currentBranch?.name);
+
+  /// Whether the sidebar still points at [target]'s project and branch. An unknown branch (not loaded yet) never counts as a move.
+  bool _stillOn(({String path, String? branch}) target) {
+    if (!mounted || _path != target.path || _git.path != target.path) return false;
+    final now = _git.currentBranch?.name;
+    return target.branch == null || now == null || now == target.branch;
+  }
+
+  /// Runs the pre-commit check (when it is on, has a command and there is something to commit) in [target]'s project. True
+  /// when the commit may go on: the check passed or was skipped, and the project and branch are still the ones it started
+  /// for. A failing check holds the answer until the user picks Commit anyway or Close in the commit bar.
+  Future<bool> _precommitGate(({String path, String? branch}) target) async {
+    final settings = ref.read(settingsProvider).value ?? defaultSettings;
+    final go = await _precommit.gate(
+      path: target.path,
+      command: settings.gitPrecommitCommand,
+      enabled: gitFeatureOn(settings, GitFeature.precommitCheck),
+      hasChanges: _git.files.isNotEmpty,
+    );
+    if (!go) return false;
+    if (!_stillOn(target)) {
+      if (mounted) _fail(gitTr('precommit_context_changed'));
+      return false;
+    }
+    return true;
+  }
+
+  void _split(List<CommitGroup> groups) {
+    final target = _commitTarget();
+    gitSplitFlow(context, _git, groups, precommit: () => _precommitGate(target)).ignore();
+  }
 
   void _editIdentity() => showGitIdentityModal(context, controller: _git).ignore();
 
   Future<void> _commitToPullRequest(String branch) async {
     final msg = _message.text.trim();
     if (msg.isEmpty || _currentBranchInfo == null || _git.busy != null) return;
-    final path = _path;
-    await _git.commitToPullRequest(branch, msg, msg.split('\n').first, onCommitted: () => _clearDraft(path));
+    final target = _commitTarget();
+    if (!await _precommitGate(target)) return;
+    await _git.commitToPullRequest(branch, msg, msg.split('\n').first, onCommitted: () => _clearDraft(target.path));
     _ok(gitTr('pr_opened_ok', args: {'branch': branch}));
   }
 
@@ -425,12 +467,12 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       onSelected: () => showGitRemotesModal(context, controller: _git).ignore(),
     ),
     ..._menuItems(),
-    if (_undoOn || _safeOn)
+    if (_undoOn || _safeOn || _upgradeOn)
       GhMenuItem(
         id: 'history-of-actions',
         label: gitTr('history_of_actions'),
         icon: GhIcons.history,
-        onSelected: () => showGitHistorySheet(context, controller: _git, onUndo: _runUndo).ignore(),
+        onSelected: () => showGitHistorySheet(context, controller: _git, onUndo: _runUndo, upgradesEnabled: _upgradeOn).ignore(),
       ),
   ];
 
@@ -453,10 +495,16 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
       settingsProvider.select((value) => gitFeatureOn(value.value ?? defaultSettings, GitFeature.worktreeBranches)),
       (_, on) => _git.setWorktreeBranchesEnabled(on),
     );
+    ref.listen(
+      settingsProvider.select((value) => gitFeatureOn(value.value ?? defaultSettings, GitFeature.sceneMerge)),
+      (_, on) => _git.setSceneMergeEnabled(on),
+    );
     _undoOn = GitSidebar.featureOn(ref, GitFeature.undo);
     _safeOn = GitSidebar.featureOn(ref, GitFeature.safeDiscard);
+    _upgradeOn = GitSidebar.featureOn(ref, GitFeature.versionSnapshot);
     _splitOn = GitSidebar.featureOn(ref, GitFeature.splitSuggestions);
     _sceneOn = GitSidebar.featureOn(ref, GitFeature.sceneDiff);
+    _assetOn = GitSidebar.featureOn(ref, GitFeature.assetPreview);
     final settings = ref.watch(settingsProvider).value;
     return AnimatedBuilder(animation: _git, builder: (context, _) => _sidebar(context, settings));
   }
@@ -543,6 +591,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
           onCommit: _commit,
           onEditIdentity: _editIdentity,
           onSplit: _splitOn ? _split : null,
+          largeFileWarning: _assetOn,
+          precommit: _precommit,
         ),
       ],
     ),
@@ -623,6 +673,8 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
                           revision: _git.filesRevision,
                           enabled: _git.busy == null,
                           sceneDiff: _sceneOn,
+                          assetPreview: _assetOn,
+                          onOpenCommit: _openCommit,
                           onStagePatch: (patch, {required reverse}) => _git.stagePatch(patch, reverse: reverse),
                         ),
                       ),

@@ -67,6 +67,7 @@ void main() {
     FakeGitRepo repo, {
     bool undo = true,
     bool safeDiscard = true,
+    bool versionSnapshot = true,
     double width = 360,
     double scale = 1,
     TextDirection direction = TextDirection.ltr,
@@ -75,7 +76,13 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await base.pumpHost(
       tester,
-      settings: copySettings(baseSettings, setupComplete: true, gitUndo: undo, gitSafeDiscard: safeDiscard),
+      settings: copySettings(
+        baseSettings,
+        setupComplete: true,
+        gitUndo: undo,
+        gitSafeDiscard: safeDiscard,
+        gitVersionSnapshot: versionSnapshot,
+      ),
       body: sidebar(width: width, scale: scale, direction: direction),
     );
     await base.settle(tester);
@@ -146,7 +153,7 @@ void main() {
     });
 
     testWidgets('is hidden when gitUndo is off and nothing reads the history', (tester) async {
-      final repo = await pump(tester, repoWithHistory(), undo: false, safeDiscard: false);
+      final repo = await pump(tester, repoWithHistory(), undo: false, safeDiscard: false, versionSnapshot: false);
       await commitWith(tester, 'Add jump');
       expect(repo.calls, contains('commit:Add jump'));
       expect(undoBar, findsNothing);

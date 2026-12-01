@@ -43,12 +43,12 @@ void main() {
     GitSidebar.lastTab = GitTab.changes;
   });
 
-  Future<FakeGitRepo> pump(WidgetTester tester, FakeGitRepo repo, {bool safe = true, bool undo = true}) async {
+  Future<FakeGitRepo> pump(WidgetTester tester, FakeGitRepo repo, {bool safe = true, bool undo = true, bool versionSnapshot = true}) async {
     repo.install(rust);
     await tester.pumpWidget(const SizedBox());
     await base.pumpHost(
       tester,
-      settings: copySettings(baseSettings, setupComplete: true, gitSafeDiscard: safe, gitUndo: undo),
+      settings: copySettings(baseSettings, setupComplete: true, gitSafeDiscard: safe, gitUndo: undo, gitVersionSnapshot: versionSnapshot),
       body: SizedBox(
         width: 360,
         height: 1000,
@@ -206,7 +206,7 @@ void main() {
     });
 
     testWidgets('with both off there is no history item', (tester) async {
-      await pump(tester, FakeGitRepo(files: oneFile), safe: false, undo: false);
+      await pump(tester, FakeGitRepo(files: oneFile), safe: false, undo: false, versionSnapshot: false);
       await openMenu(tester);
       expect(find.text(g('history_of_actions')), findsNothing);
     });

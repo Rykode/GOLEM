@@ -14,6 +14,7 @@ import '../ui/shell/smooth_scroll.dart';
 import 'git_actions.dart';
 import 'git_controller.dart';
 import 'git_ignore_dialog.dart';
+import 'scene_merge_view.dart';
 
 typedef _Item = ({GitChangedFile? file, bool staged, int count});
 
@@ -271,6 +272,14 @@ class GitChangeRow extends StatelessWidget {
       onPressed: () => onOpenDiff(file, staged),
       selected: selected,
       actions: [
+        if (!staged && canResolveByNode(controller, file.path))
+          GitIconAction(
+            key: ValueKey('git-row-resolve-by-node:${file.path}'),
+            tooltip: gitTr('scene_merge_action'),
+            icon: GhIcons.node,
+            hover: theme.accentBright,
+            onPressed: idle ? () => showSceneMerge(context, controller, file.path) : null,
+          ),
         if (staged)
           GitIconAction(
             tooltip: gitTr('unstage_file'),

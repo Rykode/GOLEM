@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api.dart';
 import '../api/projects.dart';
 import '../design/design.dart';
+import '../git/git_snapshot_banner.dart';
 import '../logic/card_view_settings.dart';
+import '../logic/git_features.dart';
 import '../logic/locale.dart';
 import '../logic/project_drag.dart';
 import '../logic/project_search.dart';
@@ -196,7 +198,8 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
   }
 
   bool _onKey(KeyEvent event) {
-    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape &&
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.escape &&
         _selected.isNotEmpty &&
         mounted &&
         // A dropdown or menu is open: this Escape closes it and must not also clear the selection.
@@ -285,6 +288,27 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
       _projects.setPinned(id, !allPinned).ignore();
     }
     _clearSelection();
+  }
+
+  /// Changing the Godot version of a git project first offers a safety snapshot (Version snapshot feature). Backing out of
+  /// the dialog keeps the old version; a snapshot that fails never blocks the change.
+  Future<void> _changeVersion(Project p, String tag) async {
+    if (tag == p.godotVersion) return;
+    try {
+      await gitChangeVersionWithSnapshot(
+        context,
+        projectId: p.id,
+        projectName: p.name,
+        path: p.path,
+        from: p.godotVersion,
+        to: tag,
+        knownRepo: ref.read(gitStatusStoreProvider).statusMap[p.path]?.isRepo,
+        featureOn: gitFeatureOn(ref.read(settingsProvider).value ?? defaultSettings, GitFeature.versionSnapshot),
+        apply: () => _projects.updateVersion(p.id, tag),
+      );
+    } catch (e) {
+      ghToasts.reportError(e);
+    }
   }
 
   Future<void> _reimport(List<Project> removed) async {
@@ -647,7 +671,7 @@ class ProjectsViewState extends ConsumerState<ProjectsView> {
 
     ProjectCallbacks callbacksFor(Project p) => ProjectCallbacks(
       onTogglePin: () => _projects.setPinned(p.id, !p.pinned).ignore(),
-      onVersionChange: (tag) => _projects.updateVersion(p.id, tag).ignore(),
+      onVersionChange: (tag) => _changeVersion(p, tag).ignore(),
       onRemove: () => _removeWithUndo(p, false).ignore(),
       onDelete: () => _projects.remove(p.id, true).ignore(),
       onRelocate: () => relocateProject(p, _projects.refresh).ignore(),

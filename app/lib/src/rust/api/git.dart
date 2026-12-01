@@ -34,6 +34,12 @@ Future<String> gitPush({required String path, bool? force}) =>
 Future<List<GitLogEntry>> gitLogEntries({required String path}) =>
     RustLib.instance.api.crateApiGitGitLogEntries(path: path);
 
+Future<List<CommitTime>> gitCommitTimes({
+  required String path,
+  required List<String> hashes,
+}) =>
+    RustLib.instance.api.crateApiGitGitCommitTimes(path: path, hashes: hashes);
+
 Future<List<GitRemoteInfo>> gitListRemotes({required String path}) =>
     RustLib.instance.api.crateApiGitGitListRemotes(path: path);
 
@@ -413,3 +419,126 @@ Future<SceneDiff> gitSceneDiff({
   revA: revA,
   revB: revB,
 );
+
+/// One version of a file for the asset preview: a commit-ish, `:0` (index), `WORKTREE` (disk) or empty for "absent".
+/// Files above 25 MB come back without bytes, and a Git LFS pointer is reported instead of shown.
+Future<BlobInfo> gitBlobAt({
+  required String path,
+  required String file,
+  required String rev,
+}) =>
+    RustLib.instance.api.crateApiGitGitBlobAt(path: path, file: file, rev: rev);
+
+/// Staged files of at least `threshold` bytes (Git LFS pointers are small, so tracked files never show up).
+Future<List<LargeStagedFile>> gitLargeStaged({
+  required String path,
+  required BigInt threshold,
+}) => RustLib.instance.api.crateApiGitGitLargeStaged(
+  path: path,
+  threshold: threshold,
+);
+
+/// Changed files of at least `threshold` bytes that a commit of everything would add (for when nothing is staged and Commit
+/// stages it all). Files Git LFS filters are left out.
+Future<List<LargeStagedFile>> gitLargePending({
+  required String path,
+  required BigInt threshold,
+}) => RustLib.instance.api.crateApiGitGitLargePending(
+  path: path,
+  threshold: threshold,
+);
+
+/// Three-way merge preview of a conflicted `.tscn`/`.tres` (base, ours and theirs come from the index stages).
+/// A file that cannot be merged by node comes back with `fallback_reason`, never as an error.
+Future<SceneMerge> gitSceneMergePreview({
+  required String path,
+  required String file,
+}) => RustLib.instance.api.crateApiGitGitSceneMergePreview(
+  path: path,
+  file: file,
+);
+
+/// Writes the merged file for the given resolutions (backing up the conflict-marker file first) and stages it.
+Future<void> gitSceneMergeApply({
+  required String path,
+  required String file,
+  required List<Resolution> resolutions,
+}) => RustLib.instance.api.crateApiGitGitSceneMergeApply(
+  path: path,
+  file: file,
+  resolutions: resolutions,
+);
+
+/// Tags HEAD (`godothub/pre-<to>-<yyyymmdd-hhmm>`) and saves uncommitted changes before a Godot version change. A project
+/// that is not a git repository comes back with `skipped` set, never as an error.
+Future<SnapshotInfo> gitSnapshotForUpgrade({
+  required String path,
+  required String from,
+  required String to,
+}) => RustLib.instance.api.crateApiGitGitSnapshotForUpgrade(
+  path: path,
+  from: from,
+  to: to,
+);
+
+/// The version snapshots of the project, newest first.
+Future<List<SnapshotInfo>> gitListUpgradeSnapshots({required String path}) =>
+    RustLib.instance.api.crateApiGitGitListUpgradeSnapshots(path: path);
+
+/// Puts the project back to a version snapshot (`SnapshotInfo.id`). What is in the tree now is saved first.
+Future<RollbackResult> gitRollbackUpgrade({
+  required String path,
+  required String snapshotId,
+}) => RustLib.instance.api.crateApiGitGitRollbackUpgrade(
+  path: path,
+  snapshotId: snapshotId,
+);
+
+/// Runs the pre-commit check command in the project folder (0 seconds means the 60 second default). The command is only
+/// ever the argument. A command that cannot run comes back as a result with `error` set.
+Future<PrecommitResult> runPrecommit({
+  required String path,
+  required String command,
+  required int timeoutSecs,
+}) => RustLib.instance.api.crateApiGitRunPrecommit(
+  path: path,
+  command: command,
+  timeoutSecs: timeoutSecs,
+);
+
+/// Who last changed each line of `file` as of `rev` (empty or `WORKTREE` blames the working tree).
+Future<List<BlameRange>> gitBlame({
+  required String path,
+  required String file,
+  required String rev,
+}) =>
+    RustLib.instance.api.crateApiGitGitBlame(path: path, file: file, rev: rev);
+
+/// Rebases the current branch onto `onto`. Refused with uncommitted tracked changes unless `autostash`. A conflict leaves
+/// the repository `Rebasing` (see `git_operation_state`).
+Future<MergeResult> gitRebase({
+  required String path,
+  required String onto,
+  required bool autostash,
+}) => RustLib.instance.api.crateApiGitGitRebase(
+  path: path,
+  onto: onto,
+  autostash: autostash,
+);
+
+Future<MergeResult> gitRebaseContinue({required String path}) =>
+    RustLib.instance.api.crateApiGitGitRebaseContinue(path: path);
+
+Future<MergeResult> gitRebaseSkip({required String path}) =>
+    RustLib.instance.api.crateApiGitGitRebaseSkip(path: path);
+
+Future<void> gitRebaseAbort({required String path}) =>
+    RustLib.instance.api.crateApiGitGitRebaseAbort(path: path);
+
+/// The step a rebase in progress is on, or none.
+Future<RebaseProgress?> gitRebaseProgress({required String path}) =>
+    RustLib.instance.api.crateApiGitGitRebaseProgress(path: path);
+
+/// HEAD, branch, remote branch and tag labels for the commit graph.
+Future<List<RefLabel>> gitLogRefs({required String path}) =>
+    RustLib.instance.api.crateApiGitGitLogRefs(path: path);

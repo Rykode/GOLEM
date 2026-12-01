@@ -16,6 +16,9 @@ import 'git_actions.dart' show gitTr;
 /// Images are decoded at most this many pixels on their longest side, however big the file is.
 const assetDecodeMaxSide = 1024;
 
+/// An image whose header declares more pixels than this (about 64 megapixels) is not decoded: it would take gigabytes of memory.
+const assetMaxPixels = 64 * 1000 * 1000;
+
 /// An SVG above this is not parsed for the preview.
 const assetSvgMaxBytes = 2 * 1024 * 1024;
 
@@ -196,6 +199,12 @@ class _AssetPanel extends StatelessWidget {
       switch (kind) {
         case AssetKind.image:
           final dims = readImageSize(bytes);
+          if (dims != null && dims.width * dims.height > assetMaxPixels) {
+            facts.clear();
+            note = gitTr('asset_too_many_pixels', args: {'width': '${dims.width}', 'height': '${dims.height}', 'size': size});
+            body = _IconBox(icon: GhIcons.image);
+            break;
+          }
           if (dims != null) facts.add(gitTr('asset_dims', args: {'w': '${dims.width}', 'h': '${dims.height}'}));
           body = _ImageBox(bytes: bytes, dims: dims);
         case AssetKind.svg:

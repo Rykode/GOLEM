@@ -12,7 +12,8 @@ import 'git_accounts_section.dart';
 import 'look_parts.dart';
 import 'settings_option_controls.dart';
 
-/// Order follows the sidebar: sidebar behaviour, safety, commits, then Godot files.
+/// Order follows the sidebar: sidebar behaviour, safety, commits, then Godot files. `hygieneChecks` has no switch here: the
+/// repository hygiene feature does not exist yet, so its setting is kept only for compatibility.
 const _switches = <(GitFeature, String)>[
   (GitFeature.autoFetch, 'git_feat_auto_fetch'),
   (GitFeature.prStatus, 'git_feat_pr_status'),
@@ -20,7 +21,6 @@ const _switches = <(GitFeature, String)>[
   (GitFeature.undo, 'git_feat_undo'),
   (GitFeature.safeDiscard, 'git_feat_safe_discard'),
   (GitFeature.versionSnapshot, 'git_feat_version_snapshot'),
-  (GitFeature.hygieneChecks, 'git_feat_hygiene_checks'),
   (GitFeature.splitSuggestions, 'git_feat_split_suggestions'),
   (GitFeature.playtimeLinks, 'git_feat_playtime_links'),
   (GitFeature.precommitCheck, 'git_feat_precommit_check'),

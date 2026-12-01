@@ -155,6 +155,10 @@ pub(crate) fn run_precommit_blocking(path: &str, command: &str, timeout_secs: u3
     let timeout = Duration::from_secs(u64::from(if timeout_secs == 0 { DEFAULT_TIMEOUT_SECS } else { timeout_secs.min(MAX_TIMEOUT_SECS) }));
     let mut cmd = shell_command(command);
     crate::terminal::sanitize_child_env(&mut cmd);
+    // cmd looks in the current folder first for a bare command name: a godot.bat or godot.cmd that came with the project
+    // must not run in place of the user's godot. This variable turns that search off.
+    #[cfg(windows)]
+    cmd.env("NoDefaultCurrentDirectoryInExePath", "1");
     cmd.current_dir(path).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     let mut child = match cmd.spawn() {
         Ok(child) => child,
@@ -243,6 +247,17 @@ mod tests {
     const MANY_LINES: &str = "(for /L %i in (1,1,500) do @echo line%i)";
     #[cfg(not(windows))]
     const MANY_LINES: &str = "i=1; while [ $i -le 500 ]; do echo line$i; i=$((i+1)); done; exit 1";
+
+    #[cfg(windows)]
+    #[test]
+    fn a_batch_file_in_the_project_folder_is_not_run_by_its_bare_name() {
+        let d = dir("localbat");
+        std::fs::write(d.join("localtool.bat"), "@echo ran-from-the-project\r\n").unwrap();
+        let r = run(&d, "localtool", 30);
+        let _ = std::fs::remove_dir_all(&d);
+        assert!(!r.ok, "{r:?}");
+        assert!(!r.output_tail.contains("ran-from-the-project"), "{r:?}");
+    }
 
     #[test]
     fn success_exit_0_captures_output() {

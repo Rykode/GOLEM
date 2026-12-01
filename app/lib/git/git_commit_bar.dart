@@ -1,9 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../api/git.dart';
 import '../api/opener.dart';
 import '../design/design.dart';
 import '../logic/commit_groups.dart';
+import '../logic/format_bytes.dart';
 import '../src/rust/api/types.dart';
 import '../ui/controls/text_input.dart';
 import '../ui/core/button.dart';
@@ -15,6 +17,8 @@ import '../ui/feedback/toast.dart';
 import '../ui/reusables/modal_kit.dart';
 import 'git_actions.dart';
 import 'git_controller.dart';
+import 'git_precommit_panel.dart';
+import 'git_precommit_runner.dart';
 
 /// The commit composer pinned under the Changes list: the primary remote, the message and the Commit button.
 class GitCommitBar extends StatefulWidget {
@@ -25,6 +29,8 @@ class GitCommitBar extends StatefulWidget {
     required this.onCommit,
     this.onEditIdentity,
     this.onSplit,
+    this.largeFileWarning = false,
+    this.precommit,
   });
 
   final GitRepoController controller;
@@ -39,6 +45,12 @@ class GitCommitBar extends StatefulWidget {
   /// Opens the split dialog with the suggested groups. Null when Split suggestions is off.
   final ValueChanged<List<CommitGroup>>? onSplit;
 
+  /// Warns when a staged file is over [gitLargeFileBytes] (Git LFS would have turned it into a small pointer).
+  final bool largeFileWarning;
+
+  /// The pre-commit check: its progress and failure output show above the Commit button. Null leaves them out.
+  final GitPrecommitRunner? precommit;
+
   @override
   State<GitCommitBar> createState() => _GitCommitBarState();
 }
@@ -51,14 +63,24 @@ class _GitCommitBarState extends State<GitCommitBar> {
     super.initState();
     widget.controller.addListener(_changed);
     widget.message.addListener(_messageChanged);
+    widget.precommit?.addListener(_changed);
+    _checkLarge();
   }
 
   @override
   void didUpdateWidget(GitCommitBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.largeFileWarning != widget.largeFileWarning) {
+      _largeSignature = null;
+      _checkLarge();
+    }
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
+    }
+    if (oldWidget.precommit != widget.precommit) {
+      oldWidget.precommit?.removeListener(_changed);
+      widget.precommit?.addListener(_changed);
     }
     if (oldWidget.message != widget.message) {
       oldWidget.message.removeListener(_messageChanged);
@@ -71,11 +93,61 @@ class _GitCommitBarState extends State<GitCommitBar> {
   void dispose() {
     widget.controller.removeListener(_changed);
     widget.message.removeListener(_messageChanged);
+    widget.precommit?.removeListener(_changed);
     super.dispose();
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    _checkLarge();
+    setState(() {});
+  }
+
+  List<LargeStagedFile> _large = const [];
+  String? _largeSignature;
+  int _largeToken = 0;
+
+  /// Looks for files over 50 MB that the next commit would add when the set of changes changed (one query, not per notify).
+  /// With files staged that is the staged set; with none staged Commit stages everything, so all the changed files count.
+  void _checkLarge() {
+    if (!widget.largeFileWarning) {
+      _largeToken++;
+      _largeSignature = null;
+      if (_large.isNotEmpty) _large = const [];
+      return;
+    }
+    final git = widget.controller;
+    final staged = [
+      for (final f in git.files)
+        if (isStagedChange(f)) '${f.status[0]}${f.path}',
+    ];
+    final all = staged.isEmpty;
+    final changed = all
+        ? [
+            for (final f in git.files)
+              if (!f.status.startsWith('D') && !f.status.endsWith('D')) '${f.status}${f.path}',
+          ]
+        : staged;
+    final signature = '${git.path}|${all ? 'all' : 'staged'}|${changed.join('|')}';
+    if (signature == _largeSignature) return;
+    _largeSignature = signature;
+    final token = ++_largeToken;
+    if (changed.isEmpty) {
+      if (_large.isNotEmpty) _large = const [];
+      return;
+    }
+    final lookup = all ? GitApi.largePending(git.path, gitLargeFileBytes) : GitApi.largeStaged(git.path, gitLargeFileBytes);
+    lookup.then(
+      (found) {
+        if (!mounted || token != _largeToken) return;
+        setState(() => _large = found);
+      },
+      // The warning is a courtesy: a failed check says nothing rather than blocking the commit bar.
+      onError: (Object e) {
+        if (!mounted || token != _largeToken) return;
+        setState(() => _large = const []);
+      },
+    );
   }
 
   /// Only the empty / not empty switch changes what is drawn, so typing does not rebuild the bar per keystroke.
@@ -102,7 +174,9 @@ class _GitCommitBarState extends State<GitCommitBar> {
     return _suggested;
   }
 
-  bool get _canCommit => _hasMessage && widget.controller.busy == null;
+  bool get _checking => widget.precommit?.isBlocked(widget.controller.path) ?? false;
+
+  bool get _canCommit => _hasMessage && widget.controller.busy == null && !_checking;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +208,7 @@ class _GitCommitBarState extends State<GitCommitBar> {
               child: GitRemoteLink(remote: remote),
             ),
           if (git.identity != null) _AuthorLine(identity: git.identity!, missing: git.identityMissing, onTap: widget.onEditIdentity),
+          if (widget.largeFileWarning && _large.isNotEmpty) _LargeFileWarning(files: _large),
           GhTextInput(
             key: const ValueKey('git-commit-message'),
             controller: widget.message,
@@ -158,6 +233,7 @@ class _GitCommitBarState extends State<GitCommitBar> {
               return KeyEventResult.ignored;
             },
           ),
+          if (widget.precommit case final runner?) GitPrecommitStatus(runner: runner),
           GhTooltip(
             key: const ValueKey('git-commit-button'),
             message: tooltip,
@@ -173,13 +249,55 @@ class _GitCommitBarState extends State<GitCommitBar> {
           if (groups.isNotEmpty)
             GhButton(
               key: const ValueKey('git-split-button'),
-              onPressed: git.busy == null ? () => widget.onSplit!(groups) : null,
+              onPressed: git.busy == null && !_checking ? () => widget.onSplit!(groups) : null,
               icon: GhIcons.gitBranch,
               label: gitTr('split_action'),
               variant: GhButtonVariant.outline,
               size: GhTextSize.xs,
               expand: true,
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Staged files at or over this size are warned about in the commit bar.
+const gitLargeFileBytes = 50 * 1024 * 1024;
+
+/// A staged file that a Git host can reject: say so before the commit, and name the way out (Git LFS).
+class _LargeFileWarning extends StatelessWidget {
+  const _LargeFileWarning({required this.files});
+
+  final List<LargeStagedFile> files;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    final biggest = files.first;
+    final size = formatBytes(biggest.size.toInt());
+    final text = files.length == 1
+        ? gitTr('asset_large_one', args: {'file': biggest.path, 'size': size})
+        : gitTr('asset_large_many', args: {'count': '${files.length}', 'file': biggest.path, 'size': size});
+    return Container(
+      key: const ValueKey('git-large-warning'),
+      padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(2)),
+      decoration: BoxDecoration(
+        color: theme.amberText.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(theme.radiusItem),
+        border: Border.all(color: theme.amberText.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: theme.space(2),
+        children: [
+          GhIcon(GhIcons.alertTriangle, size: theme.space(3.5), color: theme.amberText),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.text(size: GhTextSize.x2s, color: theme.amberText),
+            ),
+          ),
         ],
       ),
     );

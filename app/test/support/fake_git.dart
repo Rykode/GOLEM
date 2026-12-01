@@ -124,9 +124,92 @@ class FakeGitRepo {
   /// How many of the next file diff loads fail.
   int fileDiffFailures = 0;
 
+  /// What `commitTimes` answers per hash. A commit of [commits] without an entry gets a default time, newest first and one
+  /// minute apart, and its own parents; any other hash is not found.
+  Map<String, CommitTime> commitTimeOverrides = {};
+  final List<List<String>> commitTimeCalls = [];
+
+  /// What the core reports as the project's tracked time (default: none), and the project paths it was asked about.
+  ProjectTimeSessions timeSessions = const ProjectTimeSessions(sessions: [], daily: []);
+  final List<String> timeSessionCalls = [];
+
+  List<CommitTime> _commitTimes(List<String> hashes) {
+    final out = <CommitTime>[];
+    for (final hash in hashes) {
+      final given = commitTimeOverrides[hash];
+      if (given != null) {
+        out.add(given);
+        continue;
+      }
+      final index = commits.indexWhere((c) => c.hash == hash);
+      if (index >= 0) out.add(CommitTime(hash: hash, timestamp: 1700000000 - index * 60, parents: commits[index].parents));
+    }
+    return out;
+  }
+
   /// What `sceneDiff` answers per file (default: an empty diff), and the calls it got as `<file>:<revA>..<revB>`.
   Map<String, SceneDiff> sceneDiffs = {};
   List<String> sceneCalls = [];
+
+  /// What `blobAt` answers as `<file>:<rev>` (default: the file is absent), and the calls it got.
+  Map<String, BlobInfo> blobs = {};
+  List<String> blobCalls = [];
+
+  /// What `largeStaged` answers, and the thresholds it was asked for.
+  List<LargeStagedFile> largeStaged = [];
+  List<BigInt> largeCalls = [];
+
+  /// What `largePending` (nothing staged, Commit stages all) answers, and the thresholds it was asked for.
+  List<LargeStagedFile> largePending = [];
+  List<BigInt> pendingCalls = [];
+
+  /// What `sceneMergePreview` answers per file, and the resolutions `sceneMergeApply` got per file. An apply that
+  /// succeeds takes the file out of the conflicts (the real one stages it); [sceneMergeError] makes it fail first.
+  Map<String, SceneMerge> sceneMerges = {};
+  Map<String, List<Resolution>> sceneMergeApplied = {};
+  String? sceneMergeError;
+
+  /// The version snapshots `upgradeSnapshots` lists, what the next `snapshotForUpgrade` answers (null builds a fresh one, a
+  /// skipped one for a non-git project when [snapshotSkipped] is set) and `rollbackUpgrade` answers. [snapshotError] and
+  /// [rollbackError] make the next call throw. Calls are recorded as `snapshot-upgrade:<from>:<to>` and `rollback-upgrade:<id>`.
+  List<SnapshotInfo> upgradeSnapshots = [];
+  SnapshotInfo? snapshotResult;
+  bool snapshotSkipped = false;
+  String? snapshotError;
+  RollbackResult rollbackResult = const RollbackResult(safetySnapshotId: 'safety1', dirtyRestored: false, note: '');
+  String? rollbackError;
+
+  /// What `runPrecommit` answers (default: passes), the `<command>|<timeoutSecs>` of each call, a gate that holds the answer,
+  /// and a message that makes it throw.
+  PrecommitResult precommitResult = const PrecommitResult(
+    ok: true,
+    exitCode: 0,
+    outputTail: '',
+    truncated: false,
+    timedOut: false,
+    error: '',
+  );
+  final List<String> precommitCalls = [];
+  Completer<void>? precommitGate;
+  String? precommitError;
+
+  /// What `blame` answers per file (default: no ranges), the `<file>:<rev>` of each call, and a message that makes it throw.
+  Map<String, List<BlameRange>> blames = {};
+  final List<String> blameCalls = [];
+  String? blameError;
+
+  /// What the next rebase reports. A conflicting one leaves the repository rebasing (like a conflicting cherry-pick); continue
+  /// and skip finish it with [rebaseFinish]. [rebaseError] makes the next rebase throw (for example the dirty-tree refusal).
+  MergeResult rebaseResult = const MergeResult(state: MergeState.clean, conflicts: []);
+  MergeResult rebaseFinish = const MergeResult(state: MergeState.clean, conflicts: []);
+  String? rebaseError;
+
+  /// The next rebase finishes but its auto-stash conflicts when it is put back: the files conflict, nothing is rebasing.
+  bool rebaseStashConflict = false;
+  RebaseProgress? rebaseProgressValue;
+
+  /// What `logRefs` answers.
+  List<RefLabel> refs = [];
 
   /// How many of the next log loads fail.
   int logFailures = 0;
@@ -254,6 +337,14 @@ class FakeGitRepo {
         }
         return commits;
       })
+      ..on('crateApiGitGitCommitTimes', ({required String path, required List<String> hashes}) async {
+        commitTimeCalls.add(hashes);
+        return _commitTimes(hashes);
+      })
+      ..on('crateApiTimeStatsGetProjectTimeSessions', ({required String projectPath}) async {
+        timeSessionCalls.add(projectPath);
+        return timeSessions;
+      })
       ..on('crateApiGitGitStashList', ({required String path}) async => stashes)
       ..on('crateApiGitGitAheadBehind', ({required String path}) async => aheadBehind)
       ..on('crateApiGitGitIsMerging', ({required String path}) async => merging)
@@ -361,6 +452,34 @@ class FakeGitRepo {
       ..on('crateApiGitGitSceneDiff', ({required String path, required String file, required String revA, required String revB}) async {
         sceneCalls.add('$file:$revA..$revB');
         return sceneDiffs[file] ?? const SceneDiff(nodes: [], resources: [], connections: []);
+      })
+      ..on('crateApiGitGitBlobAt', ({required String path, required String file, required String rev}) async {
+        blobCalls.add('$file:$rev');
+        return blobs['$file:$rev'] ?? BlobInfo(size: BigInt.zero, exists: false, isLfsPointer: false);
+      })
+      ..on('crateApiGitGitLargeStaged', ({required String path, required BigInt threshold}) async {
+        largeCalls.add(threshold);
+        return largeStaged;
+      })
+      ..on('crateApiGitGitLargePending', ({required String path, required BigInt threshold}) async {
+        pendingCalls.add(threshold);
+        return largePending;
+      })
+      ..on('crateApiGitGitSceneMergePreview', ({required String path, required String file}) async {
+        return sceneMerges[file] ?? const SceneMerge(autoResolved: [], autoResources: [], autoConnections: [], conflicts: []);
+      })
+      ..on('crateApiGitGitSceneMergeApply', ({required String path, required String file, required List<Resolution> resolutions}) async {
+        final error = sceneMergeError;
+        if (error != null) throw error;
+        sceneMergeApplied[file] = resolutions;
+        conflicts = [
+          for (final c in conflicts)
+            if (c != file) c,
+        ];
+        files = [
+          for (final f in files)
+            if (f.path != file) f,
+        ];
       })
       ..on('crateApiGitGitFileDiffSide', ({required String path, required String filePath, required bool staged}) async {
         calls.add('diff:$filePath');
@@ -480,6 +599,103 @@ class FakeGitRepo {
         calls.add('identity-set:${scope.name}:$name:$email');
         identity = GitIdentity(name: name, email: email);
       })
+      ..on('crateApiGitGitSnapshotForUpgrade', ({required String path, required String from, required String to}) async {
+        calls.add('snapshot-upgrade:$from:$to');
+        if (snapshotError case final error?) throw error;
+        final info =
+            snapshotResult ??
+            (snapshotSkipped
+                ? SnapshotInfo(
+                    skipped: true,
+                    reason: 'This project is not a git repository.',
+                    id: '',
+                    fromVersion: from,
+                    toVersion: to,
+                    commit: '',
+                    timestamp: 0,
+                    hadChanges: false,
+                    dirtySnapshotId: '',
+                  )
+                : SnapshotInfo(
+                    skipped: false,
+                    reason: '',
+                    id: 'godothub/pre-$to-20261202-1530',
+                    fromVersion: from,
+                    toVersion: to,
+                    commit: 'c0ffee'.padRight(40, '0'),
+                    timestamp: 1790000000,
+                    hadChanges: false,
+                    dirtySnapshotId: '',
+                  ));
+        if (!info.skipped) upgradeSnapshots = [info, ...upgradeSnapshots];
+        return info;
+      })
+      ..on('crateApiGitGitListUpgradeSnapshots', ({required String path}) async => upgradeSnapshots)
+      ..on('crateApiGitGitRollbackUpgrade', ({required String path, required String snapshotId}) async {
+        calls.add('rollback-upgrade:$snapshotId');
+        if (rollbackError case final error?) throw error;
+        return rollbackResult;
+      })
+      ..on('crateApiGitRunPrecommit', ({required String path, required String command, required int timeoutSecs}) async {
+        precommitCalls.add('$command|$timeoutSecs');
+        await precommitGate?.future;
+        if (precommitError case final error?) throw error;
+        return precommitResult;
+      })
+      ..on('crateApiGitGitBlame', ({required String path, required String file, required String rev}) async {
+        blameCalls.add('$file:$rev');
+        if (blameError case final error?) throw error;
+        return blames[file] ?? <BlameRange>[];
+      })
+      ..on('crateApiGitGitRebase', ({required String path, required String onto, required bool autostash}) async {
+        calls.add('rebase:$onto:${autostash ? 'autostash' : 'plain'}');
+        if (rebaseError case final error?) {
+          rebaseError = null;
+          throw error;
+        }
+        if (rebaseStashConflict) {
+          rebaseStashConflict = false;
+          conflicts = rebaseResult.conflicts;
+          return rebaseResult;
+        }
+        if (rebaseResult.state == MergeState.conflicts) {
+          operation = OperationState.rebasing;
+          merging = true;
+          conflicts = rebaseResult.conflicts;
+        } else if (rebaseResult.state == MergeState.clean) {
+          _pushReflog('rebase onto $onto', action: ReflogAction.rebase);
+        }
+        return rebaseResult;
+      })
+      ..on('crateApiGitGitRebaseContinue', ({required String path}) async {
+        calls.add('rebase-continue');
+        if (continueError case final error?) {
+          continueError = null;
+          if (failureClearsOperation) _clearOperation();
+          throw error;
+        }
+        if (rebaseFinish.state != MergeState.conflicts) _clearOperation();
+        return rebaseFinish;
+      })
+      ..on('crateApiGitGitRebaseSkip', ({required String path}) async {
+        calls.add('rebase-skip');
+        if (rebaseFinish.state != MergeState.conflicts) _clearOperation();
+        return rebaseFinish;
+      })
+      ..on('crateApiGitGitRebaseAbort', ({required String path}) async {
+        calls.add('rebase-abort');
+        if (abortError case final error?) {
+          abortError = null;
+          if (failureClearsOperation) _clearOperation();
+          throw error;
+        }
+        _clearOperation();
+      })
+      ..on(
+        'crateApiGitGitRebaseProgress',
+        ({required String path}) async => operation == OperationState.rebasing ? rebaseProgressValue : null,
+      )
+      ..on('crateApiGitGitLogRefs', ({required String path}) async => refs)
       ..on('crateApiGitGitListTags', ({required String path}) async => tags)
       ..on('crateApiGitGitCreateTag', ({required String path, required String name, required String target, String? message}) async {
         calls.add('tag:$name:${message ?? ''}');

@@ -58,6 +58,7 @@ import 'git_sidebar_overlay.dart';
 import '../api/git.dart';
 import '../console/project_console_window.dart';
 import '../git/git_sidebar.dart';
+import '../git/git_snapshot_banner.dart';
 import '../assets/asset_store_view.dart';
 import '../changelog/changelog_view.dart';
 import '../dashboard/dashboard_view.dart';
@@ -329,6 +330,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   Future<void> _openProject(String id, bool? withConsole) async {
     try {
       await ProjectsApi.open(id, true, withConsole);
+      if (mounted) gitAnnounceUpgradeSnapshot(context, id);
       await ref.read(projectsProvider.notifier).refresh();
     } catch (err) {
       reportLaunchError(err);

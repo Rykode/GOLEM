@@ -7,6 +7,7 @@ import '../ui/core/i18n.dart';
 import '../ui/reusables/state_panel.dart';
 import '../ui/shell/smooth_scroll.dart';
 import 'commit_graph.dart';
+import 'commit_playtime.dart';
 import 'git_controller.dart';
 import 'git_history_actions.dart';
 
@@ -31,6 +32,8 @@ class _GitHistoryTabState extends State<GitHistoryTab> {
   String? _cachedQuery;
   List<GitLogEntry> _filtered = const [];
   late String _path = widget.controller.path;
+  CommitPlaytimeResolver? _playtime;
+  List<GitLogEntry>? _playtimeSource;
 
   @override
   void initState() {
@@ -94,6 +97,12 @@ class _GitHistoryTabState extends State<GitHistoryTab> {
     final theme = GhTheme.of(context);
     final git = widget.controller;
     final commits = _visible();
+    // A fresh log (or another project) starts a fresh resolver, so new time and new commits are read again.
+    if (_playtime == null || !identical(_playtimeSource, git.commits) || _playtime!.projectPath != git.path) {
+      _playtimeSource = git.commits;
+      _playtime = CommitPlaytimeResolver(git.path);
+    }
+    final playtime = _playtime!;
     if (git.commits.isEmpty) {
       if (git.commitsLoading) return _panel(theme, GhStatePanel.loading(title: ghTr('loading'), compact: true));
       if (git.commitsError) {
@@ -126,8 +135,10 @@ class _GitHistoryTabState extends State<GitHistoryTab> {
                   padding: EdgeInsetsDirectional.fromSTEB(theme.space(2), theme.space(1), theme.space(2), theme.space(2)),
                   child: CommitGraph(
                     commits: commits,
+                    refs: git.refsByHash,
                     remoteUrl: git.remotes.firstOrNull?.webUrl,
                     onOpenDetails: widget.onOpenCommit,
+                    trailing: (commit) => CommitPlaytimeChip(resolver: playtime, hash: commit.hash),
                     menuItems: (commit) => gitCommitMenuItems(context, git, commit, historyReachable: widget.historyReachable),
                   ),
                 ),

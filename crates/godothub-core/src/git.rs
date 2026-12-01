@@ -25,6 +25,14 @@ pub struct GitLogEntry {
     pub date: String,
 }
 
+/// A commit's own time (committer date, unix seconds) and its parents, in the order git lists them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CommitTime {
+    pub hash: String,
+    pub timestamp: i64,
+    pub parents: Vec<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GitBranchInfo {
     pub name: String,
@@ -544,6 +552,45 @@ pub(crate) fn log_entries(path: &str) -> Result<Vec<GitLogEntry>, String> {
 
         Ok(entries)
     }
+}
+
+/// The time and parents of each of [`hashes`], found in one git call per 200. Anything that is not a hex object name, or that
+/// the repository does not have, is left out of the answer.
+pub async fn git_commit_times(path: String, hashes: Vec<String>) -> Result<Vec<CommitTime>, String> {
+    tokio::task::spawn_blocking(move || commit_times(&path, &hashes))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+pub(crate) fn commit_times(path: &str, hashes: &[String]) -> Result<Vec<CommitTime>, String> {
+    if !check_is_repo(path) {
+        return Err("Not a git repository".into());
+    }
+    let valid: Vec<&String> = hashes
+        .iter()
+        .filter(|h| (4..=64).contains(&h.len()) && h.bytes().all(|b| b.is_ascii_hexdigit()))
+        .collect();
+    let mut out = Vec::with_capacity(valid.len());
+    for chunk in valid.chunks(200) {
+        let mut args: Vec<&str> = vec!["log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct %P"];
+        args.extend(chunk.iter().map(|h| h.as_str()));
+        let stdout = git_helpers::git_cmd(path, args).map_err(|e| e.to_string())?;
+        for line in stdout.lines() {
+            let mut parts = line.split_whitespace();
+            let (Some(hash), Some(time)) = (parts.next(), parts.next()) else {
+                continue;
+            };
+            let Ok(timestamp) = time.parse::<i64>() else {
+                continue;
+            };
+            out.push(CommitTime {
+                hash: hash.to_string(),
+                timestamp,
+                parents: parts.map(|p| p.to_string()).collect(),
+            });
+        }
+    }
+    Ok(out)
 }
 
 pub(crate) fn to_web_url(url: &str) -> String {
@@ -2001,5 +2048,75 @@ mod status_tracking_tests {
         assert_eq!((behind_after_reset.ahead, behind_after_reset.behind), (Some(0), Some(0)));
         assert_eq!((behind.ahead, behind.behind), (Some(0), Some(1)));
         assert!(!behind.has_uncommitted);
+    }
+}
+
+#[cfg(test)]
+mod commit_time_tests {
+    use super::*;
+
+    fn git(dir: &Path, args: &[&str]) -> String {
+        let base = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"];
+        git_helpers::git_cmd(dir.to_str().unwrap(), base.iter().chain(args)).unwrap()
+    }
+
+    fn commit(dir: &Path, file: &str) -> String {
+        fs::write(dir.join(file), file).unwrap();
+        git(dir, &["add", "."]);
+        git(dir, &["commit", "-m", file]);
+        git(dir, &["rev-parse", "HEAD"]).trim().to_string()
+    }
+
+    fn repo(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("godothub-commit-times-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        git(&dir, &["init", "-q", "-b", "main"]);
+        dir
+    }
+
+    fn at(dir: &Path, hashes: &[&str]) -> Vec<CommitTime> {
+        let hashes: Vec<String> = hashes.iter().map(|h| h.to_string()).collect();
+        commit_times(dir.to_str().unwrap(), &hashes).unwrap()
+    }
+
+    #[test]
+    fn a_root_commit_has_its_time_and_no_parents() {
+        let dir = repo("root");
+        let root = commit(&dir, "a.txt");
+        let expected: i64 = git(&dir, &["show", "-s", "--format=%ct", &root]).trim().parse().unwrap();
+        let times = at(&dir, &[&root]);
+        assert_eq!(times, vec![CommitTime { hash: root, timestamp: expected, parents: vec![] }]);
+        assert!(times[0].timestamp > 1_500_000_000);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_merge_commit_lists_both_parents_first_parent_first() {
+        let dir = repo("merge");
+        let base = commit(&dir, "a.txt");
+        git(&dir, &["checkout", "-q", "-b", "side"]);
+        let side = commit(&dir, "side.txt");
+        git(&dir, &["checkout", "-q", "main"]);
+        let main = commit(&dir, "main.txt");
+        git(&dir, &["merge", "--no-ff", "-q", "-m", "merge", "side"]);
+        let merge = git(&dir, &["rev-parse", "HEAD"]).trim().to_string();
+        let times = at(&dir, &[&merge, &base]);
+        assert_eq!(times.len(), 2);
+        assert_eq!(times[0].hash, merge);
+        assert_eq!(times[0].parents, vec![main, side]);
+        assert_eq!(times[1].hash, base);
+        assert!(times[1].parents.is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn unknown_and_malformed_names_are_left_out() {
+        let dir = repo("unknown");
+        let one = commit(&dir, "a.txt");
+        let times = at(&dir, &["0123456789abcdef0123456789abcdef01234567", "--all", "main", "", &one]);
+        assert_eq!(times.iter().map(|t| t.hash.as_str()).collect::<Vec<_>>(), vec![one.as_str()]);
+        assert!(at(&dir, &[]).is_empty());
+        let _ = fs::remove_dir_all(&dir);
     }
 }

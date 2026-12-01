@@ -229,6 +229,71 @@ pub async fn git_large_staged(path: String, threshold: u64) -> Result<Vec<LargeS
         .map_err(|e| e.to_string())?
 }
 
+/// Changed files of at least `threshold` bytes that a commit of everything (`git add -A`) would put into the history:
+/// the work-tree size, with files that Git LFS filters left out. Used when nothing is staged and Commit stages it all.
+pub fn large_pending(project: &str, threshold: u64) -> AppResult<Vec<LargeStagedFile>> {
+    let status = git_raw(project, ["status", "--porcelain=v1", "-z", "-uall"])?;
+    if !status.status.success() {
+        return Err(AppError::Message(String::from_utf8_lossy(&status.stderr).trim().to_string()));
+    }
+    let top = git_raw(project, ["rev-parse", "--show-toplevel"])?;
+    let top = String::from_utf8_lossy(&top.stdout).trim().to_string();
+    let top = if top.is_empty() { project.to_string() } else { top };
+    let text = String::from_utf8_lossy(&status.stdout).into_owned();
+    let mut parts = text.split('\0');
+    let mut big: Vec<LargeStagedFile> = Vec::new();
+    while let Some(entry) = parts.next() {
+        if entry.len() < 4 {
+            continue;
+        }
+        let (code, path) = entry.split_at(3);
+        if code.starts_with('R') || code.starts_with('C') || code[1..2] == *"R" || code[1..2] == *"C" {
+            // The next field is the old name.
+            parts.next();
+        }
+        let Ok(meta) = std::fs::symlink_metadata(std::path::Path::new(&top).join(path)) else { continue };
+        if meta.is_file() && meta.len() >= threshold {
+            big.push(LargeStagedFile { path: path.to_string(), size: meta.len() });
+        }
+    }
+    if big.is_empty() {
+        return Ok(big);
+    }
+    let mut child = git_command()
+        .args(["check-attr", "-z", "--stdin", "filter"])
+        .current_dir(project)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()?;
+    let mut stdin = child.stdin.take().ok_or_else(|| AppError::Message("no stdin".into()))?;
+    let input: Vec<u8> = big.iter().flat_map(|f| f.path.bytes().chain(std::iter::once(0))).collect();
+    let writer = std::thread::spawn(move || {
+        let _ = stdin.write_all(&input);
+    });
+    let output = child.wait_with_output()?;
+    let _ = writer.join();
+    // `<path>\0filter\0<value>\0` per file.
+    let raw = String::from_utf8_lossy(&output.stdout).into_owned();
+    let mut fields = raw.split('\0');
+    let mut lfs = std::collections::HashSet::new();
+    while let (Some(path), Some(_attr), Some(value)) = (fields.next(), fields.next(), fields.next()) {
+        if value == "lfs" {
+            lfs.insert(path.to_string());
+        }
+    }
+    big.retain(|f| !lfs.contains(&f.path));
+    big.sort_by(|a, b| b.size.cmp(&a.size).then_with(|| a.path.cmp(&b.path)));
+    Ok(big)
+}
+
+/// Files a commit of everything would add that are at least `threshold` bytes, biggest first.
+pub async fn git_large_pending(path: String, threshold: u64) -> Result<Vec<LargeStagedFile>, String> {
+    tokio::task::spawn_blocking(move || large_pending(&path, threshold).map_err(|e| e.to_string()))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[cfg(test)]
 mod git_blob_tests {
     use super::*;
@@ -388,5 +453,27 @@ mod git_blob_tests {
         sh(&r.dir, &["add", "."]);
         let found = large_staged(&r.p(), 2000).unwrap();
         assert_eq!(found.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(), vec!["unstaged.bin", "bigger.bin"]);
+    }
+
+    #[test]
+    fn git_blob_large_pending_measures_what_a_commit_of_everything_adds() {
+        let r = Repo::new("pending");
+        r.write("small.txt", b"hi");
+        sh(&r.dir, &["add", "."]);
+        sh(&r.dir, &["commit", "-q", "-m", "one"]);
+        r.write("big.bin", &vec![1u8; 3000]);
+        r.write("sub dir/bigger.bin", &vec![2u8; 5000]);
+        r.write("small.txt", b"changed");
+        r.write("tracked.psd", &vec![3u8; 7000]);
+        r.write(".gitattributes", b"*.psd filter=lfs diff=lfs merge=lfs -text\n");
+        let found = large_pending(&r.p(), 2000).unwrap();
+        let names: Vec<&str> = found.iter().map(|f| f.path.as_str()).collect();
+        assert_eq!(names, vec!["sub dir/bigger.bin", "big.bin"]);
+        assert_eq!(found[0].size, 5000);
+        assert!(large_pending(&r.p(), 100_000).unwrap().is_empty());
+        // A deleted file is not measured.
+        fs::remove_file(r.dir.join("big.bin")).unwrap();
+        let names: Vec<String> = large_pending(&r.p(), 2000).unwrap().into_iter().map(|f| f.path).collect();
+        assert_eq!(names, vec!["sub dir/bigger.bin".to_string()]);
     }
 }

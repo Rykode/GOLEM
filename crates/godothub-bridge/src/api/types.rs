@@ -54,7 +54,11 @@ pub use godothub_core::git::GitDiffLine;
 pub use godothub_core::git::GitDiffResult;
 pub use godothub_core::git::GitInitOptions;
 pub use godothub_core::git::GitInitOutcome;
+pub use godothub_core::git::CommitTime;
 pub use godothub_core::git::GitLogEntry;
+pub use godothub_core::time_stats::DailyTime;
+pub use godothub_core::time_stats::ProjectTimeSessions;
+pub use godothub_core::time_stats::TimeSessionSpan;
 pub use godothub_core::git_auth::GitPatInfo;
 pub use godothub_core::git::GitRemoteInfo;
 pub use godothub_core::git::GitStashEntry;
@@ -71,6 +75,11 @@ pub use godothub_core::git_ops::MergeStrategy;
 pub use godothub_core::scene_diff::{
     ChangeKind, ConnChange, NodeChange, NodeChangeKind, PropChange, ResChange, ResKind, SceneDiff,
 };
+pub use godothub_core::git_blob::{BlobInfo, LargeStagedFile};
+pub use godothub_core::scene_merge::{ConflictKind, MergeChoice, NodeConflict, Resolution, SceneMerge};
+pub use godothub_core::version_snapshot::{RollbackResult, SnapshotInfo};
+pub use godothub_core::precommit::PrecommitResult;
+pub use godothub_core::git_blame_rebase::{BlameRange, RebaseProgress, RefKind, RefLabel};
 pub use godothub_core::git_ops::RemoteDetail;
 pub use godothub_core::git_ops::TagInfo;
 pub use godothub_core::models::GodotRelease;
@@ -667,6 +676,31 @@ pub struct _GitInitOutcome {
     pub committed: bool,
     pub branch: Option<String>,
     pub warning: Option<String>,
+}
+
+#[frb(mirror(CommitTime))]
+pub struct _CommitTime {
+    pub hash: String,
+    pub timestamp: i64,
+    pub parents: Vec<String>,
+}
+
+#[frb(mirror(TimeSessionSpan))]
+pub struct _TimeSessionSpan {
+    pub start_ms: i64,
+    pub end_ms: i64,
+}
+
+#[frb(mirror(DailyTime))]
+pub struct _DailyTime {
+    pub date: String,
+    pub seconds: u64,
+}
+
+#[frb(mirror(ProjectTimeSessions))]
+pub struct _ProjectTimeSessions {
+    pub sessions: Vec<TimeSessionSpan>,
+    pub daily: Vec<DailyTime>,
 }
 
 #[frb(mirror(GitLogEntry))]
@@ -1550,4 +1584,129 @@ pub struct _SceneDiff {
     pub resources: Vec<ResChange>,
     pub connections: Vec<ConnChange>,
     pub fallback_reason: Option<String>,
+}
+
+#[frb(mirror(BlobInfo))]
+pub struct _BlobInfo {
+    pub bytes: Option<Vec<u8>>,
+    pub size: u64,
+    pub exists: bool,
+    pub is_lfs_pointer: bool,
+}
+
+#[frb(mirror(LargeStagedFile))]
+pub struct _LargeStagedFile {
+    pub path: String,
+    pub size: u64,
+}
+
+#[frb(mirror(ConflictKind))]
+pub enum _ConflictKind {
+    Property,
+    Node,
+    SubResource,
+    Resource,
+    Header,
+    Connection,
+}
+
+#[frb(mirror(MergeChoice))]
+pub enum _MergeChoice {
+    Ours,
+    Theirs,
+    Custom,
+}
+
+#[frb(mirror(NodeConflict))]
+pub struct _NodeConflict {
+    pub path: String,
+    pub key: Option<String>,
+    pub kind: ConflictKind,
+    pub ours: Option<String>,
+    pub theirs: Option<String>,
+    pub base: Option<String>,
+    pub ours_raw: Option<String>,
+    pub theirs_raw: Option<String>,
+}
+
+#[frb(mirror(Resolution))]
+pub struct _Resolution {
+    pub path: String,
+    pub key: Option<String>,
+    pub choice: MergeChoice,
+    pub custom: Option<String>,
+}
+
+#[frb(mirror(SceneMerge))]
+pub struct _SceneMerge {
+    pub auto_resolved: Vec<NodeChange>,
+    pub auto_resources: Vec<ResChange>,
+    pub auto_connections: Vec<ConnChange>,
+    pub conflicts: Vec<NodeConflict>,
+    pub fallback_reason: Option<String>,
+}
+
+#[frb(mirror(SnapshotInfo))]
+pub struct _SnapshotInfo {
+    pub skipped: bool,
+    pub reason: String,
+    pub id: String,
+    pub from_version: String,
+    pub to_version: String,
+    pub commit: String,
+    pub timestamp: i64,
+    pub had_changes: bool,
+    pub dirty_snapshot_id: String,
+}
+
+#[frb(mirror(RollbackResult))]
+pub struct _RollbackResult {
+    pub safety_snapshot_id: String,
+    pub dirty_restored: bool,
+    pub note: String,
+}
+
+#[frb(mirror(PrecommitResult))]
+pub struct _PrecommitResult {
+    pub ok: bool,
+    pub exit_code: Option<i32>,
+    pub output_tail: String,
+    pub truncated: bool,
+    pub timed_out: bool,
+    pub error: String,
+}
+
+#[frb(mirror(BlameRange))]
+pub struct _BlameRange {
+    pub start: u32,
+    pub count: u32,
+    pub hash: String,
+    pub author: String,
+    pub time: i64,
+    pub summary: String,
+    pub uncommitted: bool,
+    pub boundary: bool,
+}
+
+#[frb(mirror(RebaseProgress))]
+pub struct _RebaseProgress {
+    pub step: u32,
+    pub total: u32,
+    pub branch: String,
+}
+
+#[frb(mirror(RefKind))]
+pub enum _RefKind {
+    Head,
+    Branch,
+    Remote,
+    Tag,
+}
+
+#[frb(mirror(RefLabel))]
+pub struct _RefLabel {
+    pub hash: String,
+    pub name: String,
+    pub kind: RefKind,
+    pub current: bool,
 }
