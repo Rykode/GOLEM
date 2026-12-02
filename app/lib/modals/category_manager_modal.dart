@@ -15,6 +15,7 @@ import '../ui/dnd/sortable.dart';
 import '../ui/feedback/confirm_dialog.dart';
 import '../ui/feedback/modal_shell.dart';
 import '../ui/reusables/path_field.dart';
+import '../ui/reusables/state_panel.dart';
 import '../ui/shell/color_swatch_picker.dart';
 
 String normalizeCategoryName(String value) => value.trim().toLowerCase();
@@ -129,31 +130,6 @@ class _CategoryManagerModalState extends State<CategoryManagerModal> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: theme.space(5),
           children: [
-            if (count > 0)
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: theme.space(3.5), vertical: theme.space(2.5)),
-                decoration: BoxDecoration(
-                  color: theme.overlay.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(theme.radiusLg),
-                  border: Border.all(color: theme.outline.withValues(alpha: 0.25)),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: theme.space(2.5),
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(top: theme.space(0.5)),
-                      child: GhIcon(GhIcons.folder, size: theme.space(3.5), color: theme.muted.withValues(alpha: 0.6)),
-                    ),
-                    Expanded(
-                      child: Text(
-                        tr.category_folders_hint,
-                        style: theme.text(size: GhTextSize.x2s, color: theme.muted, lineHeight: 1.625),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             Row(
               spacing: theme.space(2.5),
               children: [
@@ -206,28 +182,12 @@ class _CategoryManagerModalState extends State<CategoryManagerModal> {
                     ),
                   ),
                 ),
-                GhPressable(
+                GhButton(
+                  key: const ValueKey('categories-add'),
                   onPressed: addEnabled ? _submitNew : null,
-                  disabledOpacity: 0.4,
-                  disabledCursor: SystemMouseCursors.forbidden,
-                  borderRadius: radiusXl,
-                  rippleColor: theme.onAccent,
-                  builder: (context, states) => GhAnimatedBox(
-                    color: states.active ? theme.accentHover : theme.accent,
-                    borderRadius: radiusXl,
-                    padding: EdgeInsets.symmetric(horizontal: theme.space(5), vertical: theme.space(3)),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: theme.space(2),
-                      children: [
-                        GhIcon(GhIcons.plus, size: theme.space(4), color: theme.onAccent),
-                        Text(
-                          tr.add,
-                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.onAccent),
-                        ),
-                      ],
-                    ),
-                  ),
+                  label: tr.add,
+                  icon: GhIcons.plus,
+                  variant: GhButtonVariant.primary,
                 ),
               ],
             ),
@@ -245,36 +205,7 @@ class _CategoryManagerModalState extends State<CategoryManagerModal> {
                 ),
               ),
             if (count == 0)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: theme.space(12)),
-                child: Column(
-                  spacing: theme.space(3),
-                  children: [
-                    GhDashedCircleBox(
-                      size: theme.space(14),
-                      child: Opacity(
-                        opacity: 0.4,
-                        child: GhIcon(GhIcons.tags, size: theme.space(6), color: theme.muted.withValues(alpha: 0.5)),
-                      ),
-                    ),
-                    Column(
-                      children: [
-                        Text(
-                          tr.no_categories_yet,
-                          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.mutedText(0.7)),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(top: theme.space(1)),
-                          child: Text(
-                            tr.category_empty_hint,
-                            style: theme.text(size: GhTextSize.xs, color: theme.mutedText(0.4)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              )
+              GhStatePanel.empty(title: tr.no_categories_yet, message: tr.category_empty_hint, icon: GhIcons.tags)
             else
               SortableCategoryList(
                 categories: widget.categories,
@@ -286,6 +217,23 @@ class _CategoryManagerModalState extends State<CategoryManagerModal> {
                 onUnassignFolder: widget.onUnassignFolder,
                 onError: (message) => setState(() => _error = message),
                 pickFolder: widget.pickFolder,
+              ),
+            if (count > 0)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: theme.space(2),
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: theme.space(0.5)),
+                    child: GhIcon(GhIcons.folder, size: theme.space(3), color: theme.mutedText(0.6)),
+                  ),
+                  Expanded(
+                    child: Text(
+                      tr.category_folders_hint,
+                      style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7), lineHeight: 1.625),
+                    ),
+                  ),
+                ],
               ),
           ],
         ),
@@ -488,8 +436,9 @@ class _SortableCategoryListState extends State<SortableCategoryList> {
     }
   }
 
-  Widget _row(Category category) => _CategoryRow(
+  Widget _row(Category category, {bool first = false}) => _CategoryRow(
     category: category,
+    first: first,
     projects: [
       for (final p in widget.projects)
         if (p.category == category.name) p,
@@ -519,25 +468,43 @@ class _SortableCategoryListState extends State<SortableCategoryList> {
       onDragEnd: _reorder,
       overlayBuilder: (context, id) {
         for (final c in _ordered) {
-          if (c.id == id) return _row(c);
+          if (c.id == id) {
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.raised,
+                borderRadius: BorderRadius.circular(theme.radiusLg),
+                border: Border.all(color: theme.outline),
+              ),
+              child: _row(c, first: true),
+            );
+          }
         }
         return const SizedBox.shrink();
       },
       child: GhSortableContext(
         items: [for (final c in _ordered) c.id],
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: theme.space(2),
-          children: [
-            for (final c in _ordered)
-              GhSortableItem(
-                key: ValueKey(c.id),
-                id: c.id,
-                semanticLabel: c.name,
-                disabled: _editingId == c.id || _addingFolderId == c.id,
-                child: _row(c),
-              ),
-          ],
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.raised,
+            borderRadius: BorderRadius.circular(theme.radiusLg),
+            border: Border.all(color: theme.line),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(theme.radiusLg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < _ordered.length; i++)
+                  GhSortableItem(
+                    key: ValueKey(_ordered[i].id),
+                    id: _ordered[i].id,
+                    semanticLabel: _ordered[i].name,
+                    disabled: _editingId == _ordered[i].id || _addingFolderId == _ordered[i].id,
+                    child: _row(_ordered[i], first: i == 0),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -559,11 +526,13 @@ class _CategoryRow extends StatefulWidget {
     required this.onConfirmDelete,
     required this.onAssignFolder,
     required this.onRemoveFolder,
+    this.first = false,
     this.pickFolder,
     this.addingFolder = false,
     this.onAddingFolderChange,
   });
 
+  final bool first;
   final Category category;
   final List<Project> projects;
   final bool editing;
@@ -672,138 +641,36 @@ class _CategoryRowState extends State<_CategoryRow> {
   @override
   Widget build(BuildContext context) {
     final theme = GhTheme.of(context);
-    final tr = context.tr.common;
     final category = widget.category;
     final color = colorFromHex(category.color);
     final projects = widget.projects;
+    final indent = EdgeInsetsDirectional.only(start: theme.space(11), end: theme.space(4));
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: AnimatedContainer(
         duration: GhMotion.of(context).css(GhDurations.interactive),
         decoration: BoxDecoration(
-          color: theme.raised,
-          borderRadius: BorderRadius.circular(theme.radiusItem),
-          border: Border.all(color: _hovered ? theme.accentDim.withValues(alpha: 0.5) : theme.outline.withValues(alpha: 0.5)),
+          color: widget.editing
+              ? theme.overlay.withValues(alpha: 0.5)
+              : (_hovered ? theme.overlay.withValues(alpha: 0.35) : theme.raised.withValues(alpha: 0)),
+          border: widget.first ? null : Border(top: BorderSide(color: theme.line)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: theme.space(4), vertical: theme.space(3)),
-              child: widget.editing
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: theme.space(3),
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: theme.space(2.5),
-                            children: [
-                              GhTextInput(
-                                controller: widget.editName,
-                                autofocus: true,
-                                onSubmitted: (_) => widget.onSubmitEdit(),
-                                onKeyEvent: (node, event) {
-                                  if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
-                                    widget.onCancelEdit();
-                                    return KeyEventResult.handled;
-                                  }
-                                  return KeyEventResult.ignored;
-                                },
-                                background: theme.base,
-                                borderColor: theme.accent.withValues(alpha: 0.4),
-                                focusBorderColor: theme.accentDim,
-                                borderRadius: BorderRadius.circular(theme.radiusLg),
-                                padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(2)),
-                              ),
-                              GhColorSwatchPicker(
-                                label: '',
-                                value: widget.editColor,
-                                onChanged: widget.onEditColorChange,
-                                presets: categoryColors,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Column(
-                          spacing: theme.space(1.5),
-                          children: [
-                            _icon(
-                              theme,
-                              GhIcons.check,
-                              tr.save,
-                              widget.onSubmitEdit,
-                              size: 4,
-                              color: theme.mint,
-                              hoverBackground: theme.mint.withValues(alpha: 0.1),
-                            ),
-                            _icon(theme, GhIcons.x, tr.cancel, widget.onCancelEdit, hoverBackground: theme.raised),
-                          ],
-                        ),
-                      ],
-                    )
-                  : Row(
-                      spacing: theme.space(3),
-                      children: [
-                        Container(
-                          width: theme.space(4),
-                          height: theme.space(4),
-                          decoration: BoxDecoration(
-                            color: color,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: theme.outline, width: 2),
-                            boxShadow: GhShadows.sm(),
-                          ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                category.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.ink),
-                              ),
-                              if (projects.isNotEmpty)
-                                Text(
-                                  '${projects.length} ${projects.length == 1 ? 'project' : 'projects'}',
-                                  style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.6)),
-                                ),
-                            ],
-                          ),
-                        ),
-                        AnimatedOpacity(
-                          opacity: _hovered ? 1 : 0,
-                          duration: GhMotion.of(context).css(GhDurations.interactive),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: theme.space(1),
-                            children: [
-                              _icon(theme, GhIcons.pencil, tr.edit_category.args({'name': category.name}), widget.onStartEdit),
-                              _icon(
-                                theme,
-                                GhIcons.trash,
-                                tr.delete_category.args({'name': category.name}),
-                                widget.onConfirmDelete,
-                                hoverColor: theme.danger,
-                                hoverBackground: theme.danger.withValues(alpha: 0.1),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+              padding: EdgeInsets.fromLTRB(
+                theme.space(4),
+                theme.space(3),
+                theme.space(4),
+                widget.editing ? theme.space(3) : theme.space(1.5),
+              ),
+              child: widget.editing ? _editRow(theme) : _viewRow(theme, category, color, projects),
             ),
             if (!widget.editing)
               Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: theme.space(11),
-                  end: theme.space(4),
-                  bottom: theme.space(projects.isNotEmpty ? 1 : 3),
-                ),
+                padding: indent.add(EdgeInsets.only(bottom: theme.space(_addingFolder ? 2 : 3))),
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: theme.space(1.5),
@@ -813,61 +680,131 @@ class _CategoryRowState extends State<_CategoryRow> {
               ),
             if (!widget.editing && _addingFolder)
               Padding(
-                padding: EdgeInsetsDirectional.only(start: theme.space(11), end: theme.space(4), bottom: theme.space(3)),
+                padding: indent.add(EdgeInsets.only(bottom: theme.space(3))),
                 child: _folderField(theme),
-              ),
-            if (projects.isNotEmpty && !widget.editing)
-              Padding(
-                padding: EdgeInsetsDirectional.only(start: theme.space(11), end: theme.space(4), bottom: theme.space(3)),
-                child: Wrap(
-                  spacing: theme.space(1.5),
-                  runSpacing: theme.space(1.5),
-                  children: [
-                    for (final p in projects.take(8))
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 160),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(1)),
-                          decoration: BoxDecoration(
-                            color: theme.overlay.withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(theme.radiusLg),
-                            border: Border.all(color: theme.outline.withValues(alpha: 0.2)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: theme.space(1.5),
-                            children: [
-                              Container(
-                                width: theme.space(2),
-                                height: theme.space(2),
-                                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                              ),
-                              Flexible(
-                                child: Text(
-                                  p.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.text(size: GhTextSize.x2s, color: theme.muted),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    if (projects.length > 8)
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(1)),
-                        child: Text(
-                          '+${projects.length - 8} more',
-                          style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.5)),
-                        ),
-                      ),
-                  ],
-                ),
               ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _editRow(GhTheme theme) {
+    final tr = context.tr.common;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: theme.space(3),
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: theme.space(2.5),
+            children: [
+              GhTextInput(
+                controller: widget.editName,
+                autofocus: true,
+                onSubmitted: (_) => widget.onSubmitEdit(),
+                onKeyEvent: (node, event) {
+                  if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
+                    widget.onCancelEdit();
+                    return KeyEventResult.handled;
+                  }
+                  return KeyEventResult.ignored;
+                },
+                background: theme.base,
+                borderColor: theme.accent.withValues(alpha: 0.4),
+                focusBorderColor: theme.accentDim,
+                borderRadius: BorderRadius.circular(theme.radiusLg),
+                padding: EdgeInsets.symmetric(horizontal: theme.space(3), vertical: theme.space(2)),
+              ),
+              GhColorSwatchPicker(label: '', value: widget.editColor, onChanged: widget.onEditColorChange, presets: categoryColors),
+            ],
+          ),
+        ),
+        Column(
+          spacing: theme.space(1.5),
+          children: [
+            _icon(
+              theme,
+              GhIcons.check,
+              tr.save,
+              widget.onSubmitEdit,
+              size: 4,
+              color: theme.mint,
+              hoverBackground: theme.mint.withValues(alpha: 0.1),
+            ),
+            _icon(theme, GhIcons.x, tr.cancel, widget.onCancelEdit, hoverBackground: theme.raised),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _viewRow(GhTheme theme, Category category, Color color, List<Project> projects) {
+    final tr = context.tr.common;
+    final names = projects.take(3).map((p) => p.name).join(', ');
+    final more = projects.length > 3 ? '  +${projects.length - 3}' : '';
+    return Row(
+      spacing: theme.space(3),
+      children: [
+        ExcludeSemantics(
+          child: AnimatedOpacity(
+            opacity: _hovered ? 1 : 0.4,
+            duration: GhMotion.of(context).css(GhDurations.interactive),
+            child: GhIcon(GhIcons.grip, size: theme.space(3.5), color: theme.muted),
+          ),
+        ),
+        Container(
+          width: theme.space(3),
+          height: theme.space(3),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: theme.space(0.5),
+            children: [
+              Text(
+                category.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.ink),
+              ),
+              if (projects.isNotEmpty)
+                Text(
+                  '$names$more',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.text(size: GhTextSize.x2s, color: theme.mutedText(0.7)),
+                ),
+            ],
+          ),
+        ),
+        if (projects.isNotEmpty)
+          Text(
+            '${projects.length}',
+            style: theme.text(size: GhTextSize.xs, mono: true, color: theme.mutedText(0.7)),
+          ),
+        AnimatedOpacity(
+          opacity: _hovered ? 1 : 0.6,
+          duration: GhMotion.of(context).css(GhDurations.interactive),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: theme.space(1),
+            children: [
+              _icon(theme, GhIcons.pencil, tr.edit_category.args({'name': category.name}), widget.onStartEdit),
+              _icon(
+                theme,
+                GhIcons.trash,
+                tr.delete_category.args({'name': category.name}),
+                widget.onConfirmDelete,
+                hoverColor: theme.danger,
+                hoverBackground: theme.danger.withValues(alpha: 0.1),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -925,22 +862,18 @@ class _CategoryRowState extends State<_CategoryRow> {
       borderRadius: radius,
       builder: (context, states) {
         final hover = states.active;
-        return GhDashedBox(
-          color: hover ? theme.accentDim : theme.outline.withValues(alpha: 0.5),
-          radius: radius,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: theme.space(2.5), vertical: theme.space(1)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: theme.space(1.5),
-              children: [
-                GhIcon(GhIcons.folderPlus, size: theme.space(3), color: hover ? theme.accentBright : theme.muted),
-                Text(
-                  tr.assign_folder,
-                  style: theme.text(size: GhTextSize.x2s, color: hover ? theme.accentBright : theme.muted),
-                ),
-              ],
-            ),
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: theme.space(1), vertical: theme.space(1)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: theme.space(1.5),
+            children: [
+              GhIcon(GhIcons.folderPlus, size: theme.space(3), color: hover ? theme.accentBright : theme.muted),
+              Text(
+                tr.assign_folder,
+                style: theme.text(size: GhTextSize.x2s, color: hover ? theme.accentBright : theme.muted),
+              ),
+            ],
           ),
         );
       },

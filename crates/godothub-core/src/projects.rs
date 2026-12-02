@@ -1229,6 +1229,11 @@ pub fn register_project(
     // When the project is recognized again after being dropped from the library
     // (renamed/moved folder), restore the category it carried with it so it
     // doesn't fall back to Uncategorized.
+    if category.is_none() {
+        if let Some(name) = &carried_category {
+            crate::categories::ensure_category_exists(&app, name);
+        }
+    }
     let category = category.or(carried_category).or(rule_category);
     let project = Project {
         id: project_id.clone(),
@@ -2857,6 +2862,28 @@ mod missing_project_tests {
 
     fn persisted_ids(app: &AppHandle) -> Vec<String> {
         read_projects(app).into_iter().map(|p| p.id).collect()
+    }
+
+    #[test]
+    fn category_saved_in_the_project_folder_is_recreated_after_a_data_wipe() {
+        let sb = sandbox("category-restore");
+        let dir = sb.root.join("games").join("platformer");
+        make_project_dir(&dir);
+        let path = native_path(&dir.to_string_lossy());
+        assert!(crate::project_identity::write_project_identity(&path, "pid-1", Some("Jams")));
+
+        assert!(crate::categories::list_categories(sb.app.clone()).is_empty());
+        let registered = register_project(sb.app.clone(), path.clone(), String::new(), None).unwrap();
+        assert_eq!(registered.id, "pid-1");
+        assert_eq!(registered.category.as_deref(), Some("Jams"));
+        let categories = crate::categories::list_categories(sb.app.clone());
+        assert_eq!(categories.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["Jams"]);
+
+        fs::remove_dir_all(sb.root.join("data")).unwrap();
+        fs::create_dir_all(sb.root.join("data")).unwrap();
+        let again = register_project(sb.app.clone(), path, String::new(), None).unwrap();
+        assert_eq!(again.category.as_deref(), Some("Jams"));
+        assert_eq!(crate::categories::list_categories(sb.app.clone()).len(), 1);
     }
 
     #[test]

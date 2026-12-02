@@ -104,6 +104,20 @@ pub fn list_categories(app: AppHandle) -> Vec<Category> {
     cats
 }
 
+pub(crate) fn ensure_category_exists(app: &AppHandle, name: &str) {
+    let trimmed = name.trim();
+    if trimmed.is_empty() {
+        return;
+    }
+    if read_categories(app)
+        .iter()
+        .any(|c| c.name.eq_ignore_ascii_case(trimmed))
+    {
+        return;
+    }
+    let _ = create_category(app.clone(), trimmed.to_string(), None);
+}
+
 pub fn create_category(
     app: AppHandle,
     name: String,
