@@ -683,7 +683,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
           );
     return Container(
       key: const ValueKey('storage-overview'),
-      padding: EdgeInsets.all(theme.space(5)),
+      padding: EdgeInsets.fromLTRB(theme.space(4), theme.space(4), theme.space(4), theme.space(3)),
       decoration: BoxDecoration(
         color: theme.overlay,
         borderRadius: BorderRadius.circular(theme.radiusCard),
@@ -691,7 +691,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: theme.space(4),
+        spacing: theme.space(3),
         children: [
           bar,
           Wrap(
@@ -817,7 +817,7 @@ class _StorageViewState extends ConsumerState<StorageView> {
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   theme.space(widget.connected ? 5 : 2),
-                  theme.space(2),
+                  theme.space(3),
                   theme.space(5),
                   theme.space(8),
                 ),

@@ -9,6 +9,10 @@
     },
     {
       "category": "improve",
+      "text": "Redesigned the Manage Categories dialog as a cleaner list with each category's projects and folders"
+    },
+    {
+      "category": "improve",
       "text": "Keyboard focus is now visible on buttons, toggles and cards, and icon-only buttons show tooltips"
     },
     {
@@ -134,6 +138,10 @@
     {
       "category": "fix",
       "text": "Git: new files show their contents in the diff, and Split into commits skips groups that only differ by line endings"
+    },
+    {
+      "category": "fix",
+      "text": "Projects keep their category after a data reset or when you add them back, read from the project's .godothub folder"
     },
     {
       "category": "fix",
