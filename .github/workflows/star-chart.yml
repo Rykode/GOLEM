@@ -28,20 +28,18 @@ jobs:
           output: assets/star-chart.svg
           dual_theme: true
           style: contributions
-          columns: 104
           cell_radius: 2
-          empty_color: '#e8f1fd'
           level_1_color: '#b6d4fb'
           level_2_color: '#6aa6f4'
           level_3_color: '#457ff2'
           level_4_color: '#1f4fb8'
+          axis_font_size: 8
           show_title: false
+          show_total: false
           show_change: false
           logo: false
           animation: once
-          animation_style: reveal
-          animation_easing: ease-in-out
-          animation_duration: 3s
+          animation_duration: 6s
 
       - name: Commit chart if it changed
         run: |
