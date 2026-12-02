@@ -308,8 +308,8 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
               children: [_DebugButton(label: 'Show', onPressed: () => AppSignals.emit(showAnnouncementSignal))],
             ),
             _DebugRow(
-              label: 'Show GodotDen rebrand announcement',
-              description: 'Opens the rebrand modal now, even if it was already seen. Like and Dislike send nothing here. "Show pill" clears the seen flag and brings the sidebar pill back.',
+              label: 'Show GOLEM rebrand announcement',
+              description: 'Opens the rebrand modal now, even if it was already seen. "Show pill" clears the seen flag and brings the sidebar pill back.',
               children: [
                 _DebugButton(label: 'Open modal', onPressed: () => AppSignals.emit(showRebrandSignal, 'modal')),
                 _DebugButton(label: 'Show pill', onPressed: () => AppSignals.emit(showRebrandSignal, 'pill')),

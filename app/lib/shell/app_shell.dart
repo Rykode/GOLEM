@@ -475,17 +475,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     setState(() => _rebrand = false);
   }
 
-  /// [preview] is the Debug tab: it leaves the seen flag alone and sends no vote.
+  /// [preview] is the Debug tab: it leaves the seen flag alone.
   Future<void> _openRebrand({bool preview = false}) async {
     if (!preview) _dismissRebrand();
-    final version = await ref.read(appVersionProvider.future).then((v) => v ?? '', onError: (Object _) => '');
-    if (!mounted) return;
-    await showRebrandModal(
-      context,
-      onVote: (vote) {
-        if (!preview) sendRebrandVote(vote, appVersion: version, prefs: _prefs).ignore();
-      },
-    );
+    await showRebrandModal(context);
   }
 
   void _debugRebrand(Object? detail) {

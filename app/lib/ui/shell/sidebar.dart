@@ -86,7 +86,7 @@ class GhSidebar extends StatefulWidget {
     this.surveyLabel = 'Help fill a survey',
     this.onOpenRebrand,
     this.onDismissRebrand,
-    this.rebrandLabel = 'Say hello to GodotDen',
+    this.rebrandLabel = 'Say hello to GOLEM',
     this.updateAvailable = false,
     this.fixedResizeKnob = false,
     this.initialWidth = defaultWidth,
@@ -740,7 +740,7 @@ class _GhSidebarState extends State<GhSidebar> {
                   ),
                   if (widget.onDismissRebrand != null) ...[
                     SizedBox(width: theme.space(1)),
-                    _SquareIconButton(icon: GhIcons.x, semanticLabel: 'Dismiss GodotDen announcement', onPressed: widget.onDismissRebrand!),
+                    _SquareIconButton(icon: GhIcons.x, semanticLabel: 'Dismiss GOLEM announcement', onPressed: widget.onDismissRebrand!),
                   ],
                 ],
               ),

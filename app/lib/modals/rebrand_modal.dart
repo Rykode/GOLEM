@@ -11,15 +11,11 @@ import '../ui/feedback/modal_events.dart';
 import '../ui/feedback/modal_shell.dart';
 import '../ui/shell/smooth_scroll.dart';
 
-// Plain English on purpose (a temporary announcement, not translated). The panel follows the theme surface; the blue hero and
-// the vote buttons use fixed brand colors that stay readable on both light and dark themes.
+// Plain English on purpose (a temporary announcement, not translated). The panel follows the theme surface; the blue hero uses a fixed brand color that stay readable on both light and dark themes.
 
 const _amber = Color(0xFFFFB347);
 const _mint = Color(0xFF4ADE80);
 const _heroColor = Color(0xFF3574F0);
-const _logoAsset = 'assets/brand/godotden-logo.png';
-const _likeColors = [Color(0xFF0EA371), Color(0xFF047857)];
-const _dislikeColors = [Color(0xFFF43F5E), Color(0xFFBE123C)];
 
 /// Heading accents are light on dark surfaces, so they switch to darker shades on light themes to stay readable.
 bool _isLight(GhTheme theme) => theme.surface.computeLuminance() > 0.5;
@@ -27,12 +23,9 @@ Color _amberFor(GhTheme theme) => _isLight(theme) ? const Color(0xFFB45309) : _a
 Color _mintFor(GhTheme theme) => _isLight(theme) ? const Color(0xFF15803D) : _mint;
 
 class RebrandModal extends StatefulWidget {
-  const RebrandModal({super.key, required this.onClose, required this.onVote});
+  const RebrandModal({super.key, required this.onClose});
 
   final VoidCallback onClose;
-
-  /// Called once with [Rebrand.likeId] or [Rebrand.dislikeId]. The buttons lock after the first vote.
-  final ValueChanged<String> onVote;
 
   @override
   State<RebrandModal> createState() => _RebrandModalState();
@@ -44,7 +37,6 @@ class _RebrandModalState extends State<RebrandModal> {
   bool _counted = false;
   bool _released = false;
   FocusNode? _returnFocus;
-  String? _vote;
 
   @override
   void didChangeDependencies() {
@@ -86,12 +78,6 @@ class _RebrandModalState extends State<RebrandModal> {
     final route = _route;
     if (route != null && !route.isCurrent) return;
     widget.onClose();
-  }
-
-  void _castVote(String vote) {
-    if (_vote != null) return;
-    setState(() => _vote = vote);
-    widget.onVote(vote);
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -165,7 +151,23 @@ class _RebrandModalState extends State<RebrandModal> {
       height: 150,
       decoration: BoxDecoration(color: _heroColor, borderRadius: BorderRadius.circular(theme.radiusItem)),
       child: Center(
-        child: Padding(padding: EdgeInsets.symmetric(horizontal: theme.space(8)), child: _names(theme)),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: theme.space(8)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: theme.space(2),
+            children: [
+              _names(theme),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  Rebrand.tagline,
+                  style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: Colors.white.withValues(alpha: 0.85)),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -183,7 +185,7 @@ class _RebrandModalState extends State<RebrandModal> {
             flipX: rtl,
             child: const CustomPaint(size: Size(30, 24), painter: _ArrowPainter()),
           ),
-          Image.asset(_logoAsset, height: 52, semanticLabel: Rebrand.newName, filterQuality: FilterQuality.high),
+          Text(Rebrand.newName, style: theme.text(size: GhTextSize.x4l, weight: GhWeight.bold, color: Colors.white)),
         ],
       ),
     );
@@ -202,57 +204,6 @@ class _RebrandModalState extends State<RebrandModal> {
           ),
           _Point(color: _amberFor(theme), title: Rebrand.whyTitle, body: Rebrand.why),
           _Point(color: _mintFor(theme), title: Rebrand.sameTitle, body: Rebrand.same),
-          _voteBlock(theme),
-        ],
-      ),
-    );
-  }
-
-  Widget _voteBlock(GhTheme theme) {
-    final vote = _vote;
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(theme.space(4)),
-      decoration: BoxDecoration(
-        color: theme.overlay,
-        borderRadius: BorderRadius.circular(theme.radiusItem),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: theme.space(3),
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              vote == null ? Rebrand.voteQuestion : Rebrand.voteThanks,
-              style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: vote == null ? theme.ink : _mintFor(theme)),
-            ),
-          ),
-          Row(
-            spacing: theme.space(3),
-            children: [
-              Expanded(
-                child: _VoteButton(
-                  id: Rebrand.likeId,
-                  label: 'Like',
-                  icon: GhIcons.heart,
-                  colors: _likeColors,
-                  vote: vote,
-                  onPressed: () => _castVote(Rebrand.likeId),
-                ),
-              ),
-              Expanded(
-                child: _VoteButton(
-                  id: Rebrand.dislikeId,
-                  label: 'Dislike',
-                  icon: GhIcons.circleX,
-                  colors: _dislikeColors,
-                  vote: vote,
-                  onPressed: () => _castVote(Rebrand.dislikeId),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
@@ -353,66 +304,7 @@ class _Point extends StatelessWidget {
   }
 }
 
-class _VoteButton extends StatelessWidget {
-  const _VoteButton({required this.id, required this.label, required this.icon, required this.colors, required this.vote, required this.onPressed});
-
-  final String id;
-  final String label;
-  final FaIconData icon;
-  final List<Color> colors;
-  final String? vote;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GhTheme.of(context);
-    final radius = BorderRadius.circular(theme.radiusBtn);
-    final selected = vote == id;
-    final locked = vote != null;
-    // Stays enabled after a vote (the handler ignores repeats) so GhPressable does not dim the chosen button.
-    return GhPressable(
-      key: ValueKey('rebrand-vote:$id'),
-      onPressed: onPressed,
-      cursor: locked ? SystemMouseCursors.basic : null,
-      selected: selected,
-      borderRadius: radius,
-      semanticLabel: label,
-      excludeChildSemantics: true,
-      builder: (context, states) {
-        final raised = !locked && states.active;
-        return AnimatedOpacity(
-          duration: const Duration(milliseconds: 200),
-          opacity: locked && !selected ? 0.3 : 1,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOut,
-            transform: Matrix4.translationValues(0, raised ? -2 : 0, 0),
-            padding: EdgeInsets.symmetric(vertical: theme.space(3)),
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
-              border: Border.all(color: selected ? Colors.white : Colors.white.withValues(alpha: 0.0), width: 2),
-              boxShadow: raised ? [BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 8, offset: const Offset(0, 5))] : const [],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: theme.space(2),
-              children: [
-                GhIcon(icon, size: 16, color: Colors.white),
-                Text(
-                  label,
-                  style: theme.text(size: GhTextSize.sm, weight: GhWeight.semibold, color: Colors.white),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-Future<void> showRebrandModal(BuildContext context, {required ValueChanged<String> onVote}) => showGhModal<void>(
+Future<void> showRebrandModal(BuildContext context) => showGhModal<void>(
   context,
-  (modal) => RebrandModal(onClose: () => Navigator.of(modal).pop(), onVote: onVote),
+  (modal) => RebrandModal(onClose: () => Navigator.of(modal).pop()),
 );

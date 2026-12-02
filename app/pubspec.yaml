@@ -77,7 +77,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/tray/
-    - assets/brand/
     - assets/flags/
     - assets/licenses/
     - assets/fonts/Inter-LICENSE.txt

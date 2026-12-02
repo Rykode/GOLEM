@@ -699,7 +699,7 @@ void main() {
       await pumpShell(tester, shellSettings());
       expect(pill(), findsOneWidget);
 
-      await tester.tap(find.byWidgetPredicate((w) => w is GhPressable && w.semanticLabel == 'Dismiss GodotDen announcement'));
+      await tester.tap(find.byWidgetPredicate((w) => w is GhPressable && w.semanticLabel == 'Dismiss GOLEM announcement'));
       await settle(tester);
       expect(pill(), findsNothing);
       expect(find.text(Rebrand.headline), findsNothing);
@@ -729,9 +729,6 @@ void main() {
       AppSignals.emit(showRebrandSignal, 'modal');
       await settle(tester);
       expect(find.text(Rebrand.headline), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('rebrand-vote:like')));
-      await settle(tester);
-      expect(find.text(Rebrand.voteThanks), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('rebrand-got-it')));
       await settle(tester);
       expect(shouldShowRebrand(prefs), isFalse);
