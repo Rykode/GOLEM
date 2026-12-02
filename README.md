@@ -46,7 +46,7 @@
   </tr>
   <tr>
     <td valign="top"><b>Asset Store</b><br><sub>Browse the Godot Asset Store and Asset Library and install straight into your projects.</sub></td>
-    <td valign="top"><b>Git, built in</b><br><sub>Stage, commit, branch, stash and diff without leaving the launcher.</sub></td>
+    <td valign="top"><b>Git, built in</b><br><sub>A full Git client in the sidebar: stage by hunk, commit, branch, merge, rebase and read Godot scenes as node changes.</sub></td>
     <td valign="top"><b>Project Doctor</b><br><sub>Spots missing templates, bad bindings and Git ignore gaps, and fixes them in a click.</sub></td>
   </tr>
   <tr>
@@ -356,17 +356,17 @@ It needs Node.js 18+ and the Flutter toolchain, and writes `app/build/bench_lab/
 
 | Feature | Description |
 |---|---|
-| **Status Overview** | Branch name, uncommitted changes, and repo status at a glance. |
-| **Stage / Unstage** | Individual files or everything at once. |
-| **Commit** | Commit messages with optional amend. |
-| **Push / Pull / Fetch** | Sync with remotes. |
-| **Branch Management** | List, switch, create, and delete branches. |
+| **Changes, History & Branches** | A docked sidebar with three tabs, one **Sync** button that pulls then pushes, an expandable view with an inline diff, and a commit graph you can hover. |
+| **Status at a glance** | Project cards, list rows and boards colour the branch badge for uncommitted changes, unpushed commits and commits to pull. |
+| **Stage & Commit** | Stage files, single hunks or single lines, commit with optional amend, and split a big change into several commits. |
+| **Branches, Merge & Tags** | Create, switch and delete branches, merge, manage tags and remotes, and see which branches are checked out in a worktree. |
+| **Rewrite History** | Revert, cherry-pick, reset, rebase and blame, with refs shown in the log. |
+| **Undo & Restore** | Undo your last action, restore discarded changes, and take a snapshot before changing a project's Godot version. |
 | **Stash** | Push, list, apply, and drop stashes. |
-| **Diff Viewer** | Inline diff viewer with syntax-colored additions and deletions. |
-| **Discard Changes** | Discard all uncommitted changes, with confirmation. |
-| **Init & Remote** | Initialize a repo, set or remove remotes. |
-| **Undo** | Undo the last commit, or undo a pull. |
-| **Auto-Refresh** | Git status polls every 30 seconds. |
+| **Pull Requests & Checks** | See each branch's pull request and check status from GitHub and GitLab. |
+| **Godot-aware** | Scenes and resources show as node changes, scene merge conflicts are resolved node by node, and changed images are previewed. |
+| **Pre-commit Check** | An optional check before each commit, and the work time between commits. |
+| **Git Settings** | A Git section in Settings with a switch for each feature, and GitHub and GitLab sign-in. |
 
 </details>
 

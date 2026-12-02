@@ -11,8 +11,7 @@ the app or reaches users.
 
 Tests stay next to the code they test, where Flutter and Cargo look for them:
 `app/test`, `app/integration_test` and the `#[cfg(test)]` modules in the
-crates. The user FAQ stays at `docs/migration/FAQ.md` because published
-release notes link to it.
+crates.
 
 Dart tools import the app package, so run them from `app/`:
 

@@ -222,12 +222,13 @@ godothub/
 │   │   ├── vault/                    # The workspace vault
 │   │   ├── news/ changelog/          # News feed, in-app changelog
 │   │   ├── dashboard/ storage/       # Dashboard and storage views
-│   │   ├── git/                      # Git sidebar, worktrees, diffs
+│   │   ├── git/                      # Git sidebar: changes, history, branches, diffs, worktrees
 │   │   ├── todos/                    # Project Next Steps (todos)
 │   │   ├── settings/                 # Settings view and its categories
 │   │   ├── onboarding/               # First-run setup
 │   │   ├── modals/                   # Every dialog (create project, doctor, build...)
 │   │   ├── titlebar/ window/ console/ discord/
+│   │   ├── survey/ rebrand/ bench/   # In-app survey, rename announcement, benchmark mode
 │   │   ├── ui/                       # Shared widgets (see UI Conventions)
 │   │   │   ├── core/                 #   Buttons, interaction, tooltips, i18n helpers
 │   │   │   ├── controls/             #   Text input, toggle, slider, checkbox...
@@ -261,7 +262,8 @@ godothub/
 │   │                                 #   benchmark, updater lab, update CI and sandboxes
 │   ├── docs/                         # Bridge release runbook, environment checks
 │   └── fixtures/                     # Old-version data used by the Rust tests
-├── docs/migration/FAQ.md             # User FAQ (linked from release notes, keep the path)
+├── workers/survey-relay/             # Cloudflare Worker behind the in-app survey
+├── assets/                           # README screenshots and banners
 ├── changelog/                        # One file per release (v1.6.1.json, ...): release notes
 │                                     #   for the in-app changelog and GitHub releases
 ├── target/                           # Rust build output (not committed)
@@ -485,7 +487,7 @@ own namespace (`git`, `settings`, `versions`, etc.) falls back to `common`.
 | `vi-VN` | Tiếng Việt | 🧪 Occasional |
 | `zh-CN` | 简体中文 | ✅ Maintained |
 
-**Total keys:** 1,742 in en-US across 9 namespaces (counted 2026-11-05)
+**Total keys:** about 2,500 in en-US across 9 namespaces (counted 2026-12-02)
 
 ### How it's organized
 
