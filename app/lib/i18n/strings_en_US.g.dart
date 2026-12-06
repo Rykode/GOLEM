@@ -5993,6 +5993,39 @@ class Translations$settings$en_US {
 	/// en-US: 'Asset preview'
 	String get git_feat_asset_preview => 'Asset preview';
 
+	/// en-US: 'Quietly checks the remote now and then, so you know when there is something to pull. Your files are never touched.'
+	String get git_feat_auto_fetch_info => 'Quietly checks the remote now and then, so you know when there is something to pull. Your files are never touched.';
+
+	/// en-US: 'Shows the pull request for your current branch, with its state (open, draft, merged, closed) and review status.'
+	String get git_feat_pr_status_info => 'Shows the pull request for your current branch, with its state (open, draft, merged, closed) and review status.';
+
+	/// en-US: 'Marks branches that are checked out in another worktree, so you can see where each branch lives.'
+	String get git_feat_worktree_branches_info => 'Marks branches that are checked out in another worktree, so you can see where each branch lives.';
+
+	/// en-US: 'Saves your changes before discarding them, so a Restore button can bring them back if it was a mistake.'
+	String get git_feat_safe_discard_info => 'Saves your changes before discarding them, so a Restore button can bring them back if it was a mistake.';
+
+	/// en-US: 'Saves a snapshot of your project before its Godot version changes, so you can roll back if the upgrade breaks something.'
+	String get git_feat_version_snapshot_info => 'Saves a snapshot of your project before its Godot version changes, so you can roll back if the upgrade breaks something.';
+
+	/// en-US: 'Offers to split a big pile of changes into smaller commits, grouped by what belongs together.'
+	String get git_feat_split_suggestions_info => 'Offers to split a big pile of changes into smaller commits, grouped by what belongs together.';
+
+	/// en-US: 'Shows the play time GodotHub tracked between commits, on each commit in the history.'
+	String get git_feat_playtime_links_info => 'Shows the play time GodotHub tracked between commits, on each commit in the history.';
+
+	/// en-US: 'Runs a command of your choice before every commit, and blocks the commit if it fails.'
+	String get git_feat_precommit_check_info => 'Runs a command of your choice before every commit, and blocks the commit if it fails.';
+
+	/// en-US: 'Shows changes to .tscn and .tres files as nodes and properties instead of raw text.'
+	String get git_feat_scene_diff_info => 'Shows changes to .tscn and .tres files as nodes and properties instead of raw text.';
+
+	/// en-US: 'Helps you resolve merge conflicts in scene files node by node, instead of editing conflict markers by hand.'
+	String get git_feat_scene_merge_info => 'Helps you resolve merge conflicts in scene files node by node, instead of editing conflict markers by hand.';
+
+	/// en-US: 'Shows images, audio and other binary files as a before and after preview, and warns about large files when you commit.'
+	String get git_feat_asset_preview_info => 'Shows images, audio and other binary files as a before and after preview, and warns about large files when you commit.';
+
 	/// en-US: 'Accounts'
 	String get git_accounts_title => 'Accounts';
 }
@@ -9841,6 +9874,17 @@ extension on Translations {
 			'settings.git_feat_scene_diff' => 'Scene diff',
 			'settings.git_feat_scene_merge' => 'Scene merge',
 			'settings.git_feat_asset_preview' => 'Asset preview',
+			'settings.git_feat_auto_fetch_info' => 'Quietly checks the remote now and then, so you know when there is something to pull. Your files are never touched.',
+			'settings.git_feat_pr_status_info' => 'Shows the pull request for your current branch, with its state (open, draft, merged, closed) and review status.',
+			'settings.git_feat_worktree_branches_info' => 'Marks branches that are checked out in another worktree, so you can see where each branch lives.',
+			'settings.git_feat_safe_discard_info' => 'Saves your changes before discarding them, so a Restore button can bring them back if it was a mistake.',
+			'settings.git_feat_version_snapshot_info' => 'Saves a snapshot of your project before its Godot version changes, so you can roll back if the upgrade breaks something.',
+			'settings.git_feat_split_suggestions_info' => 'Offers to split a big pile of changes into smaller commits, grouped by what belongs together.',
+			'settings.git_feat_playtime_links_info' => 'Shows the play time GodotHub tracked between commits, on each commit in the history.',
+			'settings.git_feat_precommit_check_info' => 'Runs a command of your choice before every commit, and blocks the commit if it fails.',
+			'settings.git_feat_scene_diff_info' => 'Shows changes to .tscn and .tres files as nodes and properties instead of raw text.',
+			'settings.git_feat_scene_merge_info' => 'Helps you resolve merge conflicts in scene files node by node, instead of editing conflict markers by hand.',
+			'settings.git_feat_asset_preview_info' => 'Shows images, audio and other binary files as a before and after preview, and warns about large files when you commit.',
 			'settings.git_accounts_title' => 'Accounts',
 			'todos.next_steps' => 'Next steps',
 			'todos.saving_tasks' => 'Saving tasks',

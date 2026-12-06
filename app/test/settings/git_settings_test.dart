@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:godothub/design/design.dart';
@@ -156,6 +157,22 @@ void main() {
       await base.settle(tester, 3);
       expect(gitFeatureOn(saved.last, f), !before, reason: '$f flipped');
     }
+  });
+
+  testWidgets('hovering the info icon next to a switch shows what it does; undo has none', (tester) async {
+    await pumpGit(tester);
+    String infoOf(GitFeature f) => ts('${_labelKeys[f]!}_info');
+    for (final f in _switched.where((f) => f != GitFeature.undo)) {
+      expect(find.bySemanticsLabel(infoOf(f)), findsOneWidget, reason: '$f has an info icon');
+    }
+    expect(find.bySemanticsLabel(infoOf(GitFeature.safeDiscard)), findsOneWidget);
+    expect(find.text(infoOf(GitFeature.safeDiscard)), findsNothing);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(find.bySemanticsLabel(infoOf(GitFeature.safeDiscard))));
+    await base.settle(tester, 6);
+    expect(find.text(infoOf(GitFeature.safeDiscard)), findsOneWidget);
   });
 
   testWidgets("searching 'undo' shows only the undo switch", (tester) async {

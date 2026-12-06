@@ -7,13 +7,13 @@ import 'package:flutter/services.dart';
 import '../api/opener.dart';
 import '../design/design.dart';
 import '../logic/locale.dart';
-import '../motion/presence.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
 import '../ui/feedback/modal_shell.dart';
 import '../ui/feedback/toast.dart';
 import '../ui/reusables/modal_kit.dart';
 import '../ui/shell/smooth_scroll.dart';
+import '../ui/reusables/network_image.dart';
 
 @immutable
 class ContributorPr {
@@ -284,9 +284,8 @@ class _ContributorPrsModalState extends State<ContributorPrsModal> {
                               spacing: theme.space(3),
                               children: [
                                 ClipOval(
-                                  child: Image.network(
+                                  child: GhNetworkImage(
                                     widget.avatarUrl,
-                                    frameBuilder: ghFadeInFrameBuilder,
                                     width: theme.space(9),
                                     height: theme.space(9),
                                     fit: BoxFit.cover,

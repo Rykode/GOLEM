@@ -16,6 +16,7 @@ import '../motion/motion.dart';
 import '../motion/reveal.dart';
 import '../src/rust/api/types.dart';
 import '../src/ui_prefs.dart';
+import '../state/app_lifecycle.dart' show ghAppHidden;
 import '../state/app_signals.dart';
 import '../state/godot_versions.dart';
 import '../state/keyboard_shortcuts.dart' show setTabSignal;
@@ -803,7 +804,7 @@ class _RunningPanelState extends State<_RunningPanel> {
     if (!widget.active || widget.running.isEmpty) return;
     _now = DateTime.now().millisecondsSinceEpoch;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _now = DateTime.now().millisecondsSinceEpoch);
+      if (mounted && !ghAppHidden()) setState(() => _now = DateTime.now().millisecondsSinceEpoch);
     });
   }
 

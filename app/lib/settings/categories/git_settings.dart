@@ -7,6 +7,7 @@ import '../../logic/settings_copy.dart';
 import '../../state/settings.dart';
 import '../../ui/controls/text_input.dart';
 import '../../ui/controls/toggle.dart';
+import '../../ui/core/tooltip.dart';
 import '../settings_parts.dart';
 import 'git_accounts_section.dart';
 import 'look_parts.dart';
@@ -29,6 +30,50 @@ const _switches = <(GitFeature, String)>[
   (GitFeature.assetPreview, 'git_feat_asset_preview'),
 ];
 
+/// Switches whose name does not explain itself get an info icon; the tooltip text is the key plus `_info`. Undo is plain enough to skip.
+const _withInfo = {
+  GitFeature.autoFetch,
+  GitFeature.prStatus,
+  GitFeature.worktreeBranches,
+  GitFeature.safeDiscard,
+  GitFeature.versionSnapshot,
+  GitFeature.splitSuggestions,
+  GitFeature.playtimeLinks,
+  GitFeature.precommitCheck,
+  GitFeature.sceneDiff,
+  GitFeature.sceneMerge,
+  GitFeature.assetPreview,
+};
+
+class _InfoTitle extends StatelessWidget {
+  const _InfoTitle({required this.title, required this.info});
+
+  final String title;
+  final String info;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GhTheme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: theme.space(2),
+      children: [
+        Text(
+          title,
+          style: theme.text(size: GhTextSize.sm, weight: GhWeight.medium, color: theme.ink),
+        ),
+        GhTooltip(
+          message: info,
+          child: Semantics(
+            label: info,
+            child: GhIcon(GhIcons.info, size: theme.space(3.5), color: theme.mutedText(0.7)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class GitSettings extends ConsumerWidget {
   const GitSettings({super.key});
 
@@ -40,7 +85,8 @@ class GitSettings extends ConsumerWidget {
       id: 'git-${feature.name}',
       inline: true,
       title: lts(key),
-      searchText: lts(key),
+      titleWidget: _withInfo.contains(feature) ? _InfoTitle(title: lts(key), info: lts('${key}_info')) : null,
+      searchText: _withInfo.contains(feature) ? '${lts(key)} ${lts('${key}_info')}' : lts(key),
       child: GhToggle(
         checked: gitFeatureOn(settings, feature),
         label: lts(key),

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/asset_library.dart';
 import '../api/opener.dart';
 import '../design/design.dart';
-import '../motion/presence.dart' show ghFadeInFrameBuilder;
 import '../projects/project_tile.dart' show formatProjectSize;
 import '../src/rust/api/types.dart';
 import '../state/asset_prefs.dart';
@@ -21,6 +20,7 @@ import '../ui/reusables/segmented.dart';
 import '../ui/reusables/state_panel.dart';
 import 'asset_card.dart';
 import 'asset_common.dart';
+import '../ui/reusables/network_image.dart';
 
 Future<void> showAssetDetails(
   BuildContext context,
@@ -326,10 +326,9 @@ class _AssetDetailModalState extends ConsumerState<AssetDetailModal> {
     final index = _mediaIndex.clamp(0, media.length - 1);
     final current = media[index];
     final radius = BorderRadius.circular(theme.radiusItem);
-    Widget image(String url, {BoxFit fit = BoxFit.contain}) => Image.network(
+    Widget image(String url, {BoxFit fit = BoxFit.contain}) => GhNetworkImage(
       url,
       fit: fit,
-      frameBuilder: ghFadeInFrameBuilder,
       errorBuilder: (context, error, stack) => Center(
         child: GhIcon(GhIcons.store, size: theme.space(6), color: theme.muted),
       ),

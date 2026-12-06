@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
 import '../../motion/motion.dart';
-import '../../motion/presence.dart' show ghFadeInFrameBuilder;
 import '../core/interaction.dart';
 import '../core/tooltip.dart';
 import 'state_panel.dart' show GhSkeleton;
+import 'network_image.dart';
 
 enum GhTone { accent, mint, amber, danger, muted }
 
@@ -200,11 +200,10 @@ class GhCardMedia extends StatelessWidget {
 
   final bool tile;
 
-  Widget _image(String url, BoxFit fit) => Image.network(
+  Widget _image(String url, BoxFit fit) => GhNetworkImage(
     url,
     fit: fit,
     excludeFromSemantics: true,
-    frameBuilder: ghFadeInFrameBuilder,
     errorBuilder: (context, error, stack) => const SizedBox.shrink(),
   );
 
@@ -280,11 +279,10 @@ class GhCardMedia extends StatelessWidget {
             if (url != null && url.isNotEmpty)
               Opacity(
                 opacity: dim ? 0.85 : 1,
-                child: Image.network(
+                child: GhNetworkImage(
                   url,
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,
-                  frameBuilder: ghFadeInFrameBuilder,
                   errorBuilder: (context, error, stack) => const SizedBox.shrink(),
                 ),
               ),

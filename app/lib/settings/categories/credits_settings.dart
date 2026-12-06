@@ -5,7 +5,6 @@ import '../../api/opener.dart';
 import '../../build_info.dart';
 import '../../design/design.dart';
 import '../../modals/contributor_prs_modal.dart';
-import '../../motion/presence.dart';
 import '../../state/contributors.dart';
 import '../../ui/core/button.dart';
 import '../../ui/core/i18n.dart';
@@ -14,6 +13,7 @@ import '../../ui/core/tooltip.dart';
 import '../../ui/feedback/modal_shell.dart';
 import '../../ui/feedback/toast.dart';
 import '../../ui/reusables/state_panel.dart';
+import '../../ui/reusables/network_image.dart';
 
 String _ts(String key) => ghTr('settings:$key');
 
@@ -253,9 +253,8 @@ class CreditsAvatar extends StatelessWidget {
     );
     if (url.isEmpty) return fallback;
     return ClipOval(
-      child: Image.network(
+      child: GhNetworkImage(
         url,
-        frameBuilder: ghFadeInFrameBuilder,
         width: size,
         height: size,
         fit: BoxFit.cover,

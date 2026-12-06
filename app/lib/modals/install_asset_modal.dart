@@ -5,7 +5,6 @@ import '../api/asset_library.dart';
 import '../api/templates.dart';
 import '../assets/asset_common.dart';
 import '../design/design.dart';
-import '../motion/presence.dart';
 import '../src/rust/api/types.dart';
 import '../state/app_signals.dart';
 import '../state/asset_prefs.dart';
@@ -24,6 +23,7 @@ import '../ui/feedback/toast.dart';
 import '../ui/reusables/card_kit.dart';
 import '../ui/reusables/modal_kit.dart';
 import '../ui/shell/smooth_scroll.dart';
+import '../ui/reusables/network_image.dart';
 
 enum AssetInstallTarget { project, template }
 
@@ -431,9 +431,8 @@ class _InstallAssetModalState extends ConsumerState<InstallAssetModal> {
       icon: iconUrl != null && iconUrl.isNotEmpty
           ? ClipRRect(
               borderRadius: BorderRadius.circular(theme.radiusBtn),
-              child: Image.network(
+              child: GhNetworkImage(
                 iconUrl,
-                frameBuilder: ghFadeInFrameBuilder,
                 fit: BoxFit.cover,
                 width: double.infinity,
                 height: double.infinity,

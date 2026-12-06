@@ -15,6 +15,7 @@ use crate::godot_versions::LaunchedEditor;
 const MAX_LINES: usize = 5000;
 const MAX_LINE_BYTES: usize = 16 * 1024;
 const MAX_LOG_BYTES: u64 = 8 * 1024 * 1024;
+const MAX_BUFFER_BYTES: usize = 2 * 1024 * 1024;
 const TAIL_POLL_MS: u64 = 150;
 const RESTORE_BYTES: u64 = 1024 * 1024;
 const DRAIN_POLLS: u32 = 3;
@@ -50,16 +51,25 @@ pub struct ConsoleEntry {
     exit_code: Option<i32>,
     restored: bool,
     session: u64,
+    buffered_bytes: usize,
 }
 
 impl ConsoleEntry {
     fn push(&mut self, stream: ConsoleStream, text: String) {
         let seq = self.next_seq;
         self.next_seq += 1;
+        self.buffered_bytes += text.len();
         self.lines.push_back(ConsoleLine { seq, stream, text });
-        while self.lines.len() > MAX_LINES {
-            self.lines.pop_front();
+        while self.lines.len() > MAX_LINES || (self.buffered_bytes > MAX_BUFFER_BYTES && self.lines.len() > 1) {
+            if let Some(dropped) = self.lines.pop_front() {
+                self.buffered_bytes = self.buffered_bytes.saturating_sub(dropped.text.len());
+            }
         }
+    }
+
+    fn clear(&mut self) {
+        self.lines.clear();
+        self.buffered_bytes = 0;
     }
 }
 
@@ -387,7 +397,7 @@ pub fn clear_project_console(app: AppHandle, id: String) {
     {
         let mut map = state.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Some(entry) = map.get_mut(&id) {
-            entry.lines.clear();
+            entry.clear();
         }
     }
     if let Ok(file) = OpenOptions::new().write(true).open(log_path(&app, &id)) {
@@ -613,4 +623,23 @@ pub(crate) fn spawn_job_program(
             tail: LogTail::new(path, 0),
         },
     ))
+}
+
+#[cfg(test)]
+mod buffer_cap_tests {
+    use super::*;
+
+    #[test]
+    fn buffer_stays_under_the_byte_cap() {
+        let mut entry = ConsoleEntry::default();
+        let line = "x".repeat(MAX_LINE_BYTES);
+        for _ in 0..1000 {
+            entry.push(ConsoleStream::Stdout, line.clone());
+        }
+        assert!(entry.buffered_bytes <= MAX_BUFFER_BYTES);
+        assert!(entry.lines.len() < 1000);
+        assert_eq!(entry.next_seq, 1000);
+        entry.clear();
+        assert_eq!(entry.buffered_bytes, 0);
+    }
 }

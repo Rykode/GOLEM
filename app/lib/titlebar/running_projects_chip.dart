@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/events.dart';
 import '../api/projects.dart';
 import '../logic/running_projects.dart';
+import '../state/app_lifecycle.dart' show ghAppHidden;
 import 'providers.dart';
 import '../ui/core/i18n.dart';
 import '../ui/feedback/toast.dart';
@@ -150,7 +151,7 @@ class _RunningProjectsChipState extends ConsumerState<RunningProjectsChip> {
     }
     _now = DateTime.now().millisecondsSinceEpoch;
     _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _now = DateTime.now().millisecondsSinceEpoch);
+      if (mounted && !ghAppHidden()) setState(() => _now = DateTime.now().millisecondsSinceEpoch);
     });
   }
 

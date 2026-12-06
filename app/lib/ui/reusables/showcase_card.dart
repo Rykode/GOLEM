@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
 import '../../motion/motion.dart';
-import '../../motion/presence.dart' show ghFadeInFrameBuilder;
 import '../core/interaction.dart';
 import '../core/tooltip.dart';
+import 'network_image.dart';
 
 int _hash(String text) {
   var h = 0;
@@ -64,12 +64,11 @@ class GhCover extends StatelessWidget {
       ),
     );
 
-    Widget image(BoxFit fit, {Widget? fallback}) => Image.network(
+    Widget image(BoxFit fit, {Widget? fallback}) => GhNetworkImage(
       url!,
       fit: fit,
       filterQuality: FilterQuality.medium,
       excludeFromSemantics: true,
-      frameBuilder: ghFadeInFrameBuilder,
       errorBuilder: (context, error, stack) => fallback ?? const SizedBox.shrink(),
     );
 

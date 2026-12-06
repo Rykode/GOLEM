@@ -60,11 +60,12 @@ class _GhOpenButtonState extends State<GhOpenButton> {
     final theme = GhTheme.of(context);
     final tr = context.tr.common;
     final compact = widget.size == GhOpenButtonSize.compact;
-    final height = theme.space(compact ? 9 : 10);
+    final height = theme.space(compact ? 9 : 11);
+    final iconSize = theme.space(compact ? 4 : 4.5);
     final shadow = GhShadows.md(Colors.black.withValues(alpha: 0.1));
     final textStyle = compact
         ? theme.text(size: GhTextSize.xs, weight: GhWeight.semibold)
-        : theme.text(size: GhTextSize.sm, weight: GhWeight.semibold);
+        : theme.text(size: GhTextSize.base, weight: GhWeight.semibold);
     final disabled = widget.disabled;
     final mainRadius = BorderRadiusDirectional.horizontal(
       start: Radius.circular(theme.radiusDropdown),
@@ -125,7 +126,7 @@ class _GhOpenButtonState extends State<GhOpenButton> {
               return GhAnimatedBox(
                 width: compact ? theme.space(9) : null,
                 height: height,
-                padding: compact ? null : EdgeInsets.all(theme.space(2)),
+                padding: compact ? null : EdgeInsets.all(theme.space(2.5)),
                 alignment: Alignment.center,
                 color: _console ? theme.raised : theme.overlay,
                 borderRadius: BorderRadius.circular(4),
@@ -133,7 +134,7 @@ class _GhOpenButtonState extends State<GhOpenButton> {
                   color: _console ? theme.mint : (hover ? theme.mint.withValues(alpha: 0.5) : theme.outline.withValues(alpha: 0.5)),
                 ),
                 boxShadow: shadow,
-                child: GhIcon(GhIcons.terminal, size: theme.space(4), color: _console ? theme.mint : (hover ? theme.mint : theme.muted)),
+                child: GhIcon(GhIcons.terminal, size: iconSize, color: _console ? theme.mint : (hover ? theme.mint : theme.muted)),
               );
             },
           ),
@@ -162,13 +163,13 @@ class _GhOpenButtonState extends State<GhOpenButton> {
               return GhAnimatedBox(
                 width: compact ? theme.space(8) : null,
                 height: height,
-                padding: compact ? null : const EdgeInsets.symmetric(horizontal: 5),
+                padding: compact ? null : const EdgeInsets.symmetric(horizontal: 7),
                 alignment: Alignment.center,
                 color: open || hover ? theme.raised : theme.overlay,
                 borderRadius: radius,
                 border: Border.all(color: open ? theme.accentDim.withValues(alpha: 0.6) : theme.outline.withValues(alpha: 0.5)),
                 boxShadow: shadow,
-                child: GhIcon(GhIcons.more, size: theme.space(4), color: open || hover ? theme.ink : theme.muted),
+                child: GhIcon(GhIcons.more, size: iconSize, color: open || hover ? theme.ink : theme.muted),
               );
             },
           );

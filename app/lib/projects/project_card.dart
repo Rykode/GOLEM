@@ -1494,13 +1494,13 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
     if (!show || started == null) return const [];
     return [
       Transform.translate(
-        offset: Offset(Directionality.of(context) == TextDirection.rtl ? -theme.space(5) : theme.space(5), -theme.space(1)),
+        offset: Offset(Directionality.of(context) == TextDirection.rtl ? -theme.space(5) : theme.space(5), 0),
         child: GhNow(
           builder: (context, now) {
             final ms = now.millisecondsSinceEpoch - started;
             if (ms <= 0) return const SizedBox.shrink();
             return Container(
-              height: theme.space(10),
+              height: theme.space(11),
               padding: EdgeInsets.symmetric(horizontal: theme.space(4)),
               decoration: BoxDecoration(
                 color: theme.base.withValues(alpha: 0.5),
@@ -1518,7 +1518,7 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                   ),
                   Text(
                     formatDuration(ms),
-                    style: theme.text(size: GhTextSize.xs, mono: true, color: theme.accentBright),
+                    style: theme.text(size: GhTextSize.sm, mono: true, color: theme.accentBright),
                   ),
                 ],
               ),

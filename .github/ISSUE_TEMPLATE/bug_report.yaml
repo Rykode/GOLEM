@@ -89,7 +89,8 @@ body:
         - 1.6.3
         - 1.6.4
         - 1.6.5
-      default: 25
+        - 1.6.6
+      default: 26
     validations:
       required: true
   - type: checkboxes

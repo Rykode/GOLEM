@@ -42,6 +42,9 @@ Future<void> main() async {
   if (benchMode) benchMarkMain();
   PaintingBinding.shaderWarmUp = const GhShaderWarmUp();
   WidgetsFlutterBinding.ensureInitialized();
+  PaintingBinding.instance.imageCache
+    ..maximumSizeBytes = 64 << 20
+    ..maximumSize = 300;
   ErrorWidget.builder = ghErrorWidget;
   installBugReportErrorCapture();
   registerBundledLicenses();
@@ -131,6 +134,11 @@ class _GodotHubAppState extends ConsumerState<GodotHubApp> with WidgetsBindingOb
   void didChangeLocales(List<Locale>? locales) {
     final current = ref.read(settingsProvider).value ?? widget.initialSettings;
     GhI18n.instance.setLanguageSetting(current.language, systemLocales: locales);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden) PaintingBinding.instance.imageCache.clear();
   }
 
   @override
