@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://ryko.is-a.dev/godothub">
-    <img width="800" height="340" alt="Frame 3" src="https://github.com/user-attachments/assets/ac216186-46da-43a9-95f0-6d104b2c51e8" />
+    <img width="800" height="340" alt="Frame 3" src="https://github.com/user-attachments/assets/55e5db62-f726-426b-aa01-8e18c4ac2b24" />
   </a>
   <a href="https://patreon.com/TheRyko">
   <img width="800" height="140" alt="Frame 5" src="https://github.com/user-attachments/assets/c68e611c-1cad-4883-8406-4bc886144af6" />
