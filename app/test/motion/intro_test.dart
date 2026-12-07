@@ -328,8 +328,8 @@ void main() {
     testWidgets('letters rise, the track grows and the bar loops', (tester) async {
       await tester.pumpWidget(_host(const GhSplashScreen()));
       final transitions = find.byType(GhPoseTransition);
-      expect(transitions, findsNWidgets(9));
-      final letters = tester.widgetList<GhPoseTransition>(transitions).take(8).toList();
+      expect(transitions, findsNWidgets(6));
+      final letters = tester.widgetList<GhPoseTransition>(transitions).take(5).toList();
       expect(letters.first.from, ghLetterFrom);
       expect(letters.first.perspective, 600);
       final track = tester.widget<GhPoseTransition>(transitions.last);
@@ -351,7 +351,7 @@ void main() {
     testWidgets('with motion off the letters still run 40 times faster and the bar stays still', (tester) async {
       await tester.pumpWidget(_host(const GhSplashScreen(), reduced: true));
       final transitions = find.byType(GhPoseTransition);
-      final last = tester.widgetList<GhPoseTransition>(transitions).elementAt(7);
+      final last = tester.widgetList<GhPoseTransition>(transitions).elementAt(4);
       expect((last.listenable as Animation<double>).value, 0);
       await tester.pump(const Duration(milliseconds: 1));
       await tester.pump(const Duration(milliseconds: 30));

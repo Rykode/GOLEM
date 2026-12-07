@@ -239,7 +239,7 @@ String? newerStableRelease(InstalledGodotVersion version, List<GodotRelease> ava
 const downloadSourceLabels = {'github': 'GitHub', 'archive': 'Godot Archive', 'mise': 'mise'};
 
 String downloadReport(DownloadErrorInfo error, {required String appVersion, required String os, required String platform}) => [
-  'GodotHub - download failed',
+  'GOLEM - download failed',
   'Version:  ${error.tag}',
   'Source:   ${downloadSourceLabels[error.source] ?? error.source}',
   if (error.assetName.isNotEmpty) 'File:     ${error.assetName}',

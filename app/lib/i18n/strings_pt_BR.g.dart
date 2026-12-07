@@ -61,7 +61,7 @@ class _Translations$changelog$pt_BR extends Translations$changelog$en_US {
 	@override String get no_entries => 'Ainda não há entradas no registro de alterações';
 	@override String get delete_entry_title => 'Excluir entrada do registro de alterações?';
 	@override String get delete_entry_desc => 'Isso removerá a entrada permanentemente. Esta ação não pode ser desfeita.';
-	@override String get changelog_subtitle => 'Um histórico das atualizações do GodotHub.';
+	@override String get changelog_subtitle => 'Um histórico das atualizações do GOLEM.';
 	@override String get edit_entry_aria => 'Edit {{version}}';
 	@override String get delete_entry_aria => 'Delete {{version}}';
 	@override String get added => 'Adicionado';
@@ -130,8 +130,8 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get restart_to_apply_update => 'Restart to Apply Update';
 	@override String get restart_now => 'Reiniciar agora';
 	@override String get update_downloaded => 'Atualização baixada!';
-	@override String get restart_to_apply => 'Reinicie o GodotHub para aplicar a atualização.';
-	@override String get update_applied_desc => 'A atualização foi baixada e será aplicada na próxima vez que você reiniciar o GodotHub. Feche e abra o aplicativo novamente para concluir a atualização.';
+	@override String get restart_to_apply => 'Reinicie o GOLEM para aplicar a atualização.';
+	@override String get update_applied_desc => 'A atualização foi baixada e será aplicada na próxima vez que você reiniciar o GOLEM. Feche e abra o aplicativo novamente para concluir a atualização.';
 	@override String get is_latest => 'v{{version}} é a versão mais recente.';
 	@override String get percent_complete => '{{percent}}% concluído';
 	@override String get expand_sidebar => 'Expandir barra lateral';
@@ -148,18 +148,18 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get scan_for_projects => 'Procurar projetos';
 	@override String get create_workspace => 'Criar espaço de trabalho';
 	@override String get report_a_bug => 'Reportar um bug';
-	@override String get high_contrast_active => 'Windows high contrast is on, so GodotHub uses the colors of your contrast theme. Your own theme comes back when you turn high contrast off.';
-	@override String get crash_notice_title => 'GodotHub closed unexpectedly';
-	@override String get crash_notice_desc => 'GodotHub {{version}} stopped without closing normally the last time it ran.';
-	@override String get crash_notice_rolled_back => 'The update did not start, so GodotHub went back to {{previous}}, the version you had before.';
+	@override String get high_contrast_active => 'Windows high contrast is on, so GOLEM uses the colors of your contrast theme. Your own theme comes back when you turn high contrast off.';
+	@override String get crash_notice_title => 'GOLEM closed unexpectedly';
+	@override String get crash_notice_desc => 'GOLEM {{version}} stopped without closing normally the last time it ran.';
+	@override String get crash_notice_rolled_back => 'The update did not start, so GOLEM went back to {{previous}}, the version you had before.';
 	@override String get crash_notice_log => 'What happened is saved in a log on this computer. A bug report includes it, and you can read everything before you send it.';
 	@override String get bug_report_log => 'Log (personal details removed)';
 	@override String get report_bug => 'Reportar bug';
 	@override String get app_error_title => 'Algo deu errado';
-	@override String get app_error_desc => 'O GodotHub encontrou um erro inesperado e não conseguiu renderizar. Veja os detalhes abaixo e consulte o console (clique com o botão direito → Inspecionar) para ver o stack trace completo.';
+	@override String get app_error_desc => 'O GOLEM encontrou um erro inesperado e não conseguiu renderizar. Veja os detalhes abaixo e consulte o console (clique com o botão direito → Inspecionar) para ver o stack trace completo.';
 	@override String get reload => 'Recarregar';
 	@override String get view_error_title => 'This view couldn\'t load';
-	@override String get view_error_desc => 'The rest of GodotHub still works. Try loading this view again, or switch to another one.';
+	@override String get view_error_desc => 'The rest of GOLEM still works. Try loading this view again, or switch to another one.';
 	@override String get error_details => 'Technical details';
 	@override String get remove_folder => 'Remover pasta';
 	@override String get make_this_default => 'Definir como {{label}}';
@@ -290,7 +290,7 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get other_settings_label => 'Outras configurações';
 	@override String get init_git_label => 'Inicializar repositório Git';
 	@override String get init_git_desc => 'Adiciona um .gitignore e .gitattributes do Godot e então faz um commit inicial na main.';
-	@override String get init_git_unavailable => 'Instale o Git e reinicie o GodotHub para usar isto.';
+	@override String get init_git_unavailable => 'Instale o Git e reinicie o GOLEM para usar isto.';
 	@override String get initializing_git => 'Configurando Git…';
 	@override String get git_init_warning_title => 'Projeto criado, o Git precisa de atenção';
 	@override String get git_option_gitignore => '.gitignore do Godot';
@@ -484,9 +484,9 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get onboarding_download_manage => 'Baixe e gerencie builds da Godot.';
 	@override String get onboarding_stay_current => 'Fique por dentro das novidades do Godot.';
 	@override String get onboarding_projects_title => 'Onde estão seus projetos?';
-	@override String get onboarding_projects_desc => 'Adicione pastas que o GodotHub deve verificar em busca de projetos existentes do Godot ao iniciar. Marque uma com estrela para torná-la o local padrão ao criar um novo projeto. Você pode pular esta etapa e adicionar pastas depois nas Configurações.';
+	@override String get onboarding_projects_desc => 'Adicione pastas que o GOLEM deve verificar em busca de projetos existentes do Godot ao iniciar. Marque uma com estrela para torná-la o local padrão ao criar um novo projeto. Você pode pular esta etapa e adicionar pastas depois nas Configurações.';
 	@override String get onboarding_versions_title => 'Onde ficam as versões do Godot?';
-	@override String get onboarding_versions_desc => 'Adicione pastas que o GodotHub deve verificar em busca de executáveis instalados da Godot. Marque uma com estrela para defini-la como local de download das novas versões instaladas pela aba Versões.';
+	@override String get onboarding_versions_desc => 'Adicione pastas que o GOLEM deve verificar em busca de executáveis instalados da Godot. Marque uma com estrela para defini-la como local de download das novas versões instaladas pela aba Versões.';
 	@override String get onboarding_templates_title => 'Pasta de templates de projeto';
 	@override String get onboarding_templates_desc => 'Opcionalmente, defina uma pasta onde você guarda templates de projeto reutilizáveis. Qualquer subpasta dentro dela será importada como template ao concluir, para aparecer ao criar novos projetos. Você também pode salvar projetos individuais como templates a qualquer momento pela visualização Projetos ou importar mais depois pela aba Templates.';
 	@override String get onboarding_categories_title => 'Organize com categorias';
@@ -496,7 +496,7 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get onboarding_customize_title => 'Deixe com a sua cara';
 	@override String get onboarding_customize_desc => 'Escolha um tema completo predefinido ou selecione Personalizado e defina suas próprias cores de destaque e fundo. Arredondamento dos cantos, densidade, tamanho do texto e modo claro/escuro ficam disponíveis nas Configurações sempre que você quiser ajustar mais.';
 	@override String get onboarding_finish_title => 'Tudo pronto';
-	@override String get onboarding_finish_desc => 'O GodotHub está pronto para uso. Você pode revisar tudo isso, pastas, categorias e aparência, pela aba Configurações a qualquer momento.';
+	@override String get onboarding_finish_desc => 'O GOLEM está pronto para uso. Você pode revisar tudo isso, pastas, categorias e aparência, pela aba Configurações a qualquer momento.';
 	@override String get onboarding_setting_up_title => 'Configurando tudo';
 	@override String get onboarding_setting_up_desc => 'Configurando sua biblioteca… procurando projetos e versões do Godot nas pastas. Isso acontece apenas uma vez e não deve demorar.';
 	@override String get skipped => 'Ignorado';
@@ -505,9 +505,9 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get onboarding_bg_color => 'Cor de fundo';
 	@override String get onboarding_corner_radius => 'Arredondamento dos cantos';
 	@override String get onboarding_discord_rpc => 'Discord Rich Presence';
-	@override String get onboarding_discord_rpc_desc => 'Mostre o que você está fazendo no GodotHub no seu perfil do Discord.';
+	@override String get onboarding_discord_rpc_desc => 'Mostre o que você está fazendo no GOLEM no seu perfil do Discord.';
 	@override String get onboarding_check_updates => 'Check for updates on startup';
-	@override String get onboarding_check_updates_desc => 'GodotHub looks for a new version each time it opens. Turn this off to check only when you ask. You can change it later in Settings.';
+	@override String get onboarding_check_updates_desc => 'GOLEM looks for a new version each time it opens. Turn this off to check only when you ask. You can change it later in Settings.';
 	@override String get version_search_placeholder => 'Pesquisar versões…';
 	@override String get version_no_installed => 'Nenhuma versão instalada. Baixe uma versão abaixo ou arraste e solte aqui a pasta de uma versão existente.';
 	@override String get version_save_name_aria => 'Salvar nome';
@@ -517,7 +517,7 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get version_uninstall_desc => '"{{tag}}" e seus arquivos serão movidos para a Lixeira do sistema. Você poderá reinstalá-la depois, se necessário.';
 	@override String get version_uninstall_confirm => 'Desinstalar';
 	@override String get project_remove_title => 'Remover da biblioteca?';
-	@override String get project_remove_desc => '"{{name}}" será removido da lista do GodotHub. Seus arquivos permanecerão intactos no disco; você poderá importá-lo novamente a qualquer momento.';
+	@override String get project_remove_desc => '"{{name}}" será removido da lista do GOLEM. Seus arquivos permanecerão intactos no disco; você poderá importá-lo novamente a qualquer momento.';
 	@override String get project_delete_title => 'Mover para a Lixeira?';
 	@override String get project_delete_desc => '"{{name}}" e tudo dentro dele serão movidos para a Lixeira do sistema. Você poderá restaurá-lo depois, se necessário.';
 	@override String get project_delete_confirm => 'Mover para a Lixeira';
@@ -707,7 +707,7 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get git_remove_remote => 'Remover remoto';
 	@override String get git_commit_placeholder => 'Mensagem do commit…';
 	@override String get restart_required_title => 'Reinicialização necessária';
-	@override String get restart_required_desc => 'Esta alteração exige que o GodotHub seja reiniciado para ter efeito completo. A configuração foi salva e será aplicada quando você abrir o aplicativo novamente.';
+	@override String get restart_required_desc => 'Esta alteração exige que o GOLEM seja reiniciado para ter efeito completo. A configuração foi salva e será aplicada quando você abrir o aplicativo novamente.';
 	@override String found_dismissed_title({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(count,
 		one: 'Projeto removido anteriormente encontrado',
 		many: '${count} previously removed projects found',
@@ -808,7 +808,7 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get console_filter_info => 'Info';
 	@override String get console_no_matches => 'No lines match the filters ({{count}} hidden).';
 	@override String get console_pill_hint => 'Click to reopen the console, drag to move it.';
-	@override String get console_resumed_hint => 'This project kept running after GodotHub closed, its output is still being captured below.';
+	@override String get console_resumed_hint => 'This project kept running after GOLEM closed, its output is still being captured below.';
 	@override String get console_previous_hint => 'Output kept from the previous session.';
 	@override String get project_card_version_unavailable => 'Godot {{version}} is not installed. Select an installed version to launch this project.';
 	@override String get project_card_total_time => 'Total time: {{time}}';
@@ -825,7 +825,7 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get projects_corrupt_dismiss => 'Not now';
 	@override String get projects_load_error => 'Couldn\'t load your projects. Something went wrong reading them from disk. Try again, and if it keeps failing your project list file may be damaged.';
 	@override String get cleanup_title => 'Storage';
-	@override String get cleanup_subtitle => 'See what GodotHub keeps on disk and free up space you no longer need.';
+	@override String get cleanup_subtitle => 'See what GOLEM keeps on disk and free up space you no longer need.';
 	@override String get cleanup_total_label => 'on disk';
 	@override String get cleanup_scanning => 'Measuring folders…';
 	@override String get cleanup_load_error => 'Couldn\'t measure storage: {{error}}';
@@ -835,8 +835,8 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get cleanup_group_unused_versions => 'Unused versions';
 	@override String get cleanup_group_partials => 'Unfinished downloads';
 	@override String get cleanup_group_orphan_exports => 'Orphaned export templates';
-	@override String get cleanup_orphan_exports_hint => 'No installed version uses these, but a Godot install outside GodotHub might, so they aren\'t selected by default.';
-	@override String get cleanup_external_hint => 'Installed outside GodotHub\'s download folder';
+	@override String get cleanup_orphan_exports_hint => 'No installed version uses these, but a Godot install outside GOLEM might, so they aren\'t selected by default.';
+	@override String get cleanup_external_hint => 'Installed outside GOLEM\'s download folder';
 	@override String get cleanup_kind_version_download => 'Godot version download';
 	@override String get cleanup_kind_export_templates_download => 'Export templates download';
 	@override String get cleanup_reclaim_btn => 'Reclaim {{size}}';
@@ -952,8 +952,8 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get vault_added_to_projects_toast_other => 'Added to {{count}} projects';
 	@override String get vault_item_empty => 'This item has no files.';
 	@override String get kNew => 'Novo';
-	@override String get announcement_support_title => 'Support GodotHub';
-	@override String get announcement_support_body => 'GodotHub is free and made in my spare time. If it helps your workflow, please consider supporting development with a donation.';
+	@override String get announcement_support_title => 'Support GOLEM';
+	@override String get announcement_support_body => 'GOLEM is free and made in my spare time. If it helps your workflow, please consider supporting development with a donation.';
 	@override String get workspace_name_taken_error => 'Another workspace already uses this name.';
 	@override String get workspace_start_label => 'Start with';
 	@override String get workspace_start_copy => 'Copy settings from {{name}}';
@@ -962,7 +962,7 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get workspace_start_fresh_desc => 'Walk through setup for this workspace from scratch.';
 	@override String get workspace_switched_to => 'Switched to';
 	@override late final _Translations$common$project_addons$pt_BR project_addons = _Translations$common$project_addons$pt_BR._(_root);
-	@override String get reload_confirm_title => 'Reload GodotHub?';
+	@override String get reload_confirm_title => 'Reload GOLEM?';
 	@override String get reload_confirm_desc => 'Any unsaved changes in open forms will be lost.';
 	@override String get color_presets => 'Presets';
 	@override String get date_previous_month => 'Previous month';
@@ -970,7 +970,7 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get date_change_due => 'Change due date: {{date}}';
 	@override String get date_add_due => 'Add due date';
 	@override String get bug_report_intro => 'Tell us what went wrong. Your app version, system details and recent log lines are added for you.';
-	@override String get bug_report_what_happened_placeholder => 'Describe the problem and where in GodotHub it happened.';
+	@override String get bug_report_what_happened_placeholder => 'Describe the problem and where in GOLEM it happened.';
 	@override String get bug_report_steps_label => 'Steps to reproduce';
 	@override String get bug_report_steps_placeholder => '1. Open…\n2. Click…\n3. See the problem';
 	@override String get bug_report_expected_label => 'What did you expect?';
@@ -978,7 +978,7 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get bug_report_optional => 'Optional';
 	@override String get bug_report_describe_first => 'Describe what happened before creating the issue.';
 	@override String get bug_report_included_title => 'Included with your report';
-	@override String get bug_report_included_system => 'GodotHub {{version}} on {{os}}, plus screen, language and CPU details';
+	@override String get bug_report_included_system => 'GOLEM {{version}} on {{os}}, plus screen, language and CPU details';
 	@override String bug_report_included_errors({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(count,
 		one: '${count} recent error',
 		many: '${count} recent errors',
@@ -1036,7 +1036,7 @@ class _Translations$common$pt_BR extends Translations$common$en_US {
 	@override String get project_missing_relocate => 'Set new location';
 	@override String get dont_ask_again => 'Don\'t ask again';
 	@override String get project_missing_title => 'Project folder unavailable';
-	@override String get project_missing_desc => 'GodotHub can\'t read project.godot at this path. Reconnect the drive or network share and refresh, or remove the project from the library.';
+	@override String get project_missing_desc => 'GOLEM can\'t read project.godot at this path. Reconnect the drive or network share and refresh, or remove the project from the library.';
 	@override String get project_missing_open_disabled => 'Reconnect the drive or share to open this project';
 	@override String get field_required => 'required';
 	@override String get path_placeholder => 'Type or paste a path, or choose Browse';
@@ -1644,8 +1644,8 @@ class _Translations$git$pt_BR extends Translations$git$en_US {
 	@override String get asset_large_many => '{{count}} staged files are over 50 MB, the largest is {{file}} ({{size}}). Git hosts can reject them. Track them with Git LFS before committing.';
 	@override String get playtime_approx => '≈ {{time}}';
 	@override String get playtime_detail => 'Tracked play time: {{time}}';
-	@override String get playtime_tip_between => 'Time tracked in GodotHub between the previous commit ({{from}}) and this commit ({{to}}).';
-	@override String get playtime_tip_first => 'Time tracked in GodotHub from the first tracked day up to this commit ({{to}}).';
+	@override String get playtime_tip_between => 'Time tracked in GOLEM between the previous commit ({{from}}) and this commit ({{to}}).';
+	@override String get playtime_tip_first => 'Time tracked in GOLEM from the first tracked day up to this commit ({{to}}).';
 	@override String get playtime_tip_approx => 'Approximate: older sessions are only kept as daily totals, so the time is split by day.';
 	@override String get playtime_tip_capped => 'The window is longer than 14 days, so only its last 14 days are counted.';
 	@override String get precommit_running => 'Running check…';
@@ -1758,9 +1758,9 @@ class _Translations$onboarding$pt_BR extends Translations$onboarding$en_US {
 	@override String get game_jams => 'Game Jams';
 	@override String get project_folders => 'Pastas de projetos';
 	@override String get version_folders => 'Pastas de versões';
-	@override String get welcome_title => 'Boas-vindas ao GodotHub';
+	@override String get welcome_title => 'Boas-vindas ao GOLEM';
 	@override String get welcome_desc => 'Um só lugar para organizar todos os seus projetos e versões do Godot nesta máquina. Vamos ajustar algumas coisas para deixar tudo do seu jeito. Leva só um minuto. Depois, você também pode ajustar tudo nas Configurações.';
-	@override String get onboard_empty_projects => 'Nenhuma pasta adicionada ainda. O GodotHub não encontrará projetos existentes até você adicionar uma. Você também pode adicionar projetos manualmente depois.';
+	@override String get onboard_empty_projects => 'Nenhuma pasta adicionada ainda. O GOLEM não encontrará projetos existentes até você adicionar uma. Você também pode adicionar projetos manualmente depois.';
 	@override String get onboard_empty_versions => 'Nenhuma pasta adicionada ainda. Novos downloads do Godot serão salvos na pasta de dados do aplicativo até você definir uma pasta abaixo.';
 	@override String get onboard_no_template_folder => 'Nenhuma pasta definida. Você também pode configurar isso depois nas Configurações ou salvar templates manualmente.';
 	@override String get onboard_cloud_heading => 'Backup na nuvem';
@@ -1789,8 +1789,8 @@ class _Translations$onboarding$pt_BR extends Translations$onboarding$en_US {
 	@override String get discovery_added_versions_other => 'Added {{count}} versions.';
 	@override String get discovery_link_hint => 'Projects are linked to a matching Godot version automatically, including versions you add in the next step.';
 	@override String get setup => 'Setup';
-	@override String get setup_title => 'How do you want to use GodotHub?';
-	@override String get setup_desc => 'Pick a starting point. Anything you leave out is hidden and never loads, so GodotHub stays quick. You can change this anytime in Settings, under Behavior.';
+	@override String get setup_title => 'How do you want to use GOLEM?';
+	@override String get setup_desc => 'Pick a starting point. Anything you leave out is hidden and never loads, so GOLEM stays quick. You can change this anytime in Settings, under Behavior.';
 	@override String get preview_heading => 'Preview';
 	@override String get step_of => 'Step {{current}} of {{total}}';
 	@override String get dive_in => 'Dive In';
@@ -1803,7 +1803,7 @@ class _Translations$onboarding$pt_BR extends Translations$onboarding$en_US {
 	@override String get welcome_to => 'Welcome to';
 	@override String get welcome_to_name => 'Hey {{name}}, welcome to';
 	@override String get found_title => 'Your library is ready';
-	@override String get found_desc => 'Here\'s everything GodotHub found on this machine. Taking you in now.';
+	@override String get found_desc => 'Here\'s everything GOLEM found on this machine. Taking you in now.';
 }
 
 // Path: settings
@@ -1819,7 +1819,7 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get appearance => 'Aparência';
 	@override String get accessibility => 'Acessibilidade';
 	@override String get accessibility_desc => 'Avisos do leitor de tela e opções de tecnologias assistivas.';
-	@override String get app_version_label => 'GodotHub v{{version}}';
+	@override String get app_version_label => 'GOLEM v{{version}}';
 	@override String get landing_dashboard => 'Painel';
 	@override String get landing_projects => 'Projetos';
 	@override String get landing_versions => 'Versões';
@@ -1857,7 +1857,7 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get setup_wizard => 'Assistente de configuração';
 	@override String get setup_wizard_again => 'Executar assistente de configuração novamente';
 	@override String get restart_app => 'Reiniciar aplicativo';
-	@override String get restart_app_confirm_title => 'Reiniciar o GodotHub?';
+	@override String get restart_app_confirm_title => 'Reiniciar o GOLEM?';
 	@override String get restart_app_confirm_desc => 'O aplicativo será fechado e reaberto automaticamente. Operações em andamento e não salvas podem ser interrompidas.';
 	@override String get reset_settings => 'Redefinir configurações';
 	@override String get delete_app_data => 'Excluir dados do aplicativo';
@@ -1872,9 +1872,9 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get reset_all_title => 'Redefinir todas as configurações?';
 	@override String get reset_all_desc => 'Isso restaura todas as configurações desta página, pasta de download, pastas configuradas, aparência e comportamento, aos padrões. Esta ação não pode ser desfeita.';
 	@override String get delete_all_title => 'Excluir todos os dados do aplicativo?';
-	@override String get delete_all_desc => 'Isso exclui permanentemente todos os espaços de trabalho, projetos, categorias, registros de versões instaladas e configurações armazenados pelo GodotHub e reinicia o aplicativo na configuração inicial. As pastas dos projetos e instalações do Godot no disco não serão alteradas, a menos que estejam na pasta de download padrão; nesse caso, também serão excluídas. Esta ação não pode ser desfeita.';
-	@override String get empty_hint_projects => 'Nenhuma pasta adicionada. O GodotHub não procurará projetos automaticamente ao iniciar, e você precisará escolher onde salvar cada novo projeto.';
-	@override String get empty_hint_versions => 'Nenhuma pasta adicionada. O GodotHub não procurará versões automaticamente ao iniciar, e novos downloads usarão a pasta de dados do aplicativo.';
+	@override String get delete_all_desc => 'Isso exclui permanentemente todos os espaços de trabalho, projetos, categorias, registros de versões instaladas e configurações armazenados pelo GOLEM e reinicia o aplicativo na configuração inicial. As pastas dos projetos e instalações do Godot no disco não serão alteradas, a menos que estejam na pasta de download padrão; nesse caso, também serão excluídas. Esta ação não pode ser desfeita.';
+	@override String get empty_hint_projects => 'Nenhuma pasta adicionada. O GOLEM não procurará projetos automaticamente ao iniciar, e você precisará escolher onde salvar cada novo projeto.';
+	@override String get empty_hint_versions => 'Nenhuma pasta adicionada. O GOLEM não procurará versões automaticamente ao iniciar, e novos downloads usarão a pasta de dados do aplicativo.';
 	@override String get check_updates_startup_label => 'Check for updates on startup';
 	@override String get editor_path_label => 'Code editor';
 	@override String get editor_path_placeholder => 'Path to your editor, e.g. zed (empty: auto-detect)';
@@ -1922,7 +1922,7 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get font_family_label => 'Font';
 	@override String get project_icon_opacity_label => 'Opacidade do ícone do projeto';
 	@override String get list_project_card_style_label => 'List project card style';
-	@override String get project_card_style_hub => 'GodotHub';
+	@override String get project_card_style_hub => 'GOLEM';
 	@override String get project_card_style_cover => 'Capa';
 	@override String get time_format_label => 'Formato de hora (para projetos abertos hoje)';
 	@override String get date_format_label => 'Formato de data (para projetos abertos em outro dia)';
@@ -2065,9 +2065,9 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get token_help_desc => 'Crie um token em github.com/settings/tokens. Você só precisa marcar o escopo repo se quiser acesso a repositórios privados; caso contrário, deixe todos os escopos desmarcados. Nenhuma permissão sensível é necessária.';
 	@override String get discord_app_id_label => 'ID do aplicativo do Discord';
 	@override String get discord_app_id_placeholder => 'Deixe vazio para usar o padrão integrado';
-	@override String get discord_app_id_desc => 'Crie um aplicativo no Discord Developer Portal e cole aqui o ID do aplicativo para usar o seu em vez do padrão integrado do GodotHub. A atividade será exibida com o nome desse aplicativo.';
+	@override String get discord_app_id_desc => 'Crie um aplicativo no Discord Developer Portal e cole aqui o ID do aplicativo para usar o seu em vez do padrão integrado do GOLEM. A atividade será exibida com o nome desse aplicativo.';
 	@override String get discord_developer_portal => 'Discord Developer Portal';
-	@override String get discord_builtin_hint => 'Usando o aplicativo integrado do GodotHub.';
+	@override String get discord_builtin_hint => 'Usando o aplicativo integrado do GOLEM.';
 	@override String get discord_show_projects_label => 'Mostrar nomes dos projetos';
 	@override String get discord_excluded_label => 'Projetos excluídos';
 	@override String get discord_exclude_project => 'Adicionar projeto';
@@ -2104,7 +2104,7 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get onyx_detected => 'Onyx {{version}} is installed and up to date.';
 	@override String get onyx_not_installed => 'Onyx isn\'t installed. Download it to turn this on.';
 	@override String get onyx_outdated => 'Onyx {{version}} is installed, but {{latest}} is out. Update Onyx to turn this on.';
-	@override String get onyx_too_old => 'This version of Onyx is too old to work with GodotHub. Update Onyx to turn this on.';
+	@override String get onyx_too_old => 'This version of Onyx is too old to work with GOLEM. Update Onyx to turn this on.';
 	@override String get onyx_unavailable_mac => 'Onyx is only available for Windows and Linux, so it can\'t be used on macOS.';
 	@override String get onyx_download => 'Download Onyx';
 	@override String get onyx_update => 'Update Onyx';
@@ -2118,7 +2118,7 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get cli_tool_uninstalled_msg => 'Removed. The godothub command is no longer on your PATH.';
 	@override String get git_auth_step_copy => 'Copy your code';
 	@override String get git_auth_step_paste => 'Paste it on {{provider}}';
-	@override String get git_auth_step_approve => 'Approve GodotHub';
+	@override String get git_auth_step_approve => 'Approve GOLEM';
 	@override String get git_auth_copy_and_open => 'Copy code & open {{provider}}';
 	@override String get git_auth_copied => 'Copied';
 	@override String get git_auth_expires_in => 'Expires in {{time}}';
@@ -2128,7 +2128,7 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get git_auth_success_hint => 'You can close this window.';
 	@override String get show_changelog_label => 'Show changelog button';
 	@override String get features_title => 'Features';
-	@override String get features_desc => 'Choose which parts of GodotHub you use. Hidden features leave the sidebar and stop loading or running in the background.';
+	@override String get features_desc => 'Choose which parts of GOLEM you use. Hidden features leave the sidebar and stop loading or running in the background.';
 	@override String get features_always_on => 'Always on';
 	@override String get features_optional => 'Optional';
 	@override String features_enabled_count({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(count,
@@ -2145,7 +2145,7 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get setup_profile_studio => 'Studio';
 	@override String get setup_profile_studio_desc => 'Essentials plus the dashboard, vault, storage, and workspaces.';
 	@override String get setup_profile_complete => 'Everything';
-	@override String get setup_profile_complete_desc => 'Every feature GodotHub has, including Godot news.';
+	@override String get setup_profile_complete_desc => 'Every feature GOLEM has, including Godot news.';
 	@override String get setup_profile_custom => 'Custom';
 	@override String get setup_profile_custom_desc => 'Turn individual features on or off.';
 	@override String get feature_desc_dashboard => 'An overview of your activity, playtime, and recent projects.';
@@ -2155,7 +2155,7 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get feature_desc_asset_store => 'Browse and install addons and demos from the Godot Asset Library.';
 	@override String get feature_desc_categories => 'Group your project list into folders.';
 	@override String get feature_desc_workspaces => 'Switch between separate sets of projects and settings.';
-	@override String get git_auth_intro => 'Approve GodotHub on {{provider}} to finish signing in. Keep this window open until it\'s done; use Cancel to stop.';
+	@override String get git_auth_intro => 'Approve GOLEM on {{provider}} to finish signing in. Keep this window open until it\'s done; use Cancel to stop.';
 	@override String get git_auth_step_current => 'current step';
 	@override String get settings_load_failed => 'Couldn\'t load your settings';
 	@override String get credits_contributors_loading => 'Loading contributors…';
@@ -2184,7 +2184,7 @@ class _Translations$settings$pt_BR extends Translations$settings$en_US {
 	@override String get git_feat_safe_discard_info => 'Saves your changes before discarding them, so a Restore button can bring them back if it was a mistake.';
 	@override String get git_feat_version_snapshot_info => 'Saves a snapshot of your project before its Godot version changes, so you can roll back if the upgrade breaks something.';
 	@override String get git_feat_split_suggestions_info => 'Offers to split a big pile of changes into smaller commits, grouped by what belongs together.';
-	@override String get git_feat_playtime_links_info => 'Shows the play time GodotHub tracked between commits, on each commit in the history.';
+	@override String get git_feat_playtime_links_info => 'Shows the play time GOLEM tracked between commits, on each commit in the history.';
 	@override String get git_feat_precommit_check_info => 'Runs a command of your choice before every commit, and blocks the commit if it fails.';
 	@override String get git_feat_scene_diff_info => 'Shows changes to .tscn and .tres files as nodes and properties instead of raw text.';
 	@override String get git_feat_scene_merge_info => 'Helps you resolve merge conflicts in scene files node by node, instead of editing conflict markers by hand.';
@@ -2465,7 +2465,7 @@ class _Translations$versions$pt_BR extends Translations$versions$en_US {
 	@override String get export_templates_install_failed => 'Couldn\'t install export templates: {{error}}';
 	@override String get export_templates_removed_toast => 'Export templates removed';
 	@override String get export_templates_orphans_title => 'Unused template folders';
-	@override String get export_templates_orphans_desc => 'These folders don\'t match a Godot version managed by GodotHub.';
+	@override String get export_templates_orphans_desc => 'These folders don\'t match a Godot version managed by GOLEM.';
 	@override String get export_templates_orphan_delete => 'Delete folder';
 	@override String get export_templates_orphan_delete_title => 'Delete this template folder?';
 	@override String get export_templates_orphan_delete_desc => '"{{folder}}" will be deleted from disk.';
@@ -2518,7 +2518,7 @@ class _Translations$versions$pt_BR extends Translations$versions$en_US {
 	@override String get custom_build_badge => 'Custom build';
 	@override String get add_custom_build => 'Add custom build…';
 	@override String get adding_custom_build => 'Adding custom build…';
-	@override String get download_failed_summary => 'GodotHub couldn\'t download Godot {{tag}}.';
+	@override String get download_failed_summary => 'GOLEM couldn\'t download Godot {{tag}}.';
 	@override String get download_failed_show_details => 'Show error details';
 	@override String get download_failed_hide_details => 'Hide error details';
 	@override String get download_failed_report => 'Report this problem';
@@ -2675,8 +2675,8 @@ class _Translations$common$project_doctor$pt_BR extends Translations$common$proj
 	@override String get ignore_missing_title => 'Generated or local files are not ignored';
 	@override String get ignore_missing_description => 'The effective Git ignore rules do not cover all of .godot/, .godothub/, and .godothub.json. Add project-local rules to keep them out of future commits.';
 	@override String get ignores_ready_title => 'Generated and local files are ignored';
-	@override String get ignores_ready_description => 'Git ignores the import cache and local GodotHub metadata.';
-	@override String get metadata_tracked_title => 'Local GodotHub metadata is tracked by Git';
+	@override String get ignores_ready_description => 'Git ignores the import cache and local GOLEM metadata.';
+	@override String get metadata_tracked_title => 'Local GOLEM metadata is tracked by Git';
 	@override String get metadata_tracked_description => '.godothub.json is in Git\'s index, so ignore rules alone will not keep it out of commits. Remove it from tracking while keeping the local file.';
 	@override String get metadata_private_title => 'Legacy local metadata is not tracked';
 	@override String get metadata_private_description => '.godothub.json is absent from Git\'s tracked-file index.';
@@ -2832,7 +2832,7 @@ class _Translations$common$project_addons$pt_BR extends Translations$common$proj
 	@override String get updated => '{{name}} was updated';
 	@override String get confirm_title => 'Update {{name}}?';
 	@override String get confirm_description => 'This replaces res://addons/{{folder}} with version {{version}} from the Asset Library. The old folder is moved to the Trash, so any changes you made to the addon are kept there. Close the project in Godot first.';
-	@override String get footer_hint => 'Addons installed through GodotHub are matched exactly. Others are matched by name, so check the result before updating.';
+	@override String get footer_hint => 'Addons installed through GOLEM are matched exactly. Others are matched by name, so check the result before updating.';
 }
 
 /// The flat map containing all translations for locale <pt-BR>.
@@ -2847,7 +2847,7 @@ extension on TranslationsPtBr {
 			'changelog.no_entries' => 'Ainda não há entradas no registro de alterações',
 			'changelog.delete_entry_title' => 'Excluir entrada do registro de alterações?',
 			'changelog.delete_entry_desc' => 'Isso removerá a entrada permanentemente. Esta ação não pode ser desfeita.',
-			'changelog.changelog_subtitle' => 'Um histórico das atualizações do GodotHub.',
+			'changelog.changelog_subtitle' => 'Um histórico das atualizações do GOLEM.',
 			'changelog.edit_entry_aria' => 'Edit {{version}}',
 			'changelog.delete_entry_aria' => 'Delete {{version}}',
 			'changelog.added' => 'Adicionado',
@@ -2903,8 +2903,8 @@ extension on TranslationsPtBr {
 			'common.restart_to_apply_update' => 'Restart to Apply Update',
 			'common.restart_now' => 'Reiniciar agora',
 			'common.update_downloaded' => 'Atualização baixada!',
-			'common.restart_to_apply' => 'Reinicie o GodotHub para aplicar a atualização.',
-			'common.update_applied_desc' => 'A atualização foi baixada e será aplicada na próxima vez que você reiniciar o GodotHub. Feche e abra o aplicativo novamente para concluir a atualização.',
+			'common.restart_to_apply' => 'Reinicie o GOLEM para aplicar a atualização.',
+			'common.update_applied_desc' => 'A atualização foi baixada e será aplicada na próxima vez que você reiniciar o GOLEM. Feche e abra o aplicativo novamente para concluir a atualização.',
 			'common.is_latest' => 'v{{version}} é a versão mais recente.',
 			'common.percent_complete' => '{{percent}}% concluído',
 			'common.expand_sidebar' => 'Expandir barra lateral',
@@ -2921,18 +2921,18 @@ extension on TranslationsPtBr {
 			'common.scan_for_projects' => 'Procurar projetos',
 			'common.create_workspace' => 'Criar espaço de trabalho',
 			'common.report_a_bug' => 'Reportar um bug',
-			'common.high_contrast_active' => 'Windows high contrast is on, so GodotHub uses the colors of your contrast theme. Your own theme comes back when you turn high contrast off.',
-			'common.crash_notice_title' => 'GodotHub closed unexpectedly',
-			'common.crash_notice_desc' => 'GodotHub {{version}} stopped without closing normally the last time it ran.',
-			'common.crash_notice_rolled_back' => 'The update did not start, so GodotHub went back to {{previous}}, the version you had before.',
+			'common.high_contrast_active' => 'Windows high contrast is on, so GOLEM uses the colors of your contrast theme. Your own theme comes back when you turn high contrast off.',
+			'common.crash_notice_title' => 'GOLEM closed unexpectedly',
+			'common.crash_notice_desc' => 'GOLEM {{version}} stopped without closing normally the last time it ran.',
+			'common.crash_notice_rolled_back' => 'The update did not start, so GOLEM went back to {{previous}}, the version you had before.',
 			'common.crash_notice_log' => 'What happened is saved in a log on this computer. A bug report includes it, and you can read everything before you send it.',
 			'common.bug_report_log' => 'Log (personal details removed)',
 			'common.report_bug' => 'Reportar bug',
 			'common.app_error_title' => 'Algo deu errado',
-			'common.app_error_desc' => 'O GodotHub encontrou um erro inesperado e não conseguiu renderizar. Veja os detalhes abaixo e consulte o console (clique com o botão direito → Inspecionar) para ver o stack trace completo.',
+			'common.app_error_desc' => 'O GOLEM encontrou um erro inesperado e não conseguiu renderizar. Veja os detalhes abaixo e consulte o console (clique com o botão direito → Inspecionar) para ver o stack trace completo.',
 			'common.reload' => 'Recarregar',
 			'common.view_error_title' => 'This view couldn\'t load',
-			'common.view_error_desc' => 'The rest of GodotHub still works. Try loading this view again, or switch to another one.',
+			'common.view_error_desc' => 'The rest of GOLEM still works. Try loading this view again, or switch to another one.',
 			'common.error_details' => 'Technical details',
 			'common.remove_folder' => 'Remover pasta',
 			'common.make_this_default' => 'Definir como {{label}}',
@@ -3055,7 +3055,7 @@ extension on TranslationsPtBr {
 			'common.other_settings_label' => 'Outras configurações',
 			'common.init_git_label' => 'Inicializar repositório Git',
 			'common.init_git_desc' => 'Adiciona um .gitignore e .gitattributes do Godot e então faz um commit inicial na main.',
-			'common.init_git_unavailable' => 'Instale o Git e reinicie o GodotHub para usar isto.',
+			'common.init_git_unavailable' => 'Instale o Git e reinicie o GOLEM para usar isto.',
 			'common.initializing_git' => 'Configurando Git…',
 			'common.git_init_warning_title' => 'Projeto criado, o Git precisa de atenção',
 			'common.git_option_gitignore' => '.gitignore do Godot',
@@ -3240,9 +3240,9 @@ extension on TranslationsPtBr {
 			'common.onboarding_download_manage' => 'Baixe e gerencie builds da Godot.',
 			'common.onboarding_stay_current' => 'Fique por dentro das novidades do Godot.',
 			'common.onboarding_projects_title' => 'Onde estão seus projetos?',
-			'common.onboarding_projects_desc' => 'Adicione pastas que o GodotHub deve verificar em busca de projetos existentes do Godot ao iniciar. Marque uma com estrela para torná-la o local padrão ao criar um novo projeto. Você pode pular esta etapa e adicionar pastas depois nas Configurações.',
+			'common.onboarding_projects_desc' => 'Adicione pastas que o GOLEM deve verificar em busca de projetos existentes do Godot ao iniciar. Marque uma com estrela para torná-la o local padrão ao criar um novo projeto. Você pode pular esta etapa e adicionar pastas depois nas Configurações.',
 			'common.onboarding_versions_title' => 'Onde ficam as versões do Godot?',
-			'common.onboarding_versions_desc' => 'Adicione pastas que o GodotHub deve verificar em busca de executáveis instalados da Godot. Marque uma com estrela para defini-la como local de download das novas versões instaladas pela aba Versões.',
+			'common.onboarding_versions_desc' => 'Adicione pastas que o GOLEM deve verificar em busca de executáveis instalados da Godot. Marque uma com estrela para defini-la como local de download das novas versões instaladas pela aba Versões.',
 			'common.onboarding_templates_title' => 'Pasta de templates de projeto',
 			'common.onboarding_templates_desc' => 'Opcionalmente, defina uma pasta onde você guarda templates de projeto reutilizáveis. Qualquer subpasta dentro dela será importada como template ao concluir, para aparecer ao criar novos projetos. Você também pode salvar projetos individuais como templates a qualquer momento pela visualização Projetos ou importar mais depois pela aba Templates.',
 			'common.onboarding_categories_title' => 'Organize com categorias',
@@ -3252,7 +3252,7 @@ extension on TranslationsPtBr {
 			'common.onboarding_customize_title' => 'Deixe com a sua cara',
 			'common.onboarding_customize_desc' => 'Escolha um tema completo predefinido ou selecione Personalizado e defina suas próprias cores de destaque e fundo. Arredondamento dos cantos, densidade, tamanho do texto e modo claro/escuro ficam disponíveis nas Configurações sempre que você quiser ajustar mais.',
 			'common.onboarding_finish_title' => 'Tudo pronto',
-			'common.onboarding_finish_desc' => 'O GodotHub está pronto para uso. Você pode revisar tudo isso, pastas, categorias e aparência, pela aba Configurações a qualquer momento.',
+			'common.onboarding_finish_desc' => 'O GOLEM está pronto para uso. Você pode revisar tudo isso, pastas, categorias e aparência, pela aba Configurações a qualquer momento.',
 			'common.onboarding_setting_up_title' => 'Configurando tudo',
 			'common.onboarding_setting_up_desc' => 'Configurando sua biblioteca… procurando projetos e versões do Godot nas pastas. Isso acontece apenas uma vez e não deve demorar.',
 			'common.skipped' => 'Ignorado',
@@ -3261,9 +3261,9 @@ extension on TranslationsPtBr {
 			'common.onboarding_bg_color' => 'Cor de fundo',
 			'common.onboarding_corner_radius' => 'Arredondamento dos cantos',
 			'common.onboarding_discord_rpc' => 'Discord Rich Presence',
-			'common.onboarding_discord_rpc_desc' => 'Mostre o que você está fazendo no GodotHub no seu perfil do Discord.',
+			'common.onboarding_discord_rpc_desc' => 'Mostre o que você está fazendo no GOLEM no seu perfil do Discord.',
 			'common.onboarding_check_updates' => 'Check for updates on startup',
-			'common.onboarding_check_updates_desc' => 'GodotHub looks for a new version each time it opens. Turn this off to check only when you ask. You can change it later in Settings.',
+			'common.onboarding_check_updates_desc' => 'GOLEM looks for a new version each time it opens. Turn this off to check only when you ask. You can change it later in Settings.',
 			'common.version_search_placeholder' => 'Pesquisar versões…',
 			'common.version_no_installed' => 'Nenhuma versão instalada. Baixe uma versão abaixo ou arraste e solte aqui a pasta de uma versão existente.',
 			'common.version_save_name_aria' => 'Salvar nome',
@@ -3273,7 +3273,7 @@ extension on TranslationsPtBr {
 			'common.version_uninstall_desc' => '"{{tag}}" e seus arquivos serão movidos para a Lixeira do sistema. Você poderá reinstalá-la depois, se necessário.',
 			'common.version_uninstall_confirm' => 'Desinstalar',
 			'common.project_remove_title' => 'Remover da biblioteca?',
-			'common.project_remove_desc' => '"{{name}}" será removido da lista do GodotHub. Seus arquivos permanecerão intactos no disco; você poderá importá-lo novamente a qualquer momento.',
+			'common.project_remove_desc' => '"{{name}}" será removido da lista do GOLEM. Seus arquivos permanecerão intactos no disco; você poderá importá-lo novamente a qualquer momento.',
 			'common.project_delete_title' => 'Mover para a Lixeira?',
 			'common.project_delete_desc' => '"{{name}}" e tudo dentro dele serão movidos para a Lixeira do sistema. Você poderá restaurá-lo depois, se necessário.',
 			'common.project_delete_confirm' => 'Mover para a Lixeira',
@@ -3457,7 +3457,7 @@ extension on TranslationsPtBr {
 			'common.git_remove_remote' => 'Remover remoto',
 			'common.git_commit_placeholder' => 'Mensagem do commit…',
 			'common.restart_required_title' => 'Reinicialização necessária',
-			'common.restart_required_desc' => 'Esta alteração exige que o GodotHub seja reiniciado para ter efeito completo. A configuração foi salva e será aplicada quando você abrir o aplicativo novamente.',
+			'common.restart_required_desc' => 'Esta alteração exige que o GOLEM seja reiniciado para ter efeito completo. A configuração foi salva e será aplicada quando você abrir o aplicativo novamente.',
 			'common.found_dismissed_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(count, one: 'Projeto removido anteriormente encontrado', many: '${count} previously removed projects found', other: '${count} projetos removidos anteriormente encontrados', ), 
 			'common.found_dismissed_title_one' => 'Projeto removido anteriormente encontrado',
 			'common.found_dismissed_title_other' => '{{count}} projetos removidos anteriormente encontrados',
@@ -3546,7 +3546,7 @@ extension on TranslationsPtBr {
 			'common.console_filter_info' => 'Info',
 			'common.console_no_matches' => 'No lines match the filters ({{count}} hidden).',
 			'common.console_pill_hint' => 'Click to reopen the console, drag to move it.',
-			'common.console_resumed_hint' => 'This project kept running after GodotHub closed, its output is still being captured below.',
+			'common.console_resumed_hint' => 'This project kept running after GOLEM closed, its output is still being captured below.',
 			'common.console_previous_hint' => 'Output kept from the previous session.',
 			'common.project_card_version_unavailable' => 'Godot {{version}} is not installed. Select an installed version to launch this project.',
 			'common.project_card_total_time' => 'Total time: {{time}}',
@@ -3672,8 +3672,8 @@ extension on TranslationsPtBr {
 			'common.project_doctor.ignore_missing_title' => 'Generated or local files are not ignored',
 			'common.project_doctor.ignore_missing_description' => 'The effective Git ignore rules do not cover all of .godot/, .godothub/, and .godothub.json. Add project-local rules to keep them out of future commits.',
 			'common.project_doctor.ignores_ready_title' => 'Generated and local files are ignored',
-			'common.project_doctor.ignores_ready_description' => 'Git ignores the import cache and local GodotHub metadata.',
-			'common.project_doctor.metadata_tracked_title' => 'Local GodotHub metadata is tracked by Git',
+			'common.project_doctor.ignores_ready_description' => 'Git ignores the import cache and local GOLEM metadata.',
+			'common.project_doctor.metadata_tracked_title' => 'Local GOLEM metadata is tracked by Git',
 			'common.project_doctor.metadata_tracked_description' => '.godothub.json is in Git\'s index, so ignore rules alone will not keep it out of commits. Remove it from tracking while keeping the local file.',
 			'common.project_doctor.metadata_private_title' => 'Legacy local metadata is not tracked',
 			'common.project_doctor.metadata_private_description' => '.godothub.json is absent from Git\'s tracked-file index.',
@@ -3784,7 +3784,7 @@ extension on TranslationsPtBr {
 			'common.projects_corrupt_dismiss' => 'Not now',
 			'common.projects_load_error' => 'Couldn\'t load your projects. Something went wrong reading them from disk. Try again, and if it keeps failing your project list file may be damaged.',
 			'common.cleanup_title' => 'Storage',
-			'common.cleanup_subtitle' => 'See what GodotHub keeps on disk and free up space you no longer need.',
+			'common.cleanup_subtitle' => 'See what GOLEM keeps on disk and free up space you no longer need.',
 			'common.cleanup_total_label' => 'on disk',
 			'common.cleanup_scanning' => 'Measuring folders…',
 			'common.cleanup_load_error' => 'Couldn\'t measure storage: {{error}}',
@@ -3794,8 +3794,8 @@ extension on TranslationsPtBr {
 			'common.cleanup_group_unused_versions' => 'Unused versions',
 			'common.cleanup_group_partials' => 'Unfinished downloads',
 			'common.cleanup_group_orphan_exports' => 'Orphaned export templates',
-			'common.cleanup_orphan_exports_hint' => 'No installed version uses these, but a Godot install outside GodotHub might, so they aren\'t selected by default.',
-			'common.cleanup_external_hint' => 'Installed outside GodotHub\'s download folder',
+			'common.cleanup_orphan_exports_hint' => 'No installed version uses these, but a Godot install outside GOLEM might, so they aren\'t selected by default.',
+			'common.cleanup_external_hint' => 'Installed outside GOLEM\'s download folder',
 			'common.cleanup_kind_version_download' => 'Godot version download',
 			'common.cleanup_kind_export_templates_download' => 'Export templates download',
 			'common.cleanup_reclaim_btn' => 'Reclaim {{size}}',
@@ -3881,8 +3881,8 @@ extension on TranslationsPtBr {
 			'common.vault_added_to_projects_toast_other' => 'Added to {{count}} projects',
 			'common.vault_item_empty' => 'This item has no files.',
 			'common.kNew' => 'Novo',
-			'common.announcement_support_title' => 'Support GodotHub',
-			'common.announcement_support_body' => 'GodotHub is free and made in my spare time. If it helps your workflow, please consider supporting development with a donation.',
+			'common.announcement_support_title' => 'Support GOLEM',
+			'common.announcement_support_body' => 'GOLEM is free and made in my spare time. If it helps your workflow, please consider supporting development with a donation.',
 			'common.workspace_name_taken_error' => 'Another workspace already uses this name.',
 			'common.workspace_start_label' => 'Start with',
 			'common.workspace_start_copy' => 'Copy settings from {{name}}',
@@ -3915,8 +3915,8 @@ extension on TranslationsPtBr {
 			'common.project_addons.updated' => '{{name}} was updated',
 			'common.project_addons.confirm_title' => 'Update {{name}}?',
 			'common.project_addons.confirm_description' => 'This replaces res://addons/{{folder}} with version {{version}} from the Asset Library. The old folder is moved to the Trash, so any changes you made to the addon are kept there. Close the project in Godot first.',
-			'common.project_addons.footer_hint' => 'Addons installed through GodotHub are matched exactly. Others are matched by name, so check the result before updating.',
-			'common.reload_confirm_title' => 'Reload GodotHub?',
+			'common.project_addons.footer_hint' => 'Addons installed through GOLEM are matched exactly. Others are matched by name, so check the result before updating.',
+			'common.reload_confirm_title' => 'Reload GOLEM?',
 			'common.reload_confirm_desc' => 'Any unsaved changes in open forms will be lost.',
 			'common.color_presets' => 'Presets',
 			'common.date_previous_month' => 'Previous month',
@@ -3924,7 +3924,7 @@ extension on TranslationsPtBr {
 			'common.date_change_due' => 'Change due date: {{date}}',
 			'common.date_add_due' => 'Add due date',
 			'common.bug_report_intro' => 'Tell us what went wrong. Your app version, system details and recent log lines are added for you.',
-			'common.bug_report_what_happened_placeholder' => 'Describe the problem and where in GodotHub it happened.',
+			'common.bug_report_what_happened_placeholder' => 'Describe the problem and where in GOLEM it happened.',
 			'common.bug_report_steps_label' => 'Steps to reproduce',
 			'common.bug_report_steps_placeholder' => '1. Open…\n2. Click…\n3. See the problem',
 			'common.bug_report_expected_label' => 'What did you expect?',
@@ -3932,7 +3932,7 @@ extension on TranslationsPtBr {
 			'common.bug_report_optional' => 'Optional',
 			'common.bug_report_describe_first' => 'Describe what happened before creating the issue.',
 			'common.bug_report_included_title' => 'Included with your report',
-			'common.bug_report_included_system' => 'GodotHub {{version}} on {{os}}, plus screen, language and CPU details',
+			'common.bug_report_included_system' => 'GOLEM {{version}} on {{os}}, plus screen, language and CPU details',
 			'common.bug_report_included_errors' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(count, one: '${count} recent error', many: '${count} recent errors', other: '${count} recent errors', ), 
 			'common.bug_report_included_errors_one' => '{{count}} recent error',
 			'common.bug_report_included_errors_other' => '{{count}} recent errors',
@@ -3974,7 +3974,7 @@ extension on TranslationsPtBr {
 			'common.project_missing_relocate' => 'Set new location',
 			'common.dont_ask_again' => 'Don\'t ask again',
 			'common.project_missing_title' => 'Project folder unavailable',
-			'common.project_missing_desc' => 'GodotHub can\'t read project.godot at this path. Reconnect the drive or network share and refresh, or remove the project from the library.',
+			'common.project_missing_desc' => 'GOLEM can\'t read project.godot at this path. Reconnect the drive or network share and refresh, or remove the project from the library.',
 			'common.project_missing_open_disabled' => 'Reconnect the drive or share to open this project',
 			'common.field_required' => 'required',
 			'common.path_placeholder' => 'Type or paste a path, or choose Browse',
@@ -4558,8 +4558,8 @@ extension on TranslationsPtBr {
 			'git.asset_large_many' => '{{count}} staged files are over 50 MB, the largest is {{file}} ({{size}}). Git hosts can reject them. Track them with Git LFS before committing.',
 			'git.playtime_approx' => '≈ {{time}}',
 			'git.playtime_detail' => 'Tracked play time: {{time}}',
-			'git.playtime_tip_between' => 'Time tracked in GodotHub between the previous commit ({{from}}) and this commit ({{to}}).',
-			'git.playtime_tip_first' => 'Time tracked in GodotHub from the first tracked day up to this commit ({{to}}).',
+			'git.playtime_tip_between' => 'Time tracked in GOLEM between the previous commit ({{from}}) and this commit ({{to}}).',
+			'git.playtime_tip_first' => 'Time tracked in GOLEM from the first tracked day up to this commit ({{to}}).',
 			'git.playtime_tip_approx' => 'Approximate: older sessions are only kept as daily totals, so the time is split by day.',
 			'git.playtime_tip_capped' => 'The window is longer than 14 days, so only its last 14 days are counted.',
 			'git.precommit_running' => 'Running check…',
@@ -4650,9 +4650,9 @@ extension on TranslationsPtBr {
 			'onboarding.game_jams' => 'Game Jams',
 			'onboarding.project_folders' => 'Pastas de projetos',
 			'onboarding.version_folders' => 'Pastas de versões',
-			'onboarding.welcome_title' => 'Boas-vindas ao GodotHub',
+			'onboarding.welcome_title' => 'Boas-vindas ao GOLEM',
 			'onboarding.welcome_desc' => 'Um só lugar para organizar todos os seus projetos e versões do Godot nesta máquina. Vamos ajustar algumas coisas para deixar tudo do seu jeito. Leva só um minuto. Depois, você também pode ajustar tudo nas Configurações.',
-			'onboarding.onboard_empty_projects' => 'Nenhuma pasta adicionada ainda. O GodotHub não encontrará projetos existentes até você adicionar uma. Você também pode adicionar projetos manualmente depois.',
+			'onboarding.onboard_empty_projects' => 'Nenhuma pasta adicionada ainda. O GOLEM não encontrará projetos existentes até você adicionar uma. Você também pode adicionar projetos manualmente depois.',
 			'onboarding.onboard_empty_versions' => 'Nenhuma pasta adicionada ainda. Novos downloads do Godot serão salvos na pasta de dados do aplicativo até você definir uma pasta abaixo.',
 			'onboarding.onboard_no_template_folder' => 'Nenhuma pasta definida. Você também pode configurar isso depois nas Configurações ou salvar templates manualmente.',
 			'onboarding.onboard_cloud_heading' => 'Backup na nuvem',
@@ -4673,8 +4673,8 @@ extension on TranslationsPtBr {
 			'onboarding.discovery_added_versions_other' => 'Added {{count}} versions.',
 			'onboarding.discovery_link_hint' => 'Projects are linked to a matching Godot version automatically, including versions you add in the next step.',
 			'onboarding.setup' => 'Setup',
-			'onboarding.setup_title' => 'How do you want to use GodotHub?',
-			'onboarding.setup_desc' => 'Pick a starting point. Anything you leave out is hidden and never loads, so GodotHub stays quick. You can change this anytime in Settings, under Behavior.',
+			'onboarding.setup_title' => 'How do you want to use GOLEM?',
+			'onboarding.setup_desc' => 'Pick a starting point. Anything you leave out is hidden and never loads, so GOLEM stays quick. You can change this anytime in Settings, under Behavior.',
 			'onboarding.preview_heading' => 'Preview',
 			'onboarding.step_of' => 'Step {{current}} of {{total}}',
 			'onboarding.dive_in' => 'Dive In',
@@ -4687,14 +4687,14 @@ extension on TranslationsPtBr {
 			'onboarding.welcome_to' => 'Welcome to',
 			'onboarding.welcome_to_name' => 'Hey {{name}}, welcome to',
 			'onboarding.found_title' => 'Your library is ready',
-			'onboarding.found_desc' => 'Here\'s everything GodotHub found on this machine. Taking you in now.',
+			'onboarding.found_desc' => 'Here\'s everything GOLEM found on this machine. Taking you in now.',
 			'settings.storage' => 'Armazenamento',
 			'settings.behavior' => 'Comportamento',
 			'settings.display' => 'Exibição',
 			'settings.appearance' => 'Aparência',
 			'settings.accessibility' => 'Acessibilidade',
 			'settings.accessibility_desc' => 'Avisos do leitor de tela e opções de tecnologias assistivas.',
-			'settings.app_version_label' => 'GodotHub v{{version}}',
+			'settings.app_version_label' => 'GOLEM v{{version}}',
 			'settings.landing_dashboard' => 'Painel',
 			'settings.landing_projects' => 'Projetos',
 			'settings.landing_versions' => 'Versões',
@@ -4732,7 +4732,7 @@ extension on TranslationsPtBr {
 			'settings.setup_wizard' => 'Assistente de configuração',
 			'settings.setup_wizard_again' => 'Executar assistente de configuração novamente',
 			'settings.restart_app' => 'Reiniciar aplicativo',
-			'settings.restart_app_confirm_title' => 'Reiniciar o GodotHub?',
+			'settings.restart_app_confirm_title' => 'Reiniciar o GOLEM?',
 			'settings.restart_app_confirm_desc' => 'O aplicativo será fechado e reaberto automaticamente. Operações em andamento e não salvas podem ser interrompidas.',
 			'settings.reset_settings' => 'Redefinir configurações',
 			'settings.delete_app_data' => 'Excluir dados do aplicativo',
@@ -4747,9 +4747,9 @@ extension on TranslationsPtBr {
 			'settings.reset_all_title' => 'Redefinir todas as configurações?',
 			'settings.reset_all_desc' => 'Isso restaura todas as configurações desta página, pasta de download, pastas configuradas, aparência e comportamento, aos padrões. Esta ação não pode ser desfeita.',
 			'settings.delete_all_title' => 'Excluir todos os dados do aplicativo?',
-			'settings.delete_all_desc' => 'Isso exclui permanentemente todos os espaços de trabalho, projetos, categorias, registros de versões instaladas e configurações armazenados pelo GodotHub e reinicia o aplicativo na configuração inicial. As pastas dos projetos e instalações do Godot no disco não serão alteradas, a menos que estejam na pasta de download padrão; nesse caso, também serão excluídas. Esta ação não pode ser desfeita.',
-			'settings.empty_hint_projects' => 'Nenhuma pasta adicionada. O GodotHub não procurará projetos automaticamente ao iniciar, e você precisará escolher onde salvar cada novo projeto.',
-			'settings.empty_hint_versions' => 'Nenhuma pasta adicionada. O GodotHub não procurará versões automaticamente ao iniciar, e novos downloads usarão a pasta de dados do aplicativo.',
+			'settings.delete_all_desc' => 'Isso exclui permanentemente todos os espaços de trabalho, projetos, categorias, registros de versões instaladas e configurações armazenados pelo GOLEM e reinicia o aplicativo na configuração inicial. As pastas dos projetos e instalações do Godot no disco não serão alteradas, a menos que estejam na pasta de download padrão; nesse caso, também serão excluídas. Esta ação não pode ser desfeita.',
+			'settings.empty_hint_projects' => 'Nenhuma pasta adicionada. O GOLEM não procurará projetos automaticamente ao iniciar, e você precisará escolher onde salvar cada novo projeto.',
+			'settings.empty_hint_versions' => 'Nenhuma pasta adicionada. O GOLEM não procurará versões automaticamente ao iniciar, e novos downloads usarão a pasta de dados do aplicativo.',
 			'settings.check_updates_startup_label' => 'Check for updates on startup',
 			'settings.editor_path_label' => 'Code editor',
 			'settings.editor_path_placeholder' => 'Path to your editor, e.g. zed (empty: auto-detect)',
@@ -4797,7 +4797,7 @@ extension on TranslationsPtBr {
 			'settings.font_family_label' => 'Font',
 			'settings.project_icon_opacity_label' => 'Opacidade do ícone do projeto',
 			'settings.list_project_card_style_label' => 'List project card style',
-			'settings.project_card_style_hub' => 'GodotHub',
+			'settings.project_card_style_hub' => 'GOLEM',
 			'settings.project_card_style_cover' => 'Capa',
 			'settings.time_format_label' => 'Formato de hora (para projetos abertos hoje)',
 			'settings.date_format_label' => 'Formato de data (para projetos abertos em outro dia)',
@@ -4914,9 +4914,9 @@ extension on TranslationsPtBr {
 			'settings.token_help_desc' => 'Crie um token em github.com/settings/tokens. Você só precisa marcar o escopo repo se quiser acesso a repositórios privados; caso contrário, deixe todos os escopos desmarcados. Nenhuma permissão sensível é necessária.',
 			'settings.discord_app_id_label' => 'ID do aplicativo do Discord',
 			'settings.discord_app_id_placeholder' => 'Deixe vazio para usar o padrão integrado',
-			'settings.discord_app_id_desc' => 'Crie um aplicativo no Discord Developer Portal e cole aqui o ID do aplicativo para usar o seu em vez do padrão integrado do GodotHub. A atividade será exibida com o nome desse aplicativo.',
+			'settings.discord_app_id_desc' => 'Crie um aplicativo no Discord Developer Portal e cole aqui o ID do aplicativo para usar o seu em vez do padrão integrado do GOLEM. A atividade será exibida com o nome desse aplicativo.',
 			'settings.discord_developer_portal' => 'Discord Developer Portal',
-			'settings.discord_builtin_hint' => 'Usando o aplicativo integrado do GodotHub.',
+			'settings.discord_builtin_hint' => 'Usando o aplicativo integrado do GOLEM.',
 			'settings.discord_show_projects_label' => 'Mostrar nomes dos projetos',
 			'settings.discord_excluded_label' => 'Projetos excluídos',
 			'settings.discord_exclude_project' => 'Adicionar projeto',
@@ -4953,7 +4953,7 @@ extension on TranslationsPtBr {
 			'settings.onyx_detected' => 'Onyx {{version}} is installed and up to date.',
 			'settings.onyx_not_installed' => 'Onyx isn\'t installed. Download it to turn this on.',
 			'settings.onyx_outdated' => 'Onyx {{version}} is installed, but {{latest}} is out. Update Onyx to turn this on.',
-			'settings.onyx_too_old' => 'This version of Onyx is too old to work with GodotHub. Update Onyx to turn this on.',
+			'settings.onyx_too_old' => 'This version of Onyx is too old to work with GOLEM. Update Onyx to turn this on.',
 			'settings.onyx_unavailable_mac' => 'Onyx is only available for Windows and Linux, so it can\'t be used on macOS.',
 			'settings.onyx_download' => 'Download Onyx',
 			'settings.onyx_update' => 'Update Onyx',
@@ -4967,7 +4967,7 @@ extension on TranslationsPtBr {
 			'settings.cli_tool_uninstalled_msg' => 'Removed. The godothub command is no longer on your PATH.',
 			'settings.git_auth_step_copy' => 'Copy your code',
 			'settings.git_auth_step_paste' => 'Paste it on {{provider}}',
-			'settings.git_auth_step_approve' => 'Approve GodotHub',
+			'settings.git_auth_step_approve' => 'Approve GOLEM',
 			'settings.git_auth_copy_and_open' => 'Copy code & open {{provider}}',
 			'settings.git_auth_copied' => 'Copied',
 			'settings.git_auth_expires_in' => 'Expires in {{time}}',
@@ -4977,7 +4977,7 @@ extension on TranslationsPtBr {
 			'settings.git_auth_success_hint' => 'You can close this window.',
 			'settings.show_changelog_label' => 'Show changelog button',
 			'settings.features_title' => 'Features',
-			'settings.features_desc' => 'Choose which parts of GodotHub you use. Hidden features leave the sidebar and stop loading or running in the background.',
+			'settings.features_desc' => 'Choose which parts of GOLEM you use. Hidden features leave the sidebar and stop loading or running in the background.',
 			'settings.features_always_on' => 'Always on',
 			'settings.features_optional' => 'Optional',
 			'settings.features_enabled_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(count, one: '${count} feature on', many: '${count} features on', other: '${count} features on', ), 
@@ -4990,7 +4990,7 @@ extension on TranslationsPtBr {
 			'settings.setup_profile_studio' => 'Studio',
 			'settings.setup_profile_studio_desc' => 'Essentials plus the dashboard, vault, storage, and workspaces.',
 			'settings.setup_profile_complete' => 'Everything',
-			'settings.setup_profile_complete_desc' => 'Every feature GodotHub has, including Godot news.',
+			'settings.setup_profile_complete_desc' => 'Every feature GOLEM has, including Godot news.',
 			'settings.setup_profile_custom' => 'Custom',
 			'settings.setup_profile_custom_desc' => 'Turn individual features on or off.',
 			'settings.feature_desc_dashboard' => 'An overview of your activity, playtime, and recent projects.',
@@ -5000,7 +5000,7 @@ extension on TranslationsPtBr {
 			'settings.feature_desc_asset_store' => 'Browse and install addons and demos from the Godot Asset Library.',
 			'settings.feature_desc_categories' => 'Group your project list into folders.',
 			'settings.feature_desc_workspaces' => 'Switch between separate sets of projects and settings.',
-			'settings.git_auth_intro' => 'Approve GodotHub on {{provider}} to finish signing in. Keep this window open until it\'s done; use Cancel to stop.',
+			'settings.git_auth_intro' => 'Approve GOLEM on {{provider}} to finish signing in. Keep this window open until it\'s done; use Cancel to stop.',
 			'settings.git_auth_step_current' => 'current step',
 			'settings.settings_load_failed' => 'Couldn\'t load your settings',
 			'settings.credits_contributors_loading' => 'Loading contributors…',
@@ -5029,7 +5029,7 @@ extension on TranslationsPtBr {
 			'settings.git_feat_safe_discard_info' => 'Saves your changes before discarding them, so a Restore button can bring them back if it was a mistake.',
 			'settings.git_feat_version_snapshot_info' => 'Saves a snapshot of your project before its Godot version changes, so you can roll back if the upgrade breaks something.',
 			'settings.git_feat_split_suggestions_info' => 'Offers to split a big pile of changes into smaller commits, grouped by what belongs together.',
-			'settings.git_feat_playtime_links_info' => 'Shows the play time GodotHub tracked between commits, on each commit in the history.',
+			'settings.git_feat_playtime_links_info' => 'Shows the play time GOLEM tracked between commits, on each commit in the history.',
 			'settings.git_feat_precommit_check_info' => 'Runs a command of your choice before every commit, and blocks the commit if it fails.',
 			'settings.git_feat_scene_diff_info' => 'Shows changes to .tscn and .tres files as nodes and properties instead of raw text.',
 			'settings.git_feat_scene_merge_info' => 'Helps you resolve merge conflicts in scene files node by node, instead of editing conflict markers by hand.',
@@ -5243,7 +5243,7 @@ extension on TranslationsPtBr {
 			'versions.export_templates_install_failed' => 'Couldn\'t install export templates: {{error}}',
 			'versions.export_templates_removed_toast' => 'Export templates removed',
 			'versions.export_templates_orphans_title' => 'Unused template folders',
-			'versions.export_templates_orphans_desc' => 'These folders don\'t match a Godot version managed by GodotHub.',
+			'versions.export_templates_orphans_desc' => 'These folders don\'t match a Godot version managed by GOLEM.',
 			'versions.export_templates_orphan_delete' => 'Delete folder',
 			'versions.export_templates_orphan_delete_title' => 'Delete this template folder?',
 			'versions.export_templates_orphan_delete_desc' => '"{{folder}}" will be deleted from disk.',
@@ -5284,7 +5284,7 @@ extension on TranslationsPtBr {
 			'versions.custom_build_badge' => 'Custom build',
 			'versions.add_custom_build' => 'Add custom build…',
 			'versions.adding_custom_build' => 'Adding custom build…',
-			'versions.download_failed_summary' => 'GodotHub couldn\'t download Godot {{tag}}.',
+			'versions.download_failed_summary' => 'GOLEM couldn\'t download Godot {{tag}}.',
 			'versions.download_failed_show_details' => 'Show error details',
 			'versions.download_failed_hide_details' => 'Hide error details',
 			'versions.download_failed_report' => 'Report this problem',

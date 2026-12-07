@@ -54,7 +54,7 @@ const previewLogLines = [
   'Extract: data/app.so (12.6 MB)',
   'Extract: data/icudtl.dat (781.2 KB)',
   'Extract: data/flutter_assets/fonts/Inter.ttf (309.8 KB)',
-  'GodotHub 1.0.0 starts on the next launch',
+  'GOLEM 1.0.0 starts on the next launch',
 ];
 const previewUpdateUrl = 'https://github.com/RykoTheDev/GodotHub/releases/download/v1.0.0/GodotHub-1.0.0-setup.exe';
 

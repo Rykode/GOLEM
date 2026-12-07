@@ -424,7 +424,7 @@ class TaskTrayNotifier extends Notifier<List<TrayTask>> {
         updateTask(id, status: TaskStatus.completed);
         scheduleRemoval(id, taskCompletedRemovalDelay);
         if (ref.read(settingsProvider).value?.desktopNotificationsEnabled ?? false) {
-          Api.notify('GodotHub', t.common.notification_asset_installed.args({'title': payload.title})).catchError((Object _) {});
+          Api.notify('GOLEM', t.common.notification_asset_installed.args({'title': payload.title})).catchError((Object _) {});
         }
       default:
         break;

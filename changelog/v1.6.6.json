@@ -22,7 +22,12 @@
     {
       "category": "improve",
       "text": "The Open button and its console and menu buttons are a little bigger, and the session timer pill on project cards lines up with them"
+    },
+    {
+      "category": "improve",
+      "text": "Frontend Renamed: GodotHub -> GOLEM, backend is still called GodotHub"
     }
   ],
+  "known_issues": [],
   "created_at": 1796515200
 }

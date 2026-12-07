@@ -411,8 +411,8 @@ void main() {
         window: window,
         onAction: actions.add,
       );
-      expect(find.text('GodotHub'), findsOneWidget);
-      await doubleTapAt(tester, tester.getCenter(find.text('GodotHub')));
+      expect(find.text('GOLEM'), findsOneWidget);
+      await doubleTapAt(tester, tester.getCenter(find.text('GOLEM')));
       expect(actions, isEmpty);
       expect(window.calls, ['toggleMaximize']);
     });
@@ -424,7 +424,7 @@ void main() {
         window: FakeWindow(),
         minimal: true,
       );
-      expect(find.text('GodotHub'), findsNothing);
+      expect(find.text('GOLEM'), findsNothing);
       expect(find.byKey(const ValueKey('titlebar-changelog')), findsNothing);
       expect(find.byKey(const ValueKey('titlebar-support')), findsNothing);
       expect(find.byKey(const ValueKey('titlebar-star')), findsNothing);

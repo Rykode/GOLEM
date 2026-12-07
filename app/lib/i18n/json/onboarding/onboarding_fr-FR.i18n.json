@@ -7,9 +7,9 @@
   "game_jams": "Game Jams",
   "project_folders": "Dossiers de projets",
   "version_folders": "Dossiers de versions",
-  "welcome_title": "Bienvenue sur GodotHub",
+  "welcome_title": "Bienvenue sur GOLEM",
   "welcome_desc": "Un endroit pour chaque projet Godot et chaque version du moteur sur cette machine. Configurons quelques éléments pour que ça fonctionne comme vous le souhaitez, cela ne prend qu'une minute, et tout ici peut être modifié plus tard dans les Paramètres.",
-  "onboard_empty_projects": "Aucun dossier ajouté pour le moment, GodotHub ne trouvera aucun projet existant tant que vous n'en ajoutez pas un, ou vous pouvez ajouter des projets manuellement plus tard.",
+  "onboard_empty_projects": "Aucun dossier ajouté pour le moment, GOLEM ne trouvera aucun projet existant tant que vous n'en ajoutez pas un, ou vous pouvez ajouter des projets manuellement plus tard.",
   "onboard_empty_versions": "Aucun dossier ajouté pour le moment, les nouveaux téléchargements de Godot iront dans le dossier des données de l'application sauf si vous en définissez un ci-dessous.",
   "onboard_no_template_folder": "Aucun dossier défini, vous pouvez toujours configurer cela plus tard dans les Paramètres, ou enregistrer les modèles manuellement.",
   "onboard_cloud_heading": "Sauvegarde Cloud",
@@ -38,8 +38,8 @@
   "discovery_added_versions_other": "Added {{count}} versions.",
   "discovery_link_hint": "Projects are linked to a matching Godot version automatically, including versions you add in the next step.",
   "setup": "Setup",
-  "setup_title": "How do you want to use GodotHub?",
-  "setup_desc": "Pick a starting point. Anything you leave out is hidden and never loads, so GodotHub stays quick. You can change this anytime in Settings, under Behavior.",
+  "setup_title": "How do you want to use GOLEM?",
+  "setup_desc": "Pick a starting point. Anything you leave out is hidden and never loads, so GOLEM stays quick. You can change this anytime in Settings, under Behavior.",
   "preview_heading": "Preview",
   "step_of": "Step {{current}} of {{total}}",
   "dive_in": "Dive In",
@@ -52,5 +52,5 @@
   "welcome_to": "Welcome to",
   "welcome_to_name": "Hey {{name}}, welcome to",
   "found_title": "Your library is ready",
-  "found_desc": "Here's everything GodotHub found on this machine. Taking you in now."
+  "found_desc": "Here's everything GOLEM found on this machine. Taking you in now."
 }

@@ -287,7 +287,7 @@ void main() {
       BugReportModal.debugLogTail = () async => 'line one\nline two\nline three';
       await openWith(tester, (close) => BugReportModal(onClose: close));
       expect(find.text(ghTr('bug_report_included_title')), findsOneWidget);
-      expect(find.textContaining('GodotHub 2.0.0 on '), findsOneWidget);
+      expect(find.textContaining('GOLEM 2.0.0 on '), findsOneWidget);
       expect(find.text(ghTr('bug_report_included_errors', count: 1)), findsOneWidget);
       expect(find.text(ghTr('bug_report_included_log', count: 3)), findsOneWidget);
       expect(find.textContaining('## ${ghTr('bug_report_system')}'), findsNothing);

@@ -7,7 +7,7 @@
   "game_jams": "جيم جام",
   "project_folders": "مجلدات المشاريع",
   "version_folders": "مجلدات الإصدارات",
-  "welcome_title": "أهلا في GodotHub",
+  "welcome_title": "أهلا في GOLEM",
   "welcome_desc": "مأوى لكل مشروع و كل إصدارة جودوت. دعنا نخصص بعض الأمور أولا لكي تعمل بالطريقة التي تناسبك, سيأخذ الأمر دقيقة, كل شيء هنا يمكن تغييره من الإعدادات.",
   "onboard_empty_projects": "لم تضف أي مجلدات, جودوت هاب لا يمكنه تحديد أي مشروع إلى أن تضيف مجلد مشاريعك, أو يمكنك إستوراد المشاريع يدويا لاحقا.",
   "onboard_empty_versions": "لم تضف أي مجلدات, إصدارات جودوت المختلفة ستذهب لمجلد بيانات جودوت هاب إلا إذا عيينة واحد أخر بنفسك.",
@@ -44,8 +44,8 @@
   "discovery_added_versions_other": "Added {{count}} versions.",
   "discovery_link_hint": "Projects are linked to a matching Godot version automatically, including versions you add in the next step.",
   "setup": "Setup",
-  "setup_title": "How do you want to use GodotHub?",
-  "setup_desc": "Pick a starting point. Anything you leave out is hidden and never loads, so GodotHub stays quick. You can change this anytime in Settings, under Behavior.",
+  "setup_title": "How do you want to use GOLEM?",
+  "setup_desc": "Pick a starting point. Anything you leave out is hidden and never loads, so GOLEM stays quick. You can change this anytime in Settings, under Behavior.",
   "preview_heading": "Preview",
   "step_of": "Step {{current}} of {{total}}",
   "dive_in": "Dive In",
@@ -58,5 +58,5 @@
   "welcome_to": "Welcome to",
   "welcome_to_name": "Hey {{name}}, welcome to",
   "found_title": "Your library is ready",
-  "found_desc": "Here's everything GodotHub found on this machine. Taking you in now."
+  "found_desc": "Here's everything GOLEM found on this machine. Taking you in now."
 }

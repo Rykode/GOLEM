@@ -12,7 +12,7 @@ import '../src/rust/api/native.dart' as native;
 import '../state/settings.dart';
 import 'app_window.dart';
 
-const trayShowLabel = 'Show GodotHub';
+const trayShowLabel = 'Show GOLEM';
 const trayRecentLabel = 'Open Recent';
 const trayNoRecentLabel = 'No recent projects';
 const trayQuitLabel = 'Quit';

@@ -7,7 +7,7 @@ import '../../motion/motion.dart';
 import '../../motion/tween.dart';
 
 abstract final class GhSplashTiming {
-  static const word = 'GodotHub';
+  static const word = 'GOLEM';
   static const letterDuration = 0.9;
   static const letterStagger = 0.045;
   static const trackAt = 0.25;

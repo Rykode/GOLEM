@@ -170,25 +170,26 @@ class _Wordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = TitleBarTokens.of(context);
     TextStyle style(bool hovered) => TextStyle(
-      fontSize: tokens.font(TbFontSize.lg),
+      fontSize: tokens.font(TbFontSize.lg) * 1.3,
       height: 1,
       fontWeight: FontWeight.w900,
+      fontStyle: FontStyle.italic,
       letterSpacing: -0.45,
-      color: hovered ? tokens.ink : tokens.mutedText(),
+      color: hovered ? tokens.ink : tokens.mutedText(0.7),
     );
     final onPressed = this.onPressed;
     if (onPressed == null) {
       return IgnorePointer(
-        child: Text('GodotHub', key: const ValueKey('titlebar-wordmark'), style: style(false)),
+        child: Center(child: Text('GOLEM', key: const ValueKey('titlebar-wordmark'), style: style(false), textHeightBehavior: const TextHeightBehavior(leadingDistribution: TextLeadingDistribution.even))),
       );
     }
     return TitleBarButton(
       key: const ValueKey('titlebar-wordmark'),
       tooltip: context.tr.nav.dashboard,
-      semanticLabel: 'GodotHub',
+      semanticLabel: 'GOLEM',
       ripple: false,
       onPressed: onPressed,
-      builder: (context, hovered) => Text('GodotHub', style: style(hovered)),
+      builder: (context, hovered) => Center(child: Text('GOLEM', style: style(hovered), textHeightBehavior: const TextHeightBehavior(leadingDistribution: TextLeadingDistribution.even))),
     );
   }
 }

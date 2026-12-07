@@ -135,7 +135,7 @@ class CreditsSettings extends ConsumerWidget {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: GhButton(
-                  onPressed: () => showLicensePage(context: context, applicationName: 'GodotHub'),
+                  onPressed: () => showLicensePage(context: context, applicationName: 'GOLEM'),
                   label: _ts('credits_licenses'),
                   variant: GhButtonVariant.outline,
                 ),

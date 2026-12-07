@@ -61,7 +61,7 @@ class _Translations$changelog$zh_CN extends Translations$changelog$en_US {
 	@override String get no_entries => '暂无更新日志条目';
 	@override String get delete_entry_title => '删除更新日志条目？';
 	@override String get delete_entry_desc => '这将永久删除该条目，此操作不可撤销。';
-	@override String get changelog_subtitle => 'GodotHub 更新历史。';
+	@override String get changelog_subtitle => 'GOLEM 更新历史。';
 	@override String get edit_entry_aria => '编辑 {{version}}';
 	@override String get delete_entry_aria => '删除 {{version}}';
 	@override String get added => '新增';
@@ -128,8 +128,8 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get restart_to_apply_update => '重启以应用更新';
 	@override String get restart_now => '立即重启';
 	@override String get update_downloaded => '更新已下载！';
-	@override String get restart_to_apply => '重启 GodotHub 以应用更新。';
-	@override String get update_applied_desc => '更新已下载，将在下次重启 GodotHub 时应用。请关闭并重新打开应用以完成更新。';
+	@override String get restart_to_apply => '重启 GOLEM 以应用更新。';
+	@override String get update_applied_desc => '更新已下载，将在下次重启 GOLEM 时应用。请关闭并重新打开应用以完成更新。';
 	@override String get is_latest => 'v{{version}} 是最新版本。';
 	@override String get percent_complete => '{{percent}}% 已完成';
 	@override String get expand_sidebar => '展开侧栏';
@@ -146,18 +146,18 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get scan_for_projects => '扫描项目';
 	@override String get create_workspace => '创建工作区';
 	@override String get report_a_bug => '报告问题';
-	@override String get high_contrast_active => 'Windows 高对比度已开启，因此 GodotHub 会使用你所设置的高对比度主题的颜色。关闭高对比度后，将恢复为你自己的主题。';
-	@override String get crash_notice_title => 'GodotHub 意外关闭';
-	@override String get crash_notice_desc => 'GodotHub {{version}} 在上次运行时未正常关闭就停止了。';
-	@override String get crash_notice_rolled_back => '更新未启动，因此 GodotHub 已回退到 {{previous}}，即之前使用的版本。';
+	@override String get high_contrast_active => 'Windows 高对比度已开启，因此 GOLEM 会使用你所设置的高对比度主题的颜色。关闭高对比度后，将恢复为你自己的主题。';
+	@override String get crash_notice_title => 'GOLEM 意外关闭';
+	@override String get crash_notice_desc => 'GOLEM {{version}} 在上次运行时未正常关闭就停止了。';
+	@override String get crash_notice_rolled_back => '更新未启动，因此 GOLEM 已回退到 {{previous}}，即之前使用的版本。';
 	@override String get crash_notice_log => '发生的情况已保存在此计算机上的日志中。错误报告会包含该日志，你可以在发送前阅读全部内容。';
 	@override String get bug_report_log => '日志（不含个人信息）';
 	@override String get report_bug => '报告问题';
 	@override String get app_error_title => '出现问题';
-	@override String get app_error_desc => 'GodotHub 遇到意外错误，无法渲染。详细信息如下，请查看控制台（右键 → 检查）以获取完整堆栈跟踪。';
+	@override String get app_error_desc => 'GOLEM 遇到意外错误，无法渲染。详细信息如下，请查看控制台（右键 → 检查）以获取完整堆栈跟踪。';
 	@override String get reload => '重新加载';
 	@override String get view_error_title => '此视图无法加载';
-	@override String get view_error_desc => 'GodotHub 的其余功能仍正常工作。请尝试重新加载此视图，或切换到其他视图。';
+	@override String get view_error_desc => 'GOLEM 的其余功能仍正常工作。请尝试重新加载此视图，或切换到其他视图。';
 	@override String get error_details => '技术详情';
 	@override String get remove_folder => '移除文件夹';
 	@override String get make_this_default => '将此设为{{label}}';
@@ -284,7 +284,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get other_settings_label => '其他设置';
 	@override String get init_git_label => '初始化 Git 仓库';
 	@override String get init_git_desc => '添加 Godot 的 .gitignore 和 .gitattributes，并在 main 分支上创建首次提交。';
-	@override String get init_git_unavailable => '请安装 Git 并重启 GodotHub 后使用。';
+	@override String get init_git_unavailable => '请安装 Git 并重启 GOLEM 后使用。';
 	@override String get initializing_git => '正在设置 Git…';
 	@override String get git_init_warning_title => '项目已创建，但 Git 需要处理';
 	@override String get git_option_gitignore => 'Godot .gitignore';
@@ -473,9 +473,9 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get onboarding_download_manage => '下载和管理 Godot 引擎构建版本。';
 	@override String get onboarding_stay_current => '随时了解 Godot 的最新动态。';
 	@override String get onboarding_projects_title => '项目存放在哪里？';
-	@override String get onboarding_projects_desc => '添加 GodotHub 启动时要扫描的现有 Godot 项目文件夹。星标文件夹将作为新建项目时的默认保存位置。你可以跳过此步骤，稍后在设置中添加文件夹。';
+	@override String get onboarding_projects_desc => '添加 GOLEM 启动时要扫描的现有 Godot 项目文件夹。星标文件夹将作为新建项目时的默认保存位置。你可以跳过此步骤，稍后在设置中添加文件夹。';
 	@override String get onboarding_versions_title => 'Godot 版本存放在哪里？';
-	@override String get onboarding_versions_desc => '添加 GodotHub 扫描已安装 Godot 引擎可执行文件的文件夹。星标文件夹将设置为通过版本标签安装新版本时的下载位置。';
+	@override String get onboarding_versions_desc => '添加 GOLEM 扫描已安装 Godot 引擎可执行文件的文件夹。星标文件夹将设置为通过版本标签安装新版本时的下载位置。';
 	@override String get onboarding_templates_title => '模板项目目录';
 	@override String get onboarding_templates_desc => '可选设置存放可复用项目模板的文件夹。其中的任何子文件夹都将在完成时作为模板导入。你也可以随时从项目视图中将单个项目另存为模板，或稍后从模板标签导入更多。';
 	@override String get onboarding_categories_title => '使用分类组织';
@@ -485,7 +485,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get onboarding_customize_title => '个性化设置';
 	@override String get onboarding_customize_desc => '选择一个完整的主题预设，或选择「自定义」来设置你自己的强调色和背景色。圆角、密度、文字大小和深色/浅色模式均可随时在设置中调整。';
 	@override String get onboarding_finish_title => '准备就绪';
-	@override String get onboarding_finish_desc => 'GodotHub 已准备就绪。你可以随时在设置标签中重新访问这些设置。';
+	@override String get onboarding_finish_desc => 'GOLEM 已准备就绪。你可以随时在设置标签中重新访问这些设置。';
 	@override String get onboarding_setting_up_title => '正在设置';
 	@override String get onboarding_setting_up_desc => '正在设置你的项目库…正在扫描项目文件夹和 Godot 版本文件夹。此操作只需进行一次，很快就会完成。';
 	@override String get skipped => '已跳过';
@@ -494,9 +494,9 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get onboarding_bg_color => '背景色';
 	@override String get onboarding_corner_radius => '圆角半径';
 	@override String get onboarding_discord_rpc => 'Discord 活动状态';
-	@override String get onboarding_discord_rpc_desc => '在你的 Discord 个人资料上显示你在 GodotHub 中的操作。';
+	@override String get onboarding_discord_rpc_desc => '在你的 Discord 个人资料上显示你在 GOLEM 中的操作。';
 	@override String get onboarding_check_updates => '启动时检查更新';
-	@override String get onboarding_check_updates_desc => 'GodotHub 每次打开时都会查找新版本。关闭后仅在手动检查时才会查找更新，之后可随时在设置中修改。';
+	@override String get onboarding_check_updates_desc => 'GOLEM 每次打开时都会查找新版本。关闭后仅在手动检查时才会查找更新，之后可随时在设置中修改。';
 	@override String get version_search_placeholder => '搜索版本…';
 	@override String get version_no_installed => '尚未安装任何版本。请从下方下载版本或将现有版本文件夹拖放到此处。';
 	@override String get version_save_name_aria => '保存名称';
@@ -506,7 +506,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get version_uninstall_desc => '「{{tag}}」及其文件将被移至回收站。如有需要，你可以稍后重新安装。';
 	@override String get version_uninstall_confirm => '卸载';
 	@override String get project_remove_title => '从库中移除？';
-	@override String get project_remove_desc => '「{{name}}」将从 GodotHub 列表中移除。磁盘上的文件不受影响，你可以随时重新导入。';
+	@override String get project_remove_desc => '「{{name}}」将从 GOLEM 列表中移除。磁盘上的文件不受影响，你可以随时重新导入。';
 	@override String get project_delete_title => '移至回收站？';
 	@override String get project_delete_desc => '「{{name}}」及其所有内容将被移至系统回收站。如有需要，你可以稍后恢复。';
 	@override String get project_delete_confirm => '移至回收站';
@@ -692,7 +692,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get git_remove_remote => '移除远程仓库';
 	@override String get git_commit_placeholder => '提交信息…';
 	@override String get restart_required_title => '需要重启';
-	@override String get restart_required_desc => '此更改需要重启 GodotHub 才能完全生效。设置已保存，重新启动应用后将会应用。';
+	@override String get restart_required_desc => '此更改需要重启 GOLEM 才能完全生效。设置已保存，重新启动应用后将会应用。';
 	@override String found_dismissed_title({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
 		other: '发现 ${count} 个之前移除的项目',
 	);
@@ -787,7 +787,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get console_filter_info => '信息';
 	@override String get console_no_matches => '没有匹配筛选条件的行（已隐藏 {{count}} 行）。';
 	@override String get console_pill_hint => '点击重新打开控制台，可拖拽移动。';
-	@override String get console_resumed_hint => 'GodotHub 关闭后此项目仍在运行，其输出仍会在下方继续捕获。';
+	@override String get console_resumed_hint => 'GOLEM 关闭后此项目仍在运行，其输出仍会在下方继续捕获。';
 	@override String get console_previous_hint => '保留了上一次会话的输出。';
 	@override String get project_card_version_unavailable => 'Godot {{version}} 未安装。请选择一个已安装的版本来启动此项目。';
 	@override String get project_card_total_time => '总时间: {{time}}';
@@ -804,7 +804,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get projects_corrupt_dismiss => '暂不';
 	@override String get projects_load_error => '无法加载项目。从磁盘读取时出错。请重试；如果持续失败，你的项目列表文件可能已损坏。';
 	@override String get cleanup_title => '存储';
-	@override String get cleanup_subtitle => '查看 GodotHub 在磁盘上保存的内容，并释放不再需要的空间。';
+	@override String get cleanup_subtitle => '查看 GOLEM 在磁盘上保存的内容，并释放不再需要的空间。';
 	@override String get cleanup_total_label => '磁盘占用';
 	@override String get cleanup_scanning => '正在测量文件夹…';
 	@override String get cleanup_load_error => '无法测量存储空间：{{error}}';
@@ -814,8 +814,8 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get cleanup_group_unused_versions => '未使用的版本';
 	@override String get cleanup_group_partials => '未完成的下载';
 	@override String get cleanup_group_orphan_exports => '孤立的导出模板';
-	@override String get cleanup_orphan_exports_hint => '没有已安装版本使用这些模板，但 GodotHub 之外的 Godot 安装可能会使用，因此默认不选中它们。';
-	@override String get cleanup_external_hint => '安装在 GodotHub 下载文件夹之外';
+	@override String get cleanup_orphan_exports_hint => '没有已安装版本使用这些模板，但 GOLEM 之外的 Godot 安装可能会使用，因此默认不选中它们。';
+	@override String get cleanup_external_hint => '安装在 GOLEM 下载文件夹之外';
 	@override String get cleanup_kind_version_download => 'Godot 版本下载';
 	@override String get cleanup_kind_export_templates_download => '导出模板下载';
 	@override String get cleanup_reclaim_btn => '回收 {{size}}';
@@ -915,8 +915,8 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get vault_added_to_projects_toast_other => '已添加到 {{count}} 个项目';
 	@override String get vault_item_empty => '此条目没有文件。';
 	@override String get kNew => '新建';
-	@override String get announcement_support_title => '支持 GodotHub';
-	@override String get announcement_support_body => 'GodotHub 是免费的，是我利用业余时间开发的。如果它对你的工作流程有帮助，请考虑捐赠以支持开发。';
+	@override String get announcement_support_title => '支持 GOLEM';
+	@override String get announcement_support_body => 'GOLEM 是免费的，是我利用业余时间开发的。如果它对你的工作流程有帮助，请考虑捐赠以支持开发。';
 	@override String get workspace_name_taken_error => '此名称已被另一个工作区使用。';
 	@override String get workspace_start_label => '设置方式';
 	@override String get workspace_start_copy => '从 {{name}} 复制设置';
@@ -925,7 +925,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get workspace_start_fresh_desc => '重新开始设置此工作区。';
 	@override String get workspace_switched_to => '已切换到';
 	@override late final _Translations$common$project_addons$zh_CN project_addons = _Translations$common$project_addons$zh_CN._(_root);
-	@override String get reload_confirm_title => '重新加载 GodotHub？';
+	@override String get reload_confirm_title => '重新加载 GOLEM？';
 	@override String get reload_confirm_desc => '表单中任何未保存的更改都将丢失。';
 	@override String get color_presets => '预设';
 	@override String get date_previous_month => '上个月';
@@ -933,7 +933,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get date_change_due => '更改截止日期: {{date}}';
 	@override String get date_add_due => '添加截止日期';
 	@override String get bug_report_intro => '告诉我们出了什么问题。系统会为你附加应用版本、系统详情和最近的日志行。';
-	@override String get bug_report_what_happened_placeholder => '描述问题以及它在 GodotHub 中发生的位置。';
+	@override String get bug_report_what_happened_placeholder => '描述问题以及它在 GOLEM 中发生的位置。';
 	@override String get bug_report_steps_label => '复现步骤';
 	@override String get bug_report_steps_placeholder => '1. 打开……\n2. 点击……\n3. 看到问题';
 	@override String get bug_report_expected_label => '期望发生什么？';
@@ -941,7 +941,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get bug_report_optional => '可选';
 	@override String get bug_report_describe_first => '创建问题前，请先描述发生了什么。';
 	@override String get bug_report_included_title => '报告中包含的内容';
-	@override String get bug_report_included_system => 'GodotHub {{version}}，运行于 {{os}}，以及显示器、语言和 CPU 详情';
+	@override String get bug_report_included_system => 'GOLEM {{version}}，运行于 {{os}}，以及显示器、语言和 CPU 详情';
 	@override String bug_report_included_errors({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
 		other: '最近 ${count} 个错误',
 	);
@@ -991,7 +991,7 @@ class _Translations$common$zh_CN extends Translations$common$en_US {
 	@override String get project_missing_relocate => '选择新位置';
 	@override String get dont_ask_again => '不再询问';
 	@override String get project_missing_title => '项目文件夹不可用';
-	@override String get project_missing_desc => 'GodotHub 无法读取此路径下的 project.godot 文件。请重新连接磁盘或网络共享位置并刷新，或者将该项目从项目库中移除。';
+	@override String get project_missing_desc => 'GOLEM 无法读取此路径下的 project.godot 文件。请重新连接磁盘或网络共享位置并刷新，或者将该项目从项目库中移除。';
 	@override String get project_missing_open_disabled => '请重新连接磁盘或网络共享位置，以打开此项目';
 	@override String get field_required => '必填';
 	@override String get path_placeholder => '输入或粘贴路径，或选择“浏览”';
@@ -1595,8 +1595,8 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get asset_large_many => '{{count}} 个已暂存文件超过 50 MB，最大的是 {{file}}（{{size}}）。Git 托管平台可能会拒绝它们。请在提交前使用 Git LFS 跟踪这些文件。';
 	@override String get playtime_approx => '≈ {{time}}';
 	@override String get playtime_detail => '记录的游戏时长：{{time}}';
-	@override String get playtime_tip_between => 'GodotHub 在上一个提交（{{from}}）与本提交（{{to}}）之间记录的时间。';
-	@override String get playtime_tip_first => 'GodotHub 从首个有记录的一天起到本提交（{{to}}）记录的时间。';
+	@override String get playtime_tip_between => 'GOLEM 在上一个提交（{{from}}）与本提交（{{to}}）之间记录的时间。';
+	@override String get playtime_tip_first => 'GOLEM 从首个有记录的一天起到本提交（{{to}}）记录的时间。';
 	@override String get playtime_tip_approx => '近似值：较早的会话只按天保存总计，因此时间按天分摊。';
 	@override String get playtime_tip_capped => '时间跨度超过 14 天，因此只统计最近 14 天。';
 	@override String get precommit_running => '正在运行检查…';
@@ -1707,9 +1707,9 @@ class _Translations$onboarding$zh_CN extends Translations$onboarding$en_US {
 	@override String get game_jams => 'Game Jams';
 	@override String get project_folders => '项目文件夹';
 	@override String get version_folders => '版本文件夹';
-	@override String get welcome_title => '欢迎使用 GodotHub';
+	@override String get welcome_title => '欢迎使用 GOLEM';
 	@override String get welcome_desc => '集中管理这台电脑上的所有 Godot 项目和引擎版本。让我们先完成一些简单设置，使其按你的偏好工作。整个过程只需一分钟，之后随时可以更改所有设置。';
-	@override String get onboard_empty_projects => '尚未添加任何文件夹。添加文件夹后，GodotHub 才能找到现有项目；你也可以稍后手动添加项目。';
+	@override String get onboard_empty_projects => '尚未添加任何文件夹。添加文件夹后，GOLEM 才能找到现有项目；你也可以稍后手动添加项目。';
 	@override String get onboard_empty_versions => '尚未添加任何文件夹。除非在下方设置下载位置，否则新下载的 Godot 版本会保存到应用数据文件夹。';
 	@override String get onboard_no_template_folder => '未设置文件夹，你可以稍后在设置中配置，或手动保存模板。';
 	@override String get onboard_cloud_heading => '云端备份';
@@ -1734,8 +1734,8 @@ class _Translations$onboarding$zh_CN extends Translations$onboarding$en_US {
 	@override String get discovery_added_versions_other => '已添加 {{count}} 个版本。';
 	@override String get discovery_link_hint => '项目会自动关联到匹配的 Godot 版本，包括你在下一步中添加的版本。';
 	@override String get setup => '设置';
-	@override String get setup_title => '你想如何使用 GodotHub？';
-	@override String get setup_desc => '选择一个使用方式。未选择的内容会被隐藏且不会加载，因此 GodotHub 可以保持快速启动。你可以随时在“设置”-“行为”中更改。';
+	@override String get setup_title => '你想如何使用 GOLEM？';
+	@override String get setup_desc => '选择一个使用方式。未选择的内容会被隐藏且不会加载，因此 GOLEM 可以保持快速启动。你可以随时在“设置”-“行为”中更改。';
 	@override String get preview_heading => '预览';
 	@override String get step_of => '第 {{current}} 步，共 {{total}} 步';
 	@override String get dive_in => '直接开始';
@@ -1748,7 +1748,7 @@ class _Translations$onboarding$zh_CN extends Translations$onboarding$en_US {
 	@override String get welcome_to => '欢迎使用';
 	@override String get welcome_to_name => '嘿 {{name}}，欢迎使用';
 	@override String get found_title => '你的项目库已就绪';
-	@override String get found_desc => '以下是 GodotHub 在这台电脑上找到的全部内容。即将进入。';
+	@override String get found_desc => '以下是 GOLEM 在这台电脑上找到的全部内容。即将进入。';
 }
 
 // Path: settings
@@ -1764,7 +1764,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get appearance => '外观';
 	@override String get accessibility => '辅助功能';
 	@override String get accessibility_desc => '屏幕阅读器公告和辅助技术选项。';
-	@override String get app_version_label => 'GodotHub v{{version}}';
+	@override String get app_version_label => 'GOLEM v{{version}}';
 	@override String get landing_dashboard => '仪表盘';
 	@override String get landing_projects => '项目';
 	@override String get landing_versions => '版本管理';
@@ -1802,7 +1802,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get setup_wizard => '设置向导';
 	@override String get setup_wizard_again => '重新运行设置向导';
 	@override String get restart_app => '重启应用';
-	@override String get restart_app_confirm_title => '重启 GodotHub？';
+	@override String get restart_app_confirm_title => '重启 GOLEM？';
 	@override String get restart_app_confirm_desc => '应用将自动关闭并重新打开。未保存的进行中操作可能会被中断。';
 	@override String get reset_settings => '重置设置';
 	@override String get delete_app_data => '删除应用数据';
@@ -1817,7 +1817,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get reset_all_title => '重置所有设置？';
 	@override String get reset_all_desc => '这将把本页面的所有设置恢复为默认值，此操作不可撤销。';
 	@override String get delete_all_title => '删除所有应用数据？';
-	@override String get delete_all_desc => '这将永久删除 GodotHub 存储的所有工作区、项目、分类、版本记录和设置，并重新进入首次设置界面。磁盘上的实际项目文件夹和 Godot 安装不会被删除，除非它们位于默认下载文件夹内。此操作不可撤销。';
+	@override String get delete_all_desc => '这将永久删除 GOLEM 存储的所有工作区、项目、分类、版本记录和设置，并重新进入首次设置界面。磁盘上的实际项目文件夹和 Godot 安装不会被删除，除非它们位于默认下载文件夹内。此操作不可撤销。';
 	@override String get empty_hint_projects => '未添加任何文件夹，启动时不会扫描任何内容，新建项目时将每次询问保存位置。';
 	@override String get empty_hint_versions => '未添加任何文件夹，启动时不会扫描任何内容，新下载将使用应用数据文件夹。';
 	@override String get check_updates_startup_label => '启动时检查更新';
@@ -1867,7 +1867,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get font_family_label => '字体';
 	@override String get project_icon_opacity_label => '项目图标透明度';
 	@override String get list_project_card_style_label => '项目卡片样式';
-	@override String get project_card_style_hub => 'GodotHub';
+	@override String get project_card_style_hub => 'GOLEM';
 	@override String get project_card_style_cover => '封面';
 	@override String get time_format_label => '时间格式（今天打开时显示）';
 	@override String get date_format_label => '日期格式（其他日期显示）';
@@ -1996,9 +1996,9 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get token_help_desc => '在 github.com/settings/tokens 创建令牌。如果你需要私有仓库访问权限，只需勾选 repo 范围，否则保持所有范围不勾选。无需敏感权限。';
 	@override String get discord_app_id_label => 'Discord 应用程序 ID';
 	@override String get discord_app_id_placeholder => '留空使用内置默认值';
-	@override String get discord_app_id_desc => '在 Discord 开发者门户中创建应用程序，然后在此粘贴其应用程序 ID，以使用你自己的应用替代 GodotHub 内置应用。活动将显示在该应用程序名称下。';
+	@override String get discord_app_id_desc => '在 Discord 开发者门户中创建应用程序，然后在此粘贴其应用程序 ID，以使用你自己的应用替代 GOLEM 内置应用。活动将显示在该应用程序名称下。';
 	@override String get discord_developer_portal => 'Discord 开发者门户';
-	@override String get discord_builtin_hint => '使用内置的 GodotHub 应用程序。';
+	@override String get discord_builtin_hint => '使用内置的 GOLEM 应用程序。';
 	@override String get discord_show_projects_label => '显示项目名称';
 	@override String get discord_excluded_label => '排除的项目';
 	@override String get discord_exclude_project => '添加项目';
@@ -2035,7 +2035,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get onyx_detected => '已安装 Onyx {{version}}，且为最新版本。';
 	@override String get onyx_not_installed => '未安装 Onyx。下载后即可启用此选项。';
 	@override String get onyx_outdated => '已安装 Onyx {{version}}，但 {{latest}} 已发布。更新 Onyx 以启用此选项。';
-	@override String get onyx_too_old => '此版本的 Onyx 太旧，无法与 GodotHub 配合使用。更新 Onyx 以启用此选项。';
+	@override String get onyx_too_old => '此版本的 Onyx 太旧，无法与 GOLEM 配合使用。更新 Onyx 以启用此选项。';
 	@override String get onyx_unavailable_mac => 'Onyx 仅适用于 Windows 和 Linux，因此无法在 macOS 上使用。';
 	@override String get onyx_download => '下载 Onyx';
 	@override String get onyx_update => '更新 Onyx';
@@ -2049,7 +2049,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get cli_tool_uninstalled_msg => '卸载完成。 godothub 命令已不再在你的 PATH 中.';
 	@override String get git_auth_step_copy => '复制代码';
 	@override String get git_auth_step_paste => '在 {{provider}} 上粘贴';
-	@override String get git_auth_step_approve => '允许 GodotHub';
+	@override String get git_auth_step_approve => '允许 GOLEM';
 	@override String get git_auth_copy_and_open => '复制代码并打开 {{provider}}';
 	@override String get git_auth_copied => '已复制';
 	@override String get git_auth_expires_in => '将在 {{time}} 后过期';
@@ -2059,7 +2059,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get git_auth_success_hint => '你可以关闭这个窗口。';
 	@override String get show_changelog_label => '显示更新日志按钮';
 	@override String get features_title => '功能';
-	@override String get features_desc => '选择你要使用 GodotHub 的哪些部分。隐藏的功能会从侧边栏移除，并停止加载或后台运行。';
+	@override String get features_desc => '选择你要使用 GOLEM 的哪些部分。隐藏的功能会从侧边栏移除，并停止加载或后台运行。';
 	@override String get features_always_on => '始终开启';
 	@override String get features_optional => '可选';
 	@override String features_enabled_count({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
@@ -2074,7 +2074,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get setup_profile_studio => '工作室';
 	@override String get setup_profile_studio_desc => '在基础之上增加仪表盘、资源库、存储和工作区。';
 	@override String get setup_profile_complete => '全部';
-	@override String get setup_profile_complete_desc => '包含 GodotHub 的所有功能，包括 Godot 新闻。';
+	@override String get setup_profile_complete_desc => '包含 GOLEM 的所有功能，包括 Godot 新闻。';
 	@override String get setup_profile_custom => '自定义';
 	@override String get setup_profile_custom_desc => '单独开启或关闭各项功能。';
 	@override String get feature_desc_dashboard => '概览你的活动、使用时长和最近项目。';
@@ -2084,7 +2084,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get feature_desc_asset_store => '从 Godot 资源库浏览并安装插件和项目。';
 	@override String get feature_desc_categories => '将项目列表分组到文件夹中。';
 	@override String get feature_desc_workspaces => '在不同的项目和设置集合之间切换。';
-	@override String get git_auth_intro => '请在 {{provider}} 上授权 GodotHub 以完成登录。在完成之前，请保持此窗口打开；如需终止，请点击取消。';
+	@override String get git_auth_intro => '请在 {{provider}} 上授权 GOLEM 以完成登录。在完成之前，请保持此窗口打开；如需终止，请点击取消。';
 	@override String get git_auth_step_current => '当前步骤';
 	@override String get settings_load_failed => '无法加载设置';
 	@override String get credits_contributors_loading => '正在加载贡献者…';
@@ -2113,7 +2113,7 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get git_feat_safe_discard_info => 'Saves your changes before discarding them, so a Restore button can bring them back if it was a mistake.';
 	@override String get git_feat_version_snapshot_info => 'Saves a snapshot of your project before its Godot version changes, so you can roll back if the upgrade breaks something.';
 	@override String get git_feat_split_suggestions_info => 'Offers to split a big pile of changes into smaller commits, grouped by what belongs together.';
-	@override String get git_feat_playtime_links_info => 'Shows the play time GodotHub tracked between commits, on each commit in the history.';
+	@override String get git_feat_playtime_links_info => 'Shows the play time GOLEM tracked between commits, on each commit in the history.';
 	@override String get git_feat_precommit_check_info => 'Runs a command of your choice before every commit, and blocks the commit if it fails.';
 	@override String get git_feat_scene_diff_info => 'Shows changes to .tscn and .tres files as nodes and properties instead of raw text.';
 	@override String get git_feat_scene_merge_info => 'Helps you resolve merge conflicts in scene files node by node, instead of editing conflict markers by hand.';
@@ -2369,7 +2369,7 @@ class _Translations$versions$zh_CN extends Translations$versions$en_US {
 	@override String get export_templates_install_failed => '无法安装导出模板: {{error}}';
 	@override String get export_templates_removed_toast => '已删除导出模板';
 	@override String get export_templates_orphans_title => '未使用的模板文件夹';
-	@override String get export_templates_orphans_desc => '这些文件夹不匹配 GodotHub 管理的 Godot 版本。';
+	@override String get export_templates_orphans_desc => '这些文件夹不匹配 GOLEM 管理的 Godot 版本。';
 	@override String get export_templates_orphan_delete => '删除文件夹';
 	@override String get export_templates_orphan_delete_title => '确认删除这个模板文件夹？';
 	@override String get export_templates_orphan_delete_desc => '"{{folder}}" 将从磁盘中删除。';
@@ -2416,7 +2416,7 @@ class _Translations$versions$zh_CN extends Translations$versions$en_US {
 	@override String get custom_build_badge => '自定义构建';
 	@override String get add_custom_build => '添加自定义构建…';
 	@override String get adding_custom_build => '正在添加自定义构建…';
-	@override String get download_failed_summary => 'GodotHub 无法下载 Godot {{tag}}。';
+	@override String get download_failed_summary => 'GOLEM 无法下载 Godot {{tag}}。';
 	@override String get download_failed_show_details => '显示错误详情';
 	@override String get download_failed_hide_details => '隐藏错误详情';
 	@override String get download_failed_report => '报告此问题';
@@ -2567,8 +2567,8 @@ class _Translations$common$project_doctor$zh_CN extends Translations$common$proj
 	@override String get ignore_missing_title => '生成的文件或本地文件未被忽略';
 	@override String get ignore_missing_description => '生效的 Git 忽略规则未覆盖 .godot/、.godothub/ 和 .godothub.json 的全部内容。请添加项目本地规则，避免它们进入未来提交。';
 	@override String get ignores_ready_title => '生成的文件和本地文件已被忽略';
-	@override String get ignores_ready_description => 'Git 已忽略导入缓存和本地 GodotHub 元数据。';
-	@override String get metadata_tracked_title => '本地 GodotHub 元数据被 Git 跟踪';
+	@override String get ignores_ready_description => 'Git 已忽略导入缓存和本地 GOLEM 元数据。';
+	@override String get metadata_tracked_title => '本地 GOLEM 元数据被 Git 跟踪';
 	@override String get metadata_tracked_description => '.godothub.json 位于 Git 索引中，因此仅靠忽略规则无法阻止它进入提交。请停止跟踪它，同时保留本地文件。';
 	@override String get metadata_private_title => '旧版本地元数据未被跟踪';
 	@override String get metadata_private_description => '.godothub.json 不在 Git 的已跟踪文件索引中。';
@@ -2720,7 +2720,7 @@ class _Translations$common$project_addons$zh_CN extends Translations$common$proj
 	@override String get updated => '{{name}} 已更新';
 	@override String get confirm_title => '更新 {{name}}？';
 	@override String get confirm_description => '这将用资源库中的版本 {{version}} 替换 res://addons/{{folder}}。旧文件夹会被移到回收站，因此你对插件所做的任何更改都会保留在那里。请先在 Godot 中关闭项目。';
-	@override String get footer_hint => '通过 GodotHub 安装的插件会精确匹配。其他插件按名称匹配，因此更新前请检查结果。';
+	@override String get footer_hint => '通过 GOLEM 安装的插件会精确匹配。其他插件按名称匹配，因此更新前请检查结果。';
 }
 
 /// The flat map containing all translations for locale <zh-CN>.
@@ -2735,7 +2735,7 @@ extension on TranslationsZhCn {
 			'changelog.no_entries' => '暂无更新日志条目',
 			'changelog.delete_entry_title' => '删除更新日志条目？',
 			'changelog.delete_entry_desc' => '这将永久删除该条目，此操作不可撤销。',
-			'changelog.changelog_subtitle' => 'GodotHub 更新历史。',
+			'changelog.changelog_subtitle' => 'GOLEM 更新历史。',
 			'changelog.edit_entry_aria' => '编辑 {{version}}',
 			'changelog.delete_entry_aria' => '删除 {{version}}',
 			'changelog.added' => '新增',
@@ -2791,8 +2791,8 @@ extension on TranslationsZhCn {
 			'common.restart_to_apply_update' => '重启以应用更新',
 			'common.restart_now' => '立即重启',
 			'common.update_downloaded' => '更新已下载！',
-			'common.restart_to_apply' => '重启 GodotHub 以应用更新。',
-			'common.update_applied_desc' => '更新已下载，将在下次重启 GodotHub 时应用。请关闭并重新打开应用以完成更新。',
+			'common.restart_to_apply' => '重启 GOLEM 以应用更新。',
+			'common.update_applied_desc' => '更新已下载，将在下次重启 GOLEM 时应用。请关闭并重新打开应用以完成更新。',
 			'common.is_latest' => 'v{{version}} 是最新版本。',
 			'common.percent_complete' => '{{percent}}% 已完成',
 			'common.expand_sidebar' => '展开侧栏',
@@ -2809,18 +2809,18 @@ extension on TranslationsZhCn {
 			'common.scan_for_projects' => '扫描项目',
 			'common.create_workspace' => '创建工作区',
 			'common.report_a_bug' => '报告问题',
-			'common.high_contrast_active' => 'Windows 高对比度已开启，因此 GodotHub 会使用你所设置的高对比度主题的颜色。关闭高对比度后，将恢复为你自己的主题。',
-			'common.crash_notice_title' => 'GodotHub 意外关闭',
-			'common.crash_notice_desc' => 'GodotHub {{version}} 在上次运行时未正常关闭就停止了。',
-			'common.crash_notice_rolled_back' => '更新未启动，因此 GodotHub 已回退到 {{previous}}，即之前使用的版本。',
+			'common.high_contrast_active' => 'Windows 高对比度已开启，因此 GOLEM 会使用你所设置的高对比度主题的颜色。关闭高对比度后，将恢复为你自己的主题。',
+			'common.crash_notice_title' => 'GOLEM 意外关闭',
+			'common.crash_notice_desc' => 'GOLEM {{version}} 在上次运行时未正常关闭就停止了。',
+			'common.crash_notice_rolled_back' => '更新未启动，因此 GOLEM 已回退到 {{previous}}，即之前使用的版本。',
 			'common.crash_notice_log' => '发生的情况已保存在此计算机上的日志中。错误报告会包含该日志，你可以在发送前阅读全部内容。',
 			'common.bug_report_log' => '日志（不含个人信息）',
 			'common.report_bug' => '报告问题',
 			'common.app_error_title' => '出现问题',
-			'common.app_error_desc' => 'GodotHub 遇到意外错误，无法渲染。详细信息如下，请查看控制台（右键 → 检查）以获取完整堆栈跟踪。',
+			'common.app_error_desc' => 'GOLEM 遇到意外错误，无法渲染。详细信息如下，请查看控制台（右键 → 检查）以获取完整堆栈跟踪。',
 			'common.reload' => '重新加载',
 			'common.view_error_title' => '此视图无法加载',
-			'common.view_error_desc' => 'GodotHub 的其余功能仍正常工作。请尝试重新加载此视图，或切换到其他视图。',
+			'common.view_error_desc' => 'GOLEM 的其余功能仍正常工作。请尝试重新加载此视图，或切换到其他视图。',
 			'common.error_details' => '技术详情',
 			'common.remove_folder' => '移除文件夹',
 			'common.make_this_default' => '将此设为{{label}}',
@@ -2943,7 +2943,7 @@ extension on TranslationsZhCn {
 			'common.other_settings_label' => '其他设置',
 			'common.init_git_label' => '初始化 Git 仓库',
 			'common.init_git_desc' => '添加 Godot 的 .gitignore 和 .gitattributes，并在 main 分支上创建首次提交。',
-			'common.init_git_unavailable' => '请安装 Git 并重启 GodotHub 后使用。',
+			'common.init_git_unavailable' => '请安装 Git 并重启 GOLEM 后使用。',
 			'common.initializing_git' => '正在设置 Git…',
 			'common.git_init_warning_title' => '项目已创建，但 Git 需要处理',
 			'common.git_option_gitignore' => 'Godot .gitignore',
@@ -3128,9 +3128,9 @@ extension on TranslationsZhCn {
 			'common.onboarding_download_manage' => '下载和管理 Godot 引擎构建版本。',
 			'common.onboarding_stay_current' => '随时了解 Godot 的最新动态。',
 			'common.onboarding_projects_title' => '项目存放在哪里？',
-			'common.onboarding_projects_desc' => '添加 GodotHub 启动时要扫描的现有 Godot 项目文件夹。星标文件夹将作为新建项目时的默认保存位置。你可以跳过此步骤，稍后在设置中添加文件夹。',
+			'common.onboarding_projects_desc' => '添加 GOLEM 启动时要扫描的现有 Godot 项目文件夹。星标文件夹将作为新建项目时的默认保存位置。你可以跳过此步骤，稍后在设置中添加文件夹。',
 			'common.onboarding_versions_title' => 'Godot 版本存放在哪里？',
-			'common.onboarding_versions_desc' => '添加 GodotHub 扫描已安装 Godot 引擎可执行文件的文件夹。星标文件夹将设置为通过版本标签安装新版本时的下载位置。',
+			'common.onboarding_versions_desc' => '添加 GOLEM 扫描已安装 Godot 引擎可执行文件的文件夹。星标文件夹将设置为通过版本标签安装新版本时的下载位置。',
 			'common.onboarding_templates_title' => '模板项目目录',
 			'common.onboarding_templates_desc' => '可选设置存放可复用项目模板的文件夹。其中的任何子文件夹都将在完成时作为模板导入。你也可以随时从项目视图中将单个项目另存为模板，或稍后从模板标签导入更多。',
 			'common.onboarding_categories_title' => '使用分类组织',
@@ -3140,7 +3140,7 @@ extension on TranslationsZhCn {
 			'common.onboarding_customize_title' => '个性化设置',
 			'common.onboarding_customize_desc' => '选择一个完整的主题预设，或选择「自定义」来设置你自己的强调色和背景色。圆角、密度、文字大小和深色/浅色模式均可随时在设置中调整。',
 			'common.onboarding_finish_title' => '准备就绪',
-			'common.onboarding_finish_desc' => 'GodotHub 已准备就绪。你可以随时在设置标签中重新访问这些设置。',
+			'common.onboarding_finish_desc' => 'GOLEM 已准备就绪。你可以随时在设置标签中重新访问这些设置。',
 			'common.onboarding_setting_up_title' => '正在设置',
 			'common.onboarding_setting_up_desc' => '正在设置你的项目库…正在扫描项目文件夹和 Godot 版本文件夹。此操作只需进行一次，很快就会完成。',
 			'common.skipped' => '已跳过',
@@ -3149,9 +3149,9 @@ extension on TranslationsZhCn {
 			'common.onboarding_bg_color' => '背景色',
 			'common.onboarding_corner_radius' => '圆角半径',
 			'common.onboarding_discord_rpc' => 'Discord 活动状态',
-			'common.onboarding_discord_rpc_desc' => '在你的 Discord 个人资料上显示你在 GodotHub 中的操作。',
+			'common.onboarding_discord_rpc_desc' => '在你的 Discord 个人资料上显示你在 GOLEM 中的操作。',
 			'common.onboarding_check_updates' => '启动时检查更新',
-			'common.onboarding_check_updates_desc' => 'GodotHub 每次打开时都会查找新版本。关闭后仅在手动检查时才会查找更新，之后可随时在设置中修改。',
+			'common.onboarding_check_updates_desc' => 'GOLEM 每次打开时都会查找新版本。关闭后仅在手动检查时才会查找更新，之后可随时在设置中修改。',
 			'common.version_search_placeholder' => '搜索版本…',
 			'common.version_no_installed' => '尚未安装任何版本。请从下方下载版本或将现有版本文件夹拖放到此处。',
 			'common.version_save_name_aria' => '保存名称',
@@ -3161,7 +3161,7 @@ extension on TranslationsZhCn {
 			'common.version_uninstall_desc' => '「{{tag}}」及其文件将被移至回收站。如有需要，你可以稍后重新安装。',
 			'common.version_uninstall_confirm' => '卸载',
 			'common.project_remove_title' => '从库中移除？',
-			'common.project_remove_desc' => '「{{name}}」将从 GodotHub 列表中移除。磁盘上的文件不受影响，你可以随时重新导入。',
+			'common.project_remove_desc' => '「{{name}}」将从 GOLEM 列表中移除。磁盘上的文件不受影响，你可以随时重新导入。',
 			'common.project_delete_title' => '移至回收站？',
 			'common.project_delete_desc' => '「{{name}}」及其所有内容将被移至系统回收站。如有需要，你可以稍后恢复。',
 			'common.project_delete_confirm' => '移至回收站',
@@ -3345,7 +3345,7 @@ extension on TranslationsZhCn {
 			'common.git_remove_remote' => '移除远程仓库',
 			'common.git_commit_placeholder' => '提交信息…',
 			'common.restart_required_title' => '需要重启',
-			'common.restart_required_desc' => '此更改需要重启 GodotHub 才能完全生效。设置已保存，重新启动应用后将会应用。',
+			'common.restart_required_desc' => '此更改需要重启 GOLEM 才能完全生效。设置已保存，重新启动应用后将会应用。',
 			'common.found_dismissed_title' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '发现 ${count} 个之前移除的项目', ), 
 			'common.found_dismissed_title_one' => '发现之前移除的项目',
 			'common.found_dismissed_title_other' => '发现 {{count}} 个之前移除的项目',
@@ -3434,7 +3434,7 @@ extension on TranslationsZhCn {
 			'common.console_filter_info' => '信息',
 			'common.console_no_matches' => '没有匹配筛选条件的行（已隐藏 {{count}} 行）。',
 			'common.console_pill_hint' => '点击重新打开控制台，可拖拽移动。',
-			'common.console_resumed_hint' => 'GodotHub 关闭后此项目仍在运行，其输出仍会在下方继续捕获。',
+			'common.console_resumed_hint' => 'GOLEM 关闭后此项目仍在运行，其输出仍会在下方继续捕获。',
 			'common.console_previous_hint' => '保留了上一次会话的输出。',
 			'common.project_card_version_unavailable' => 'Godot {{version}} 未安装。请选择一个已安装的版本来启动此项目。',
 			'common.project_card_total_time' => '总时间: {{time}}',
@@ -3560,8 +3560,8 @@ extension on TranslationsZhCn {
 			'common.project_doctor.ignore_missing_title' => '生成的文件或本地文件未被忽略',
 			'common.project_doctor.ignore_missing_description' => '生效的 Git 忽略规则未覆盖 .godot/、.godothub/ 和 .godothub.json 的全部内容。请添加项目本地规则，避免它们进入未来提交。',
 			'common.project_doctor.ignores_ready_title' => '生成的文件和本地文件已被忽略',
-			'common.project_doctor.ignores_ready_description' => 'Git 已忽略导入缓存和本地 GodotHub 元数据。',
-			'common.project_doctor.metadata_tracked_title' => '本地 GodotHub 元数据被 Git 跟踪',
+			'common.project_doctor.ignores_ready_description' => 'Git 已忽略导入缓存和本地 GOLEM 元数据。',
+			'common.project_doctor.metadata_tracked_title' => '本地 GOLEM 元数据被 Git 跟踪',
 			'common.project_doctor.metadata_tracked_description' => '.godothub.json 位于 Git 索引中，因此仅靠忽略规则无法阻止它进入提交。请停止跟踪它，同时保留本地文件。',
 			'common.project_doctor.metadata_private_title' => '旧版本地元数据未被跟踪',
 			'common.project_doctor.metadata_private_description' => '.godothub.json 不在 Git 的已跟踪文件索引中。',
@@ -3672,7 +3672,7 @@ extension on TranslationsZhCn {
 			'common.projects_corrupt_dismiss' => '暂不',
 			'common.projects_load_error' => '无法加载项目。从磁盘读取时出错。请重试；如果持续失败，你的项目列表文件可能已损坏。',
 			'common.cleanup_title' => '存储',
-			'common.cleanup_subtitle' => '查看 GodotHub 在磁盘上保存的内容，并释放不再需要的空间。',
+			'common.cleanup_subtitle' => '查看 GOLEM 在磁盘上保存的内容，并释放不再需要的空间。',
 			'common.cleanup_total_label' => '磁盘占用',
 			'common.cleanup_scanning' => '正在测量文件夹…',
 			'common.cleanup_load_error' => '无法测量存储空间：{{error}}',
@@ -3682,8 +3682,8 @@ extension on TranslationsZhCn {
 			'common.cleanup_group_unused_versions' => '未使用的版本',
 			'common.cleanup_group_partials' => '未完成的下载',
 			'common.cleanup_group_orphan_exports' => '孤立的导出模板',
-			'common.cleanup_orphan_exports_hint' => '没有已安装版本使用这些模板，但 GodotHub 之外的 Godot 安装可能会使用，因此默认不选中它们。',
-			'common.cleanup_external_hint' => '安装在 GodotHub 下载文件夹之外',
+			'common.cleanup_orphan_exports_hint' => '没有已安装版本使用这些模板，但 GOLEM 之外的 Godot 安装可能会使用，因此默认不选中它们。',
+			'common.cleanup_external_hint' => '安装在 GOLEM 下载文件夹之外',
 			'common.cleanup_kind_version_download' => 'Godot 版本下载',
 			'common.cleanup_kind_export_templates_download' => '导出模板下载',
 			'common.cleanup_reclaim_btn' => '回收 {{size}}',
@@ -3769,8 +3769,8 @@ extension on TranslationsZhCn {
 			'common.vault_added_to_projects_toast_other' => '已添加到 {{count}} 个项目',
 			'common.vault_item_empty' => '此条目没有文件。',
 			'common.kNew' => '新建',
-			'common.announcement_support_title' => '支持 GodotHub',
-			'common.announcement_support_body' => 'GodotHub 是免费的，是我利用业余时间开发的。如果它对你的工作流程有帮助，请考虑捐赠以支持开发。',
+			'common.announcement_support_title' => '支持 GOLEM',
+			'common.announcement_support_body' => 'GOLEM 是免费的，是我利用业余时间开发的。如果它对你的工作流程有帮助，请考虑捐赠以支持开发。',
 			'common.workspace_name_taken_error' => '此名称已被另一个工作区使用。',
 			'common.workspace_start_label' => '设置方式',
 			'common.workspace_start_copy' => '从 {{name}} 复制设置',
@@ -3803,8 +3803,8 @@ extension on TranslationsZhCn {
 			'common.project_addons.updated' => '{{name}} 已更新',
 			'common.project_addons.confirm_title' => '更新 {{name}}？',
 			'common.project_addons.confirm_description' => '这将用资源库中的版本 {{version}} 替换 res://addons/{{folder}}。旧文件夹会被移到回收站，因此你对插件所做的任何更改都会保留在那里。请先在 Godot 中关闭项目。',
-			'common.project_addons.footer_hint' => '通过 GodotHub 安装的插件会精确匹配。其他插件按名称匹配，因此更新前请检查结果。',
-			'common.reload_confirm_title' => '重新加载 GodotHub？',
+			'common.project_addons.footer_hint' => '通过 GOLEM 安装的插件会精确匹配。其他插件按名称匹配，因此更新前请检查结果。',
+			'common.reload_confirm_title' => '重新加载 GOLEM？',
 			'common.reload_confirm_desc' => '表单中任何未保存的更改都将丢失。',
 			'common.color_presets' => '预设',
 			'common.date_previous_month' => '上个月',
@@ -3812,7 +3812,7 @@ extension on TranslationsZhCn {
 			'common.date_change_due' => '更改截止日期: {{date}}',
 			'common.date_add_due' => '添加截止日期',
 			'common.bug_report_intro' => '告诉我们出了什么问题。系统会为你附加应用版本、系统详情和最近的日志行。',
-			'common.bug_report_what_happened_placeholder' => '描述问题以及它在 GodotHub 中发生的位置。',
+			'common.bug_report_what_happened_placeholder' => '描述问题以及它在 GOLEM 中发生的位置。',
 			'common.bug_report_steps_label' => '复现步骤',
 			'common.bug_report_steps_placeholder' => '1. 打开……\n2. 点击……\n3. 看到问题',
 			'common.bug_report_expected_label' => '期望发生什么？',
@@ -3820,7 +3820,7 @@ extension on TranslationsZhCn {
 			'common.bug_report_optional' => '可选',
 			'common.bug_report_describe_first' => '创建问题前，请先描述发生了什么。',
 			'common.bug_report_included_title' => '报告中包含的内容',
-			'common.bug_report_included_system' => 'GodotHub {{version}}，运行于 {{os}}，以及显示器、语言和 CPU 详情',
+			'common.bug_report_included_system' => 'GOLEM {{version}}，运行于 {{os}}，以及显示器、语言和 CPU 详情',
 			'common.bug_report_included_errors' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '最近 ${count} 个错误', ), 
 			'common.bug_report_included_errors_one' => '最近 {{count}} 个错误',
 			'common.bug_report_included_errors_other' => '最近 {{count}} 个错误',
@@ -3862,7 +3862,7 @@ extension on TranslationsZhCn {
 			'common.project_missing_relocate' => '选择新位置',
 			'common.dont_ask_again' => '不再询问',
 			'common.project_missing_title' => '项目文件夹不可用',
-			'common.project_missing_desc' => 'GodotHub 无法读取此路径下的 project.godot 文件。请重新连接磁盘或网络共享位置并刷新，或者将该项目从项目库中移除。',
+			'common.project_missing_desc' => 'GOLEM 无法读取此路径下的 project.godot 文件。请重新连接磁盘或网络共享位置并刷新，或者将该项目从项目库中移除。',
 			'common.project_missing_open_disabled' => '请重新连接磁盘或网络共享位置，以打开此项目',
 			'common.field_required' => '必填',
 			'common.path_placeholder' => '输入或粘贴路径，或选择“浏览”',
@@ -4446,8 +4446,8 @@ extension on TranslationsZhCn {
 			'git.asset_large_many' => '{{count}} 个已暂存文件超过 50 MB，最大的是 {{file}}（{{size}}）。Git 托管平台可能会拒绝它们。请在提交前使用 Git LFS 跟踪这些文件。',
 			'git.playtime_approx' => '≈ {{time}}',
 			'git.playtime_detail' => '记录的游戏时长：{{time}}',
-			'git.playtime_tip_between' => 'GodotHub 在上一个提交（{{from}}）与本提交（{{to}}）之间记录的时间。',
-			'git.playtime_tip_first' => 'GodotHub 从首个有记录的一天起到本提交（{{to}}）记录的时间。',
+			'git.playtime_tip_between' => 'GOLEM 在上一个提交（{{from}}）与本提交（{{to}}）之间记录的时间。',
+			'git.playtime_tip_first' => 'GOLEM 从首个有记录的一天起到本提交（{{to}}）记录的时间。',
 			'git.playtime_tip_approx' => '近似值：较早的会话只按天保存总计，因此时间按天分摊。',
 			'git.playtime_tip_capped' => '时间跨度超过 14 天，因此只统计最近 14 天。',
 			'git.precommit_running' => '正在运行检查…',
@@ -4538,9 +4538,9 @@ extension on TranslationsZhCn {
 			'onboarding.game_jams' => 'Game Jams',
 			'onboarding.project_folders' => '项目文件夹',
 			'onboarding.version_folders' => '版本文件夹',
-			'onboarding.welcome_title' => '欢迎使用 GodotHub',
+			'onboarding.welcome_title' => '欢迎使用 GOLEM',
 			'onboarding.welcome_desc' => '集中管理这台电脑上的所有 Godot 项目和引擎版本。让我们先完成一些简单设置，使其按你的偏好工作。整个过程只需一分钟，之后随时可以更改所有设置。',
-			'onboarding.onboard_empty_projects' => '尚未添加任何文件夹。添加文件夹后，GodotHub 才能找到现有项目；你也可以稍后手动添加项目。',
+			'onboarding.onboard_empty_projects' => '尚未添加任何文件夹。添加文件夹后，GOLEM 才能找到现有项目；你也可以稍后手动添加项目。',
 			'onboarding.onboard_empty_versions' => '尚未添加任何文件夹。除非在下方设置下载位置，否则新下载的 Godot 版本会保存到应用数据文件夹。',
 			'onboarding.onboard_no_template_folder' => '未设置文件夹，你可以稍后在设置中配置，或手动保存模板。',
 			'onboarding.onboard_cloud_heading' => '云端备份',
@@ -4561,8 +4561,8 @@ extension on TranslationsZhCn {
 			'onboarding.discovery_added_versions_other' => '已添加 {{count}} 个版本。',
 			'onboarding.discovery_link_hint' => '项目会自动关联到匹配的 Godot 版本，包括你在下一步中添加的版本。',
 			'onboarding.setup' => '设置',
-			'onboarding.setup_title' => '你想如何使用 GodotHub？',
-			'onboarding.setup_desc' => '选择一个使用方式。未选择的内容会被隐藏且不会加载，因此 GodotHub 可以保持快速启动。你可以随时在“设置”-“行为”中更改。',
+			'onboarding.setup_title' => '你想如何使用 GOLEM？',
+			'onboarding.setup_desc' => '选择一个使用方式。未选择的内容会被隐藏且不会加载，因此 GOLEM 可以保持快速启动。你可以随时在“设置”-“行为”中更改。',
 			'onboarding.preview_heading' => '预览',
 			'onboarding.step_of' => '第 {{current}} 步，共 {{total}} 步',
 			'onboarding.dive_in' => '直接开始',
@@ -4575,14 +4575,14 @@ extension on TranslationsZhCn {
 			'onboarding.welcome_to' => '欢迎使用',
 			'onboarding.welcome_to_name' => '嘿 {{name}}，欢迎使用',
 			'onboarding.found_title' => '你的项目库已就绪',
-			'onboarding.found_desc' => '以下是 GodotHub 在这台电脑上找到的全部内容。即将进入。',
+			'onboarding.found_desc' => '以下是 GOLEM 在这台电脑上找到的全部内容。即将进入。',
 			'settings.storage' => '存储',
 			'settings.behavior' => '行为',
 			'settings.display' => '显示',
 			'settings.appearance' => '外观',
 			'settings.accessibility' => '辅助功能',
 			'settings.accessibility_desc' => '屏幕阅读器公告和辅助技术选项。',
-			'settings.app_version_label' => 'GodotHub v{{version}}',
+			'settings.app_version_label' => 'GOLEM v{{version}}',
 			'settings.landing_dashboard' => '仪表盘',
 			'settings.landing_projects' => '项目',
 			'settings.landing_versions' => '版本管理',
@@ -4620,7 +4620,7 @@ extension on TranslationsZhCn {
 			'settings.setup_wizard' => '设置向导',
 			'settings.setup_wizard_again' => '重新运行设置向导',
 			'settings.restart_app' => '重启应用',
-			'settings.restart_app_confirm_title' => '重启 GodotHub？',
+			'settings.restart_app_confirm_title' => '重启 GOLEM？',
 			'settings.restart_app_confirm_desc' => '应用将自动关闭并重新打开。未保存的进行中操作可能会被中断。',
 			'settings.reset_settings' => '重置设置',
 			'settings.delete_app_data' => '删除应用数据',
@@ -4635,7 +4635,7 @@ extension on TranslationsZhCn {
 			'settings.reset_all_title' => '重置所有设置？',
 			'settings.reset_all_desc' => '这将把本页面的所有设置恢复为默认值，此操作不可撤销。',
 			'settings.delete_all_title' => '删除所有应用数据？',
-			'settings.delete_all_desc' => '这将永久删除 GodotHub 存储的所有工作区、项目、分类、版本记录和设置，并重新进入首次设置界面。磁盘上的实际项目文件夹和 Godot 安装不会被删除，除非它们位于默认下载文件夹内。此操作不可撤销。',
+			'settings.delete_all_desc' => '这将永久删除 GOLEM 存储的所有工作区、项目、分类、版本记录和设置，并重新进入首次设置界面。磁盘上的实际项目文件夹和 Godot 安装不会被删除，除非它们位于默认下载文件夹内。此操作不可撤销。',
 			'settings.empty_hint_projects' => '未添加任何文件夹，启动时不会扫描任何内容，新建项目时将每次询问保存位置。',
 			'settings.empty_hint_versions' => '未添加任何文件夹，启动时不会扫描任何内容，新下载将使用应用数据文件夹。',
 			'settings.check_updates_startup_label' => '启动时检查更新',
@@ -4685,7 +4685,7 @@ extension on TranslationsZhCn {
 			'settings.font_family_label' => '字体',
 			'settings.project_icon_opacity_label' => '项目图标透明度',
 			'settings.list_project_card_style_label' => '项目卡片样式',
-			'settings.project_card_style_hub' => 'GodotHub',
+			'settings.project_card_style_hub' => 'GOLEM',
 			'settings.project_card_style_cover' => '封面',
 			'settings.time_format_label' => '时间格式（今天打开时显示）',
 			'settings.date_format_label' => '日期格式（其他日期显示）',
@@ -4802,9 +4802,9 @@ extension on TranslationsZhCn {
 			'settings.token_help_desc' => '在 github.com/settings/tokens 创建令牌。如果你需要私有仓库访问权限，只需勾选 repo 范围，否则保持所有范围不勾选。无需敏感权限。',
 			'settings.discord_app_id_label' => 'Discord 应用程序 ID',
 			'settings.discord_app_id_placeholder' => '留空使用内置默认值',
-			'settings.discord_app_id_desc' => '在 Discord 开发者门户中创建应用程序，然后在此粘贴其应用程序 ID，以使用你自己的应用替代 GodotHub 内置应用。活动将显示在该应用程序名称下。',
+			'settings.discord_app_id_desc' => '在 Discord 开发者门户中创建应用程序，然后在此粘贴其应用程序 ID，以使用你自己的应用替代 GOLEM 内置应用。活动将显示在该应用程序名称下。',
 			'settings.discord_developer_portal' => 'Discord 开发者门户',
-			'settings.discord_builtin_hint' => '使用内置的 GodotHub 应用程序。',
+			'settings.discord_builtin_hint' => '使用内置的 GOLEM 应用程序。',
 			'settings.discord_show_projects_label' => '显示项目名称',
 			'settings.discord_excluded_label' => '排除的项目',
 			'settings.discord_exclude_project' => '添加项目',
@@ -4841,7 +4841,7 @@ extension on TranslationsZhCn {
 			'settings.onyx_detected' => '已安装 Onyx {{version}}，且为最新版本。',
 			'settings.onyx_not_installed' => '未安装 Onyx。下载后即可启用此选项。',
 			'settings.onyx_outdated' => '已安装 Onyx {{version}}，但 {{latest}} 已发布。更新 Onyx 以启用此选项。',
-			'settings.onyx_too_old' => '此版本的 Onyx 太旧，无法与 GodotHub 配合使用。更新 Onyx 以启用此选项。',
+			'settings.onyx_too_old' => '此版本的 Onyx 太旧，无法与 GOLEM 配合使用。更新 Onyx 以启用此选项。',
 			'settings.onyx_unavailable_mac' => 'Onyx 仅适用于 Windows 和 Linux，因此无法在 macOS 上使用。',
 			'settings.onyx_download' => '下载 Onyx',
 			'settings.onyx_update' => '更新 Onyx',
@@ -4855,7 +4855,7 @@ extension on TranslationsZhCn {
 			'settings.cli_tool_uninstalled_msg' => '卸载完成。 godothub 命令已不再在你的 PATH 中.',
 			'settings.git_auth_step_copy' => '复制代码',
 			'settings.git_auth_step_paste' => '在 {{provider}} 上粘贴',
-			'settings.git_auth_step_approve' => '允许 GodotHub',
+			'settings.git_auth_step_approve' => '允许 GOLEM',
 			'settings.git_auth_copy_and_open' => '复制代码并打开 {{provider}}',
 			'settings.git_auth_copied' => '已复制',
 			'settings.git_auth_expires_in' => '将在 {{time}} 后过期',
@@ -4865,7 +4865,7 @@ extension on TranslationsZhCn {
 			'settings.git_auth_success_hint' => '你可以关闭这个窗口。',
 			'settings.show_changelog_label' => '显示更新日志按钮',
 			'settings.features_title' => '功能',
-			'settings.features_desc' => '选择你要使用 GodotHub 的哪些部分。隐藏的功能会从侧边栏移除，并停止加载或后台运行。',
+			'settings.features_desc' => '选择你要使用 GOLEM 的哪些部分。隐藏的功能会从侧边栏移除，并停止加载或后台运行。',
 			'settings.features_always_on' => '始终开启',
 			'settings.features_optional' => '可选',
 			'settings.features_enabled_count' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, other: '已开启 ${count} 个功能', ), 
@@ -4878,7 +4878,7 @@ extension on TranslationsZhCn {
 			'settings.setup_profile_studio' => '工作室',
 			'settings.setup_profile_studio_desc' => '在基础之上增加仪表盘、资源库、存储和工作区。',
 			'settings.setup_profile_complete' => '全部',
-			'settings.setup_profile_complete_desc' => '包含 GodotHub 的所有功能，包括 Godot 新闻。',
+			'settings.setup_profile_complete_desc' => '包含 GOLEM 的所有功能，包括 Godot 新闻。',
 			'settings.setup_profile_custom' => '自定义',
 			'settings.setup_profile_custom_desc' => '单独开启或关闭各项功能。',
 			'settings.feature_desc_dashboard' => '概览你的活动、使用时长和最近项目。',
@@ -4888,7 +4888,7 @@ extension on TranslationsZhCn {
 			'settings.feature_desc_asset_store' => '从 Godot 资源库浏览并安装插件和项目。',
 			'settings.feature_desc_categories' => '将项目列表分组到文件夹中。',
 			'settings.feature_desc_workspaces' => '在不同的项目和设置集合之间切换。',
-			'settings.git_auth_intro' => '请在 {{provider}} 上授权 GodotHub 以完成登录。在完成之前，请保持此窗口打开；如需终止，请点击取消。',
+			'settings.git_auth_intro' => '请在 {{provider}} 上授权 GOLEM 以完成登录。在完成之前，请保持此窗口打开；如需终止，请点击取消。',
 			'settings.git_auth_step_current' => '当前步骤',
 			'settings.settings_load_failed' => '无法加载设置',
 			'settings.credits_contributors_loading' => '正在加载贡献者…',
@@ -4917,7 +4917,7 @@ extension on TranslationsZhCn {
 			'settings.git_feat_safe_discard_info' => 'Saves your changes before discarding them, so a Restore button can bring them back if it was a mistake.',
 			'settings.git_feat_version_snapshot_info' => 'Saves a snapshot of your project before its Godot version changes, so you can roll back if the upgrade breaks something.',
 			'settings.git_feat_split_suggestions_info' => 'Offers to split a big pile of changes into smaller commits, grouped by what belongs together.',
-			'settings.git_feat_playtime_links_info' => 'Shows the play time GodotHub tracked between commits, on each commit in the history.',
+			'settings.git_feat_playtime_links_info' => 'Shows the play time GOLEM tracked between commits, on each commit in the history.',
 			'settings.git_feat_precommit_check_info' => 'Runs a command of your choice before every commit, and blocks the commit if it fails.',
 			'settings.git_feat_scene_diff_info' => 'Shows changes to .tscn and .tres files as nodes and properties instead of raw text.',
 			'settings.git_feat_scene_merge_info' => 'Helps you resolve merge conflicts in scene files node by node, instead of editing conflict markers by hand.',
@@ -5131,7 +5131,7 @@ extension on TranslationsZhCn {
 			'versions.export_templates_install_failed' => '无法安装导出模板: {{error}}',
 			'versions.export_templates_removed_toast' => '已删除导出模板',
 			'versions.export_templates_orphans_title' => '未使用的模板文件夹',
-			'versions.export_templates_orphans_desc' => '这些文件夹不匹配 GodotHub 管理的 Godot 版本。',
+			'versions.export_templates_orphans_desc' => '这些文件夹不匹配 GOLEM 管理的 Godot 版本。',
 			'versions.export_templates_orphan_delete' => '删除文件夹',
 			'versions.export_templates_orphan_delete_title' => '确认删除这个模板文件夹？',
 			'versions.export_templates_orphan_delete_desc' => '"{{folder}}" 将从磁盘中删除。',
@@ -5172,7 +5172,7 @@ extension on TranslationsZhCn {
 			'versions.custom_build_badge' => '自定义构建',
 			'versions.add_custom_build' => '添加自定义构建…',
 			'versions.adding_custom_build' => '正在添加自定义构建…',
-			'versions.download_failed_summary' => 'GodotHub 无法下载 Godot {{tag}}。',
+			'versions.download_failed_summary' => 'GOLEM 无法下载 Godot {{tag}}。',
 			'versions.download_failed_show_details' => '显示错误详情',
 			'versions.download_failed_hide_details' => '隐藏错误详情',
 			'versions.download_failed_report' => '报告此问题',

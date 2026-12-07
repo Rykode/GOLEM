@@ -81,8 +81,8 @@ void main() {
         buildDiscordActivity(settings: settings, view: 'versions'),
         const DiscordActivity(details: 'Browsing Versions', state: 'Deciding which one to install...'),
       );
-      expect(buildDiscordActivity(settings: settings), const DiscordActivity(details: 'Using GodotHub', state: 'Managing my Projects'));
-      expect(buildDiscordActivity(settings: settings, view: 'not-a-view').details, 'Using GodotHub');
+      expect(buildDiscordActivity(settings: settings), const DiscordActivity(details: 'Using GOLEM', state: 'Managing my Projects'));
+      expect(buildDiscordActivity(settings: settings, view: 'not-a-view').details, 'Using GOLEM');
     });
 
     test('running project uses resolved names only for folder-named projects', () {
@@ -127,7 +127,7 @@ void main() {
       expect(discordAppIdOf(settings), defaultDiscordAppId);
       expect(discordAppIdOf(copySettings(settings, discordAppId: () => ' 42 ')), '42');
       expect(const DiscordActivity(details: 'd', state: 's', startTimestamp: 1).toJson(), {
-        'name': 'GodotHub',
+        'name': 'GOLEM',
         'details': 'd',
         'state': 's',
         'timestamps': {'start': 1},
@@ -163,11 +163,11 @@ void main() {
       final c = await start();
       expect(client.calls, ['connect $defaultDiscordAppId']);
       expect(c.read(discordRpcProvider).connected, isTrue);
-      expect(client.activities.map((a) => a.details), ['Using GodotHub']);
+      expect(client.activities.map((a) => a.details), ['Using GOLEM']);
 
       AppSignals.emit(viewChangedSignal, 'news');
       await pumpEventQueue();
-      expect(client.activities.map((a) => a.details), ['Using GodotHub', 'Reading Godot News']);
+      expect(client.activities.map((a) => a.details), ['Using GOLEM', 'Reading Godot News']);
       AppSignals.emit(viewChangedSignal, 'news');
       await pumpEventQueue();
       expect(client.activities, hasLength(2));
@@ -213,7 +213,7 @@ void main() {
       c.read(discordRpcDraftProvider.notifier).set(copySettings(defaultSettings, discordRpcEnabled: false));
       await pumpEventQueue();
       expect(client.calls.last, 'disconnect');
-      expect(c.read(discordRpcProvider).activity?.details, 'Using GodotHub');
+      expect(c.read(discordRpcProvider).activity?.details, 'Using GOLEM');
       c.read(discordRpcDraftProvider.notifier).set(null);
       await pumpEventQueue();
       expect(client.calls.last, 'connect $defaultDiscordAppId');

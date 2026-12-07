@@ -12,7 +12,7 @@ import '../titlebar/providers.dart';
 import '../ui/core/i18n.dart';
 import '../ui/core/interaction.dart';
 
-const welcomeWordmark = 'GodotHub';
+const welcomeWordmark = 'GOLEM';
 
 class WelcomeIntro extends ConsumerStatefulWidget {
   const WelcomeIntro({super.key, required this.target, required this.onLeave, required this.onDone, this.targetHidden});

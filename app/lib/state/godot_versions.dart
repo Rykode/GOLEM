@@ -254,7 +254,7 @@ class GodotVersionsNotifier extends Notifier<GodotVersionsState> {
       _clearKey(key);
       refreshInstalled().ignore();
       if (ref.read(settingsProvider).value?.desktopNotificationsEnabled ?? defaultSettings.desktopNotificationsEnabled) {
-        Api.notify('GodotHub', ghTr('common:notification_version_installed', args: {'tag': key})).ignore();
+        Api.notify('GOLEM', ghTr('common:notification_version_installed', args: {'tag': key})).ignore();
       }
     });
 

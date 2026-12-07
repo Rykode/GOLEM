@@ -238,7 +238,7 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
       children: [
         _DebugSection(
           title: 'Debug',
-          description: 'Developer tools for testing GodotHub. These are not translated and may change at any time. Only you can see this tab; it stays unlocked until you hide it.',
+          description: 'Developer tools for testing GOLEM. These are not translated and may change at any time. Only you can see this tab; it stays unlocked until you hide it.',
           children: [
             _DebugRow(
               label: 'Hide Debug tab',
@@ -386,7 +386,7 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
             ),
             _DebugRow(
               label: 'Restart app',
-              description: 'Fully restarts GodotHub.',
+              description: 'Fully restarts GOLEM.',
               children: [_DebugButton(label: 'Restart', onPressed: () => _restartAndToast('Could not restart').ignore())],
             ),
             _DebugRow(
@@ -398,7 +398,7 @@ class _DebugSettingsState extends ConsumerState<DebugSettings> {
         ),
         _DebugSection(
           title: 'Crash tests',
-          description: 'Test the diagnostics log and the "GodotHub closed unexpectedly" notice. Everything is written to the local log only. The notice needs the Windows installer build, where the launcher sees the app exit.',
+          description: 'Test the diagnostics log and the "GOLEM closed unexpectedly" notice. Everything is written to the local log only. The notice needs the Windows installer build, where the launcher sees the app exit.',
           children: [
             _DebugRow(
               label: 'Throw a Dart error',

@@ -102,7 +102,7 @@
   "export_templates_install_failed": "エクスポートテンプレートをインストールできませんでした: {{error}}",
   "export_templates_removed_toast": "エクスポートテンプレートを削除しました",
   "export_templates_orphans_title": "使われていないテンプレートフォルダ",
-  "export_templates_orphans_desc": "これらのフォルダは、GodotHub で管理しているどの Godot バージョンにも一致しません。",
+  "export_templates_orphans_desc": "これらのフォルダは、GOLEM で管理しているどの Godot バージョンにも一致しません。",
   "export_templates_orphan_delete": "フォルダを削除",
   "export_templates_orphan_delete_title": "このテンプレートフォルダを削除しますか？",
   "export_templates_orphan_delete_desc": "「{{folder}}」がディスクから削除されます。",

@@ -111,7 +111,7 @@ class GhShaderWarmUp extends ShaderWarmUp {
     for (final size in [11.0, 14.0, 24.0]) {
       final builder = ui.ParagraphBuilder(ui.ParagraphStyle(fontSize: size))
         ..pushStyle(ui.TextStyle(color: const ui.Color(0xFFFFFFFF)))
-        ..addText('GodotHub 0123456789');
+        ..addText('GOLEM 0123456789');
       final paragraph = builder.build()..layout(const ui.ParagraphConstraints(width: 240));
       canvas.drawParagraph(paragraph, ui.Offset(8, 100 + size * 4));
     }

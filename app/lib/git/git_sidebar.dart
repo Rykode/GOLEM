@@ -225,7 +225,7 @@ class _GitSidebarState extends ConsumerState<GitSidebar> {
 
   void _notifyDesktop(String message) {
     if (ref.read(settingsProvider).value?.desktopNotificationsEnabled ?? false) {
-      Api.notify('GodotHub', message).catchError((Object _) {});
+      Api.notify('GOLEM', message).catchError((Object _) {});
     }
   }
 

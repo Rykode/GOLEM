@@ -7,9 +7,9 @@
   "game_jams": "Геймджемы",
   "project_folders": "Папки проектов",
   "version_folders": "Папки версий",
-  "welcome_title": "Добро пожаловать в GodotHub",
+  "welcome_title": "Добро пожаловать в GOLEM",
   "welcome_desc": "Место для ваших проектов и версий Godot. Давайте настроим его так, чтобы всё работало так, как вам нужно, это займет всего минуту, и всё можно будет изменить позже в настройках.",
-  "onboard_empty_projects": "Папки с проектами не добавлены. GodotHub не может найти существующие проекты, если вы не добавите папки.",
+  "onboard_empty_projects": "Папки с проектами не добавлены. GOLEM не может найти существующие проекты, если вы не добавите папки.",
   "onboard_empty_versions": "Папки с версиями Godot не добавлены. Новые загрузки Godot будут сохранены в папке данных приложения, если вы не укажете другую папку.",
   "onboard_no_template_folder": "Папка для шаблонов не выбрана, вы всегда можете настроить это позже в Настройках или сохранять шаблоны вручную.",
   "onboard_cloud_heading": "Cloud backup",
@@ -40,8 +40,8 @@
   "discovery_added_versions_other": "Added {{count}} versions.",
   "discovery_link_hint": "Projects are linked to a matching Godot version automatically, including versions you add in the next step.",
   "setup": "Setup",
-  "setup_title": "How do you want to use GodotHub?",
-  "setup_desc": "Pick a starting point. Anything you leave out is hidden and never loads, so GodotHub stays quick. You can change this anytime in Settings, under Behavior.",
+  "setup_title": "How do you want to use GOLEM?",
+  "setup_desc": "Pick a starting point. Anything you leave out is hidden and never loads, so GOLEM stays quick. You can change this anytime in Settings, under Behavior.",
   "preview_heading": "Preview",
   "step_of": "Step {{current}} of {{total}}",
   "dive_in": "Dive In",
@@ -54,5 +54,5 @@
   "welcome_to": "Welcome to",
   "welcome_to_name": "Hey {{name}}, welcome to",
   "found_title": "Your library is ready",
-  "found_desc": "Here's everything GodotHub found on this machine. Taking you in now."
+  "found_desc": "Here's everything GOLEM found on this machine. Taking you in now."
 }

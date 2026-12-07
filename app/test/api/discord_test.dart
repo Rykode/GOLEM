@@ -89,12 +89,12 @@ void main() {
 
   test('activity JSON leaves out empty fields', () {
     expect(discordActivityJson(browsing), {
-      'name': 'GodotHub',
+      'name': 'GOLEM',
       'details': 'Browsing Projects',
       'state': 'Deciding what to work on...',
       'timestamps': {'start': 42},
     });
-    expect(discordActivityJson(const DiscordActivity(details: '', state: 'Godot 4.3')), {'name': 'GodotHub', 'state': 'Godot 4.3'});
+    expect(discordActivityJson(const DiscordActivity(details: '', state: 'Godot 4.3')), {'name': 'GOLEM', 'state': 'Godot 4.3'});
   });
 
   test('Linux and macOS look in the runtime folder, temp folders, Flatpak and Snap', () {

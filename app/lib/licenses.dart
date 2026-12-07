@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 const visualCppRuntimeNotice =
-    'GodotHub for Windows includes the Microsoft Visual C++ runtime (msvcp140.dll, vcruntime140.dll, '
+    'GOLEM for Windows includes the Microsoft Visual C++ runtime (msvcp140.dll, vcruntime140.dll, '
     'vcruntime140_1.dll, concrt140.dll and related files) next to the app. These files are Microsoft '
     'Distributable Code, redistributed under the Microsoft Software License Terms for Microsoft Visual Studio. '
     'They remain the property of Microsoft Corporation. Copyright (c) Microsoft Corporation. All rights reserved.';

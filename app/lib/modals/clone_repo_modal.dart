@@ -238,7 +238,7 @@ class _CloneRepoModalState extends ConsumerState<CloneRepoModal> {
       tray.scheduleRemoval(taskId, taskCompletedRemovalDelay);
       widget.onCloned(project.id);
       if (ref.read(settingsProvider).value?.desktopNotificationsEnabled ?? false) {
-        Api.notify('GodotHub', ghTr('notification_clone_done')).catchError((Object _) {});
+        Api.notify('GOLEM', ghTr('notification_clone_done')).catchError((Object _) {});
       }
       if (_openAfter) ProjectsApi.open(project.id, true).catchError((Object e) => reportLaunchError(e));
     } catch (e) {

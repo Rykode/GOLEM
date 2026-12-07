@@ -15,7 +15,7 @@ import 'settings.dart';
 const defaultDiscordAppId = '1538556630713638973';
 
 const discordViewPresence = <String, ({String details, String state})>{
-  'onboarding': (details: 'Setting up GodotHub', state: 'Getting everything just right...'),
+  'onboarding': (details: 'Setting up GOLEM', state: 'Getting everything just right...'),
   'dashboard': (details: 'in Dashboard', state: 'Checking in on those juicy stats'),
   'projects': (details: 'Browsing Projects', state: 'Deciding what to work on...'),
   'versions': (details: 'Browsing Versions', state: 'Deciding which one to install...'),
@@ -29,11 +29,11 @@ const discordViewPresence = <String, ({String details, String state})>{
   'settings': (details: 'Configuring Settings', state: 'Tweaking the app to my liking'),
 };
 
-const _fallbackPresence = (details: 'Using GodotHub', state: 'Managing my Projects');
+const _fallbackPresence = (details: 'Using GOLEM', state: 'Managing my Projects');
 
 @immutable
 class DiscordActivity {
-  const DiscordActivity({this.name = 'GodotHub', required this.details, required this.state, this.startTimestamp});
+  const DiscordActivity({this.name = 'GOLEM', required this.details, required this.state, this.startTimestamp});
 
   final String name;
   final String details;

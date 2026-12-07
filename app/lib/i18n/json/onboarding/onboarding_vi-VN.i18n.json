@@ -7,9 +7,9 @@
   "game_jams": "Game Jams",
   "project_folders": "Thư mục Dự án",
   "version_folders": "Thư mục Phiên bản",
-  "welcome_title": "Chào mừng đến GodotHub",
+  "welcome_title": "Chào mừng đến GOLEM",
   "welcome_desc": "Đây là nơi lưu trữ mọi dự án Godot và phiên bản engine trên máy này. Hãy thiết lập một vài thứ để nó hoạt động theo ý muốn của bạn, chỉ mất một phút thôi, và mọi thứ ở đây đều có thể thay đổi sau này trong phần Cài đặt.",
-  "onboard_empty_projects": "Chưa có thư mục nào được thêm vào, GodotHub sẽ không tìm thấy bất kỳ dự án hiện có nào cho đến khi bạn thêm một dự án, hoặc bạn có thể thêm dự án thủ công sau.",
+  "onboard_empty_projects": "Chưa có thư mục nào được thêm vào, GOLEM sẽ không tìm thấy bất kỳ dự án hiện có nào cho đến khi bạn thêm một dự án, hoặc bạn có thể thêm dự án thủ công sau.",
   "onboard_empty_versions": "Chưa có thư mục nào được thêm vào, các bản tải xuống Godot mới sẽ được lưu vào thư mục dữ liệu ứng dụng trừ khi bạn thiết lập một thư mục khác bên dưới.",
   "onboard_no_template_folder": "Chưa thiết lập thư mục nào, bạn luôn có thể cấu hình điều này sau trong phần Cài đặt hoặc lưu mẫu theo cách thủ công.",
   "onboard_cloud_heading": "Sao lưu Cloud",
@@ -34,8 +34,8 @@
   "discovery_added_versions_other": "Added {{count}} versions.",
   "discovery_link_hint": "Projects are linked to a matching Godot version automatically, including versions you add in the next step.",
   "setup": "Setup",
-  "setup_title": "How do you want to use GodotHub?",
-  "setup_desc": "Pick a starting point. Anything you leave out is hidden and never loads, so GodotHub stays quick. You can change this anytime in Settings, under Behavior.",
+  "setup_title": "How do you want to use GOLEM?",
+  "setup_desc": "Pick a starting point. Anything you leave out is hidden and never loads, so GOLEM stays quick. You can change this anytime in Settings, under Behavior.",
   "preview_heading": "Preview",
   "step_of": "Step {{current}} of {{total}}",
   "dive_in": "Dive In",
@@ -48,5 +48,5 @@
   "welcome_to": "Welcome to",
   "welcome_to_name": "Hey {{name}}, welcome to",
   "found_title": "Your library is ready",
-  "found_desc": "Here's everything GodotHub found on this machine. Taking you in now."
+  "found_desc": "Here's everything GOLEM found on this machine. Taking you in now."
 }

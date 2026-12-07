@@ -74,7 +74,7 @@ void main() {
   test('the menu without recent projects shows a disabled placeholder', () async {
     await controller().refresh();
     expect(backend.menu, hasLength(5));
-    expect((backend.menu[0] as TrayAction).label, 'Show GodotHub');
+    expect((backend.menu[0] as TrayAction).label, 'Show GOLEM');
     expect(backend.menu[1], isA<TraySeparator>());
     final submenu = backend.menu[2] as TraySubmenu;
     expect(submenu.label, 'Open Recent');
@@ -94,7 +94,7 @@ void main() {
     final submenu = backend.menu[2] as TraySubmenu;
     expect([for (final e in submenu.entries) (e as TrayAction).label], ['Alpha', 'Beta']);
     backend.action('Beta').onSelected!();
-    backend.action('Show GodotHub').onSelected!();
+    backend.action('Show GOLEM').onSelected!();
     backend.action('Quit').onSelected!();
     expect(calls, ['open:b', 'show', 'quit']);
     expect(dock.last!.map((p) => p.id), ['a', 'b']);
