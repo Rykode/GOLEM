@@ -14,6 +14,10 @@
 </p>
 
 <p align="center">
+  <sub>GOLEM (Godot Organizer, Launcher &amp; Engine Manager) was previously called GodotHub. The repository, package names and download files still use the old name for now.</sub>
+</p>
+
+<p align="center">
   <a href="https://github.com/RykoTheDev/GodotHub/releases/latest"><img src="https://img.shields.io/github/v/release/RykoTheDev/GodotHub?style=for-the-badge&color=457ff2&labelColor=15171c" alt="Latest release"></a>
   <a href="https://github.com/RykoTheDev/GodotHub/releases"><img src="https://img.shields.io/github/downloads/RykoTheDev/GodotHub/total?style=for-the-badge&color=457ff2&labelColor=15171c" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-457ff2?style=for-the-badge&labelColor=15171c" alt="Platforms">
@@ -31,7 +35,7 @@
 <br>
 
 <p align="center">
-  <img src="assets/projects-view.png?v=5" alt="GodotHub project board" width="92%">
+  <img src="assets/projects-view.png?v=5" alt="GOLEM project board" width="92%">
 </p>
 
 <br>
@@ -194,7 +198,7 @@ flutter build windows --release
 ```
 
 > [!WARNING]
-> A build from source uses the same data folder as an installed GodotHub, and only one of them can run at a time. Close the installed app first, and back up your data if you are worried about it.
+> A build from source uses the same data folder as an installed GOLEM, and only one of them can run at a time. Close the installed app first, and back up your data if you are worried about it.
 
 > [!TIP]
 > Flutter build outputs are under `app/build/`. The Rust core and Flutter bridge
@@ -309,7 +313,7 @@ It needs Node.js 18+ and the Flutter toolchain, and writes `app/build/bench_lab/
 | **Grouped Display** | Versions grouped by `major.minor` with collapsible sections. |
 | **Filtering** | Filter by build type (Standard / Mono / Both) and channel (Stable / Unstable / Both). |
 | **Custom Names** | Give installed versions your own names. |
-| **Pin as Current** | Mark one version as the current one. GodotHub drops a `Godot` launcher into its aliases folder, so scripts, test runners, and MCP servers get a stable path that follows the pin. |
+| **Pin as Current** | Mark one version as the current one. GOLEM drops a `Godot` launcher into its aliases folder, so scripts, test runners, and MCP servers get a stable path that follows the pin. |
 | **Version Aliases** | Give extra command names to specific versions; `godot-mono`, `godot-next`, whatever you like. Manage them from the Versions view; delete a launcher from the folder and the alias disappears from the app too. |
 | **Auto-Cleanup** | Prunes missing executables from the registry automatically. |
 
@@ -341,7 +345,7 @@ It needs Node.js 18+ and the Flutter toolchain, and writes `app/build/bench_lab/
 | **Search & Filter** | Search by name, filter by category and Godot version, and sort by relevance, last update, name, rating or license. |
 | **Install Into Projects** | Install an addon straight into one or several of your projects at once, or download it. |
 | **Asset Details** | Open any asset for its screenshots, full description, license, links and Store release notes, and browse every file in the archive before installing. The preview download is reused if you install. |
-| **Installed & Updates** | Cards show which of your projects already have an asset you installed through GodotHub and flag a newer version; update each project from the asset's details. |
+| **Installed & Updates** | Cards show which of your projects already have an asset you installed through GOLEM and flag a newer version; update each project from the asset's details. |
 | **Saved & Not Interested** | Star assets to keep them in a Saved list that works offline, and hide the ones you don't want to see again. Hidden assets can be brought back anytime. |
 | **Templates From the Library** | Install demos and templates from the Asset Store's Templates section as local templates, ready for New Project. Hide the ones you already have, save favorites, and hide the ones you're not interested in. |
 | **Template Updates** | Templates installed from the Asset Library are flagged when a newer upload exists and can be updated in place. |
@@ -444,7 +448,7 @@ It needs Node.js 18+ and the Flutter toolchain, and writes `app/build/bench_lab/
 | **Download Concurrency** | How many Godot versions download at once (1-10). |
 | **Scan Depth** | How deep to scan folders (1-10 levels). |
 | **Close on Launch** | Quit or minimize to tray when launching a project. |
-| **Reopen After Godot Closes** | Restore GodotHub automatically when the editor closes. |
+| **Reopen After Godot Closes** | Restore GOLEM automatically when the editor closes. |
 | **Tray Menu** | Recent projects in the system tray, the Windows Jump List and the macOS Dock menu (configurable count). |
 | **Tooltip Delay** | 100ms to 1000ms. |
 | **Command Palette Keybind** | Rebind `Ctrl/Cmd + <key>` to whatever you want. |
@@ -463,7 +467,7 @@ It needs Node.js 18+ and the Flutter toolchain, and writes `app/build/bench_lab/
 | **Drag & Drop Import** | Drag project folders or `.zip` version archives straight into the app window. |
 | **Command Palette** | `Ctrl/Cmd + P` (or your own keybind) for quick navigation. |
 | **System Tray** | Minimize to tray with a right-click menu of recently opened projects. |
-| **Jump List & Dock Menu** | Right-click GodotHub in the Windows taskbar or the macOS Dock to open a recent project. |
+| **Jump List & Dock Menu** | Right-click GOLEM in the Windows taskbar or the macOS Dock to open a recent project. |
 | **Custom Titlebar** | Frameless window, custom title bar. |
 | **Splash Screen** | An animated splash screen on startup. |
 | **Onboarding Wizard** | Guided first-time setup for workspaces, projects, versions, templates, categories, and appearance. |
@@ -500,7 +504,7 @@ Docs live at **[ryko.is-a.dev/godothub-docs](https://ryko.is-a.dev/godothub-docs
 
 ## Credits
 
-Special Thanks to [Godot](https://godotengine.org), [Flutter](https://flutter.dev), [Rust](https://www.rust-lang.org/), [flutter_rust_bridge](https://cjycode.com/flutter_rust_bridge/) and [Font Awesome](https://fontawesome.com), plus every open-source library listed in `app/pubspec.yaml` and the `Cargo.toml` files in `crates/`. Thanks also to [Tauri](https://v2.tauri.app), [React](https://react.dev) and [Tailwind CSS](https://tailwindcss.com), which powered GodotHub before v1.6.0.
+Special Thanks to [Godot](https://godotengine.org), [Flutter](https://flutter.dev), [Rust](https://www.rust-lang.org/), [flutter_rust_bridge](https://cjycode.com/flutter_rust_bridge/) and [Font Awesome](https://fontawesome.com), plus every open-source library listed in `app/pubspec.yaml` and the `Cargo.toml` files in `crates/`. Thanks also to [Tauri](https://v2.tauri.app), [React](https://react.dev) and [Tailwind CSS](https://tailwindcss.com), which powered GOLEM before v1.6.0.
 
 Released under the [MIT license](LICENSE).
 
@@ -510,5 +514,5 @@ Released under the [MIT license](LICENSE).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/star-chart-dark.svg">
-  <img alt="GodotHub star history" src="assets/star-chart-light.svg" width="100%">
+  <img alt="GOLEM star history" src="assets/star-chart-light.svg" width="100%">
 </picture>

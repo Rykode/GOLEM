@@ -1,13 +1,13 @@
 # dev
 
-Everything here is for working on GodotHub. Nothing in this folder ships in
+Everything here is for working on GOLEM. Nothing in this folder ships in
 the app or reaches users.
 
 | Folder | What it holds |
 |---|---|
 | `tool/` | `ci_local.sh` (the CI checks, locally), the i18n checks (`i18n/`), the third-party Rust notices generator (`gen_rust_notices.mjs`), the collation table and date fixture generators, the benchmark (`bench/`), the README screenshot generator (`screenshots/`), the updater lab (`updater_lab.dart`), the update path CI scripts (`update_ci/`) and the Windows update sandbox (`update_sandbox/`) |
 | `docs/` | The bridge release runbook and the environment checks |
-| `fixtures/` | Data from older GodotHub versions, read by the Rust tests |
+| `fixtures/` | Data from older GOLEM versions, read by the Rust tests |
 
 Tests stay next to the code they test, where Flutter and Cargo look for them:
 `app/test`, `app/integration_test` and the `#[cfg(test)]` modules in the

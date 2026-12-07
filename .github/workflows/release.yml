@@ -300,7 +300,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "$TAG" --repo "$REPO" --verify-tag --draft \
-            --title "GodotHub $TAG" --notes-file release/notes.md \
+            --title "GOLEM (prev. GodotHub) $TAG" --notes-file release/notes.md \
             dist/* release/latest-v2.json release/latest.json
 
   bug-report-version:

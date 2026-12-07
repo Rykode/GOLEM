@@ -40,7 +40,7 @@ publicly.
 
 ## Scope
 
-GodotHub is a desktop application built with Flutter on a shared Rust core. A
+GOLEM is a desktop application built with Flutter on a shared Rust core. A
 report is in scope when it affects:
 
 - The application itself: the Flutter app, the Rust core, the bridge between

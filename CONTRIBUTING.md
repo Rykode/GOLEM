@@ -1,6 +1,6 @@
-# Contributing to GodotHub
+# Contributing to GOLEM
 
-First off, thank you for wanting to contribute! 🎉 GodotHub is a community-driven
+First off, thank you for wanting to contribute! 🎉 GOLEM is a community-driven
 project, and every issue filed, translation added, bug fixed, or feature built
 makes it better for everyone.
 
@@ -9,7 +9,7 @@ the Flutter app, finding something to work on, code and UI conventions, and in
 depth, how **localization** works and how to add or improve a language.
 
 > [!NOTE]
-> GodotHub is a **Flutter + Rust** desktop app. The Flutter app lives in
+> GOLEM is a **Flutter + Rust** desktop app. The Flutter app lives in
 > `app/` and talks to the shared Rust core in `crates/`. Translations live next
 > to the app in `app/lib/i18n/json/`. Releases before 1.6.0 were built with
 > Tauri; that code is no longer in the repository (it is still in git history,
@@ -163,9 +163,9 @@ build (`app/rust_builder`). Press `r` for hot reload and `R` for hot restart.
 Changes to Rust code need a full restart (`q`, then `flutter run` again).
 
 > [!WARNING]
-> A dev build is the same app as an installed GodotHub: identifier
+> A dev build is the same app as an installed GOLEM: identifier
 > `Ryko.GodotHub`, the same data folder and the same single-instance lock.
-> Only one of them can run at a time, so close an installed GodotHub before
+> Only one of them can run at a time, so close an installed GOLEM before
 > `flutter run`. The dev build reads and writes your real projects, versions
 > and settings, so back up the data folder first if you are worried about
 > breaking it. Widget tests never touch it (they use a fake Rust API).
@@ -418,7 +418,7 @@ Commit the regenerated `app/lib/src/rust` and
 
 ## 🧩 UI Conventions and Shared Components
 
-GodotHub's look comes from a small set of shared widgets. Use them instead of
+GOLEM's look comes from a small set of shared widgets. Use them instead of
 building one-off versions, and if one doesn't fit, extend it rather than fork
 it, so a fix in one place reaches every screen.
 
@@ -734,7 +734,7 @@ checks only warn, since missing translations fall back to English;
 - **Error messages:** Be helpful and specific
 - **Tooltips:** Explain what the feature does
 - **Placeholders:** Use natural phrasing for your language
-- **Formal vs informal:** Match the existing tone (GodotHub uses informal)
+- **Formal vs informal:** Match the existing tone (GOLEM uses informal)
 
 ### Handling RTL (Right-to-Left) Languages
 

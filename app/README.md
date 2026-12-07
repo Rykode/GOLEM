@@ -1,6 +1,6 @@
-# GodotHub app
+# GOLEM app
 
-The GodotHub desktop app, built with Flutter on the shared Rust core in
+The GOLEM desktop app, built with Flutter on the shared Rust core in
 `../crates`. Run it with `flutter run -d windows` (or `macos`, `linux`) from
 this folder.
 
