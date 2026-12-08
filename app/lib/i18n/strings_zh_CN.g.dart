@@ -1221,7 +1221,7 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	// Translations
 	@override String get remove => '移除';
 	@override String get changes_title => '更改';
-	@override String get branches_title => 'Branches';
+	@override String get branches_title => '分支';
 	@override String get pull => '拉取';
 	@override String get push => '推送';
 	@override String get force_push => '强制推送';
@@ -1279,7 +1279,7 @@ class _Translations$git$zh_CN extends Translations$git$en_US {
 	@override String get drop_stash => '丢弃贮藏';
 	@override String get merge_aborted => '合并已中止。工作目录已恢复。';
 	@override String get new_branch_btn => '+ 新建';
-	@override String get new_branch_label => 'New';
+	@override String get new_branch_label => '新建';
 	@override String get abort_merge => '中止合并';
 	@override String get merge_in_progress => '合并正在进行';
 	@override String get working_tree_clean => '工作区没有未提交更改。';
@@ -2107,17 +2107,17 @@ class _Translations$settings$zh_CN extends Translations$settings$en_US {
 	@override String get git_feat_scene_diff => '场景差异';
 	@override String get git_feat_scene_merge => '场景合并';
 	@override String get git_feat_asset_preview => '资源预览';
-	@override String get git_feat_auto_fetch_info => 'Quietly checks the remote now and then, so you know when there is something to pull. Your files are never touched.';
-	@override String get git_feat_pr_status_info => 'Shows the pull request for your current branch, with its state (open, draft, merged, closed) and review status.';
-	@override String get git_feat_worktree_branches_info => 'Marks branches that are checked out in another worktree, so you can see where each branch lives.';
-	@override String get git_feat_safe_discard_info => 'Saves your changes before discarding them, so a Restore button can bring them back if it was a mistake.';
-	@override String get git_feat_version_snapshot_info => 'Saves a snapshot of your project before its Godot version changes, so you can roll back if the upgrade breaks something.';
-	@override String get git_feat_split_suggestions_info => 'Offers to split a big pile of changes into smaller commits, grouped by what belongs together.';
-	@override String get git_feat_playtime_links_info => 'Shows the play time GOLEM tracked between commits, on each commit in the history.';
-	@override String get git_feat_precommit_check_info => 'Runs a command of your choice before every commit, and blocks the commit if it fails.';
-	@override String get git_feat_scene_diff_info => 'Shows changes to .tscn and .tres files as nodes and properties instead of raw text.';
-	@override String get git_feat_scene_merge_info => 'Helps you resolve merge conflicts in scene files node by node, instead of editing conflict markers by hand.';
-	@override String get git_feat_asset_preview_info => 'Shows images, audio and other binary files as a before and after preview, and warns about large files when you commit.';
+	@override String get git_feat_auto_fetch_info => '会不时静默检查远程仓库，让你知道是否有内容需要拉取。这不会改动你的文件。';
+	@override String get git_feat_pr_status_info => '显示当前分支的拉取请求，以及它的状态（打开、草稿、已合并、已关闭）和评审状态。';
+	@override String get git_feat_worktree_branches_info => '标记已在另一个工作树中检出的分支，让你能看到每个分支所在的位置。';
+	@override String get git_feat_safe_discard_info => '在丢弃更改前先保存它们，这样如果是误操作，可以通过“恢复”按钮找回。';
+	@override String get git_feat_version_snapshot_info => '在 Godot 版本发生变化前保存项目快照，这样如果升级导致问题，你可以回滚。';
+	@override String get git_feat_split_suggestions_info => '建议把一大堆更改拆分成更小的提交，并按内容相关性分组。';
+	@override String get git_feat_playtime_links_info => '在历史记录的每个提交上显示 GOLEM 跟踪到的提交之间的使用时长。';
+	@override String get git_feat_precommit_check_info => '在每次提交前运行你选择的命令，如果命令失败则阻止提交。';
+	@override String get git_feat_scene_diff_info => '以节点和属性的形式显示 .tscn 和 .tres 文件的更改，而不是原始文本。';
+	@override String get git_feat_scene_merge_info => '帮助你逐个节点解决场景文件中的合并冲突，而不是手动编辑冲突标记。';
+	@override String get git_feat_asset_preview_info => '以更改前后的预览形式显示图像、音频和其他二进制文件，并在提交时对大文件发出警告。';
 	@override String get git_accounts_title => '账户';
 }
 
@@ -4070,7 +4070,7 @@ extension on TranslationsZhCn {
 			'dashboard.dashboard_activity_peak' => '峰值',
 			'git.remove' => '移除',
 			'git.changes_title' => '更改',
-			'git.branches_title' => 'Branches',
+			'git.branches_title' => '分支',
 			'git.pull' => '拉取',
 			'git.push' => '推送',
 			'git.force_push' => '强制推送',
@@ -4128,7 +4128,7 @@ extension on TranslationsZhCn {
 			'git.drop_stash' => '丢弃贮藏',
 			'git.merge_aborted' => '合并已中止。工作目录已恢复。',
 			'git.new_branch_btn' => '+ 新建',
-			'git.new_branch_label' => 'New',
+			'git.new_branch_label' => '新建',
 			'git.abort_merge' => '中止合并',
 			'git.merge_in_progress' => '合并正在进行',
 			'git.working_tree_clean' => '工作区没有未提交更改。',
@@ -4911,17 +4911,17 @@ extension on TranslationsZhCn {
 			'settings.git_feat_scene_diff' => '场景差异',
 			'settings.git_feat_scene_merge' => '场景合并',
 			'settings.git_feat_asset_preview' => '资源预览',
-			'settings.git_feat_auto_fetch_info' => 'Quietly checks the remote now and then, so you know when there is something to pull. Your files are never touched.',
-			'settings.git_feat_pr_status_info' => 'Shows the pull request for your current branch, with its state (open, draft, merged, closed) and review status.',
-			'settings.git_feat_worktree_branches_info' => 'Marks branches that are checked out in another worktree, so you can see where each branch lives.',
-			'settings.git_feat_safe_discard_info' => 'Saves your changes before discarding them, so a Restore button can bring them back if it was a mistake.',
-			'settings.git_feat_version_snapshot_info' => 'Saves a snapshot of your project before its Godot version changes, so you can roll back if the upgrade breaks something.',
-			'settings.git_feat_split_suggestions_info' => 'Offers to split a big pile of changes into smaller commits, grouped by what belongs together.',
-			'settings.git_feat_playtime_links_info' => 'Shows the play time GOLEM tracked between commits, on each commit in the history.',
-			'settings.git_feat_precommit_check_info' => 'Runs a command of your choice before every commit, and blocks the commit if it fails.',
-			'settings.git_feat_scene_diff_info' => 'Shows changes to .tscn and .tres files as nodes and properties instead of raw text.',
-			'settings.git_feat_scene_merge_info' => 'Helps you resolve merge conflicts in scene files node by node, instead of editing conflict markers by hand.',
-			'settings.git_feat_asset_preview_info' => 'Shows images, audio and other binary files as a before and after preview, and warns about large files when you commit.',
+			'settings.git_feat_auto_fetch_info' => '会不时静默检查远程仓库，让你知道是否有内容需要拉取。这不会改动你的文件。',
+			'settings.git_feat_pr_status_info' => '显示当前分支的拉取请求，以及它的状态（打开、草稿、已合并、已关闭）和评审状态。',
+			'settings.git_feat_worktree_branches_info' => '标记已在另一个工作树中检出的分支，让你能看到每个分支所在的位置。',
+			'settings.git_feat_safe_discard_info' => '在丢弃更改前先保存它们，这样如果是误操作，可以通过“恢复”按钮找回。',
+			'settings.git_feat_version_snapshot_info' => '在 Godot 版本发生变化前保存项目快照，这样如果升级导致问题，你可以回滚。',
+			'settings.git_feat_split_suggestions_info' => '建议把一大堆更改拆分成更小的提交，并按内容相关性分组。',
+			'settings.git_feat_playtime_links_info' => '在历史记录的每个提交上显示 GOLEM 跟踪到的提交之间的使用时长。',
+			'settings.git_feat_precommit_check_info' => '在每次提交前运行你选择的命令，如果命令失败则阻止提交。',
+			'settings.git_feat_scene_diff_info' => '以节点和属性的形式显示 .tscn 和 .tres 文件的更改，而不是原始文本。',
+			'settings.git_feat_scene_merge_info' => '帮助你逐个节点解决场景文件中的合并冲突，而不是手动编辑冲突标记。',
+			'settings.git_feat_asset_preview_info' => '以更改前后的预览形式显示图像、音频和其他二进制文件，并在提交时对大文件发出警告。',
 			'settings.git_accounts_title' => '账户',
 			'todos.next_steps' => '事项列表',
 			'todos.saving_tasks' => '正在保存事项',

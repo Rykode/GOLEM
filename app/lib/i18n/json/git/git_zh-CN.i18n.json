@@ -1,7 +1,7 @@
 {
   "remove": "移除",
   "changes_title": "更改",
-  "branches_title": "Branches",
+  "branches_title": "分支",
   "pull": "拉取",
   "push": "推送",
   "force_push": "强制推送",
@@ -59,7 +59,7 @@
   "drop_stash": "丢弃贮藏",
   "merge_aborted": "合并已中止。工作目录已恢复。",
   "new_branch_btn": "+ 新建",
-  "new_branch_label": "New",
+  "new_branch_label": "新建",
   "abort_merge": "中止合并",
   "merge_in_progress": "合并正在进行",
   "working_tree_clean": "工作区没有未提交更改。",
